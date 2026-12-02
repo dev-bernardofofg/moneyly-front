@@ -12,15 +12,15 @@ import {
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
-import {
-  type CheckInFile,
-  type CheckInStatus,
-  describeImportResult,
-  describePreview,
-  hasMissingCategory,
-} from './check-in.helpers';
+import { describeImportResult, describePreview, hasMissingCategory } from './check-in.helpers';
 import { ImportCategoryPicker } from './import-category-picker';
-import { type ImportRowState } from './import-statement.helpers';
+import type {
+  BillSummaryProps,
+  CheckInFileCardProps,
+  CheckInReviewProps,
+  CheckInStatus,
+  ImportPreviewItem,
+} from '@/types/routes-check-in.type';
 
 const STATUS_LABEL: Record<CheckInStatus, string> = {
   previewing: 'Lendo...',
@@ -37,22 +37,15 @@ const REMOVABLE: CheckInStatus[] = ['needsAccount', 'ready', 'review', 'failed',
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
-interface CheckInReviewProps {
-  file: CheckInFile;
-  disabled: boolean;
-  onChooseCategory: (title: string, categoryId: string) => void;
-  onChooseMode: (externalId: string, mode: ImportRowState['mode']) => void;
-}
-
 export const CheckInReview = ({
   file,
   disabled,
   onChooseCategory,
   onChooseMode,
 }: CheckInReviewProps) => {
-  const items = (file.preview?.items ?? []).filter((item) =>
-    file.exceptionIds.includes(item.externalId)
-  );
+  let previewItems: ImportPreviewItem[] = [];
+  if (file.preview?.items != null) previewItems = file.preview.items;
+  const items = previewItems.filter((item) => file.exceptionIds.includes(item.externalId));
 
   return (
     <ul className="divide-y rounded-lg border" aria-label={`Exceções de ${file.source.name}`}>
@@ -123,7 +116,7 @@ export const CheckInReview = ({
   );
 };
 
-const BillSummary = ({ file }: { file: CheckInFile }) => {
+const BillSummary = ({ file }: BillSummaryProps) => {
   const { bill, items } = file.preview!;
   if (!bill) return null;
 
@@ -155,15 +148,6 @@ const BillSummary = ({ file }: { file: CheckInFile }) => {
     </div>
   );
 };
-
-interface CheckInFileCardProps extends Omit<CheckInReviewProps, 'disabled'> {
-  busy: boolean;
-  accountOptions: { label: string; value: string }[];
-  accountName?: string;
-  onChooseAccount: (accountId: string) => void;
-  onRetry: () => void;
-  onRemove: () => void;
-}
 
 export const CheckInFileCard = ({
   file,

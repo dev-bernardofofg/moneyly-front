@@ -21,6 +21,3 @@ export const SignInDefaultValues = {
   email: '',
   password: '',
 };
-
-export type SignUpFormValues = z.infer<typeof SignUpSchema>;
-export type SignInFormValues = z.infer<typeof SignInSchema>;

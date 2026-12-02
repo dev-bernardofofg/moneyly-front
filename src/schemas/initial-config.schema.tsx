@@ -15,5 +15,3 @@ export const InitialConfigDefaultValues = {
   financialDayStart: 1,
   financialDayEnd: 1,
 };
-
-export type InitialConfigFormValues = z.infer<typeof InitialConfigSchema>;

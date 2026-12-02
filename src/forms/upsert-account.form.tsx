@@ -12,24 +12,26 @@ import {
   usePostAccounts,
   usePutAccountsId,
 } from '@/api/generated/hooks/accounts/accounts';
-import type { Account } from '@/api/generated/types/Account';
 import { getGetTransactionsQueryKey } from '@/api/generated/hooks/transactions/transactions';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_STRING } from '@/lib/string';
-import { AccountDefaultValues, AccountFormValues, AccountSchema } from '@/schemas/account.schema';
+import { AccountDefaultValues, AccountSchema } from '@/schemas/account.schema';
+import type { UpsertAccountFormProps } from '@/types/forms.type';
+import type { AccountFormValues } from '@/types/schemas.type';
+import type { PutAccountsIdMutationRequest } from '@/api/generated/types/PutAccountsId';
 
 const DAYS = Array.from({ length: 31 }, (_, i) => ({ label: String(i + 1), value: i + 1 }));
-
-interface UpsertAccountFormProps {
-  account?: Account;
-}
 
 export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
   const isUpdate = !!account;
   const savedBalanceDate = account?.openingBalanceDate
     ? FN_UTILS_DATE.formatInBusinessTZ(account.openingBalanceDate, 'yyyy-MM-dd')
     : '';
+  let closingDay: number | undefined;
+  if (account?.closingDay != null) closingDay = account.closingDay;
+  let dueDay: number | undefined;
+  if (account?.dueDay != null) dueDay = account.dueDay;
 
   const { form, onCreated, onUpdated, onError, DialogCloseHidden } =
     useUpsertDialog<AccountFormValues>({
@@ -38,8 +40,8 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
         ? {
             name: account.name,
             type: account.type,
-            closingDay: account.closingDay ?? undefined,
-            dueDay: account.dueDay ?? undefined,
+            closingDay,
+            dueDay,
             creditLimit: FN_UTILS_STRING.formatCentsToMoneyInput(account.creditLimit),
             openingBalance: account.openingBalanceDate
               ? FN_UTILS_STRING.formatCentsToMoneyInput(account.openingBalance)
@@ -79,15 +81,8 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
     form.clearErrors('openingBalanceDate');
   };
 
-  const handleForm = ({
-    name,
-    type,
-    closingDay,
-    dueDay,
-    creditLimit,
-    openingBalance,
-    openingBalanceDate,
-  }: AccountFormValues) => {
+  const handleForm = (values: AccountFormValues) => {
+    const { name, type, creditLimit, openingBalance, openingBalanceDate } = values;
     // Campo vazio = sem limite.
     const limitCents = creditLimit ? FN_UTILS_STRING.formatMoneyInputToCents(creditLimit) : 0;
     const opening = openingBalanceDate
@@ -98,21 +93,35 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
       : undefined;
 
     if (isUpdate) {
-      updateMutation.mutate({
-        id: account.id,
-        data: isCard
-          ? { name, closingDay, dueDay, creditLimit: limitCents || null }
-          : // Data apagada remove o saldo inicial; o back zera o valor.
-            { name, ...(opening ?? (account.openingBalanceDate && { openingBalanceDate: null })) },
-      });
+      if (isCard) {
+        updateMutation.mutate({
+          id: account.id,
+          data: {
+            name,
+            closingDay: values.closingDay,
+            dueDay: values.dueDay,
+            creditLimit: limitCents || null,
+          },
+        });
+      } else {
+        const data: PutAccountsIdMutationRequest = { name };
+        if (opening) {
+          data.openingBalance = opening.openingBalance;
+          data.openingBalanceDate = opening.openingBalanceDate;
+        } else if (account.openingBalanceDate) {
+          // Data apagada remove o saldo inicial; o back zera o valor.
+          data.openingBalanceDate = null;
+        }
+        updateMutation.mutate({ id: account.id, data });
+      }
     } else if (type === 'credit_card') {
       createMutation.mutate({
         data: {
           type,
           name,
-          closingDay: closingDay!,
-          dueDay: dueDay!,
-          ...(limitCents > 0 && { creditLimit: limitCents }),
+          closingDay: values.closingDay!,
+          dueDay: values.dueDay!,
+          creditLimit: limitCents > 0 ? limitCents : undefined,
         },
       });
     } else {

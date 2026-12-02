@@ -9,23 +9,17 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import type { AccountFilterProps } from '@/types/routes-transactions.type';
 
 const ALL = 'all';
 
-interface AccountFilterProps {
-  value?: string;
-  onChange: (accountId: string | undefined) => void;
-  className?: string;
-}
-
 export const AccountFilter = ({ value, onChange, className }: AccountFilterProps) => {
   const { options } = useAccounts();
+  let selected = ALL;
+  if (value != null) selected = value;
 
   return (
-    <Select
-      value={value ?? ALL}
-      onValueChange={(next) => onChange(next === ALL ? undefined : next)}
-    >
+    <Select value={selected} onValueChange={(next) => onChange(next === ALL ? undefined : next)}>
       <SelectTrigger className={cn('w-44', className)} aria-label="Filtrar por conta">
         <SelectValue placeholder="Conta" />
       </SelectTrigger>

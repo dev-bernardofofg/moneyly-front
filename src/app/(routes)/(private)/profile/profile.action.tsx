@@ -3,10 +3,11 @@ import { useAuth } from '@/contexts/auth-provider';
 export const useProfileAction = () => {
   const { user } = useAuth();
 
-  const financeDefaultValues = {
-    financialDayStart: user?.financialDayStart?.toString() ?? '',
-    financialDayEnd: user?.financialDayEnd?.toString() ?? '',
-  };
+  let financialDayStart = '';
+  if (user?.financialDayStart != null) financialDayStart = user.financialDayStart.toString();
+  let financialDayEnd = '';
+  if (user?.financialDayEnd != null) financialDayEnd = user.financialDayEnd.toString();
+  const financeDefaultValues = { financialDayStart, financialDayEnd };
 
   return { user, financeDefaultValues };
 };

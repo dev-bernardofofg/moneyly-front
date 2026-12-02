@@ -7,5 +7,3 @@ export const CreateCategorySchema = z.object({
 export const CreateCategoryDefaultValues = {
   name: '',
 };
-
-export type CreateCategoryFormValues = z.infer<typeof CreateCategorySchema>;

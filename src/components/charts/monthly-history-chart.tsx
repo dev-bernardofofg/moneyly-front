@@ -2,9 +2,9 @@
 
 import { EvilBarChart } from '@/components/evilcharts/charts/bar-chart';
 import { type ChartConfig } from '@/components/evilcharts/ui/chart';
-import { CategoryChartItem } from '@/api/generated/types/CategoryChartItem';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { BarChart3 } from 'lucide-react';
+import type { MonthlyHistoryChartProps } from '@/types/components-charts.type';
 
 const chartConfig = {
   income: {
@@ -23,12 +23,7 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-type Props = {
-  data: CategoryChartItem[];
-  isLoading?: boolean;
-};
-
-export function MonthlyHistoryChart({ data, isLoading }: Props) {
+export function MonthlyHistoryChart({ data, isLoading }: MonthlyHistoryChartProps) {
   const sorted = [...data].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 
   if (!isLoading && sorted.length === 0) {

@@ -23,7 +23,6 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { IconType } from '@/lib/utils';
 import { ChevronUp, LogOut, Moon, Sun, User } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
@@ -31,12 +30,7 @@ import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/elements/logo';
 import { InstallPWAButton } from '@/components/layout/install-pwa-button';
 import { MORE_NAV_ITEMS, PRIMARY_NAV_ITEMS } from '@/components/layout/navigation';
-
-interface SidebarItemProps {
-  href: string;
-  title: string;
-  Icon: IconType;
-}
+import type { SidebarGroupCustomProps, SidebarItemProps } from '@/types/components-layout.type';
 
 const SidebarItem = ({ Icon, href, title }: SidebarItemProps) => {
   const pathname = usePathname();
@@ -74,7 +68,7 @@ const SidebarItem = ({ Icon, href, title }: SidebarItemProps) => {
   );
 };
 
-const SidebarGroupCustom = ({ children, label }: { children: React.ReactNode; label: string }) => {
+const SidebarGroupCustom = ({ children, label }: SidebarGroupCustomProps) => {
   return (
     <SidebarGroup className="flex flex-col gap-2">
       <SidebarGroupLabel>

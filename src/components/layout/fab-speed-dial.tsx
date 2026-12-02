@@ -3,33 +3,17 @@
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { LucideIcon, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
-import { ReactNode, useState } from 'react';
-
-interface FabBaseAction {
-  icon: LucideIcon;
-  label: string;
-}
-
-interface FabDialogAction extends FabBaseAction {
-  dialogTitle: string;
-  dialogDescription?: string;
-  children: ReactNode;
-}
-
-interface FabLinkAction extends FabBaseAction {
-  href: string;
-}
-
-export type FabAction = FabDialogAction | FabLinkAction;
+import { useState } from 'react';
+import type { FabSpeedDialProps } from '@/types/components-layout.type';
 
 // nav: 64px + gap: 8px = bottom-[72px] pro botão
 // itens começam acima do botão: 72 + 56 (size-14) + 12 (gap-3) = 140px
 const BTN_BOTTOM = 72;
 const ITEMS_BOTTOM = BTN_BOTTOM + 56 + 12;
 
-export const FabSpeedDial = ({ actions }: { actions: FabAction[] }) => {
+export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
   const [open, setOpen] = useState(false);
 
   return (

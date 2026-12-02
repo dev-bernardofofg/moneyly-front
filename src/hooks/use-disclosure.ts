@@ -1,11 +1,5 @@
 import { useCallback, useState } from 'react';
-
-interface UseDisclosureReturn {
-  isOpen: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-  onToggle: () => void;
-}
+import type { UseDisclosureReturn } from '@/types/hooks.type';
 
 export const useDisclosure = (initialState = false): UseDisclosureReturn => {
   const [isOpen, setIsOpen] = useState(initialState);

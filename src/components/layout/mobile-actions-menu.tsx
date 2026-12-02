@@ -3,38 +3,11 @@
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ArrowDownCircleIcon } from 'lucide-react';
-import { Children, isValidElement, ReactNode } from 'react';
-
-interface MobileActionsMenuProps {
-  actions: ReactNode;
-}
-
-const renderActionsInDropdown = (actions: ReactNode): ReactNode => {
-  if (!actions) return null;
-
-  if (Array.isArray(actions)) {
-    return Children.map(actions, (child, index) => {
-      if (isValidElement(child)) {
-        return (
-          <DropdownMenuItem key={index} asChild>
-            {child}
-          </DropdownMenuItem>
-        );
-      }
-      return child;
-    });
-  }
-
-  if (isValidElement(actions)) {
-    return <DropdownMenuItem asChild>{actions}</DropdownMenuItem>;
-  }
-
-  return actions;
-};
+import type { MobileActionsMenuProps } from '@/types/components-layout.type';
+import { renderActionsInDropdown } from './mobile-actions-menu.helpers';
 
 export const MobileActionsMenu = ({ actions }: MobileActionsMenuProps) => {
   return (

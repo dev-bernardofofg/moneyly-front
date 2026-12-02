@@ -1,14 +1,5 @@
-import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
-
-export type InsightCategory = FinancialInsights['categories'][number];
-
-export interface CompositionSegment {
-  key: 'free' | 'recurring' | 'cards';
-  label: string;
-  value: number;
-  color: string;
-}
+import type { CompositionSegment, InsightCategory } from '@/types/routes-insights.type';
 
 /**
  * Para onde vai o dinheiro até o próximo salário (contas + outras entradas): o que ainda está
@@ -67,11 +58,18 @@ const MIN_AVERAGE_FOR_ALERT = 1000; // R$ 10: abaixo disso, variação percentua
 /** Categorias que subiram de verdade contra a média: o que vale a pena olhar primeiro. */
 export const risingCategories = (categories: InsightCategory[]) =>
   categories
-    .filter(
-      (category) =>
-        category.signal === 'up' && (category.averageAmount ?? 0) >= MIN_AVERAGE_FOR_ALERT
-    )
-    .sort((a, b) => b.amount - (b.averageAmount ?? 0) - (a.amount - (a.averageAmount ?? 0)))
+    .filter((category) => {
+      let average = 0;
+      if (category.averageAmount != null) average = category.averageAmount;
+      return category.signal === 'up' && average >= MIN_AVERAGE_FOR_ALERT;
+    })
+    .sort((a, b) => {
+      let averageA = 0;
+      if (a.averageAmount != null) averageA = a.averageAmount;
+      let averageB = 0;
+      if (b.averageAmount != null) averageB = b.averageAmount;
+      return b.amount - averageB - (a.amount - averageA);
+    })
     .slice(0, 3);
 
 export const formatPercent = (value: number) =>

@@ -27,6 +27,7 @@ import {
   useDeleteCompaniesId,
 } from '@/api/generated/hooks/companies/companies';
 import { Company } from '@/api/generated';
+import type { OvertimeSummary } from '@/api/generated/types/OvertimeSummary';
 import {
   Select,
   SelectContent,
@@ -62,7 +63,8 @@ import { useOvertimeAction } from './overtime.action';
 
 const CompaniesManager = () => {
   const { data: companiesData, isLoading } = useGetCompanies();
-  const companies = companiesData?.data ?? [];
+  let companies: Company[] = [];
+  if (companiesData?.data != null) companies = companiesData.data;
 
   const { mutate: remove } = useDeleteCompaniesId({
     mutation: {
@@ -152,7 +154,8 @@ const OvertimePage = () => {
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const { user } = useAuth();
   const { data: companiesData } = useGetCompanies();
-  const companies = companiesData?.data ?? [];
+  let companies: Company[] = [];
+  if (companiesData?.data != null) companies = companiesData.data;
 
   const {
     records,
@@ -212,13 +215,24 @@ const OvertimePage = () => {
     }
   };
 
-  const byCompany = summary?.byCompany ?? [];
+  let byCompany: OvertimeSummary['byCompany'] = [];
+  if (summary?.byCompany != null) byCompany = summary.byCompany;
   // O resumo é do mês inteiro; com filtro de empresa, o total da tabela é o dessa empresa.
   const filteredCompany = byCompany.find((company) => company.companyId === companyFilter);
+  let filteredHours = 0;
+  if (filteredCompany?.hours != null) filteredHours = filteredCompany.hours;
+  let filteredAmount = 0;
+  if (filteredCompany?.amount != null) filteredAmount = filteredCompany.amount;
   const tableTotals =
     companyFilter === 'all'
       ? summary && { hours: summary.totalHours, amount: summary.totalAmount }
-      : { hours: filteredCompany?.hours ?? 0, amount: filteredCompany?.amount ?? 0 };
+      : { hours: filteredHours, amount: filteredAmount };
+  let totalAmount = 0;
+  if (summary?.totalAmount != null) totalAmount = summary.totalAmount;
+  let total = 0;
+  if (pagination?.total != null) total = pagination.total;
+  let totalPages = 0;
+  if (pagination?.totalPages != null) totalPages = pagination.totalPages;
 
   return (
     <Fade>
@@ -316,7 +330,7 @@ const OvertimePage = () => {
           />
           <BaseStats
             name="Total Valor"
-            value={summary?.totalAmount ?? 0}
+            value={totalAmount}
             Icon={Briefcase}
             isMonetary
             loading={isLoading}
@@ -368,8 +382,8 @@ const OvertimePage = () => {
             tableOptions={{
               pagination: {
                 ...paginationParams,
-                total: pagination?.total ?? 0,
-                totalPages: pagination?.totalPages ?? 0,
+                total,
+                totalPages,
               },
             }}
             onPaginationChange={setPaginationParams}

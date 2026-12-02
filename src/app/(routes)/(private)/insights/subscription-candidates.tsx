@@ -15,6 +15,7 @@ import {
 } from '@/api/generated/hooks/transactions/transactions';
 import type { SubscriptionCandidate } from '@/api/generated/types/SubscriptionCandidate';
 import { CustomAxiosError } from '@/types/error.type';
+import type { SubscriptionRowProps } from '@/types/routes-insights.type';
 import { useQueryClient } from '@tanstack/react-query';
 import { Repeat } from 'lucide-react';
 import { toast } from 'sonner';
@@ -25,7 +26,7 @@ const CADENCE_LABEL: Record<SubscriptionCandidate['cadence'], string> = {
   yearly: 'Anual',
 };
 
-export const SubscriptionRow = ({ candidate }: { candidate: SubscriptionCandidate }) => {
+export const SubscriptionRow = ({ candidate }: SubscriptionRowProps) => {
   const queryClient = useQueryClient();
 
   const { mutate: convert, isPending } = usePostRecurringTransactionsFromSubscription({
@@ -94,5 +95,7 @@ export const SubscriptionRow = ({ candidate }: { candidate: SubscriptionCandidat
 /** Candidatos a assinatura ainda não cadastrados como recorrência. */
 export const useSubscriptionCandidates = () => {
   const { data, isLoading } = useGetTransactionsSubscriptions();
-  return { candidates: data?.data ?? [], isLoading };
+  let candidates: SubscriptionCandidate[] = [];
+  if (data?.data != null) candidates = data.data;
+  return { candidates, isLoading };
 };

@@ -4,9 +4,12 @@ import { describeFreshness, describeLastImport } from './account-freshness.helpe
 
 const today = new Date('2026-11-11T15:00:00.000Z');
 
-const makeAccount = (overrides: Partial<Account>): Account =>
-  ({
-    id: overrides.name ?? 'account',
+const makeAccount = (overrides: Partial<Account>): Account => {
+  let id = 'account';
+  if (overrides.name != null) id = overrides.name;
+
+  return {
+    id,
     name: 'Conta',
     type: 'checking',
     isActive: true,
@@ -16,7 +19,8 @@ const makeAccount = (overrides: Partial<Account>): Account =>
     lastImportThrough: null,
     lastImportDueDate: null,
     ...overrides,
-  }) as Account;
+  } as Account;
+};
 
 const inter = makeAccount({
   name: 'Inter',

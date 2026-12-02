@@ -18,8 +18,6 @@ export const UpsertCompanyDefaultValues = {
   hourlyRate: '',
 };
 
-export type UpsertCompanyFormValues = z.infer<typeof UpsertCompanySchema>;
-
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const nextDay = (date: string) => format(addDays(parseISO(date), 1), 'yyyy-MM-dd');
@@ -70,5 +68,3 @@ export const UpsertOvertimeDefaultValues = {
   start: '',
   end: '',
 };
-
-export type UpsertOvertimeFormValues = z.infer<typeof UpsertOvertimeSchema>;

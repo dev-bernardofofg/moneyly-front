@@ -1,16 +1,9 @@
 import { getOvertime } from '@/api/generated/hooks/overtime/overtime';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
+import type { ExportOvertimePdfParams } from '@/types/routes-overtime.type';
 import { reportFileName } from './overtime-report.helpers';
 
 const PAGE_LIMIT = 100;
-
-interface ExportOvertimePdfParams {
-  month: number;
-  year: number;
-  companyId?: string;
-  companyName?: string;
-  ownerName?: string;
-}
 
 const fetchAllRecords = async ({ month, year, companyId }: ExportOvertimePdfParams) => {
   const records: OvertimeRecord[] = [];

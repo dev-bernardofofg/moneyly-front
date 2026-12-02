@@ -4,11 +4,8 @@ import { BaseButton } from '@/components/clickable/base-button';
 import { GoogleAuthButton } from '@/components/clickable/google-button';
 import { BaseForm } from '@/components/forms/base-form';
 import { BaseInput } from '@/components/forms/base-input';
-import {
-  SignUpDefaultValues,
-  SignUpFormValues,
-  SignUpSchema,
-} from '@/app/(routes)/(public)/auth/auth.schema';
+import { SignUpDefaultValues, SignUpSchema } from '@/app/(routes)/(public)/auth/auth.schema';
+import type { SignUpFormValues } from '@/types/routes-auth.type';
 import { Form } from '@/components/ui/form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Key, Mail, User } from 'lucide-react';

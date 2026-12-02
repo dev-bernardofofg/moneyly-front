@@ -12,6 +12,10 @@ import { useCategoryAction } from './category.action';
 
 const CategoriesPage = () => {
   const { data, isLoading, paginationParams, setPaginationParams } = useCategoryAction();
+  let total = 0;
+  if (data?.pagination?.total != null) total = data.pagination.total;
+  let totalPages = 0;
+  if (data?.pagination?.totalPages != null) totalPages = data.pagination.totalPages;
 
   return (
     <Fade>
@@ -43,8 +47,8 @@ const CategoriesPage = () => {
           tableOptions={{
             pagination: {
               ...paginationParams,
-              total: data?.pagination?.total ?? 0,
-              totalPages: data?.pagination?.totalPages ?? 0,
+              total,
+              totalPages,
             },
           }}
           onPaginationChange={setPaginationParams}

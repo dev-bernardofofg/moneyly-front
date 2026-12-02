@@ -11,7 +11,8 @@ import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { CalendarIcon, Moon } from 'lucide-react';
 import { useState } from 'react';
-import { Control, FieldValues, Path, useController } from 'react-hook-form';
+import { FieldValues, useController } from 'react-hook-form';
+import type { BaseShiftPickerProps, ClockPickerProps } from '@/types/components-forms.type';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
 const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
@@ -22,15 +23,7 @@ const STEPS = [
   { key: 'end', title: 'Terminou às' },
 ] as const;
 
-interface BaseShiftPickerProps<T extends FieldValues> {
-  control: Control<T>;
-  dateName: Path<T>;
-  startName: Path<T>;
-  endName: Path<T>;
-  label?: string;
-}
-
-const ClockPicker = ({ value, onChange }: { value: string; onChange: (value: string) => void }) => {
+const ClockPicker = ({ value, onChange }: ClockPickerProps) => {
   const [hour = '', minute = ''] = value ? value.split(':') : [];
   const chip = (selected: boolean) =>
     cn(
@@ -98,11 +91,16 @@ export function BaseShiftPicker<T extends FieldValues>({
   const start = useController({ control, name: startName });
   const end = useController({ control, name: endName });
 
-  const dateValue: string = date.field.value ?? '';
-  const startValue: string = start.field.value ?? '';
-  const endValue: string = end.field.value ?? '';
+  let dateValue = '';
+  if (date.field.value != null) dateValue = date.field.value;
+  let startValue = '';
+  if (start.field.value != null) startValue = start.field.value;
+  let endValue = '';
+  if (end.field.value != null) endValue = end.field.value;
   const overnight = Boolean(startValue && endValue && endValue < startValue);
-  const error = date.fieldState.error ?? start.fieldState.error ?? end.fieldState.error;
+  let error = date.fieldState.error;
+  if (error == null) error = start.fieldState.error;
+  if (error == null) error = end.fieldState.error;
 
   const summary =
     dateValue && startValue && endValue
@@ -118,6 +116,8 @@ export function BaseShiftPicker<T extends FieldValues>({
     setOpen(next);
   };
 
+  const triggerLabel = summary == null ? <span>Dia, início e fim</span> : summary;
+
   const trigger = (
     <BaseButton
       variant="input"
@@ -127,7 +127,7 @@ export function BaseShiftPicker<T extends FieldValues>({
       )}
     >
       <CalendarIcon className="mr-2 size-4 shrink-0" />
-      {summary ?? <span>Dia, início e fim</span>}
+      {triggerLabel}
     </BaseButton>
   );
 
@@ -202,12 +202,13 @@ export function BaseShiftPicker<T extends FieldValues>({
     </div>
   );
 
+  let heading = label;
+  if (error?.message != null) heading = error.message;
+
   return (
     <div className="relative flex w-full flex-col gap-2">
       {/* Três campos do form num controle só: rótulo/erro manual em vez de FormLabel (exige um FormField). */}
-      <span className={cn('text-sm font-medium', error && 'text-destructive')}>
-        {error?.message ?? label}
-      </span>
+      <span className={cn('text-sm font-medium', error && 'text-destructive')}>{heading}</span>
       {isMobile ? (
         <Sheet open={open} onOpenChange={openPicker}>
           <SheetTrigger asChild>{trigger}</SheetTrigger>

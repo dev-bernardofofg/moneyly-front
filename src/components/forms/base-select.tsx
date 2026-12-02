@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import type { Control, FieldValues, Path } from 'react-hook-form';
+import type { FieldValues } from 'react-hook-form';
 
 import { FormControl, FormDescription, FormField, FormItem, FormLabel } from '@/components/ui/form';
 import {
@@ -13,25 +13,7 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { ChevronDown } from 'lucide-react';
-
-type Option = { label: string; value: string | number; available?: boolean };
-type OptionGroup = { label: string; options: Option[] };
-
-export interface IBaseSelect<T extends FieldValues> {
-  control: Control<T>;
-  name: Path<T>;
-  label?: string;
-  placeholder?: string;
-  options?: Option[];
-  optionGroups?: OptionGroup[];
-  description?: string;
-  disabled?: boolean;
-  isLoading?: boolean;
-  selectDate?: string | boolean;
-  type?: 'default' | 'full-date';
-  className?: string;
-  emptyMessage?: string;
-}
+import type { IBaseSelect } from '@/types/components-forms.type';
 
 export const BaseSelect = <T extends FieldValues>({
   control,

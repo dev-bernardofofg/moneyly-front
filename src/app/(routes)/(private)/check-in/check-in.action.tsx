@@ -15,10 +15,10 @@ import { getErrorMessage } from '@/lib/errors';
 import type { CustomAxiosError } from '@/types/error.type';
 import { useQueryClient } from '@tanstack/react-query';
 import { useReducer, useRef, useState } from 'react';
+import type { CheckInFile, FreeBalanceChange, ImportRowState } from '@/types/routes-check-in.type';
 import {
   accountsForFile,
   buildImportPayload,
-  type CheckInFile,
   checkInReducer,
   confirmableFiles,
   createCheckInFile,
@@ -26,12 +26,7 @@ import {
   mergePreview,
   sortCardsFirst,
 } from './check-in.helpers';
-import { type ImportRowState, toBase64Url } from './import-statement.helpers';
-
-export interface FreeBalanceChange {
-  before: number | null;
-  after: number | null;
-}
+import { toBase64Url } from './import-statement.helpers';
 
 const messageOf = (error: unknown) => getErrorMessage(error as CustomAxiosError);
 
@@ -67,7 +62,9 @@ export const useCheckInAction = () => {
       return;
     }
     try {
-      const file = content ?? toBase64Url(await source.arrayBuffer());
+      let file: string;
+      if (content != null) file = content;
+      else file = toBase64Url(await source.arrayBuffer());
       const { data } = await preview.mutateAsync({ data: { file, accountId } });
       dispatch({ type: 'previewed', id, preview: data, content: file });
     } catch (error) {
@@ -128,7 +125,8 @@ export const useCheckInAction = () => {
 
       if (confirmedAny) {
         invalidateImportedData();
-        setBalance({ before, after: await readFreeBalance() });
+        const after = await readFreeBalance();
+        setBalance({ before, after });
       }
     } finally {
       setImporting(false);

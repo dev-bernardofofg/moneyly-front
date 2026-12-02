@@ -4,8 +4,6 @@ import { BaseDialog } from '@/components/portals/base-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { buttonVariants } from '@/components/ui/button';
 import { UpsertOvertimeForm } from '@/forms/upsert-overtime.form';
-import type { Account } from '@/api/generated/types/Account';
-import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ROUTES } from '@/lib/routes';
@@ -13,18 +11,7 @@ import { cn } from '@/lib/utils';
 import { CircleGauge, WalletCards } from 'lucide-react';
 import Link from 'next/link';
 import { describeFreshness } from './account-freshness.helpers';
-
-interface FreeBalanceSectionProps {
-  forecast?: ForecastResponse;
-  accounts?: Account[];
-  accountsLoading?: boolean;
-  accountsError?: boolean;
-  today: Date;
-  loading: boolean;
-  error: boolean;
-  // Sem frescor nem ações: usado onde só o valor importa (onboarding).
-  compact?: boolean;
-}
+import type { FreeBalanceSectionProps } from '@/types/components-cards.type';
 
 const confidenceLabel = {
   low: 'baixa',

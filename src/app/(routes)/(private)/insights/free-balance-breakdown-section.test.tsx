@@ -1,31 +1,33 @@
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
+import type { ForecastOverrides } from '@/types/routes-insights.type';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FreeBalanceBreakdownSection } from './free-balance-breakdown-section';
 import { buildFreeBalanceMessages } from './free-balance-messages';
 
-const makeForecast = (
-  overrides: {
-    components?: Partial<ForecastResponse['freeBalance']['components']>;
-    total?: number;
-    confidence?: ForecastResponse['freeBalance']['confidence'];
-  } = {}
-): ForecastResponse => ({
-  freeBalance: {
-    total: overrides.total ?? 85000,
-    until: '2026-12-03T03:00:00.000Z',
-    confidence: overrides.confidence ?? 'high',
-    components: {
-      accountsBalance: 150000,
-      otherIncome: 0,
-      recurringExpense: 30000,
-      cardBills: 35000,
-      ...overrides.components,
+const makeForecast = (overrides: ForecastOverrides = {}): ForecastResponse => {
+  let total = 85000;
+  if (overrides.total != null) total = overrides.total;
+  let confidence: ForecastResponse['freeBalance']['confidence'] = 'high';
+  if (overrides.confidence != null) confidence = overrides.confidence;
+
+  return {
+    freeBalance: {
+      total,
+      until: '2026-12-03T03:00:00.000Z',
+      confidence,
+      components: {
+        accountsBalance: 150000,
+        otherIncome: 0,
+        recurringExpense: 30000,
+        cardBills: 35000,
+        ...overrides.components,
+      },
+      nextPayment: null,
+      committedAfter: 0,
     },
-    nextPayment: null,
-    committedAfter: 0,
-  },
-});
+  };
+};
 
 afterEach(cleanup);
 

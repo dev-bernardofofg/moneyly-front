@@ -3,16 +3,7 @@
 import { useSidebar } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
-import React from 'react';
-
-interface FadeProps {
-  children: React.ReactNode;
-  duration?: number;
-  delay?: number;
-  direction?: 'up' | 'down' | 'left' | 'right';
-  distance?: number;
-  className?: string;
-}
+import type { FadeProps } from '@/types/components-motions.type';
 
 export const Fade = ({
   children,

@@ -2,16 +2,7 @@ import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { PowerIcon, TrashIcon, XIcon } from 'lucide-react';
 import { useState } from 'react';
-
-interface ConfirmActionFormProps {
-  onConfirm: () => void;
-  title: string;
-  description: string;
-  trigger: React.ReactNode;
-  isLoading?: boolean;
-
-  variant?: 'default' | 'active';
-}
+import type { ConfirmActionFormProps } from '@/types/forms.type';
 
 export const ConfirmActionForm = ({
   onConfirm,

@@ -15,5 +15,3 @@ export const profileConfigFinanceFormSchema = z.object({
     .min(1, { message: 'O dia final é obrigatório' })
     .refine(dayInRange, { message: 'Dia deve ser entre 1 e 31' }),
 });
-
-export type ProfileConfigFinanceFormValues = z.infer<typeof profileConfigFinanceFormSchema>;

@@ -2,18 +2,13 @@
 
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
-import { BaseTable, BaseTableOptions } from '@/components/tables/base-table';
+import { BaseTable } from '@/components/tables/base-table';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertCategoryForm } from '@/forms/upsert-category.form';
-import { Category } from '@/api/generated/hooks/moneylyAPI.schemas';
+import type { CategoryTableProps } from '@/types/routes-categories.type';
 import { PencilIcon, Trash2 } from 'lucide-react';
 import { useCategoryAction } from './category.action';
-
-interface CategoryTableProps extends BaseTableOptions {
-  categories: Category[];
-  isLoading: boolean;
-}
 
 export const CategoryTable = ({
   categories,

@@ -1,16 +1,10 @@
 'use client';
 
-import { FabAction, FabSpeedDial } from '@/components/layout/fab-speed-dial';
+import { FabSpeedDial } from '@/components/layout/fab-speed-dial';
 import { NotificationBell } from '@/components/notifications/notification-bell';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useIsMobile } from '@/hooks/use-mobile';
-
-interface HeaderProps {
-  title: string;
-  actions?: React.ReactNode[];
-  mobileHeaderActions?: React.ReactNode[];
-  fabActions?: FabAction[];
-}
+import type { HeaderProps } from '@/types/components-layout.type';
 
 export const Header = ({ title, actions, mobileHeaderActions, fabActions }: HeaderProps) => {
   const isMobile = useIsMobile();

@@ -1,15 +1,6 @@
 import { cn } from '@/lib/utils';
 import { motion, type Variants } from 'framer-motion';
-import { LucideIcon } from 'lucide-react';
-
-interface FloatingElementsProps {
-  className?: string;
-  Icon?: LucideIcon;
-  size?: 'sm' | 'md' | 'lg';
-  animation?: 'float' | 'pulse' | 'bounce' | 'spin';
-  opacity?: 'subtle' | 'medium' | 'strong';
-  delay?: number;
-}
+import type { FloatingElementsProps } from '@/types/components-motions.type';
 
 const sizeClasses = {
   sm: 'size-16 sm:size-20',

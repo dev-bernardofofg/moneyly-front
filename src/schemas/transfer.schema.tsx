@@ -24,5 +24,3 @@ export const TransferDefaultValues = {
   date: FN_UTILS_DATE.today(),
   description: '',
 };
-
-export type TransferFormValues = z.infer<typeof TransferSchema>;

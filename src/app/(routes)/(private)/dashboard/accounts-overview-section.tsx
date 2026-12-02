@@ -1,6 +1,6 @@
 'use client';
 
-import type { CardBills } from '@/api/generated/types/CardBills';
+import type { AccountsOverviewSectionProps } from '@/types/routes-dashboard.type';
 import { Section } from '@/components/cards/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAccounts } from '@/hooks/use-accounts';
@@ -13,14 +13,21 @@ import Link from 'next/link';
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
 /** Onde está o dinheiro agora: saldo de cada conta e quanto cada cartão ainda tem de limite. */
-export const AccountsOverviewSection = ({ cardBills }: { cardBills?: CardBills }) => {
+export const AccountsOverviewSection = ({ cardBills }: AccountsOverviewSectionProps) => {
   const { accounts, isLoading } = useAccounts();
   const checking = accounts.filter((account) => account.type === 'checking');
   const cards = accounts.filter((account) => account.type === 'credit_card');
   const known = checking.filter((account) => account.currentBalance != null);
-  const total = known.reduce((sum, account) => sum + (account.currentBalance ?? 0), 0);
-  const limitOf = (accountId: string) =>
-    cardBills?.bills.find((bill) => bill.accountId === accountId)?.limit ?? null;
+  const total = known.reduce((sum, account) => {
+    let balance = 0;
+    if (account.currentBalance != null) balance = account.currentBalance;
+    return sum + balance;
+  }, 0);
+  const limitOf = (accountId: string) => {
+    const limit = cardBills?.bills.find((bill) => bill.accountId === accountId)?.limit;
+    if (limit != null) return limit;
+    return null;
+  };
 
   return (
     <Section Icon={Wallet} title="Suas contas">

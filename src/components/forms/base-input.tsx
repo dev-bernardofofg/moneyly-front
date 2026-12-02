@@ -3,36 +3,14 @@ import { Input } from '@/components/ui/input';
 import { cn, mergeRefs } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
-import React, { forwardRef, ReactNode, useRef, useState } from 'react';
-import { Control, FieldValues, Path } from 'react-hook-form';
+import React, { forwardRef, useRef, useState } from 'react';
+import { FieldValues } from 'react-hook-form';
+import type { IBaseInput, MoneyIconProps, WithDisplayName } from '@/types/components-forms.type';
+import { maskMoney } from './base-input.helpers';
 
-const maskMoney = (value: string) => {
-  return value
-    .replace(/\D/g, '')
-    .replace(/(\d)(\d{2})$/, '$1,$2')
-    .replace(/(?=(\d{3})+(\D))\B/g, '.');
-};
-
-const MoneyIcon = ({ className }: { className?: string }) => (
+const MoneyIcon = ({ className }: MoneyIconProps) => (
   <span className={cn('font-medium text-muted-foreground', className)}>R$</span>
 );
-
-export interface IBaseInput<T extends FieldValues> {
-  control: Control<T>;
-  name: Path<T>;
-  label?: string;
-  placeholder?: string;
-  Icon?: React.ComponentType<{ className?: string }>;
-  type?: string;
-  description?: string | ReactNode;
-  readOnly?: boolean;
-  showError?: boolean;
-  className?: string;
-  rightElement?: ReactNode;
-  isLoading?: boolean;
-  autoFocus?: boolean;
-  onValueChange?: (value: string) => void;
-}
 
 function BaseInputInner<T extends FieldValues>(
   {
@@ -162,6 +140,7 @@ function BaseInputInner<T extends FieldValues>(
 
 export const BaseInput = forwardRef(BaseInputInner) as (<T extends FieldValues>(
   props: IBaseInput<T> & React.RefAttributes<HTMLInputElement>
-) => React.ReactElement | null) & { displayName?: string };
+) => React.ReactElement | null) &
+  WithDisplayName;
 
 BaseInput.displayName = 'BaseInput';

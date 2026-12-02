@@ -6,18 +6,16 @@ import {
 } from '@/api/generated/hooks/accounts/accounts';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import { getGetOverviewCardBillsQueryKey } from '@/api/generated/hooks/overview/overview';
-import type { CardBills } from '@/api/generated/types/CardBills';
 import { BaseButton } from '@/components/clickable/base-button';
 import { Badge } from '@/components/ui/badge';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { getErrorMessage } from '@/lib/errors';
 import type { CustomAxiosError } from '@/types/error.type';
+import type { BillPaymentStatusProps } from '@/types/routes-dashboard.type';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
-type Bill = CardBills['bills'][number];
-
-export const BillPaymentStatus = ({ bill }: { bill: Bill }) => {
+export const BillPaymentStatus = ({ bill }: BillPaymentStatusProps) => {
   const queryClient = useQueryClient();
   const mutation = {
     onSuccess: () =>

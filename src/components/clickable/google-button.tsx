@@ -2,12 +2,7 @@ import { GoogleLogin } from '@react-oauth/google';
 import { useRef } from 'react';
 import { BaseButton } from '@/components/clickable/base-button';
 import { GoogleIcon } from '@/components/elements/google-icon';
-
-interface GoogleAuthButtonProps {
-  onSuccess: (idToken: string) => void;
-  isLoading?: boolean;
-  label?: string;
-}
+import type { GoogleAuthButtonProps } from '@/types/components-clickable.type';
 
 export function GoogleAuthButton({
   onSuccess,

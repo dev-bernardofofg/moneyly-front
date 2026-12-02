@@ -1,12 +1,7 @@
 import type { Account } from '@/api/generated/types/Account';
 import type { RecurringTransaction } from '@/api/generated/types/RecurringTransaction';
 import { ROUTES } from '@/lib/routes';
-
-export interface SetupStep {
-  key: string;
-  text: string;
-  href: string;
-}
+import type { SetupStep } from '@/types/routes-dashboard.type';
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
 
@@ -27,51 +22,41 @@ export const pendingSetupSteps = (
   // Salário como recorrência: aparece previsto no Saldo Livre antes de cair e o extrato confirma.
   const hasRecurringIncome = recurrences.some((rec) => rec.isActive && rec.type === 'income');
 
-  return [
-    ...(hasRecurringIncome
-      ? []
-      : [
-          {
-            key: 'salary',
-            text: 'Cadastre seu salário como recorrência de entrada no dia em que ele cai',
-            href: ROUTES.RECURRING_TRANSACTIONS,
-          },
-        ]),
-    ...(withoutBalance.length
-      ? [
-          {
-            key: 'opening-balance',
-            text: `Informe o saldo inicial de ${withoutBalance.length} ${plural(withoutBalance.length, 'conta', 'contas')} para ver o saldo de cada uma`,
-            href: ROUTES.ACCOUNTS,
-          },
-        ]
-      : []),
-    ...(cards.length === 0
-      ? [
-          {
-            key: 'card',
-            text: 'Cadastre seu cartão para acompanhar faturas e limite',
-            href: ROUTES.ACCOUNTS,
-          },
-        ]
-      : []),
-    ...(withoutLimit.length
-      ? [
-          {
-            key: 'credit-limit',
-            text: `Informe o limite de ${withoutLimit.length} ${plural(withoutLimit.length, 'cartão', 'cartões')} para ver quanto ainda está disponível`,
-            href: ROUTES.ACCOUNTS,
-          },
-        ]
-      : []),
-    ...(unassigned.length
-      ? [
-          {
-            key: 'recurring-card',
-            text: `Revise ${unassigned.length} ${plural(unassigned.length, 'recorrência', 'recorrências')} na conta padrão: as cobradas no cartão contam na fatura`,
-            href: ROUTES.RECURRING_TRANSACTIONS,
-          },
-        ]
-      : []),
-  ];
+  const steps: SetupStep[] = [];
+  if (!hasRecurringIncome) {
+    steps.push({
+      key: 'salary',
+      text: 'Cadastre seu salário como recorrência de entrada no dia em que ele cai',
+      href: ROUTES.RECURRING_TRANSACTIONS,
+    });
+  }
+  if (withoutBalance.length) {
+    steps.push({
+      key: 'opening-balance',
+      text: `Informe o saldo inicial de ${withoutBalance.length} ${plural(withoutBalance.length, 'conta', 'contas')} para ver o saldo de cada uma`,
+      href: ROUTES.ACCOUNTS,
+    });
+  }
+  if (cards.length === 0) {
+    steps.push({
+      key: 'card',
+      text: 'Cadastre seu cartão para acompanhar faturas e limite',
+      href: ROUTES.ACCOUNTS,
+    });
+  }
+  if (withoutLimit.length) {
+    steps.push({
+      key: 'credit-limit',
+      text: `Informe o limite de ${withoutLimit.length} ${plural(withoutLimit.length, 'cartão', 'cartões')} para ver quanto ainda está disponível`,
+      href: ROUTES.ACCOUNTS,
+    });
+  }
+  if (unassigned.length) {
+    steps.push({
+      key: 'recurring-card',
+      text: `Revise ${unassigned.length} ${plural(unassigned.length, 'recorrência', 'recorrências')} na conta padrão: as cobradas no cartão contam na fatura`,
+      href: ROUTES.RECURRING_TRANSACTIONS,
+    });
+  }
+  return steps;
 };

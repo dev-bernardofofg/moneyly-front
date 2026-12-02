@@ -1,14 +1,4 @@
-import type { TransactionImportPreview } from '@/api/generated/types/TransactionImportPreview';
-
-export type ImportPreviewItem = TransactionImportPreview['items'][number];
-
-export interface ImportRowState {
-  selected: boolean;
-  categoryId: string;
-  // create = nova transação; transfer = junta com a outra ponta; link = confirma o lançamento
-  // que já está no app. Os dois últimos não levam categoria.
-  mode: 'create' | 'transfer' | 'link';
-}
+import type { ImportPreviewItem, ImportRowState } from '@/types/routes-check-in.type';
 
 // base64url sem padding: é o formato que o back exige (o sanitizer global remove "=").
 export const toBase64Url = (buffer: ArrayBuffer): string => {
@@ -20,18 +10,23 @@ export const toBase64Url = (buffer: ArrayBuffer): string => {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
 
+const suggestedCategoryOf = (item: ImportPreviewItem) => {
+  if (item.suggestedCategoryId != null) return item.suggestedCategoryId;
+  return '';
+};
+
 // Nada identificou a compra e o usuário ainda não trocou a categoria sugerida ("Outros").
 export const isUncategorized = (item: ImportPreviewItem, row: ImportRowState) =>
   item.status !== 'imported' &&
   row.mode === 'create' &&
   item.suggestionSource === 'fallback' &&
-  row.categoryId === (item.suggestedCategoryId ?? '');
+  row.categoryId === suggestedCategoryOf(item);
 
 // Já importada nunca entra; pagamento de fatura (não é renda) começa desmarcado. Linha que já
 // está no app vem marcada para confirmar, não para duplicar.
 export const initialRowState = (item: ImportPreviewItem): ImportRowState => ({
   selected: ['new', 'transfer', 'possible_duplicate'].includes(item.status),
-  categoryId: item.suggestedCategoryId ?? '',
+  categoryId: suggestedCategoryOf(item),
   mode:
     item.status === 'transfer'
       ? 'transfer'

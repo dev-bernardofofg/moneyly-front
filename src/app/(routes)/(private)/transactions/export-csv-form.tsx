@@ -22,7 +22,9 @@ import { toast } from 'sonner';
 export const ExportCsvForm = () => {
   const { periods, selectedPeriodId } = usePeriods();
   const [loading, setLoading] = useState(false);
-  const [periodId, setPeriodId] = useState<string>(selectedPeriodId ?? 'all');
+  let initialPeriodId = 'all';
+  if (selectedPeriodId != null) initialPeriodId = selectedPeriodId;
+  const [periodId, setPeriodId] = useState<string>(initialPeriodId);
   const [type, setType] = useState<GetTransactionsExportQueryParamsTypeEnumKey | 'all'>('all');
 
   const handleExport = async () => {

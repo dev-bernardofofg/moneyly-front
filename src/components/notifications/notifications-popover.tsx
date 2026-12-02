@@ -5,23 +5,10 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Separator } from '@/components/ui/separator';
 import { Bell, Check, Clock, X } from 'lucide-react';
 import { useState } from 'react';
-
-export interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  type: 'info' | 'warning' | 'error' | 'success';
-  timestamp: Date;
-  read: boolean;
-}
-
-interface NotificationsPopoverProps {
-  notifications: Notification[];
-  onMarkAsRead?: (id: string) => void;
-  onMarkAllAsRead?: () => void;
-  onDelete?: (id: string) => void;
-  trigger: React.ReactNode;
-}
+import type {
+  Notification,
+  NotificationsPopoverProps,
+} from '@/types/components-notifications.type';
 
 export const NotificationsPopover = ({
   notifications,

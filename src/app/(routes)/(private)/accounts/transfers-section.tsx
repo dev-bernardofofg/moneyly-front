@@ -27,8 +27,10 @@ export const TransfersSection = () => {
   const queryClient = useQueryClient();
   const { selectedPeriodId } = usePeriod();
   const { nameById } = useAccounts();
-  const { data, isLoading } = useGetTransfers({ periodId: selectedPeriodId ?? undefined });
-  const transfers = data?.data ?? [];
+  let periodId: string | undefined;
+  if (selectedPeriodId != null) periodId = selectedPeriodId;
+  const { data, isLoading } = useGetTransfers({ periodId });
+  const transfers = data?.data == null ? [] : data.data;
 
   const remove = useDeleteTransfersId({
     mutation: {
@@ -42,7 +44,11 @@ export const TransfersSection = () => {
     },
   });
 
-  const accountName = (id: string) => nameById.get(id) ?? 'Conta removida';
+  const accountName = (id: string) => {
+    const name = nameById.get(id);
+    if (name == null) return 'Conta removida';
+    return name;
+  };
 
   return (
     <Section Icon={ArrowLeftRight} title="Transferências do período">

@@ -5,19 +5,9 @@ import {
   useGetOverviewDashboard,
   useGetOverviewForecast,
 } from '@/api/generated/hooks/overview/overview';
-import type { DashboardStats } from '@/api/generated/types/DashboardStats';
-import { TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react';
-
-type StatVariant = 'default' | 'secondary' | 'destructive';
-
-interface StatConfig {
-  name: string;
-  indicator: keyof DashboardStats;
-  icon: LucideIcon;
-  description: string;
-  isMonetary?: boolean;
-  variant: StatVariant;
-}
+import type { RecentTransactionItem } from '@/api/generated';
+import type { DashboardChartSeries, StatConfig } from '@/types/routes-dashboard.type';
+import { TrendingDown, TrendingUp } from 'lucide-react';
 
 export const DASHBOARD_STATS_CONFIG: StatConfig[] = [
   {
@@ -61,8 +51,12 @@ export const useDashboardAction = () => {
   const previews = overviewData?.data?.previews;
   const subs = previews?.subscriptions;
   const cmp = previews?.comparison;
-  const recentTransactions = overviewData?.data?.recentTransactions ?? [];
-  const chartSeries = overviewData?.data?.chart?.data ?? [];
+  let recentTransactions: RecentTransactionItem[] = [];
+  if (overviewData?.data?.recentTransactions != null) {
+    recentTransactions = overviewData.data.recentTransactions;
+  }
+  let chartSeries: DashboardChartSeries = [];
+  if (overviewData?.data?.chart?.data != null) chartSeries = overviewData.data.chart.data;
   const stats = overviewData?.data?.stats;
 
   return {

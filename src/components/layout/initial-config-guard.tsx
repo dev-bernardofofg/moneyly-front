@@ -5,10 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { InitialConfigDialog } from '@/components/dialogs/initial-config-dialog';
 import { LoadingScreen } from '@/components/layout/loading-screen';
-
-interface InitialConfigGuardProps {
-  children: React.ReactNode;
-}
+import type { InitialConfigGuardProps } from '@/types/components-layout.type';
 
 export const InitialConfigGuard = ({ children }: InitialConfigGuardProps) => {
   const { user, token } = useAuth();

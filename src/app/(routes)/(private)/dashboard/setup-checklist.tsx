@@ -1,6 +1,7 @@
 'use client';
 
 import { useGetRecurringTransactions } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
+import type { RecurringTransaction } from '@/api/generated/types/RecurringTransaction';
 import { useAccounts } from '@/hooks/use-accounts';
 import { ChevronRight, ListChecks, X } from 'lucide-react';
 import Link from 'next/link';
@@ -48,7 +49,9 @@ export const SetupChecklist = () => {
   });
 
   if (dismissed || loadingAccounts || loadingRecurring) return null;
-  const steps = pendingSetupSteps(accounts, recurringData?.data ?? []);
+  let recurrences: RecurringTransaction[] = [];
+  if (recurringData?.data != null) recurrences = recurringData.data;
+  const steps = pendingSetupSteps(accounts, recurrences);
   if (steps.length === 0) return null;
 
   return (

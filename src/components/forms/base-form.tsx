@@ -1,10 +1,8 @@
-import { motion, MotionProps } from 'framer-motion';
-import { ComponentPropsWithoutRef } from 'react';
+import { motion } from 'framer-motion';
 
 import { cn } from '@/lib/utils';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
-
-type BaseFormProps = ComponentPropsWithoutRef<'form'> & MotionProps;
+import type { BaseFormProps } from '@/types/components-forms.type';
 
 export const BaseForm = ({ children, className, ...props }: BaseFormProps) => {
   return (

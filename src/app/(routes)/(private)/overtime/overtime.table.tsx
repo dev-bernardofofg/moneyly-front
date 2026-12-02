@@ -4,7 +4,7 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
-import { BaseTable, BaseTableOptions } from '@/components/tables/base-table';
+import { BaseTable } from '@/components/tables/base-table';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import { queryClient } from '@/contexts';
 import { getErrorMessage } from '@/lib/errors';
@@ -14,20 +14,13 @@ import { PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertOvertimeForm } from '@/forms/upsert-overtime.form';
-import { OvertimeRecord } from '@/api/generated';
+import type { OvertimeTableProps } from '@/types/routes-overtime.type';
 import { formatHoursLong } from './overtime-report.helpers';
 import {
   getGetOvertimeQueryKey,
   getGetOvertimeSummaryQueryKey,
   useDeleteOvertimeId,
 } from '@/api/generated/hooks/overtime/overtime';
-
-interface OvertimeTableProps extends BaseTableOptions {
-  records: OvertimeRecord[];
-  isLoading: boolean;
-  /** Total do mês inteiro (todas as páginas), não só das linhas visíveis. */
-  totals?: { hours: number; amount: number } | null;
-}
 
 const formatTime = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, 'HH:mm');
 const formatDate = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, 'dd/MM/yyyy');

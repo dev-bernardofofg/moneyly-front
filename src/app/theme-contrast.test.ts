@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import type { Rgb } from '@/types/app.type';
 import { describe, expect, it } from 'vitest';
-
-type Rgb = [number, number, number];
 
 const css = readFileSync(path.resolve(import.meta.dirname, 'globals.css'), 'utf8');
 

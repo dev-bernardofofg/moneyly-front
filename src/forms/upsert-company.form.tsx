@@ -6,21 +6,18 @@ import { DialogFormFooter } from '@/components/forms/dialog-form-footer';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { FN_UTILS_STRING } from '@/lib/string';
 import { Form } from '@/components/ui/form';
-import { Company } from '@/api/generated';
 import {
   getGetCompaniesQueryKey,
   usePostCompanies,
   usePutCompaniesId,
 } from '@/api/generated/hooks/companies/companies';
-import {
-  UpsertCompanyDefaultValues,
-  UpsertCompanyFormValues,
-  UpsertCompanySchema,
-} from '@/schemas/overtime.schema';
+import { UpsertCompanyDefaultValues, UpsertCompanySchema } from '@/schemas/overtime.schema';
+import type { UpsertCompanyFormProps } from '@/types/forms.type';
+import type { UpsertCompanyFormValues } from '@/types/schemas.type';
 
 const FIELDS = ['name', 'hourlyRate'] as const;
 
-export const UpsertCompanyForm = ({ company }: { company?: Company }) => {
+export const UpsertCompanyForm = ({ company }: UpsertCompanyFormProps) => {
   const { form, onCreated, onUpdated, onError, DialogCloseHidden } =
     useUpsertDialog<UpsertCompanyFormValues>({
       schema: UpsertCompanySchema,

@@ -2,12 +2,7 @@
 
 import { BaseButton } from '@/components/clickable/base-button';
 import { DialogClose } from '@/components/ui/dialog';
-
-interface DialogFormFooterProps {
-  submitLabel: string;
-  isLoading?: boolean;
-  hideCancel?: boolean;
-}
+import type { DialogFormFooterProps } from '@/types/components-forms.type';
 
 export const DialogFormFooter = ({ submitLabel, isLoading, hideCancel }: DialogFormFooterProps) => {
   return (

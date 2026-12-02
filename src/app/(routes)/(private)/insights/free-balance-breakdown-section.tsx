@@ -1,23 +1,21 @@
 import { Section } from '@/components/cards/section';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
+import type {
+  BreakdownLineProps,
+  CompositionBarProps,
+  FreeBalanceBreakdownSectionProps,
+} from '@/types/routes-insights.type';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { ChevronDown, Info, WalletCards } from 'lucide-react';
 import { buildFreeBalanceMessages } from './free-balance-messages';
 import { freeBalanceComposition } from './insights.helpers';
 
-interface FreeBalanceBreakdownSectionProps {
-  forecast?: ForecastResponse;
-  loading: boolean;
-  error: boolean;
-}
-
 const TITLE = 'Quanto ainda posso gastar';
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
-const Line = ({ label, value, sign }: { label: string; value: number; sign: '+' | '−' }) => {
+const Line = ({ label, value, sign }: BreakdownLineProps) => {
   // Saldo realizado pode vir negativo: inverte o sinal em vez de exibir "+ -R$".
   const shownSign = value < 0 ? (sign === '+' ? '−' : '+') : sign;
   return (
@@ -30,7 +28,7 @@ const Line = ({ label, value, sign }: { label: string; value: number; sign: '+' 
   );
 };
 
-const CompositionBar = ({ forecast }: { forecast: ForecastResponse }) => {
+const CompositionBar = ({ forecast }: CompositionBarProps) => {
   const { periodMoney, base, shortfall, segments } = freeBalanceComposition(forecast);
   if (base <= 0) return null;
 

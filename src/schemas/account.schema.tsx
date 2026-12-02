@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { AccountFormValues } from '@/types/schemas.type';
 
 // BaseSelect devolve o valor como string ("26"); optional() deixa undefined passar sem coerção.
 const dayOfMonth = z.coerce.number().int().min(1).max(31).optional();
@@ -35,5 +36,3 @@ export const AccountDefaultValues: AccountFormValues = {
   openingBalance: '',
   openingBalanceDate: '',
 };
-
-export type AccountFormValues = z.infer<typeof AccountSchema>;

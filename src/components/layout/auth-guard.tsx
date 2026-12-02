@@ -2,10 +2,7 @@
 
 import { useAuth } from '@/contexts/auth-provider';
 import { LoadingScreen } from '@/components/layout/loading-screen';
-
-interface AuthGuardProps {
-  children: React.ReactNode;
-}
+import type { AuthGuardProps } from '@/types/components-layout.type';
 
 export const AuthGuard = ({ children }: AuthGuardProps) => {
   const { user, token } = useAuth();

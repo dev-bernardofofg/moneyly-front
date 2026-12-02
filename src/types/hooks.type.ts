@@ -1,0 +1,45 @@
+import type { PaginationType } from '@/types/pagination.type';
+import type { DefaultValues, FieldValues, Path } from 'react-hook-form';
+import type { ZodType, ZodTypeDef } from 'zod';
+
+export interface UseDisclosureReturn {
+  isOpen: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+  onToggle: () => void;
+}
+
+export interface UsePaginationProps {
+  initialPage?: number;
+  initialLimit?: number;
+  maxLimit?: number;
+  serverPagination?: Partial<PaginationType>; // Paginação que vem da API
+}
+
+export type PushStatus =
+  | 'checking' // ainda verificando suporte/permissão
+  | 'unavailable' // sem envs do Firebase ou browser sem suporte
+  | 'default' // suportado, permissão ainda não pedida
+  | 'granted'
+  | 'denied';
+
+export interface UseUpsertDialogOptions<TForm extends FieldValues> {
+  schema: ZodType<TForm>;
+  defaultValues: DefaultValues<TForm>;
+  /** Query keys invalidados após sucesso (create e update). */
+  invalidateKeys: readonly (readonly unknown[])[];
+  /** Campos do form que recebem erro de API (setFormFieldErrors). */
+  errorFields: Path<TForm>[];
+  successMessage: { create: string; update: string };
+  /** Fora de dialog próprio (ex.: wizard): chamado no lugar de fechar o dialog. */
+  onSaved?: () => void;
+}
+
+export interface ZodDefWithTypeName extends ZodTypeDef {
+  typeName: string;
+}
+
+export interface AccountLabelSource {
+  name: string;
+  type: string;
+}

@@ -2,21 +2,13 @@
 
 import { Period } from '@/types/period.type';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-
-interface PeriodContextType {
-  selectedPeriodId: string | null;
-  setSelectedPeriodId: (periodId: string) => void;
-  periods: Period[];
-  setPeriods: (periods: Period[]) => void;
-  loading: boolean;
-  setLoading: (loading: boolean) => void;
-}
+import type { PeriodContextType, PeriodProviderProps } from '@/types/contexts.type';
 
 const PeriodContext = createContext<PeriodContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'moneyly_selected_period';
 
-export const PeriodProvider = ({ children }: { children: React.ReactNode }) => {
+export const PeriodProvider = ({ children }: PeriodProviderProps) => {
   const [selectedPeriodId, setSelectedPeriodIdState] = useState<string | null>(null);
 
   useEffect(() => {

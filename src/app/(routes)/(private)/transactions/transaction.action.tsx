@@ -37,11 +37,14 @@ export const useTransactionsAction = () => {
   // Local à tela: o período global continua valendo para dashboard e gastos.
   const [allPeriods, setAllPeriods] = useState(false);
 
+  let periodId: string | undefined;
+  if (!allPeriods && selectedPeriodId != null) periodId = selectedPeriodId;
+
   const { data, isLoading, isFetching } = useGetTransactions(
     {
       page: paginationParams.page,
       limit: paginationParams.limit,
-      periodId: allPeriods ? undefined : (selectedPeriodId ?? undefined),
+      periodId,
       type: typeFilter,
       accountId: accountFilter,
     },

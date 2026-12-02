@@ -25,6 +25,8 @@ export const FN_UTILS_NUMBERS = {
     totalInstallments?: number | null
   ): string => {
     if (totalInstallments == null) return 'Recorrente';
-    return `${executedInstallments ?? 0} de ${totalInstallments} parcelas`;
+    let executed = 0;
+    if (executedInstallments != null) executed = executedInstallments;
+    return `${executed} de ${totalInstallments} parcelas`;
   },
 };

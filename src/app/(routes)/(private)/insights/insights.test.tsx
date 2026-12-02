@@ -2,14 +2,9 @@ import type { FinancialInsights } from '@/api/generated/types/FinancialInsights'
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import type { InsightCategory, InsightsTestWrapperProps } from '@/types/routes-insights.type';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  foldCategories,
-  freeBalanceComposition,
-  risingCategories,
-  type InsightCategory,
-} from './insights.helpers';
+import { foldCategories, freeBalanceComposition, risingCategories } from './insights.helpers';
 import { SpendingByCategorySection } from './spending-by-category-section';
 import { SpendingHistorySection } from './spending-history-section';
 
@@ -96,7 +91,7 @@ const makeInsights = (
   ],
 });
 
-const wrapper = ({ children }: { children: ReactNode }) => (
+const wrapper = ({ children }: InsightsTestWrapperProps) => (
   <TooltipProvider>{children}</TooltipProvider>
 );
 

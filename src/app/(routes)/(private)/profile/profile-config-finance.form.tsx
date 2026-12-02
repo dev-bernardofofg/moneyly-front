@@ -14,16 +14,13 @@ import {
   getGetUserMeQueryKey,
   usePutUserIncomeAndPeriod,
 } from '@/api/generated/hooks/user/user';
-import {
+import type {
+  ProfileConfigFinanceFormProps,
   ProfileConfigFinanceFormValues,
-  profileConfigFinanceFormSchema,
-} from './profile-config-finance.schema';
+} from '@/types/routes-profile.type';
+import { profileConfigFinanceFormSchema } from './profile-config-finance.schema';
 
-export const ProfileConfigFinanceForm = ({
-  defaultValues,
-}: {
-  defaultValues: ProfileConfigFinanceFormValues;
-}) => {
+export const ProfileConfigFinanceForm = ({ defaultValues }: ProfileConfigFinanceFormProps) => {
   const { updateUser, user } = useAuth();
   const queryClient = useQueryClient();
 
