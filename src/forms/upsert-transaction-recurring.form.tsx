@@ -13,7 +13,7 @@ import { Form } from '@/components/ui/form';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import { cn } from '@/lib/utils';
-import { Category, RecurringTransaction } from '@/api/generated';
+import { Category } from '@/api/generated';
 import { useGetCategories } from '@/api/generated/hooks/categories/categories';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import {
@@ -23,9 +23,10 @@ import {
 } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import {
   UpsertTransactionRecurringDefaultValues,
-  UpsertTransactionRecurringFormValues,
   UpsertTransactionRecurringSchema,
 } from '@/schemas/transaction.schema';
+import type { UpsertTransactionRecurringFormProps } from '@/types/forms.type';
+import type { UpsertTransactionRecurringFormValues } from '@/types/schemas.type';
 
 const FREQUENCY_OPTIONS = [
   { label: 'Diária', value: 'daily' },
@@ -61,10 +62,12 @@ const FIELDS = [
 export const UpsertTransactionRecurringForm = ({
   recurringTransaction,
   onSaved,
-}: {
-  recurringTransaction?: RecurringTransaction;
-  onSaved?: () => void;
-}) => {
+}: UpsertTransactionRecurringFormProps) => {
+  let accountId = '';
+  if (recurringTransaction?.accountId != null) accountId = recurringTransaction.accountId;
+  let description = '';
+  if (recurringTransaction?.description != null) description = recurringTransaction.description;
+
   const { form, onCreated, onUpdated, onError, DialogCloseHidden } =
     useUpsertDialog<UpsertTransactionRecurringFormValues>({
       schema: UpsertTransactionRecurringSchema,
@@ -74,7 +77,7 @@ export const UpsertTransactionRecurringForm = ({
             title: recurringTransaction.title,
             amount: FN_UTILS_STRING.formatCentsToMoneyInput(recurringTransaction.amount),
             categoryId: recurringTransaction.categoryId,
-            accountId: recurringTransaction.accountId ?? '',
+            accountId,
             frequency: recurringTransaction.frequency as 'daily' | 'weekly' | 'monthly' | 'yearly',
             dayOfWeek:
               recurringTransaction.dayOfWeek != null ? String(recurringTransaction.dayOfWeek) : '',
@@ -82,7 +85,7 @@ export const UpsertTransactionRecurringForm = ({
               recurringTransaction.dayOfMonth != null
                 ? String(recurringTransaction.dayOfMonth)
                 : '',
-            description: recurringTransaction.description ?? '',
+            description,
             totalInstallments:
               recurringTransaction.totalInstallments != null
                 ? String(recurringTransaction.totalInstallments)

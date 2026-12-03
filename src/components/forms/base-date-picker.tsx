@@ -5,7 +5,7 @@ import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
 import { CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { Control, FieldValues, Path, useFormContext } from 'react-hook-form';
+import { FieldValues, useFormContext } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -20,23 +20,7 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { BaseButton } from '@/components/clickable/base-button';
-
-type BaseDatePickerProps<T extends FieldValues> = {
-  control?: Control<T>;
-  name: Path<T>;
-  label?: string;
-  placeholder?: string;
-  description?: string;
-  disableFutureDates?: boolean;
-  disablePastDates?: boolean;
-  minDate?: Date;
-  maxDate?: Date;
-  fromYear?: number;
-  toYear?: number;
-  isDateAvailable?: (date: Date) => boolean;
-  isDateDisabled?: string;
-  isDisabled?: boolean;
-};
+import type { BaseDatePickerProps } from '@/types/components-forms.type';
 
 export function BaseDatePicker<T extends FieldValues>({
   control,

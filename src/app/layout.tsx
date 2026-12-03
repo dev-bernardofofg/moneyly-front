@@ -8,6 +8,7 @@ import { OfflineIndicator } from '@/components/elements/pwa/offline-indicator';
 import { PWAInstallPrompt } from '@/components/elements/pwa/pwa-install-prompt';
 import { ServiceWorkerRegister } from '@/components/elements/pwa/service-worker-register';
 import { Contexts } from '@/contexts';
+import type { RootLayoutProps } from '@/types/app.type';
 
 import './globals.css';
 
@@ -45,11 +46,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>

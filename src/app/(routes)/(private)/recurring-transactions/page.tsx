@@ -6,6 +6,7 @@ import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
+import type { RecurringTransaction } from '@/api/generated';
 import { RefreshCcw } from 'lucide-react';
 import { RecurringTransactionTable } from './recurring-transaction.table';
 import { useRecurringTransactionsAction } from './recurring-transaction.action';
@@ -17,6 +18,16 @@ const RecurringTransactionsPage = () => {
     paginationParams,
     setPaginationParams,
   } = useRecurringTransactionsAction();
+  let items: RecurringTransaction[] = [];
+  if (recurringTransactions?.data != null) items = recurringTransactions.data;
+  let total = 0;
+  if (recurringTransactions?.pagination?.total != null) {
+    total = recurringTransactions.pagination.total;
+  }
+  let totalPages = 0;
+  if (recurringTransactions?.pagination?.totalPages != null) {
+    totalPages = recurringTransactions.pagination.totalPages;
+  }
 
   return (
     <Fade>
@@ -49,12 +60,12 @@ const RecurringTransactionsPage = () => {
       >
         <RecurringTransactionTable
           isLoading={isLoading}
-          recurringTransactions={recurringTransactions?.data ?? []}
+          recurringTransactions={items}
           tableOptions={{
             pagination: {
               ...paginationParams,
-              total: recurringTransactions?.pagination?.total ?? 0,
-              totalPages: recurringTransactions?.pagination?.totalPages ?? 0,
+              total,
+              totalPages,
             },
           }}
           onPaginationChange={setPaginationParams}

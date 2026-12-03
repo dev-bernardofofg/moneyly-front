@@ -2,7 +2,7 @@
 
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
-import { BaseTable, BaseTableOptions } from '@/components/tables/base-table';
+import { BaseTable } from '@/components/tables/base-table';
 import { queryClient } from '@/contexts';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { getErrorMessage } from '@/lib/errors';
@@ -22,7 +22,7 @@ import {
 import { toast } from 'sonner';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
-import { RecurringTransaction } from '@/api/generated';
+import type { RecurringTransactionTableProps } from '@/types/routes-recurring-transactions.type';
 import {
   getGetRecurringTransactionsQueryKey,
   useDeleteRecurringTransactionsId,
@@ -31,11 +31,6 @@ import {
 } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import { formatFrequency } from './recurring-transaction.utils';
-
-interface RecurringTransactionTableProps extends BaseTableOptions {
-  recurringTransactions: RecurringTransaction[];
-  isLoading: boolean;
-}
 
 export const RecurringTransactionTable = ({
   recurringTransactions,
@@ -190,7 +185,7 @@ export const RecurringTransactionTable = ({
           accessorKey: 'amount',
           cell: (_, item) => (
             <span className="text-sm font-medium text-muted-foreground">
-              {FN_UTILS_NUMBERS.formatCurrency(item.amount ?? 0)}
+              {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
             </span>
           ),
         },

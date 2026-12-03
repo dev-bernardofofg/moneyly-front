@@ -1,18 +1,11 @@
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-
-type LogoVariant = 'gradient' | 'solid' | 'mono-black' | 'mono-white' | 'reverse';
-type LogoLockup = 'horizontal' | 'stacked' | 'mark';
-
-interface LogoProps {
-  className?: string;
-  fullName?: boolean;
-  href?: boolean;
-  animate?: boolean;
-  size?: number;
-  variant?: LogoVariant;
-  lockup?: LogoLockup;
-}
+import type {
+  LogoLockup,
+  LogoProps,
+  LogoVariant,
+  MarkProps,
+} from '@/types/components-elements.type';
 
 const MARK_BG: Record<LogoVariant, string> = {
   gradient: 'bg-[linear-gradient(135deg,hsl(127_44%_68%),hsl(127_44%_56%))]',
@@ -30,15 +23,7 @@ const MARK_STROKE: Record<LogoVariant, string> = {
   reverse: 'hsl(127 30% 18%)',
 };
 
-const Mark = ({
-  size,
-  variant,
-  animate,
-}: {
-  size: number;
-  variant: LogoVariant;
-  animate: boolean;
-}) => (
+const Mark = ({ size, variant, animate }: MarkProps) => (
   <div
     className={cn(
       'flex items-center justify-center shrink-0',
@@ -72,7 +57,8 @@ export const Logo = ({
   variant = 'gradient',
   lockup,
 }: LogoProps) => {
-  const resolvedLockup: LogoLockup = lockup ?? (fullName ? 'horizontal' : 'mark');
+  let resolvedLockup: LogoLockup = fullName ? 'horizontal' : 'mark';
+  if (lockup != null) resolvedLockup = lockup;
   const showWord = resolvedLockup !== 'mark';
   const stacked = resolvedLockup === 'stacked';
 

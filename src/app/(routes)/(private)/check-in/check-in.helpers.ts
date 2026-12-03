@@ -1,50 +1,23 @@
-import type { PostTransactionsImportBody } from '@/api/generated/hooks/moneylyAPI.schemas';
+import type {
+  PostTransactionsImportBody,
+  PostTransactionsImportBodyItemsItem,
+} from '@/api/generated/hooks/moneylyAPI.schemas';
 import type { TransactionImportPreview } from '@/api/generated/types/TransactionImportPreview';
 import type { TransactionImportResult } from '@/api/generated/types/TransactionImportResult';
-import {
-  type ImportPreviewItem,
-  type ImportRowState,
-  initialRowState,
-  isUncategorized,
-} from './import-statement.helpers';
+import type {
+  AccountIdWithType,
+  AccountWithType,
+  CheckInAction,
+  CheckInFile,
+  ImportPreviewItem,
+  ImportRowState,
+} from '@/types/routes-check-in.type';
+import { initialRowState, isUncategorized } from './import-statement.helpers';
 
-export type CheckInStatus =
-  | 'previewing'
-  | 'needsAccount'
-  | 'ready'
-  | 'review'
-  | 'failed'
-  | 'confirming'
-  | 'done'
-  | 'confirmFailed';
-
-export interface CheckInFile {
-  id: string;
-  source: File;
-  // Base64url guardado na primeira leitura: a prévia é refeita sem reenvio do arquivo.
-  content: string | null;
-  status: CheckInStatus;
-  preview: TransactionImportPreview | null;
-  rows: Record<string, ImportRowState>;
-  // Fixado na prévia: escolher a categoria não pode tirar a linha da revisão.
-  exceptionIds: string[];
-  error: string | null;
-  result: TransactionImportResult | null;
-}
-
-export type CheckInAction =
-  | { type: 'added'; files: CheckInFile[] }
-  | { type: 'previewing'; id: string }
-  | { type: 'previewed'; id: string; preview: TransactionImportPreview; content: string }
-  | { type: 'refreshed'; id: string; preview: TransactionImportPreview }
-  | { type: 'previewFailed'; id: string; error: string }
-  | { type: 'categoryChosen'; id: string; title: string; categoryId: string }
-  | { type: 'modeChosen'; id: string; externalId: string; mode: ImportRowState['mode'] }
-  | { type: 'confirming'; id: string }
-  | { type: 'confirmed'; id: string; result: TransactionImportResult }
-  | { type: 'confirmFailed'; id: string; error: string }
-  | { type: 'removed'; id: string }
-  | { type: 'reset' };
+export const accountIdOf = (file: CheckInFile) => {
+  if (file.preview?.accountId != null) return file.preview.accountId;
+  return '';
+};
 
 export const isSupportedFile = (name: string) => /\.(ofx|pdf)$/i.test(name);
 
@@ -91,7 +64,9 @@ const mergeRow = (
   const initial = initialRowState(item);
   if (!previous || !row) return initial;
 
-  const categoryChosen = row.categoryId !== (previous.suggestedCategoryId ?? '');
+  let previousCategoryId = '';
+  if (previous.suggestedCategoryId != null) previousCategoryId = previous.suggestedCategoryId;
+  const categoryChosen = row.categoryId !== previousCategoryId;
   // Fora de duplicada, o modo antigo pode apontar para uma ponta que já não existe.
   const keepsMode = item.status === 'possible_duplicate' && previous.status === item.status;
 
@@ -136,7 +111,9 @@ export const mergePreview = (file: CheckInFile, preview: TransactionImportPrevie
 // Mesma descrição = mesmo estabelecimento: a escolha vale para todas as linhas iguais.
 const applyCategory = (file: CheckInFile, title: string, categoryId: string): CheckInFile => {
   const rows = { ...file.rows };
-  for (const item of file.preview?.items ?? []) {
+  let items: ImportPreviewItem[] = [];
+  if (file.preview?.items != null) items = file.preview.items;
+  for (const item of items) {
     if (item.title === title && item.status !== 'imported') {
       rows[item.externalId] = { ...rows[item.externalId]!, categoryId };
     }
@@ -194,8 +171,11 @@ export const summarizeFiles = (files: CheckInFile[]) => ({
     .length,
 });
 
-const selectedItems = ({ preview, rows }: CheckInFile) =>
-  (preview?.items ?? []).filter((item) => rows[item.externalId]?.selected);
+const selectedItems = ({ preview, rows }: CheckInFile) => {
+  let items: ImportPreviewItem[] = [];
+  if (preview?.items != null) items = preview.items;
+  return items.filter((item) => rows[item.externalId]?.selected);
+};
 
 // Sem "Outros" cadastrada a sugestão vem nula, e o back recusa linha nova sem categoria.
 export const hasMissingCategory = (file: CheckInFile) =>
@@ -211,17 +191,17 @@ export const confirmableFiles = (files: CheckInFile[]) =>
   );
 
 // Com dois ou mais cartões, o pagamento no extrato só marca a fatura se o total dela já existir.
-export const sortCardsFirst = (files: CheckInFile[], accounts: { id: string; type: string }[]) => {
+export const sortCardsFirst = (files: CheckInFile[], accounts: AccountIdWithType[]) => {
   const cards = new Set(
     accounts.filter((account) => account.type === 'credit_card').map((account) => account.id)
   );
-  const isCard = (file: CheckInFile) => cards.has(file.preview?.accountId ?? '');
+  const isCard = (file: CheckInFile) => cards.has(accountIdOf(file));
 
   return [...files.filter(isCard), ...files.filter((file) => !isCard(file))];
 };
 
 // Extrato em cartão vira dívida de fatura: só oferece conta que o arquivo aceita.
-export const accountsForFile = <T extends { type: string }>(file: CheckInFile, accounts: T[]) => {
+export const accountsForFile = <T extends AccountWithType>(file: CheckInFile, accounts: T[]) => {
   const required = file.preview?.requiredAccountType;
   return required ? accounts.filter((account) => account.type === required) : accounts;
 };
@@ -229,32 +209,32 @@ export const accountsForFile = <T extends { type: string }>(file: CheckInFile, a
 export const buildImportPayload = (file: CheckInFile): PostTransactionsImportBody => {
   const { accountId, accountKey, from, through, items, bill } = file.preview!;
 
-  return {
+  const payload: PostTransactionsImportBody = {
     accountId: accountId!,
     accountKey,
-    ...(from ? { from } : {}),
     through,
     items: selectedItems(file).map((item) => {
       const row = file.rows[item.externalId]!;
-      return {
+      const payloadItem: PostTransactionsImportBodyItemsItem = {
         externalId: item.externalId,
         type: item.type,
         amount: item.amount,
         date: item.date,
         title: item.title,
-        ...(row.mode === 'transfer'
-          ? { transferOf: item.transferOf!.transactionId }
-          : row.mode === 'link'
-            ? { duplicateOf: item.duplicateOf! }
-            : { categoryId: row.categoryId }),
       };
+      if (row.mode === 'transfer') payloadItem.transferOf = item.transferOf!.transactionId;
+      else if (row.mode === 'link') payloadItem.duplicateOf = item.duplicateOf!;
+      else payloadItem.categoryId = row.categoryId;
+      return payloadItem;
     }),
     // Pagamento de fatura não vira transação: marca a fatura e, na conta corrente, sai do saldo.
     billPayments: items
       .filter((item) => item.status === 'bill_payment')
       .map(({ externalId, type, amount, date }) => ({ externalId, type, amount, date })),
-    ...(bill && { billDueDate: bill.dueDate }),
   };
+  if (from) payload.from = from;
+  if (bill) payload.billDueDate = bill.dueDate;
+  return payload;
 };
 
 const count = (total: number, one: string, many: string) =>
@@ -270,10 +250,12 @@ export const describePreview = (items: ImportPreviewItem[]) => {
     ...count(total('bill_payment'), 'pagamento de fatura', 'pagamentos de fatura'),
   ];
 
-  return [
-    ...(incoming.length > 0 ? incoming : ['Nada novo']),
-    ...count(total('imported'), 'já importada', 'já importadas'),
-  ].join(' · ');
+  let incomingLabels = ['Nada novo'];
+  if (incoming.length > 0) incomingLabels = incoming;
+
+  return [...incomingLabels, ...count(total('imported'), 'já importada', 'já importadas')].join(
+    ' · '
+  );
 };
 
 export const describeImportResult = ({

@@ -32,7 +32,9 @@ export const useAuthActions = <T extends FieldValues>(form: UseFormReturn<T>) =>
       onSuccess: (data) => {
         setAuth(data);
         prefetchDashboard();
-        toast.success(data.message ?? 'Login realizado com sucesso');
+        let message = 'Login realizado com sucesso';
+        if (data.message != null) message = data.message;
+        toast.success(message);
         router.push('/dashboard');
       },
       onError: (error: CustomAxiosError) => {

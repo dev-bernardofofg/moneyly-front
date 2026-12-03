@@ -20,9 +20,12 @@ export function formatFrequency(
   dayOfWeek?: number | null,
   dayOfMonth?: number | null
 ): string {
-  const base = FREQUENCY_LABELS[frequency] ?? frequency;
+  let base = frequency;
+  if (FREQUENCY_LABELS[frequency] != null) base = FREQUENCY_LABELS[frequency];
   if (frequency === 'weekly' && dayOfWeek != null) {
-    return `${base} (${DAY_OF_WEEK_LABELS[dayOfWeek] ?? dayOfWeek})`;
+    let day: string | number = dayOfWeek;
+    if (DAY_OF_WEEK_LABELS[dayOfWeek] != null) day = DAY_OF_WEEK_LABELS[dayOfWeek];
+    return `${base} (${day})`;
   }
   if (frequency === 'monthly' && dayOfMonth != null) {
     return `${base} (dia ${dayOfMonth})`;

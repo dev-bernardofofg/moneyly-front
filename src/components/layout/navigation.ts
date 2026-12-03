@@ -1,5 +1,4 @@
 import { ROUTES } from '@/lib/routes';
-import type { IconType } from '@/lib/utils';
 import {
   ArrowRightLeft,
   CalendarCheck,
@@ -11,12 +10,7 @@ import {
   User,
   WalletCards,
 } from 'lucide-react';
-
-export interface NavItem {
-  href: string;
-  icon: IconType;
-  label: string;
-}
+import type { NavItem } from '@/types/components-layout.type';
 
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
   { href: ROUTES.DASHBOARD, icon: Home, label: 'Início' },

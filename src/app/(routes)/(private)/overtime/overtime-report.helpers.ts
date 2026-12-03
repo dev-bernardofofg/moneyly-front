@@ -1,21 +1,14 @@
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
-
-export interface OvertimeReportTotals {
-  hours: number;
-  amount: number;
-  byCompany: { name: string; hours: number; amount: number; count: number }[];
-}
+import type { OvertimeReportTotals } from '@/types/routes-overtime.type';
 
 // Mesma conta do resumo do CSV (back): soma das linhas exportadas, respeitando o filtro.
 export const overtimeReportTotals = (records: OvertimeRecord[]): OvertimeReportTotals => {
   const byCompany = new Map<string, OvertimeReportTotals['byCompany'][number]>();
   for (const record of records) {
-    const entry = byCompany.get(record.company.name) ?? {
-      name: record.company.name,
-      hours: 0,
-      amount: 0,
-      count: 0,
-    };
+    let entry = byCompany.get(record.company.name);
+    if (entry == null) {
+      entry = { name: record.company.name, hours: 0, amount: 0, count: 0 };
+    }
     entry.hours += Number(record.hoursWorked);
     entry.amount += record.amount;
     entry.count += 1;

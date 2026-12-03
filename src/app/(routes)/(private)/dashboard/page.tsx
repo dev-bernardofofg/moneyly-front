@@ -12,6 +12,7 @@ import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { TransactionTabs } from '@/forms/transaction.tabs';
 import { RecentTransactionItem } from '@/api/generated';
+import type { DashboardAlert } from '@/types/routes-dashboard.type';
 import { ROUTES } from '@/lib/routes';
 import { Loader2, Plus, Receipt, RefreshCcw, Scale } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -38,26 +39,21 @@ const DashboardPage = () => {
     cardBillsError,
   } = loading;
 
-  const alerts = [
-    ...(subs && subs.count > 0
-      ? [
-          {
-            key: 'subs',
-            Icon: RefreshCcw,
-            text: `${subs.count} ${subs.count === 1 ? 'possível assinatura' : 'possíveis assinaturas'}${subs.topTitle ? ` · maior: ${subs.topTitle}` : ''}`,
-          },
-        ]
-      : []),
-    ...(cmp && cmp.deltaPct != null && cmp.signal !== 'stable'
-      ? [
-          {
-            key: 'cmp',
-            Icon: Scale,
-            text: `Gastos ${Math.abs(cmp.deltaPct).toFixed(0)}% ${cmp.deltaPct > 0 ? 'acima' : 'abaixo'} da média`,
-          },
-        ]
-      : []),
-  ];
+  const alerts: DashboardAlert[] = [];
+  if (subs && subs.count > 0) {
+    alerts.push({
+      key: 'subs',
+      Icon: RefreshCcw,
+      text: `${subs.count} ${subs.count === 1 ? 'possível assinatura' : 'possíveis assinaturas'}${subs.topTitle ? ` · maior: ${subs.topTitle}` : ''}`,
+    });
+  }
+  if (cmp && cmp.deltaPct != null && cmp.signal !== 'stable') {
+    alerts.push({
+      key: 'cmp',
+      Icon: Scale,
+      text: `Gastos ${Math.abs(cmp.deltaPct).toFixed(0)}% ${cmp.deltaPct > 0 ? 'acima' : 'abaixo'} da média`,
+    });
+  }
 
   return (
     <Fade>
@@ -109,18 +105,23 @@ const DashboardPage = () => {
           />
           <div className="grid content-start gap-2">
             <div className="grid grid-cols-2 gap-2">
-              {DASHBOARD_STATS_CONFIG.map((stat) => (
-                <BaseStats
-                  key={stat.indicator}
-                  name={stat.name}
-                  value={stats?.[stat.indicator] ?? 0}
-                  Icon={stat.icon}
-                  description={stat.description}
-                  isMonetary={stat.isMonetary}
-                  variant={stat.variant}
-                  loading={isPostingOverview}
-                />
-              ))}
+              {DASHBOARD_STATS_CONFIG.map((stat) => {
+                let value = 0;
+                const indicatorValue = stats?.[stat.indicator];
+                if (indicatorValue != null) value = indicatorValue;
+                return (
+                  <BaseStats
+                    key={stat.indicator}
+                    name={stat.name}
+                    value={value}
+                    Icon={stat.icon}
+                    description={stat.description}
+                    isMonetary={stat.isMonetary}
+                    variant={stat.variant}
+                    loading={isPostingOverview}
+                  />
+                );
+              })}
             </div>
             {/* Assinaturas e comparativo viram alertas de uma linha, só quando há algo a dizer. */}
             {alerts.length > 0 && (

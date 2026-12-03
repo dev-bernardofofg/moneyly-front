@@ -1,13 +1,6 @@
-import { PaginationType } from '@/types/pagination.type';
 import { parseAsInteger, useQueryStates } from 'nuqs';
 import { useCallback, useEffect } from 'react';
-
-interface UsePaginationProps {
-  initialPage?: number;
-  initialLimit?: number;
-  maxLimit?: number;
-  serverPagination?: Partial<PaginationType>; // Paginação que vem da API
-}
+import type { UsePaginationProps } from '@/types/hooks.type';
 
 export const usePagination = ({
   initialPage = 1,

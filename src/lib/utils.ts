@@ -1,6 +1,5 @@
 import { clsx, type ClassValue } from 'clsx';
-import { LucideProps } from 'lucide-react';
-import { ForwardedRef, ForwardRefExoticComponent, RefAttributes } from 'react';
+import { ForwardedRef } from 'react';
 import { twMerge } from 'tailwind-merge';
 
 export function cn(...inputs: ClassValue[]) {
@@ -18,7 +17,3 @@ export function mergeRefs<T>(...refs: Array<ForwardedRef<T> | undefined>): Forwa
     });
   };
 }
-
-export type IconType = ForwardRefExoticComponent<
-  Omit<LucideProps, 'ref'> & RefAttributes<SVGSVGElement>
->;

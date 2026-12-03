@@ -1,15 +1,9 @@
 import type { CardBills } from '@/api/generated/types/CardBills';
+import type { BillSegment } from '@/types/routes-dashboard.type';
 
 const SERIES = ['--series-1', '--series-2', '--series-3', '--series-4', '--series-5'];
 export const OTHER_COLOR = 'var(--series-other)';
 export const OTHER_LABEL = 'Outras';
-
-export interface BillSegment {
-  key: string;
-  name: string;
-  amount: number;
-  color: string;
-}
 
 /**
  * Cor segue a categoria, não a posição no cartão: as 5 maiores no total de todos os cartões
@@ -19,7 +13,10 @@ export const buildCategoryColors = (bills: CardBills['bills']): Map<string, stri
   const totals = new Map<string, number>();
   for (const bill of bills) {
     for (const category of bill.categories) {
-      totals.set(category.categoryId, (totals.get(category.categoryId) ?? 0) + category.amount);
+      let total = 0;
+      const previous = totals.get(category.categoryId);
+      if (previous != null) total = previous;
+      totals.set(category.categoryId, total + category.amount);
     }
   }
   const ranked = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, SERIES.length);

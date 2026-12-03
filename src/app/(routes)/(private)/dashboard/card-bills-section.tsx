@@ -1,6 +1,6 @@
 import { Section } from '@/components/cards/section';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import type { CardBills } from '@/api/generated/types/CardBills';
+import type { CardBillsSectionProps, CardLimitProps } from '@/types/routes-dashboard.type';
 import { ROUTES } from '@/lib/routes';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -10,18 +10,10 @@ import Link from 'next/link';
 import { BillPaymentStatus } from './bill-payment-status';
 import { billSegments, buildCategoryColors } from './card-bills.helpers';
 
-interface CardBillsSectionProps {
-  data?: CardBills;
-  loading: boolean;
-  error: boolean;
-}
-
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
-type BillLimit = NonNullable<CardBills['bills'][number]['limit']>;
-
 // Usado = faturas a vencer e não pagas (inclui parcelas futuras), não só a deste período.
-const CardLimit = ({ limit }: { limit: BillLimit }) => {
+const CardLimit = ({ limit }: CardLimitProps) => {
   const usedPct = Math.min(100, Math.max(0, (limit.used / limit.total) * 100));
   return (
     <div className="space-y-1">

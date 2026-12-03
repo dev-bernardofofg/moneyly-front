@@ -9,6 +9,7 @@ import {
 } from '@/api/generated/hooks/categories/categories';
 import type { TransactionCategory } from '@/api/generated/hooks/moneylyAPI.schemas';
 import type { CustomAxiosError } from '@/types/error.type';
+import type { ImportCategoryPickerProps } from '@/types/routes-check-in.type';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -24,13 +25,6 @@ import { toast } from 'sonner';
 
 const NEW_CATEGORY = '__new__';
 
-interface ImportCategoryPickerProps {
-  label: string;
-  value: string;
-  disabled?: boolean;
-  onChange: (categoryId: string) => void;
-}
-
 export const ImportCategoryPicker = ({
   label,
   value,
@@ -41,6 +35,8 @@ export const ImportCategoryPicker = ({
   const { data: categories } = useGetCategories();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
+  let categoryList: TransactionCategory[] = [];
+  if (categories?.data != null) categoryList = categories.data;
 
   const create = usePostCategoriesCreate({
     mutation: {
@@ -98,11 +94,15 @@ export const ImportCategoryPicker = ({
         <SelectValue placeholder="Categoria" />
       </SelectTrigger>
       <SelectContent>
-        {(categories?.data ?? []).map((category: TransactionCategory) => (
-          <SelectItem key={category.id} value={category.id ?? ''}>
-            {category.name}
-          </SelectItem>
-        ))}
+        {categoryList.map((category: TransactionCategory) => {
+          let categoryId = '';
+          if (category.id != null) categoryId = category.id;
+          return (
+            <SelectItem key={category.id} value={categoryId}>
+              {category.name}
+            </SelectItem>
+          );
+        })}
         <SelectSeparator />
         <SelectItem value={NEW_CATEGORY}>+ Nova categoria</SelectItem>
       </SelectContent>

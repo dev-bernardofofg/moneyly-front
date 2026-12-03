@@ -1,5 +1,6 @@
 import { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 import { CustomAxiosError, ErrorDetails } from '@/types/error.type';
+import type { ErrorWithMessage } from '@/types/lib.type';
 
 export const extractApiErrorMessage = (data: unknown): string => {
   if (!data || typeof data !== 'object') return 'Erro inesperado';
@@ -23,7 +24,7 @@ export const getErrorMessage = (error: CustomAxiosError) => {
 
   // O interceptor repassa o corpo cru: gateway devolve string, e `in` lança em não-objeto.
   if (error?.data && typeof error.data === 'object' && 'message' in error.data) {
-    return (error.data as { message: string }).message;
+    return (error.data as ErrorWithMessage).message;
   }
 
   return error?.message || 'Erro inesperado';

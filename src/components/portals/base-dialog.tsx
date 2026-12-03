@@ -9,25 +9,17 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { createContext, useContext, useRef, useState } from 'react';
+import type {
+  BaseDialogProps,
+  CloseGuard,
+  DialogGuardContextValue,
+} from '@/types/components-portals.type';
 
 /** true = pode fechar; false = bloquear (pedir confirmação). */
-type CloseGuard = () => boolean;
-
-const DialogGuardContext = createContext<{
-  setGuard: (guard: CloseGuard | null) => void;
-} | null>(null);
+const DialogGuardContext = createContext<DialogGuardContextValue | null>(null);
 
 /** Form filho registra um guard de fechamento (ex.: bloquear se sujo). */
 export const useDialogCloseGuard = () => useContext(DialogGuardContext);
-
-interface BaseDialogProps {
-  trigger: React.ReactNode;
-  children: React.ReactNode;
-  title: string;
-  description?: string;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}
 
 export const BaseDialog = ({
   trigger,

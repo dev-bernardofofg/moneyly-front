@@ -1,15 +1,10 @@
 'use client';
 
 import { BaseButton } from '@/components/clickable/base-button';
+import type { PrivateErrorProps } from '@/types/routes-dashboard.type';
 import { useRouter } from 'next/navigation';
 
-export default function PrivateError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function PrivateError({ error, reset }: PrivateErrorProps) {
   const router = useRouter();
 
   return (

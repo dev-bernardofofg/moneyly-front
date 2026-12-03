@@ -10,16 +10,9 @@ import {
   usePostCategoriesCreate,
   usePutCategoriesUpdateId,
 } from '@/api/generated/hooks/categories/categories';
-import { TransactionCategory } from '@/api/generated/hooks/moneylyAPI.schemas';
-import {
-  CreateCategoryDefaultValues,
-  CreateCategoryFormValues,
-  CreateCategorySchema,
-} from '@/schemas/category.schema';
-
-interface UpsertCategoryFormProps {
-  category?: TransactionCategory;
-}
+import { CreateCategoryDefaultValues, CreateCategorySchema } from '@/schemas/category.schema';
+import type { UpsertCategoryFormProps } from '@/types/forms.type';
+import type { CreateCategoryFormValues } from '@/types/schemas.type';
 
 export const UpsertCategoryForm = ({ category }: UpsertCategoryFormProps) => {
   const isUpdate = !!category;

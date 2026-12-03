@@ -6,7 +6,6 @@ import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { Account } from '@/api/generated/types/Account';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
@@ -14,9 +13,16 @@ import { CircleCheck, Landmark } from 'lucide-react';
 import Link from 'next/link';
 import { type ChangeEvent, type DragEvent, useState } from 'react';
 import { describeAccount, describeLastImport } from '@/components/cards/account-freshness.helpers';
-import { type FreeBalanceChange, useCheckInAction } from './check-in.action';
+import type {
+  AccountsFreshnessProps,
+  CheckInFile,
+  FileDropZoneProps,
+  FinalSummaryProps,
+  FreeBalanceChange,
+} from '@/types/routes-check-in.type';
+import { useCheckInAction } from './check-in.action';
 import {
-  type CheckInFile,
+  accountIdOf,
   confirmableFiles,
   describeImportResult,
   summarizeFiles,
@@ -57,12 +63,6 @@ const NoActiveAccount = () => (
     </div>
   </Section>
 );
-
-interface FinalSummaryProps {
-  balance: FreeBalanceChange;
-  files: CheckInFile[];
-  onRestart: () => void;
-}
 
 // Identidade estável: o React só chama este ref ao montar a tela final.
 const focusTitle = (title: HTMLHeadingElement | null) => title?.focus();
@@ -113,15 +113,11 @@ const FinalSummary = ({ balance, files, onRestart }: FinalSummaryProps) => (
   </Section>
 );
 
-interface FileDropZoneProps {
-  busy: boolean;
-  onFiles: (files: File[]) => void;
-}
-
 const FileDropZone = ({ busy, onFiles }: FileDropZoneProps) => {
   const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
     // Limpar o value esvazia o FileList; copiar antes permite reenviar o mesmo arquivo.
-    const selected = Array.from(event.target.files ?? []);
+    let selected: File[] = [];
+    if (event.target.files != null) selected = Array.from(event.target.files);
     event.target.value = '';
     if (!busy) onFiles(selected);
   };
@@ -166,7 +162,7 @@ const FileDropZone = ({ busy, onFiles }: FileDropZoneProps) => {
   );
 };
 
-const AccountsFreshness = ({ accounts }: { accounts: Account[] }) => {
+const AccountsFreshness = ({ accounts }: AccountsFreshnessProps) => {
   const [today] = useState(() => new Date());
 
   return (
@@ -227,7 +223,7 @@ const CheckInPage = () => {
                 file={file}
                 busy={busy}
                 accountOptions={accountOptionsFor(file)}
-                accountName={nameById.get(file.preview?.accountId ?? '')}
+                accountName={nameById.get(accountIdOf(file))}
                 onChooseAccount={(accountId) => chooseAccount(file, accountId)}
                 onChooseCategory={(title, categoryId) => chooseCategory(file.id, title, categoryId)}
                 onChooseMode={(externalId, mode) => chooseMode(file.id, externalId, mode)}

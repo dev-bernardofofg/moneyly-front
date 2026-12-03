@@ -1,9 +1,9 @@
 import type { TransactionImportPreview } from '@/api/generated/types/TransactionImportPreview';
+import type { CheckInFile, ImportPreviewItem, ImportRowState } from '@/types/routes-check-in.type';
 import { describe, expect, it } from 'vitest';
 import {
   accountsForFile,
   buildImportPayload,
-  type CheckInFile,
   checkInReducer,
   confirmableFiles,
   createCheckInFile,
@@ -14,13 +14,7 @@ import {
   sortCardsFirst,
   summarizeFiles,
 } from './check-in.helpers';
-import {
-  type ImportPreviewItem,
-  type ImportRowState,
-  initialRowState,
-  isUncategorized,
-  toBase64Url,
-} from './import-statement.helpers';
+import { initialRowState, isUncategorized, toBase64Url } from './import-statement.helpers';
 
 const OUTROS = '88888888-8888-8888-8888-888888888888';
 const MERCADO = '99999999-9999-9999-9999-999999999999';

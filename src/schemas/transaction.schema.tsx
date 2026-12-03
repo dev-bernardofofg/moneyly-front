@@ -28,8 +28,6 @@ export const UpsertTransactionDefaultValues = {
   date: FN_UTILS_DATE.today(),
 };
 
-export type UpsertTransactionFormValues = z.infer<typeof UpsertTransactionSchema>;
-
 export const UpsertTransactionRecurringSchema = z
   .object({
     type: z.enum(['income', 'expense'], { message: 'Tipo inválido' }),
@@ -84,5 +82,3 @@ export const UpsertTransactionRecurringDefaultValues = {
   totalInstallments: '',
   startDate: '',
 };
-
-export type UpsertTransactionRecurringFormValues = z.infer<typeof UpsertTransactionRecurringSchema>;

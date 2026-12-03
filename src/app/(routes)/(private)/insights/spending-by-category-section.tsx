@@ -1,12 +1,16 @@
 'use client';
 
-import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
+import type {
+  CategoryRowProps,
+  InsightCategory,
+  SpendingByCategorySectionProps,
+} from '@/types/routes-insights.type';
 import { Section } from '@/components/cards/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import { PieChart } from 'lucide-react';
-import { foldCategories, formatPercent, type InsightCategory } from './insights.helpers';
+import { foldCategories, formatPercent } from './insights.helpers';
 
 const TITLE = 'Para onde foi o dinheiro?';
 const money = FN_UTILS_NUMBERS.formatCurrency;
@@ -23,17 +27,7 @@ const versusAverage = (category: InsightCategory) => {
     : { text: `↓ ${formatPercent(category.deltaPct)} vs média`, className: 'text-income' };
 };
 
-const Row = ({
-  name,
-  amount,
-  share,
-  note,
-}: {
-  name: string;
-  amount: number;
-  share: number;
-  note?: { text: string; className: string } | null;
-}) => (
+const Row = ({ name, amount, share, note }: CategoryRowProps) => (
   <li className="space-y-1">
     <div className="flex items-baseline justify-between gap-3 text-sm">
       <span className="min-w-0 truncate font-medium">{name}</span>
@@ -54,12 +48,6 @@ const Row = ({
     </p>
   </li>
 );
-
-interface SpendingByCategorySectionProps {
-  insights?: FinancialInsights;
-  loading: boolean;
-  error: boolean;
-}
 
 export const SpendingByCategorySection = ({
   insights,

@@ -7,16 +7,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import React from 'react';
-
-interface BaseCardProps {
-  children: React.ReactNode;
-  title: string;
-  description?: string;
-  className?: string;
-  contentClassName?: string;
-  footer?: React.ReactNode;
-}
+import type { BaseCardProps } from '@/types/components-cards.type';
 
 export const BaseCard = ({
   children,

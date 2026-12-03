@@ -1,16 +1,10 @@
 'use client';
 
 import { Loader2, Plus } from 'lucide-react';
-import { ComponentProps } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-
-interface BaseButtonProps extends ComponentProps<typeof Button> {
-  isLoading?: boolean;
-  loadingText?: string;
-  clickAction?: 'default' | 'sign-out' | 'create';
-}
+import type { BaseButtonProps } from '@/types/components-clickable.type';
 
 export const BaseButton = ({
   children,

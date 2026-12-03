@@ -4,6 +4,7 @@ import { Header } from '@/components/layout/header';
 import { PeriodNavigatorWrapper } from '@/components/layout/period-navigator-wrapper';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
+import type { InsightCategory } from '@/types/routes-insights.type';
 import { AdjustmentsSection } from './adjustments-section';
 import { FreeBalanceBreakdownSection } from './free-balance-breakdown-section';
 import { useInsightsAction } from './insights.action';
@@ -14,6 +15,8 @@ import { SpendingHistorySection } from './spending-history-section';
 const InsightsPage = () => {
   const { insights, insightsLoading, insightsError, forecast, forecastLoading, forecastError } =
     useInsightsAction();
+  let categories: InsightCategory[] = [];
+  if (insights?.categories != null) categories = insights.categories;
 
   return (
     <Fade>
@@ -37,7 +40,7 @@ const InsightsPage = () => {
             error={insightsError}
           />
         </div>
-        <AdjustmentsSection categories={insights?.categories ?? []} />
+        <AdjustmentsSection categories={categories} />
       </StaggeredFade>
     </Fade>
   );

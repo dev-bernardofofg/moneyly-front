@@ -1,0 +1,60 @@
+import type { IconType } from '@/types/lib.type';
+import type { LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+
+export interface AuthGuardProps {
+  children: React.ReactNode;
+}
+
+export interface SidebarItemProps {
+  href: string;
+  title: string;
+  Icon: IconType;
+}
+
+export interface FabBaseAction {
+  icon: LucideIcon;
+  label: string;
+}
+
+export interface FabDialogAction extends FabBaseAction {
+  dialogTitle: string;
+  dialogDescription?: string;
+  children: ReactNode;
+}
+
+export interface FabLinkAction extends FabBaseAction {
+  href: string;
+}
+
+export type FabAction = FabDialogAction | FabLinkAction;
+
+export interface HeaderProps {
+  title: string;
+  actions?: React.ReactNode[];
+  mobileHeaderActions?: React.ReactNode[];
+  fabActions?: FabAction[];
+}
+
+export interface InitialConfigGuardProps {
+  children: React.ReactNode;
+}
+
+export interface MobileActionsMenuProps {
+  actions: ReactNode;
+}
+
+export interface NavItem {
+  href: string;
+  icon: IconType;
+  label: string;
+}
+
+export interface SidebarGroupCustomProps {
+  children: React.ReactNode;
+  label: string;
+}
+
+export interface FabSpeedDialProps {
+  actions: FabAction[];
+}

@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { UpsertTransactionForm } from '@/forms/upsert-transaction.form';
+import type { Transaction } from '@/api/generated';
 import { GetTransactionsQueryParamsTypeEnumKey } from '@/api/generated/types/GetTransactions';
 import {
   Select,
@@ -40,6 +41,14 @@ const TransactionsPage = () => {
     allPeriods,
     setAllPeriods,
   } = useTransactionsAction();
+  let typeFilterValue = 'all';
+  if (typeFilter != null) typeFilterValue = typeFilter;
+  let items: Transaction[] = [];
+  if (transactions?.data != null) items = transactions.data;
+  let total = 0;
+  if (transactions?.pagination?.total != null) total = transactions.pagination.total;
+  let totalPages = 0;
+  if (transactions?.pagination?.totalPages != null) totalPages = transactions.pagination.totalPages;
 
   return (
     <Fade>
@@ -48,7 +57,7 @@ const TransactionsPage = () => {
         actions={[
           <Select
             key="type-filter"
-            value={typeFilter ?? 'all'}
+            value={typeFilterValue}
             onValueChange={(v) =>
               setTypeFilter(v === 'all' ? undefined : (v as GetTransactionsQueryParamsTypeEnumKey))
             }
@@ -89,7 +98,7 @@ const TransactionsPage = () => {
           />,
           <Select
             key="type-filter-mobile"
-            value={typeFilter ?? 'all'}
+            value={typeFilterValue}
             onValueChange={(v) =>
               setTypeFilter(v === 'all' ? undefined : (v as GetTransactionsQueryParamsTypeEnumKey))
             }
@@ -145,27 +154,33 @@ const TransactionsPage = () => {
           </BaseButton>
         </div>
         <StaggeredFade className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          {TRANSACTION_STATS_INTERATOR.map((stat) => (
-            <BaseStats
-              key={stat.indicator}
-              name={stat.name}
-              value={transactions?.summary?.[stat.indicator] ?? 0}
-              Icon={stat.icon}
-              description={stat.description}
-              isMonetary={stat.isMonetary}
-              variant={stat.variant}
-              loading={isLoading}
-            />
-          ))}
+          {TRANSACTION_STATS_INTERATOR.map((stat) => {
+            let value = 0;
+            if (transactions?.summary?.[stat.indicator] != null) {
+              value = transactions.summary[stat.indicator];
+            }
+            return (
+              <BaseStats
+                key={stat.indicator}
+                name={stat.name}
+                value={value}
+                Icon={stat.icon}
+                description={stat.description}
+                isMonetary={stat.isMonetary}
+                variant={stat.variant}
+                loading={isLoading}
+              />
+            );
+          })}
         </StaggeredFade>
         <TransactionTable
           isLoading={isLoading}
-          transactions={transactions?.data ?? []}
+          transactions={items}
           tableOptions={{
             pagination: {
               ...paginationParams,
-              total: transactions?.pagination?.total ?? 0,
-              totalPages: transactions?.pagination?.totalPages ?? 0,
+              total,
+              totalPages,
             },
           }}
           onPaginationChange={setPaginationParams}

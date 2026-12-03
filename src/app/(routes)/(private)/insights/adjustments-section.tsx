@@ -3,13 +3,14 @@
 import { Section } from '@/components/cards/section';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ArrowUpRight, Lightbulb, RefreshCcw } from 'lucide-react';
-import { formatPercent, risingCategories, type InsightCategory } from './insights.helpers';
+import type { AdjustmentsSectionProps } from '@/types/routes-insights.type';
+import { formatPercent, risingCategories } from './insights.helpers';
 import { SubscriptionRow, useSubscriptionCandidates } from './subscription-candidates';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
 /** O que dá para fazer agora. Só aparece quando há algo concreto para sugerir. */
-export const AdjustmentsSection = ({ categories }: { categories: InsightCategory[] }) => {
+export const AdjustmentsSection = ({ categories }: AdjustmentsSectionProps) => {
   const { candidates, isLoading } = useSubscriptionCandidates();
   const rising = risingCategories(categories);
 
@@ -22,16 +23,21 @@ export const AdjustmentsSection = ({ categories }: { categories: InsightCategory
           <div className="space-y-2">
             <h3 className="text-sm font-semibold">Gastos que subiram</h3>
             <ul className="space-y-2">
-              {rising.map((category) => (
-                <li key={category.categoryId} className="flex gap-2 text-sm">
-                  <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-expense" aria-hidden />
-                  <span>
-                    <span className="font-medium">{category.name}</span>: {money(category.amount)},{' '}
-                    {formatPercent(category.deltaPct ?? 0)} acima da sua média de{' '}
-                    {money(category.averageAmount ?? 0)}.
-                  </span>
-                </li>
-              ))}
+              {rising.map((category) => {
+                let deltaPct = 0;
+                if (category.deltaPct != null) deltaPct = category.deltaPct;
+                let averageAmount = 0;
+                if (category.averageAmount != null) averageAmount = category.averageAmount;
+                return (
+                  <li key={category.categoryId} className="flex gap-2 text-sm">
+                    <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-expense" aria-hidden />
+                    <span>
+                      <span className="font-medium">{category.name}</span>: {money(category.amount)}
+                      , {formatPercent(deltaPct)} acima da sua média de {money(averageAmount)}.
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

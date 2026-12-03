@@ -4,7 +4,6 @@ import { BaseForm } from '@/components/forms/base-form';
 import { BaseInput } from '@/components/forms/base-input';
 import { BaseSelect } from '@/components/forms/base-select';
 import { BaseTextarea } from '@/components/forms/base-textarea';
-import { FN_UTILS_DATE } from '@/lib/date';
 import { useAccounts } from '@/hooks/use-accounts';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { FN_UTILS_STRING } from '@/lib/string';
@@ -13,7 +12,7 @@ import { ChevronDown, ChevronUp, TrendingDown, TrendingUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { cn } from '@/lib/utils';
-import { Category, Transaction } from '@/api/generated';
+import { Category } from '@/api/generated';
 import { useGetCategories } from '@/api/generated/hooks/categories/categories';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import {
@@ -24,21 +23,13 @@ import {
 } from '@/api/generated/hooks/transactions/transactions';
 import {
   UpsertTransactionDefaultValues,
-  UpsertTransactionFormValues,
   UpsertTransactionSchema,
 } from '@/schemas/transaction.schema';
+import type { UpsertTransactionFormProps } from '@/types/forms.type';
+import type { UpsertTransactionFormValues } from '@/types/schemas.type';
+import { transactionToFormValues } from './upsert-transaction.form.helpers';
 
-const transactionToFormValues = (transaction: Transaction): UpsertTransactionFormValues => ({
-  title: transaction.title,
-  type: transaction.type as 'income' | 'expense',
-  amount: FN_UTILS_STRING.formatCentsToMoneyInput(transaction.amount),
-  category: transaction.category?.id ?? '',
-  accountId: transaction.accountId,
-  description: transaction.description ?? '',
-  date: FN_UTILS_DATE.formatInBusinessTZ(transaction.date, 'yyyy-MM-dd'),
-});
-
-export const UpsertTransactionForm = ({ transaction }: { transaction?: Transaction }) => {
+export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProps) => {
   const { form, onCreated, onUpdated, onError, DialogCloseHidden } =
     useUpsertDialog<UpsertTransactionFormValues>({
       schema: UpsertTransactionSchema,
@@ -69,13 +60,16 @@ export const UpsertTransactionForm = ({ transaction }: { transaction?: Transacti
   });
 
   const handleUpsertTransaction = (data: UpsertTransactionFormValues) => {
+    let description = '';
+    if (data.description != null) description = data.description;
+
     const payload = {
       title: data.title,
       type: data.type,
       amount: FN_UTILS_STRING.formatMoneyInputToCents(data.amount),
       category: data.category,
       accountId: data.accountId || undefined,
-      description: data.description ?? '',
+      description,
       date: data.date,
     };
     if (transaction) {

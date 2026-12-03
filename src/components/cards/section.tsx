@@ -3,17 +3,7 @@
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { LucideIcon } from 'lucide-react';
-
-interface SectionProps {
-  Icon: LucideIcon;
-  title: string;
-  children: React.ReactNode;
-  className?: string;
-  classNameHeader?: string;
-  classNameContent?: string;
-  titleRef?: React.Ref<HTMLHeadingElement>;
-}
+import type { SectionProps } from '@/types/components-cards.type';
 
 export const Section = ({
   Icon,

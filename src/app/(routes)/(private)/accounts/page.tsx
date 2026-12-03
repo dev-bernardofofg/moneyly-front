@@ -25,7 +25,7 @@ import { toast } from 'sonner';
 const AccountsPage = () => {
   const queryClient = useQueryClient();
   const { data, isLoading } = useGetAccounts();
-  const accounts = data?.data ?? [];
+  const accounts = data?.data == null ? [] : data.data;
 
   const remove = useDeleteAccountsId({
     mutation: {

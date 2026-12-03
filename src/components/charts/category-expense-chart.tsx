@@ -2,11 +2,9 @@
 
 import { EvilBarChart } from '@/components/evilcharts/charts/bar-chart';
 import { type ChartConfig } from '@/components/evilcharts/ui/chart';
-import { ChartCategory } from '@/api/generated/types/ChartCategory';
-import { PeriodChartItem } from '@/api/generated/types/PeriodChartItem';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-
-type DataPoint = { category: string; amount: number };
+import type { CategoryExpenseChartProps } from '@/types/components-charts.type';
+import { buildData } from './category-expense-chart.helpers';
 
 const chartConfig = {
   amount: {
@@ -18,22 +16,7 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-function buildData(data: PeriodChartItem[], categories: ChartCategory[]): DataPoint[] {
-  return categories
-    .map((cat) => ({
-      category: cat.name,
-      amount: data.reduce((sum, item) => sum + (Number(item[cat.name]) || 0), 0),
-    }))
-    .sort((a, b) => a.category.localeCompare(b.category, 'pt-BR'));
-}
-
-type Props = {
-  data: PeriodChartItem[];
-  categories: ChartCategory[];
-  isLoading?: boolean;
-};
-
-export function CategoryExpenseChart({ data, categories, isLoading }: Props) {
+export function CategoryExpenseChart({ data, categories, isLoading }: CategoryExpenseChartProps) {
   const chartData = buildData(data, categories);
 
   return (

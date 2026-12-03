@@ -1,19 +1,11 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Control, FieldValues, Path, useFormContext } from 'react-hook-form';
+import { FieldValues, useFormContext } from 'react-hook-form';
 
 import { FormControl, FormDescription, FormField, FormItem, FormLabel } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
-
-type BaseTextareaProps<T extends FieldValues> = {
-  control?: Control<T>;
-  name: Path<T>;
-  label?: string;
-  placeholder?: string;
-  description?: string;
-  minHeight?: string;
-};
+import type { BaseTextareaProps } from '@/types/components-forms.type';
 
 export function BaseTextarea<T extends FieldValues>({
   control,

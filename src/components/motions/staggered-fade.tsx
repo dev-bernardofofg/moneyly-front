@@ -1,17 +1,8 @@
 import { motion } from 'framer-motion';
-import { Children, isValidElement, type ReactNode } from 'react';
+import { Children, isValidElement } from 'react';
 
 import { cn } from '@/lib/utils';
-
-interface StaggeredFadeProps {
-  children: ReactNode;
-  className?: string;
-  staggerDelay?: number;
-  duration?: number;
-  initialDelay?: number;
-  variant?: 'default' | 'wrapper' | 'page' | 'slide-up' | 'slide-down' | 'scale';
-  itemClassNames?: (string | undefined)[];
-}
+import type { StaggeredFadeProps } from '@/types/components-motions.type';
 
 const variants = {
   default: {

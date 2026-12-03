@@ -4,11 +4,7 @@ import { BaseForm } from '@/components/forms/base-form';
 import { BaseSelect } from '@/components/forms/base-select';
 import { useAuth } from '@/contexts/auth-provider';
 import { getErrorMessage } from '@/lib/errors';
-import {
-  InitialConfigDefaultValues,
-  InitialConfigFormValues,
-  InitialConfigSchema,
-} from '@/schemas/initial-config.schema';
+import { InitialConfigDefaultValues, InitialConfigSchema } from '@/schemas/initial-config.schema';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,10 +18,8 @@ import {
   usePutUserIncomeAndPeriod,
   getGetUserFinancialPeriodsQueryKey,
 } from '@/api/generated/hooks/user/user';
-
-interface InitialConfigFormProps {
-  onSuccess: () => void;
-}
+import type { InitialConfigFormProps } from '@/types/forms.type';
+import type { InitialConfigFormValues } from '@/types/schemas.type';
 
 export const InitialConfigForm = ({ onSuccess }: InitialConfigFormProps) => {
   const { updateUser } = useAuth();

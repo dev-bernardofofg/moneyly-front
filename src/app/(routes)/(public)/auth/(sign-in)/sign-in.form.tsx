@@ -3,11 +3,8 @@
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseForm } from '@/components/forms/base-form';
 import { BaseInput } from '@/components/forms/base-input';
-import {
-  SignInDefaultValues,
-  SignInFormValues,
-  SignInSchema,
-} from '@/app/(routes)/(public)/auth/auth.schema';
+import { SignInDefaultValues, SignInSchema } from '@/app/(routes)/(public)/auth/auth.schema';
+import type { SignInFormValues } from '@/types/routes-auth.type';
 import { Form } from '@/components/ui/form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Key, Mail } from 'lucide-react';

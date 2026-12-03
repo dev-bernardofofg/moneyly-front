@@ -7,21 +7,10 @@ import { DialogClose } from '@/components/ui/dialog';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { DefaultValues, FieldValues, Path, useForm } from 'react-hook-form';
+import { FieldValues, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import type { ZodType, ZodTypeDef } from 'zod';
-
-interface UseUpsertDialogOptions<TForm extends FieldValues> {
-  schema: ZodType<TForm>;
-  defaultValues: DefaultValues<TForm>;
-  /** Query keys invalidados após sucesso (create e update). */
-  invalidateKeys: readonly (readonly unknown[])[];
-  /** Campos do form que recebem erro de API (setFormFieldErrors). */
-  errorFields: Path<TForm>[];
-  successMessage: { create: string; update: string };
-  /** Fora de dialog próprio (ex.: wizard): chamado no lugar de fechar o dialog. */
-  onSaved?: () => void;
-}
+import type { ZodType } from 'zod';
+import type { UseUpsertDialogOptions, ZodDefWithTypeName } from '@/types/hooks.type';
 
 /**
  * Boilerplate único dos forms upsert em dialog: form RHF+zod, fechar dialog
@@ -40,7 +29,7 @@ export const useUpsertDialog = <TForm extends FieldValues>({
   const queryClient = useQueryClient();
 
   const form = useForm<TForm>({
-    resolver: zodResolver(schema as ZodType<TForm, ZodTypeDef & { typeName: string }, TForm>),
+    resolver: zodResolver(schema as ZodType<TForm, ZodDefWithTypeName, TForm>),
     defaultValues,
   });
 

@@ -2,7 +2,7 @@ import type { CardBills } from '@/api/generated/types/CardBills';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
 import { afterEach, describe, expect, it } from 'vitest';
 import { billSegments, buildCategoryColors } from './card-bills.helpers';
 import { CardBillsSection } from './card-bills-section';
@@ -45,7 +45,7 @@ const DATA: CardBills = {
   ],
 };
 
-const wrapper = ({ children }: { children: ReactNode }) => (
+const wrapper = ({ children }: CardBillsTestWrapperProps) => (
   <QueryClientProvider client={new QueryClient()}>
     <TooltipProvider>{children}</TooltipProvider>
   </QueryClientProvider>

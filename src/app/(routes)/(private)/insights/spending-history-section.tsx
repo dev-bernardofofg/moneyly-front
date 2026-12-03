@@ -1,6 +1,6 @@
 'use client';
 
-import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
+import type { InsightsPanelProps, SpendingHistorySectionProps } from '@/types/routes-insights.type';
 import { Section } from '@/components/cards/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -20,7 +20,7 @@ const SIGNAL = {
   stable: { Icon: Minus, word: 'dentro', className: 'text-muted-foreground' },
 } as const;
 
-const Headline = ({ insights }: { insights: FinancialInsights }) => {
+const Headline = ({ insights }: InsightsPanelProps) => {
   const { spending, period } = insights;
   const ui = SIGNAL[spending.signal];
   const amount = period.isOpen ? spending.projectedExpense : spending.expense;
@@ -60,10 +60,12 @@ const Headline = ({ insights }: { insights: FinancialInsights }) => {
   );
 };
 
-const HistoryChart = ({ insights }: { insights: FinancialInsights }) => {
+const HistoryChart = ({ insights }: InsightsPanelProps) => {
   const { history, spending } = insights;
   const average = spending.averageExpense;
-  const max = Math.max(...history.map((item) => item.projectedExpense), average ?? 0, 1);
+  let averageForMax = 0;
+  if (average != null) averageForMax = average;
+  const max = Math.max(...history.map((item) => item.projectedExpense), averageForMax, 1);
   const pct = (value: number) => `${(value / max) * 100}%`;
 
   return (
@@ -191,12 +193,6 @@ const HistoryChart = ({ insights }: { insights: FinancialInsights }) => {
     </figure>
   );
 };
-
-interface SpendingHistorySectionProps {
-  insights?: FinancialInsights;
-  loading: boolean;
-  error: boolean;
-}
 
 export const SpendingHistorySection = ({
   insights,

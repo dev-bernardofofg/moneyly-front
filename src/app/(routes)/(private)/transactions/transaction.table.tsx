@@ -4,7 +4,7 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
-import { BaseTable, BaseTableOptions } from '@/components/tables/base-table';
+import { BaseTable } from '@/components/tables/base-table';
 import { queryClient } from '@/contexts';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { getErrorMessage } from '@/lib/errors';
@@ -18,17 +18,12 @@ import { toast } from 'sonner';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionForm } from '@/forms/upsert-transaction.form';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
-import { Transaction } from '@/api/generated';
+import type { TransactionTableProps } from '@/types/routes-transactions.type';
 import {
   getGetTransactionsQueryKey,
   getGetTransactionsSummaryQueryKey,
   useDeleteTransactionsId,
 } from '@/api/generated/hooks/transactions/transactions';
-
-interface TransactionTableProps extends BaseTableOptions {
-  transactions: Transaction[];
-  isLoading: boolean;
-}
 
 export const TransactionTable = ({
   transactions,
@@ -37,6 +32,11 @@ export const TransactionTable = ({
   isLoading,
 }: TransactionTableProps) => {
   const { nameById } = useAccounts();
+  const accountNameOf = (accountId: string) => {
+    const name = nameById.get(accountId);
+    if (name == null) return '—';
+    return name;
+  };
   const { mutate } = useDeleteTransactionsId({
     mutation: {
       onSuccess: () => {
@@ -79,7 +79,7 @@ export const TransactionTable = ({
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{item.title}</p>
               <p className="truncate text-xs text-muted-foreground">
-                {item.category?.name || 'Nenhuma categoria'} · {nameById.get(item.accountId) ?? '—'}
+                {item.category?.name || 'Nenhuma categoria'} · {accountNameOf(item.accountId)}
               </p>
               <p className="text-xs text-muted-foreground">
                 {FN_UTILS_DATE.formatInBusinessTZ(item.date, 'dd/MM/yyyy')}
@@ -93,7 +93,7 @@ export const TransactionTable = ({
               )}
             >
               <span className="sr-only">{isIncome ? 'Entrada de ' : 'Saída de '}</span>
-              {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount ?? 0)}
+              {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
             </span>
           </div>
         );
@@ -185,7 +185,7 @@ export const TransactionTable = ({
           accessorKey: 'accountId',
           cell: (_, item) => (
             <span className="text-sm font-medium text-muted-foreground">
-              {nameById.get(item.accountId) ?? '—'}
+              {accountNameOf(item.accountId)}
             </span>
           ),
         },
@@ -195,7 +195,7 @@ export const TransactionTable = ({
           cell: (_, item) => {
             return (
               <span className="text-sm font-medium text-muted-foreground">
-                {FN_UTILS_NUMBERS.formatCurrency(item.amount ?? 0)}
+                {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
               </span>
             );
           },

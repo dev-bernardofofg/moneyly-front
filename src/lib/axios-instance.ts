@@ -1,6 +1,7 @@
-import axios, { AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 import { extractApiErrorMessage } from '@/lib/errors';
 import { deleteCookie, getCookie, setCookie } from '@/lib/cookies';
+import type { FailedQueueItem, RefreshResponse, RetriableRequestConfig } from '@/types/lib.type';
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000',
@@ -13,10 +14,7 @@ const refreshApi = axios.create({
 
 // Flag para evitar múltiplos refreshs simultâneos
 let isRefreshing = false;
-let failedQueue: Array<{
-  resolve: (value?: any) => void;
-  reject: (error?: any) => void;
-}> = [];
+let failedQueue: FailedQueueItem[] = [];
 
 // Função para processar a fila de requisições falhadas após refresh
 const processQueue = (error: any = null, token: string | null = null) => {
@@ -49,9 +47,7 @@ api.interceptors.response.use(
     return response;
   },
   async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & {
-      _retry?: boolean;
-    };
+    const originalRequest = error.config as RetriableRequestConfig;
 
     // Se o erro não for 401 ou se já tentamos fazer refresh, retorna erro formatado
     if (error.response?.status !== 401 || originalRequest._retry) {
@@ -128,14 +124,7 @@ api.interceptors.response.use(
 
     try {
       // Tenta fazer refresh do token usando instância sem interceptors
-      const response = await refreshApi.post<{
-        data?: {
-          user?: any;
-          accessToken?: string;
-        };
-        message?: string;
-        error?: string;
-      }>(
+      const response = await refreshApi.post<RefreshResponse>(
         '/auth/refresh',
         { refreshToken },
         {
@@ -180,9 +169,12 @@ api.interceptors.response.use(
       deleteCookie('refresh_token');
       localStorage.removeItem('auth_user');
 
-      const errorMessage = refreshError?.response?.data
-        ? extractApiErrorMessage(refreshError.response.data)
-        : (refreshError?.message ?? 'Sessão expirada. Faça login novamente.');
+      let errorMessage = 'Sessão expirada. Faça login novamente.';
+      if (refreshError?.response?.data) {
+        errorMessage = extractApiErrorMessage(refreshError.response.data);
+      } else if (refreshError?.message != null) {
+        errorMessage = refreshError.message;
+      }
 
       if (typeof window !== 'undefined') {
         window.location.href = '/auth';

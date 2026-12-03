@@ -5,17 +5,8 @@ import { deleteCookie, getCookie, setCookie } from '@/lib/cookies';
 import { PUSH_FID_STORAGE_KEY } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { createContext, useContext, useState } from 'react';
-import { PostAuthSignIn200, User } from '@/api/generated';
-
-type AuthSuccessResponse = PostAuthSignIn200;
-
-interface AuthContextProps {
-  user: User | null;
-  token: string | null;
-  setAuth: (response: AuthSuccessResponse) => void;
-  updateUser: (userData: User) => void;
-  signOut: () => void;
-}
+import { User } from '@/api/generated';
+import type { AuthSuccessResponse, AuthContextProps } from '@/types/contexts.type';
 
 const AuthContext = createContext<AuthContextProps | undefined>(undefined);
 

@@ -15,11 +15,8 @@ import {
   usePostTransfers,
 } from '@/api/generated/hooks/transfers/transfers';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
-import {
-  TransferDefaultValues,
-  TransferFormValues,
-  TransferSchema,
-} from '@/schemas/transfer.schema';
+import { TransferDefaultValues, TransferSchema } from '@/schemas/transfer.schema';
+import type { TransferFormValues } from '@/types/schemas.type';
 
 export const UpsertTransferForm = () => {
   const { accounts, isLoading } = useAccounts();

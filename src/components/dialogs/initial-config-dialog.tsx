@@ -10,14 +10,7 @@ import { Progress } from '@/components/ui/progress';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { OnboardingPreview } from '@/components/dialogs/onboarding-preview';
-
-interface InitialConfigDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSuccess: () => void;
-}
-
-type OptionalStepKey = 'recurring';
+import type { InitialConfigDialogProps, OptionalStepKey } from '@/types/components-dialogs.type';
 
 const STEPS = [
   {

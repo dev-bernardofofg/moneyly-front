@@ -4,6 +4,7 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UpsertAccountForm } from './upsert-account.form';
+import type { UpsertAccountFormProps } from '@/types/forms.type';
 
 const { createMutate, updateMutate } = vi.hoisted(() => ({
   createMutate: vi.fn(),
@@ -33,7 +34,7 @@ const account = {
 
 const today = () => FN_UTILS_DATE.formatInBusinessTZ(new Date(), 'yyyy-MM-dd');
 
-const renderForm = (props: { account?: Account } = {}) =>
+const renderForm = (props: UpsertAccountFormProps = {}) =>
   render(
     <Dialog>
       <UpsertAccountForm {...props} />

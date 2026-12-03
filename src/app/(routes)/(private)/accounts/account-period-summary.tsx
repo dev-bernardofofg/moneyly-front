@@ -4,22 +4,24 @@ import { usePeriod } from '@/contexts/period-provider';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { useGetTransactions } from '@/api/generated/hooks/transactions/transactions';
 import { Skeleton } from '@/components/ui/skeleton';
-
-interface AccountPeriodSummaryProps {
-  accountId: string;
-  isCard: boolean;
-}
+import type { AccountPeriodSummaryProps } from '@/types/routes-accounts.type';
 
 // limit 1: só o summary interessa; a lista paginada já traz os totais do filtro inteiro.
 export const AccountPeriodSummary = ({ accountId, isCard }: AccountPeriodSummaryProps) => {
   const { selectedPeriodId } = usePeriod();
+  let periodId: string | undefined;
+  if (selectedPeriodId != null) periodId = selectedPeriodId;
   const { data, isLoading } = useGetTransactions({
     page: 1,
     limit: 1,
     accountId,
-    periodId: selectedPeriodId ?? undefined,
+    periodId,
   });
   const summary = data?.summary;
+  let totalExpense = 0;
+  if (summary?.totalExpense != null) totalExpense = summary.totalExpense;
+  let totalIncome = 0;
+  if (summary?.totalIncome != null) totalIncome = summary.totalIncome;
 
   if (isLoading) return <Skeleton className="h-10 w-full" />;
 
@@ -29,7 +31,7 @@ export const AccountPeriodSummary = ({ accountId, isCard }: AccountPeriodSummary
       <div className="rounded-md bg-muted/50 px-3 py-2">
         <p className="text-xs text-muted-foreground">Fatura que vence neste período</p>
         <p className="font-semibold tabular-nums text-expense">
-          {FN_UTILS_NUMBERS.formatCurrency(summary?.totalExpense ?? 0)}
+          {FN_UTILS_NUMBERS.formatCurrency(totalExpense)}
         </p>
       </div>
     );
@@ -40,13 +42,13 @@ export const AccountPeriodSummary = ({ accountId, isCard }: AccountPeriodSummary
       <div>
         <p className="text-xs text-muted-foreground">Entradas no período</p>
         <p className="font-semibold tabular-nums text-income">
-          {FN_UTILS_NUMBERS.formatCurrency(summary?.totalIncome ?? 0)}
+          {FN_UTILS_NUMBERS.formatCurrency(totalIncome)}
         </p>
       </div>
       <div>
         <p className="text-xs text-muted-foreground">Saídas no período</p>
         <p className="font-semibold tabular-nums text-expense">
-          {FN_UTILS_NUMBERS.formatCurrency(summary?.totalExpense ?? 0)}
+          {FN_UTILS_NUMBERS.formatCurrency(totalExpense)}
         </p>
       </div>
     </div>

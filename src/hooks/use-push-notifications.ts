@@ -4,7 +4,6 @@ import { useAuth } from '@/contexts/auth-provider';
 import {
   getMessagingClient,
   isPushConfigured,
-  messagingSwUrl,
   PUSH_FID_STORAGE_KEY,
   VAPID_KEY,
 } from '@/lib/firebase';
@@ -24,22 +23,8 @@ import {
 } from 'firebase/messaging';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-
-export type PushStatus =
-  | 'checking' // ainda verificando suporte/permissão
-  | 'unavailable' // sem envs do Firebase ou browser sem suporte
-  | 'default' // suportado, permissão ainda não pedida
-  | 'granted'
-  | 'denied';
-
-/**
- * O escopo isola este SW do /sw.js do PWA (que controla '/'). É o mesmo escopo
- * que o SDK do Firebase usa quando registra sozinho.
- */
-const MESSAGING_SW_SCOPE = '/firebase-cloud-messaging-push-scope';
-
-const registerMessagingSw = (): Promise<ServiceWorkerRegistration> =>
-  navigator.serviceWorker.register(messagingSwUrl(), { scope: MESSAGING_SW_SCOPE });
+import type { PushStatus } from '@/types/hooks.type';
+import { registerMessagingSw } from './use-push-notifications.helpers';
 
 export const usePushNotifications = () => {
   const { user } = useAuth();
@@ -98,10 +83,8 @@ export const usePushNotifications = () => {
       if (permission !== 'granted' || !user) return;
 
       try {
-        await register(messaging, {
-          vapidKey: VAPID_KEY,
-          serviceWorkerRegistration: await registerMessagingSw(),
-        });
+        const serviceWorkerRegistration = await registerMessagingSw();
+        await register(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration });
       } catch (error) {
         console.error('[push] falha ao sincronizar registro', error);
       }
@@ -127,7 +110,9 @@ export const usePushNotifications = () => {
       if (!messaging) return;
 
       unsubscribe = onMessage(messaging, (payload) => {
-        const { title, body } = payload.data ?? {};
+        let data: Record<string, string> = {};
+        if (payload.data != null) data = payload.data;
+        const { title, body } = data;
         if (title) toast(title, { description: body });
 
         void queryClient.invalidateQueries({
@@ -163,10 +148,8 @@ export const usePushNotifications = () => {
       }
 
       attachRegistrationHandlers(messaging);
-      await register(messaging, {
-        vapidKey: VAPID_KEY,
-        serviceWorkerRegistration: await registerMessagingSw(),
-      });
+      const serviceWorkerRegistration = await registerMessagingSw();
+      await register(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration });
       toast.success('Notificações ativadas');
     } catch (error) {
       console.error('[push] falha ao ativar notificações', error);

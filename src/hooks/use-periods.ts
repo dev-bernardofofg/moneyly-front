@@ -1,17 +1,7 @@
 import { usePeriod } from '@/contexts/period-provider';
 import { useGetUserFinancialPeriods } from '@/api/generated/hooks/user/user';
-import { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeriodSummary';
 import { useEffect } from 'react';
-import { Period } from '@/types/period.type';
-
-const toPeriod = (fp: FinancialPeriodSummary): Period => ({
-  id: fp.id,
-  label: fp.label ?? '',
-  startDate: fp.startDate,
-  endDate: fp.endDate,
-  transactionCount: fp.transactionCount ?? 0,
-  isCurrent: fp.isCurrent ?? false,
-});
+import { toPeriod } from './use-periods.helpers';
 
 export const usePeriods = () => {
   const { selectedPeriodId, setSelectedPeriodId, periods, setPeriods, loading, setLoading } =
@@ -30,7 +20,9 @@ export const usePeriods = () => {
   useEffect(() => {
     if (!selectedPeriodId && periods.length > 0) {
       const current = periods.find((p) => p.isCurrent);
-      setSelectedPeriodId((current ?? periods[0]).id);
+      let initial = periods[0];
+      if (current != null) initial = current;
+      setSelectedPeriodId(initial.id);
     }
   }, [selectedPeriodId, periods, setSelectedPeriodId]);
 

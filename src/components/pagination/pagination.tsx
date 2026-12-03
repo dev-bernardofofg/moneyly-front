@@ -1,12 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-
-interface PaginationProps {
-  page: number;
-  limit: number;
-  total: number;
-  onPageChange?: (pagination: { page: number; limit: number }) => void;
-}
+import type { PaginationProps } from '@/types/components-pagination.type';
 
 export function Pagination({ page, limit, total, onPageChange }: PaginationProps) {
   const totalPages = Math.ceil(total / limit);

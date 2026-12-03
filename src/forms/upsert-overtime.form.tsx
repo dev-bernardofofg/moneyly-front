@@ -11,7 +11,7 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { Form } from '@/components/ui/form';
-import { Category, OvertimeRecord } from '@/api/generated';
+import { Category } from '@/api/generated';
 import { useGetCategories } from '@/api/generated/hooks/categories/categories';
 import { useGetCompanies } from '@/api/generated/hooks/companies/companies';
 import {
@@ -23,19 +23,18 @@ import {
 import {
   overtimeRange,
   UpsertOvertimeDefaultValues,
-  UpsertOvertimeFormValues,
   UpsertOvertimeSchema,
 } from '@/schemas/overtime.schema';
+import type { UpsertOvertimeFormProps } from '@/types/forms.type';
+import type { UpsertOvertimeFormValues } from '@/types/schemas.type';
+import { calcHours } from './upsert-overtime.form.helpers';
 
 const FIELDS = ['companyId', 'categoryId', 'description', 'date', 'start', 'end'] as const;
 
-const calcHours = (date: string, start: string, end: string): number | null => {
-  if (!date || !start || !end || start === end) return null;
-  const { startLocal, endLocal } = overtimeRange(date, start, end);
-  return (new Date(endLocal).getTime() - new Date(startLocal).getTime()) / 3600000;
-};
+export const UpsertOvertimeForm = ({ overtimeRecord }: UpsertOvertimeFormProps) => {
+  let recordDescription = '';
+  if (overtimeRecord?.description != null) recordDescription = overtimeRecord.description;
 
-export const UpsertOvertimeForm = ({ overtimeRecord }: { overtimeRecord?: OvertimeRecord }) => {
   const { form, onCreated, onUpdated, onError, DialogCloseHidden } =
     useUpsertDialog<UpsertOvertimeFormValues>({
       schema: UpsertOvertimeSchema,
@@ -43,7 +42,7 @@ export const UpsertOvertimeForm = ({ overtimeRecord }: { overtimeRecord?: Overti
         ? {
             companyId: overtimeRecord.companyId,
             categoryId: '',
-            description: overtimeRecord.description ?? '',
+            description: recordDescription,
             date: FN_UTILS_DATE.toBusinessDatetimeLocal(overtimeRecord.startTime).slice(0, 10),
             start: FN_UTILS_DATE.toBusinessDatetimeLocal(overtimeRecord.startTime).slice(11, 16),
             end: FN_UTILS_DATE.toBusinessDatetimeLocal(overtimeRecord.endTime).slice(11, 16),
@@ -90,10 +89,13 @@ export const UpsertOvertimeForm = ({ overtimeRecord }: { overtimeRecord?: Overti
 
   const handleSubmit = (data: UpsertOvertimeFormValues) => {
     const { startLocal, endLocal } = overtimeRange(data.date, data.start, data.end);
+    let description = '';
+    if (data.description != null) description = data.description;
+
     const payload = {
       companyId: data.companyId,
       categoryId: data.categoryId || undefined,
-      description: data.description ?? '',
+      description,
       startTime: FN_UTILS_DATE.fromBusinessDatetimeLocal(startLocal),
       endTime: FN_UTILS_DATE.fromBusinessDatetimeLocal(endLocal),
     };

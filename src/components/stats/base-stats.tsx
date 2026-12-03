@@ -4,20 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { cva } from 'class-variance-authority';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LucideIcon } from 'lucide-react';
-
-interface BaseStatsProps {
-  name: string;
-  value: number | string;
-  Icon: LucideIcon;
-  description?: string | React.ReactNode;
-  isMonetary?: boolean;
-  variant?: 'default' | 'secondary' | 'destructive';
-  loading?: boolean;
-  children?: React.ReactNode;
-  onClick?: () => void;
-  clickable?: boolean;
-}
+import type { BaseStatsProps } from '@/types/components-stats.type';
 
 const variantsStats = cva(
   'rounded-lg bg-white/95 dark:bg-slate-800 dark:border-slate-700 border border-slate-200 h-full transition-all duration-300',

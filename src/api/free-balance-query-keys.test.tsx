@@ -7,15 +7,14 @@ import { BillPaymentStatus } from '@/app/(routes)/(private)/dashboard/bill-payme
 import { SubscriptionRow } from '@/app/(routes)/(private)/insights/subscription-candidates';
 import { RecurringTransactionTable } from '@/app/(routes)/(private)/recurring-transactions/recurring-transaction.table';
 import { TransactionTable } from '@/app/(routes)/(private)/transactions/transaction.table';
-import type { BaseTableOptions } from '@/components/tables/base-table';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import type { Mutation } from '@/types/api.type';
 import { queryClient as sharedClient } from '@/contexts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-
-type Mutation = { mutation: { onSuccess: (data: never) => void } };
+import type { BaseTableOptions } from '@/types/components-tables.type';
 
 const { mutations, capture } = vi.hoisted(() => {
   const mutations: Record<string, Mutation> = {};

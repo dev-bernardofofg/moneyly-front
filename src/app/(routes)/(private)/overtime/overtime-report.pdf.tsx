@@ -1,4 +1,4 @@
-import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
+import type { OvertimeReportProps } from '@/types/routes-overtime.type';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
@@ -90,15 +90,6 @@ const styles = StyleSheet.create({
   },
 });
 
-interface OvertimeReportProps {
-  records: OvertimeRecord[];
-  month: number;
-  year: number;
-  ownerName?: string;
-  companyName?: string;
-  logoSrc: string;
-}
-
 export const OvertimeReportDocument = ({
   records,
   month,
@@ -166,17 +157,17 @@ export const OvertimeReportDocument = ({
                   <Text style={[styles.companyHours, styles.headCell]}>Horas</Text>
                   <Text style={[styles.companyAmount, styles.headCell]}>Valor</Text>
                 </View>
-                {totals.byCompany.map((company, index) => (
-                  <View
-                    key={company.name}
-                    style={[styles.row, ...(index % 2 ? [styles.rowAlt] : [])]}
-                  >
-                    <Text style={styles.companyName}>{company.name}</Text>
-                    <Text style={styles.companyCount}>{company.count}</Text>
-                    <Text style={styles.companyHours}>{formatHoursLong(company.hours)}</Text>
-                    <Text style={styles.companyAmount}>{money(company.amount)}</Text>
-                  </View>
-                ))}
+                {totals.byCompany.map((company, index) => {
+                  const rowStyle = index % 2 ? [styles.row, styles.rowAlt] : [styles.row];
+                  return (
+                    <View key={company.name} style={rowStyle}>
+                      <Text style={styles.companyName}>{company.name}</Text>
+                      <Text style={styles.companyCount}>{company.count}</Text>
+                      <Text style={styles.companyHours}>{formatHoursLong(company.hours)}</Text>
+                      <Text style={styles.companyAmount}>{money(company.amount)}</Text>
+                    </View>
+                  );
+                })}
               </View>
             </>
           )}
@@ -191,25 +182,26 @@ export const OvertimeReportDocument = ({
               <Text style={[styles.hours, styles.headCell]}>Horas</Text>
               <Text style={[styles.amount, styles.headCell]}>Valor</Text>
             </View>
-            {sorted.map((record, index) => (
-              <View
-                key={record.id}
-                style={[styles.row, ...(index % 2 ? [styles.rowAlt] : [])]}
-                wrap={false}
-              >
-                <Text style={styles.date}>
-                  {FN_UTILS_DATE.formatInBusinessTZ(record.startTime, 'dd/MM/yyyy')}
-                </Text>
-                <Text style={styles.company}>{record.company.name}</Text>
-                <Text style={styles.time}>
-                  {FN_UTILS_DATE.formatInBusinessTZ(record.startTime, 'HH:mm')}–
-                  {FN_UTILS_DATE.formatInBusinessTZ(record.endTime, 'HH:mm')}
-                </Text>
-                <Text style={styles.description}>{record.description ?? '—'}</Text>
-                <Text style={styles.hours}>{formatHoursLong(Number(record.hoursWorked))}</Text>
-                <Text style={styles.amount}>{money(record.amount)}</Text>
-              </View>
-            ))}
+            {sorted.map((record, index) => {
+              const rowStyle = index % 2 ? [styles.row, styles.rowAlt] : [styles.row];
+              let description = '—';
+              if (record.description != null) description = record.description;
+              return (
+                <View key={record.id} style={rowStyle} wrap={false}>
+                  <Text style={styles.date}>
+                    {FN_UTILS_DATE.formatInBusinessTZ(record.startTime, 'dd/MM/yyyy')}
+                  </Text>
+                  <Text style={styles.company}>{record.company.name}</Text>
+                  <Text style={styles.time}>
+                    {FN_UTILS_DATE.formatInBusinessTZ(record.startTime, 'HH:mm')}–
+                    {FN_UTILS_DATE.formatInBusinessTZ(record.endTime, 'HH:mm')}
+                  </Text>
+                  <Text style={styles.description}>{description}</Text>
+                  <Text style={styles.hours}>{formatHoursLong(Number(record.hoursWorked))}</Text>
+                  <Text style={styles.amount}>{money(record.amount)}</Text>
+                </View>
+              );
+            })}
             <View style={[styles.row, styles.totalRow]} wrap={false}>
               <Text style={[styles.date, styles.totalCell]}>Total</Text>
               <Text style={styles.company} />

@@ -1,11 +1,4 @@
-export type CookieOptions = {
-  expires?: number | Date | string;
-  path?: string;
-  domain?: string;
-  secure?: boolean;
-  sameSite?: 'strict' | 'lax' | 'none';
-  expiresInMinutes?: number;
-};
+import type { CookieOptions } from '@/types/lib.type';
 
 const isBrowser = typeof window !== 'undefined';
 
