@@ -26,7 +26,6 @@ export const CategoryTable = ({
 
   return (
     <BaseTable
-      title="Categorias"
       paginationLabel="categorias"
       data={categories || []}
       loading={isLoading}
@@ -65,6 +64,9 @@ export const CategoryTable = ({
         {
           header: 'Nome',
           accessorKey: 'name',
+          cell: (_, item) => (
+            <span className="text-[15px] font-medium text-foreground">{item.name}</span>
+          ),
         },
         {
           header: 'Criado em',

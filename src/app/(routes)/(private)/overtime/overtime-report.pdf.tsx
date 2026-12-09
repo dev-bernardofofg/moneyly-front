@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
     borderBottomColor: RULE,
     paddingHorizontal: 36,
     paddingVertical: 22,
+    marginBottom: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -40,7 +41,7 @@ const styles = StyleSheet.create({
   headerRight: { alignItems: 'flex-end' },
   headerTitle: { fontSize: 11, fontWeight: FONT_SEMIBOLD, color: INK },
   headerSub: { fontSize: 9, color: MUTED, marginTop: 2 },
-  body: { paddingHorizontal: 36, paddingTop: 24 },
+  body: { paddingHorizontal: 36, paddingTop: 8 },
   owner: { fontSize: 10, color: MUTED, marginBottom: 14 },
   cards: { flexDirection: 'row', marginBottom: 20 },
   card: {

@@ -79,28 +79,26 @@ export const ProfileConfigFinanceForm = ({ defaultValues }: ProfileConfigFinance
 
   return (
     <Form {...form}>
-      <BaseForm
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-0 grid grid-cols-2 gap-3 size-full"
-      >
-        <BaseSelect
-          control={form.control}
-          label="Dia de início"
-          name="financialDayStart"
-          type="full-date"
-        />
+      <BaseForm onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <BaseSelect
+            control={form.control}
+            label="Dia de início"
+            name="financialDayStart"
+            type="full-date"
+          />
 
-        <BaseSelect
-          control={form.control}
-          label="Dia de fim"
-          name="financialDayEnd"
-          type="full-date"
-        />
+          <BaseSelect
+            control={form.control}
+            label="Dia de fim"
+            name="financialDayEnd"
+            type="full-date"
+          />
+        </div>
 
         {periodPreview && (
-          <p className="col-span-2 text-sm text-muted-foreground">
-            Período atual:{' '}
-            <span className="font-medium text-foreground tabular-nums">{periodPreview}</span>
+          <p className="inline-flex h-[30px] w-fit items-center rounded-full bg-highlight px-3.5 text-[13px] text-primary-strong">
+            Período atual: <span className="ml-1 font-medium tabular-nums">{periodPreview}</span>
           </p>
         )}
 

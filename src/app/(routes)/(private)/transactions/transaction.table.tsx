@@ -57,7 +57,6 @@ export const TransactionTable = ({
   return (
     <BaseTable
       data={transactions}
-      title="Transações"
       paginationLabel="transações"
       emptyMessage="Nenhuma transação encontrada"
       pagination={tableOptions.pagination}
@@ -149,7 +148,7 @@ export const TransactionTable = ({
           accessorKey: 'title',
           cell: (_, item) => {
             return (
-              <div className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+              <div className="flex items-center gap-1.5 text-[15px] font-medium text-foreground">
                 <span>{item.title}</span>
                 {item.recurringTransactionId && (
                   <Badge
@@ -200,7 +199,7 @@ export const TransactionTable = ({
             return (
               <span
                 className={cn(
-                  'text-sm font-semibold tabular-nums',
+                  'text-[15px] font-semibold tabular-nums',
                   isIncome ? 'text-income-strong' : 'text-expense-strong'
                 )}
               >

@@ -40,25 +40,25 @@ const CompositionBar = ({ forecast }: CompositionBarProps) => {
           ? `Do dinheiro disponível até o próximo salário (${money(periodMoney)}), veja o que já tem destino:`
           : 'As contas e faturas já passam do dinheiro disponível:'}
       </p>
-      {/* 2px de gap separa as fatias; a legenda com valores é o rótulo (a cor nunca é a única pista). */}
-      <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded" aria-hidden>
+      {/* A legenda com valores é o rótulo (a cor nunca é a única pista). */}
+      <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
         {segments.map((segment) => (
           <span
             key={segment.key}
-            className="h-full first:rounded-l last:rounded-r"
+            className="h-full"
             style={{ width: `${(segment.value / base) * 100}%`, backgroundColor: segment.color }}
           />
         ))}
       </div>
-      <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2" aria-label="Destino do dinheiro">
+      <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm" aria-label="Destino do dinheiro">
         {segments.map((segment) => (
           <li key={segment.key} className="flex items-center gap-2">
             <span
-              className="size-2.5 shrink-0 rounded-sm"
+              className="size-2.5 shrink-0 rounded-full"
               style={{ backgroundColor: segment.color }}
               aria-hidden
             />
-            <span className="min-w-0 flex-1 text-muted-foreground">{segment.label}</span>
+            <span className="text-muted-foreground">{segment.label}</span>
             <span className="font-medium tabular-nums">{money(segment.value)}</span>
           </li>
         ))}
@@ -80,13 +80,14 @@ export const FreeBalanceBreakdownSection = ({
 }: FreeBalanceBreakdownSectionProps) => {
   if (loading) {
     return (
-      <Section Icon={WalletCards} title={TITLE} className="p-2">
-        <div className="space-y-3" aria-label="Carregando detalhamento do saldo livre">
-          <Skeleton className="h-12 w-56" />
-          <Skeleton className="h-3 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
-      </Section>
+      <section
+        className="flex flex-col gap-3.5 rounded-2xl border border-border bg-highlight p-6 md:p-7"
+        aria-label="Carregando detalhamento do saldo livre"
+      >
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="h-14 w-56" />
+        <Skeleton className="h-3.5 w-full" />
+      </section>
     );
   }
 
@@ -103,21 +104,23 @@ export const FreeBalanceBreakdownSection = ({
   const messages = buildFreeBalanceMessages(forecast);
 
   return (
-    <Section Icon={WalletCards} title={TITLE} className="p-3" classNameHeader="p-3">
+    <section className="flex flex-col gap-3.5 rounded-2xl border border-border bg-highlight p-6 md:p-7">
+      <span className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
+        {TITLE}
+      </span>
       <div className="space-y-5">
-        <div>
-          <p className="text-sm text-muted-foreground">
-            Livre para gastar hoje, até{' '}
-            {FN_UTILS_DATE.formatInBusinessTZ(freeBalance.until, 'dd/MM')}
-          </p>
-          {/* Figura principal da tela: algarismos proporcionais, sem tabular-nums. */}
+        <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
           <p
             className={cn(
-              'text-5xl font-bold',
+              'text-[44px] font-semibold leading-none tracking-[-0.02em] tabular-nums md:text-[56px]',
               freeBalance.total < 0 ? 'text-expense-strong' : 'text-foreground'
             )}
           >
             {money(freeBalance.total)}
+          </p>
+          <p className="text-[15px] text-muted-foreground">
+            Livre para gastar hoje, até{' '}
+            {FN_UTILS_DATE.formatInBusinessTZ(freeBalance.until, 'dd/MM')}
           </p>
         </div>
 
@@ -126,21 +129,21 @@ export const FreeBalanceBreakdownSection = ({
         <ul className="space-y-2" aria-label="Explicações do Saldo Livre">
           {messages.map((message) => (
             <li key={message} className="flex gap-2 text-sm">
-              <Info className="mt-0.5 size-4 shrink-0 text-primary-strong" aria-hidden />
+              <Info className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" aria-hidden />
               <span>{message}</span>
             </li>
           ))}
         </ul>
 
-        <details className="group rounded-lg border border-border">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-sm font-medium">
+        <details className="group">
+          <summary className="inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-[10px] border border-border bg-card px-4 text-sm font-medium">
             Ver o cálculo completo
             <ChevronDown
               className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
               aria-hidden
             />
           </summary>
-          <div className="border-t border-border p-3">
+          <div className="mt-3 rounded-xl border border-border bg-card p-3">
             <ul className="divide-y divide-border">
               <Line label="Saldo das contas" value={components.accountsBalance} sign="+" />
               <Line label="Outras entradas previstas" value={components.otherIncome} sign="+" />
@@ -165,6 +168,6 @@ export const FreeBalanceBreakdownSection = ({
           </div>
         </details>
       </div>
-    </Section>
+    </section>
   );
 };

@@ -73,7 +73,7 @@ export const BaseSelect = <T extends FieldValues>({
               disabled={disabled || Boolean(selectDate)}
             >
               <motion.div
-                className="relative group rounded-[10px] border focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30 focus-within:outline-hidden  bg-card border-border text-muted-foreground"
+                className="relative group rounded-[10px] border focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30 focus-within:outline-hidden bg-background border-input text-muted-foreground"
                 transition={{
                   type: 'spring',
                   stiffness: 300,
@@ -81,7 +81,7 @@ export const BaseSelect = <T extends FieldValues>({
                 }}
               >
                 <FormControl>
-                  <SelectTrigger className="h-10 w-full bg-transparent border-none outline-hidden ring-0 focus:ring-0 focus-visible:ring-0 focus-within:ring-0 focus:border-none focus-within:border-none focus-visible:border-none active:border-none active:ring-0 active:outline-hidden focus:outline-hidden focus-visible:outline-hidden px-3 py-2 text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50">
+                  <SelectTrigger className="h-11 w-full bg-transparent border-none outline-hidden ring-0 focus:ring-0 focus-visible:ring-0 focus-within:ring-0 focus:border-none focus-within:border-none focus-visible:border-none active:border-none active:ring-0 active:outline-hidden focus:outline-hidden focus-visible:outline-hidden px-3 py-2 text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50">
                     <SelectValue placeholder={placeholder} />
                   </SelectTrigger>
                 </FormControl>

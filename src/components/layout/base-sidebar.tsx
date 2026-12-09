@@ -79,15 +79,15 @@ export const BaseSidebar = () => {
         profileActive && 'border-primary bg-muted'
       )}
     >
-      <Avatar className="size-9 rounded-lg">
-        <AvatarFallback className="rounded-lg bg-primary text-primary-foreground">
+      <Avatar className="size-9 rounded-full">
+        <AvatarFallback className="rounded-full bg-highlight font-semibold text-primary-strong">
           {FN_UTILS_STRING.avatarUser(user?.name || '')}
         </AvatarFallback>
       </Avatar>
       {!rail && (
         <>
           <div className="grid min-w-0 flex-1 text-left leading-tight">
-            <span className="truncate text-sm font-semibold">{user?.name}</span>
+            <span className="truncate text-sm font-medium">{user?.name}</span>
             <span className="truncate text-xs text-muted-foreground">Perfil e conta</span>
           </div>
           <ChevronUp className="size-4 shrink-0 text-muted-foreground" />
@@ -148,7 +148,7 @@ export const BaseSidebar = () => {
               <DropdownMenuTrigger asChild>{userCard}</DropdownMenuTrigger>
             )}
             <DropdownMenuContent
-              className="min-w-56 rounded-xl"
+              className="w-[204px] min-w-0 rounded-xl p-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
               side="top"
               align={rail ? 'start' : 'end'}
               sideOffset={8}
@@ -156,18 +156,18 @@ export const BaseSidebar = () => {
               <DropdownMenuItem asChild>
                 <Link
                   href={PROFILE_NAV_ITEM.href}
-                  className="flex cursor-pointer items-center gap-2"
+                  className="flex h-10 cursor-pointer items-center gap-2.5 rounded-lg px-3"
                 >
-                  <User className="size-4" />
+                  <User className="size-[18px]" />
                   <span>{PROFILE_NAV_ITEM.label}</span>
                 </Link>
               </DropdownMenuItem>
 
               <DropdownMenuItem
                 onClick={() => setTheme(isDark ? 'light' : 'dark')}
-                className="flex cursor-pointer items-center gap-2"
+                className="flex h-10 cursor-pointer items-center gap-2.5 rounded-lg px-3"
               >
-                {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+                {isDark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
                 <span>{isDark ? 'Modo claro' : 'Modo escuro'}</span>
               </DropdownMenuItem>
 
@@ -175,9 +175,9 @@ export const BaseSidebar = () => {
 
               <DropdownMenuItem
                 onClick={signOut}
-                className="flex cursor-pointer items-center gap-2 text-expense-strong focus:text-expense-strong"
+                className="flex h-10 cursor-pointer items-center gap-2.5 rounded-lg px-3 text-expense-strong focus:text-expense-strong"
               >
-                <LogOut className="size-4" />
+                <LogOut className="size-[18px]" />
                 <span>Sair</span>
               </DropdownMenuItem>
             </DropdownMenuContent>

@@ -197,7 +197,7 @@ const DashboardPage = () => {
             </StaggeredFade>
           </BaseCard>
           <BaseCard
-            title="Histórico mensal"
+            title="Entradas e saídas por período"
             description="Receitas e despesas ao longo dos meses"
             className="size-full min-h-80 md:min-h-0"
             contentClassName="size-full"

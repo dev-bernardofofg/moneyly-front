@@ -83,7 +83,6 @@ export const RecurringTransactionTable = ({
   return (
     <BaseTable
       data={recurringTransactions}
-      title="Transações recorrentes"
       paginationLabel="recorrentes"
       emptyMessage="Nenhuma transação recorrente encontrada"
       loading={isLoading}
@@ -193,7 +192,7 @@ export const RecurringTransactionTable = ({
           header: 'Título',
           accessorKey: 'title',
           cell: (_, item) => (
-            <div className="flex items-center gap-1 text-sm font-medium text-muted-foreground">
+            <div className="flex items-center gap-1 text-[15px] font-medium text-foreground">
               <span>{item.title}</span>
               {item.description && (
                 <Tooltip>
@@ -209,19 +208,10 @@ export const RecurringTransactionTable = ({
           ),
         },
         {
-          header: 'Valor',
-          accessorKey: 'amount',
-          cell: (_, item) => (
-            <span className="text-sm font-medium text-muted-foreground">
-              {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
-            </span>
-          ),
-        },
-        {
           header: 'Frequência',
           accessorKey: 'frequency',
           cell: (_, item) => (
-            <span className="text-sm font-medium text-muted-foreground">
+            <span className="text-[15px] text-muted-foreground">
               {formatFrequency(item.frequency, item.dayOfWeek, item.dayOfMonth)}
             </span>
           ),
@@ -230,7 +220,7 @@ export const RecurringTransactionTable = ({
           header: 'Parcelas',
           accessorKey: 'executedInstallments',
           cell: (_, item) => (
-            <span className="text-sm font-medium text-muted-foreground">
+            <span className="text-[15px] text-muted-foreground">
               {FN_UTILS_NUMBERS.formatInstallments(
                 item.executedInstallments,
                 item.totalInstallments
@@ -242,12 +232,30 @@ export const RecurringTransactionTable = ({
           header: 'Próxima execução',
           accessorKey: 'nextExecution',
           cell: (_, item) => (
-            <span className="text-sm font-medium text-muted-foreground">
+            <span className="text-[15px] text-muted-foreground">
               {item.nextExecution
                 ? FN_UTILS_DATE.formatInBusinessTZ(item.nextExecution, 'dd/MM/yyyy')
                 : '—'}
             </span>
           ),
+        },
+        {
+          header: 'Valor',
+          accessorKey: 'amount',
+          className: 'text-right',
+          cell: (_, item) => {
+            const isIncome = item.type === 'income';
+            return (
+              <span
+                className={cn(
+                  'text-[15px] font-semibold tabular-nums',
+                  isIncome ? 'text-income-strong' : 'text-expense-strong'
+                )}
+              >
+                {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
+              </span>
+            );
+          },
         },
         {
           header: 'Status',

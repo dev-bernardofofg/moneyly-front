@@ -28,8 +28,8 @@ export const AccountPeriodSummary = ({ accountId, isCard }: AccountPeriodSummary
   if (isCard) {
     // No cartão o período da compra é o do vencimento: o total de despesas é a fatura que vence nele.
     return (
-      <div className="rounded-md bg-muted/50 px-3 py-2">
-        <p className="text-xs text-muted-foreground">Fatura que vence neste período</p>
+      <div>
+        <p className="text-[13px] text-muted-foreground">Fatura que vence neste período</p>
         <p className="font-semibold tabular-nums text-expense-strong">
           {FN_UTILS_NUMBERS.formatCurrency(totalExpense)}
         </p>
@@ -38,19 +38,19 @@ export const AccountPeriodSummary = ({ accountId, isCard }: AccountPeriodSummary
   }
 
   return (
-    <div className="grid grid-cols-2 gap-2 rounded-md bg-muted/50 px-3 py-2">
-      <div>
-        <p className="text-xs text-muted-foreground">Entradas no período</p>
-        <p className="font-semibold tabular-nums text-income-strong">
+    <div className="flex gap-6 text-sm">
+      <span className="text-muted-foreground">
+        Entradas no período{' '}
+        <b className="font-semibold tabular-nums text-income-strong">
           {FN_UTILS_NUMBERS.formatCurrency(totalIncome)}
-        </p>
-      </div>
-      <div>
-        <p className="text-xs text-muted-foreground">Saídas no período</p>
-        <p className="font-semibold tabular-nums text-expense-strong">
+        </b>
+      </span>
+      <span className="text-muted-foreground">
+        Saídas no período{' '}
+        <b className="font-semibold tabular-nums text-expense-strong">
           {FN_UTILS_NUMBERS.formatCurrency(totalExpense)}
-        </p>
-      </div>
+        </b>
+      </span>
     </div>
   );
 };

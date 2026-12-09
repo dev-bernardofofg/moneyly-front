@@ -338,7 +338,7 @@ const OvertimePage = () => {
         </StaggeredFade>
 
         {byCompany.length > 1 && (
-          <div className="flex flex-col gap-1.5 rounded-md border border-border p-3">
+          <div className="flex flex-col gap-1.5 rounded-2xl border border-border bg-card p-4">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
               Por empresa
             </span>

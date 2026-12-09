@@ -57,17 +57,17 @@ export const NotificationBell = () => {
         </button>
       </PopoverTrigger>
       <PopoverContent
-        className="max-h-[min(34rem,80vh)] w-[420px] max-w-[calc(100vw-2rem)] overflow-hidden"
+        className="max-h-[min(34rem,80vh)] w-[420px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl p-0 shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
         align="end"
       >
-        <div className="mb-3 flex items-center justify-between">
-          <h4 className="text-sm font-semibold">Notificações</h4>
+        <div className="flex items-center justify-between px-5 py-4">
+          <h4 className="text-lg font-semibold">Notificações</h4>
           {unreadCount > 0 && (
             <Button
-              variant="ghost"
+              variant="link"
               size="sm"
               onClick={() => markAllRead()}
-              className="h-6 px-2 text-xs"
+              className="h-auto p-0 text-sm font-medium"
             >
               Marcar todas como lidas
             </Button>
@@ -82,7 +82,7 @@ export const NotificationBell = () => {
             size="sm"
             disabled={push.isLoading || push.status === 'denied'}
             onClick={() => (push.isEnabled ? push.disable() : push.enable())}
-            className="mb-3 h-8 w-full justify-start gap-2 px-2 text-xs"
+            className="mx-5 mb-3 h-8 w-[calc(100%-2.5rem)] justify-start gap-2 px-2 text-xs"
           >
             {push.isEnabled ? (
               <>
@@ -100,9 +100,9 @@ export const NotificationBell = () => {
           </Button>
         )}
 
-        <Separator className="mb-3" />
+        <Separator />
 
-        <div className="max-h-[min(24rem,60vh)] space-y-2 overflow-y-auto">
+        <div className="max-h-[min(24rem,60vh)] overflow-y-auto">
           {notifications.length === 0 ? (
             <div className="py-8 text-center text-muted-foreground">
               <Bell className="mx-auto mb-2 size-8 opacity-50" />
@@ -112,18 +112,18 @@ export const NotificationBell = () => {
             notifications.map((n) => (
               <div
                 key={n.id}
-                className={`rounded-xl p-3 transition-colors ${n.isRead ? '' : 'bg-highlight'}`}
+                className={`border-t border-border px-5 py-4 transition-colors first:border-t-0 ${n.isRead ? '' : 'bg-highlight'}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex flex-1 items-start gap-2">
                     {notificationIcon(n)}
                     <div className="min-w-0 flex-1">
                       <p
-                        className={`text-sm text-foreground ${n.isRead ? 'font-medium' : 'font-semibold'}`}
+                        className={`text-[15px] text-foreground ${n.isRead ? 'font-medium' : 'font-semibold'}`}
                       >
                         {n.title}
                       </p>
-                      <p className="mt-1 text-xs text-muted-foreground">{n.message}</p>
+                      <p className="mt-1 text-[13px] text-muted-foreground">{n.message}</p>
                     </div>
                   </div>
                   {!n.isRead && (

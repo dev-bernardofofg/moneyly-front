@@ -40,11 +40,11 @@ export function BaseTable<T>({
   return (
     <div
       className={cn(
-        'grid grid-rows-[auto_1fr] border-border rounded-2xl border bg-card px-4 py-3 text-foreground relative size-full'
+        'grid grid-rows-[auto_1fr] border-border overflow-hidden rounded-2xl border bg-card p-0 text-foreground relative size-full'
       )}
     >
       {title && (
-        <div className="mb-4 flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 px-[22px] py-4">
           <div className="flex items-center gap-2">
             <Table2Icon className="size-4" />
             <h1 className="text-base font-medium">{title}</h1>
@@ -58,12 +58,12 @@ export function BaseTable<T>({
       )}
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-8 text-center">
+        <div className="flex flex-col items-center justify-center p-6 py-8 text-center">
           <Loader2 className="size-12 text-muted-foreground/50 mb-2 animate-spin" />
           <p className="text-muted-foreground text-sm">Carregando...</p>
         </div>
       ) : data.length === 0 ? (
-        <EmptyState Icon={Table2Icon} title={emptyMessage} className="my-4" />
+        <EmptyState Icon={Table2Icon} title={emptyMessage} className="m-4" />
       ) : (
         <AnimatePresence mode="wait">
           <motion.div
@@ -100,7 +100,11 @@ export function BaseTable<T>({
                       {column.header}
                     </TableHead>
                   ))}
-                  {actions && <TableHead className="w-14 text-center">Ações</TableHead>}
+                  {actions && (
+                    <TableHead className="w-[84px] text-right">
+                      <span className="sr-only">Ações</span>
+                    </TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>

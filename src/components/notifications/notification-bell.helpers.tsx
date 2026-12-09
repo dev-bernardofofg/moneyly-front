@@ -1,6 +1,7 @@
 import { Notification } from '@/api/generated/types/Notification';
 import {
   AlertTriangle,
+  CalendarCheck,
   CalendarClock,
   Info,
   PartyPopper,
@@ -26,6 +27,8 @@ export const notificationIcon = (n: Pick<Notification, 'type' | 'severity'>) => 
   switch (n.type) {
     case 'bill_reminder':
       return <CalendarClock className="size-4 text-muted-foreground" />;
+    case 'check_in_reminder':
+      return <CalendarCheck className="size-4 text-primary-strong" />;
     case 'goal_milestone':
       return <PartyPopper className="size-4 text-income-strong" />;
     case 'transaction_income':

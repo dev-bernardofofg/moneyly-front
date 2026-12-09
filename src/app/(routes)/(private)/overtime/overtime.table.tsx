@@ -70,7 +70,6 @@ export const OvertimeTable = ({
             }
           : undefined
       }
-      title="Horas extras"
       paginationLabel="registros"
       emptyMessage="Nenhuma hora extra registrada"
       loading={isLoading}
@@ -114,23 +113,28 @@ export const OvertimeTable = ({
           header: 'Empresa',
           accessorKey: 'company',
           cell: (_, item) => (
-            <span className="text-sm font-medium text-muted-foreground">{item.company.name}</span>
+            <div className="min-w-0">
+              <p className="text-[15px] font-medium text-foreground">{item.company.name}</p>
+              {item.description && (
+                <p className="max-w-64 truncate text-[13px] text-muted-foreground">
+                  {item.description}
+                </p>
+              )}
+            </div>
           ),
         },
         {
           header: 'Data',
           accessorKey: 'startTime',
           cell: (_, item) => (
-            <span className="text-sm font-medium text-muted-foreground">
-              {formatDate(item.startTime)}
-            </span>
+            <span className="text-[15px] text-muted-foreground">{formatDate(item.startTime)}</span>
           ),
         },
         {
           header: 'Horário',
           accessorKey: 'endTime',
           cell: (_, item) => (
-            <span className="text-sm font-medium text-muted-foreground">
+            <span className="text-[15px] text-muted-foreground">
               {formatTime(item.startTime)} → {formatTime(item.endTime)}
             </span>
           ),
@@ -139,7 +143,7 @@ export const OvertimeTable = ({
           header: 'Horas',
           accessorKey: 'hoursWorked',
           cell: (_, item) => (
-            <span className="text-sm font-medium text-muted-foreground">
+            <span className="text-[15px] text-muted-foreground">
               {formatHours(item.hoursWorked)}
             </span>
           ),
@@ -147,8 +151,9 @@ export const OvertimeTable = ({
         {
           header: 'Valor',
           accessorKey: 'amount',
+          className: 'text-right',
           cell: (_, item) => (
-            <span className="text-sm font-medium text-muted-foreground">
+            <span className="text-[15px] font-semibold tabular-nums text-foreground">
               {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
             </span>
           ),

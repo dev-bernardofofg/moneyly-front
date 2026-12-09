@@ -64,8 +64,8 @@ const AccountsPage = () => {
         ]}
       />
       {/* content-start: o Fade dá 1fr de altura; sem isso as linhas do grid esticam e os cards ficam gigantes. */}
-      <div className="grid content-start gap-2 overflow-y-auto p-2 sm:grid-cols-2 xl:grid-cols-3">
-        <div className="sm:col-span-2 xl:col-span-3">
+      <div className="grid content-start gap-4 overflow-y-auto p-2 sm:grid-cols-2">
+        <div className="sm:col-span-2">
           <PeriodNavigatorWrapper />
         </div>
         {isLoading &&
@@ -114,59 +114,59 @@ const AccountsPage = () => {
           return (
             <article
               key={account.id}
-              className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
+              className="flex flex-col gap-3.5 rounded-2xl border border-border bg-card p-[22px]"
             >
               <div className="flex items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-strong">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
                   <Icon className="size-5" aria-hidden />
                 </span>
-                <div className="min-w-0 flex-1 space-y-1">
-                  <h2 className="flex flex-wrap items-center gap-2 font-semibold">
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <h2 className="flex flex-wrap items-center gap-2 text-[17px] font-semibold leading-tight">
                     <span className="truncate">{account.name}</span>
-                    {account.isDefault && <Badge variant="outline">Padrão</Badge>}
+                    {account.isDefault && (
+                      <Badge className="border-transparent bg-highlight text-primary-strong hover:bg-highlight">
+                        Padrão
+                      </Badge>
+                    )}
                   </h2>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-[13px] text-muted-foreground">
                     {isCard
                       ? `Cartão · fecha dia ${account.closingDay} · vence dia ${account.dueDay}`
                       : typeLabel}
                   </p>
-                  {!isCard &&
-                    (account.currentBalance != null ? (
-                      <p className="text-sm">
-                        Saldo atual{' '}
-                        <span
-                          className={cn(
-                            'font-semibold tabular-nums',
-                            account.currentBalance < 0
-                              ? 'text-expense-strong'
-                              : 'text-income-strong'
-                          )}
-                        >
-                          {FN_UTILS_NUMBERS.formatCurrency(account.currentBalance)}
-                        </span>
-                        {account.openingBalanceDate && (
-                          <span className="text-xs text-muted-foreground">
-                            {' · desde '}
-                            {FN_UTILS_DATE.formatInBusinessTZ(account.openingBalanceDate, 'dd/MM')}
-                          </span>
-                        )}
-                      </p>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">
-                        Informe o saldo inicial para ver o saldo atual.
-                      </p>
-                    ))}
                 </div>
+                <div className="hidden gap-0.5 md:flex">{actions}</div>
                 <div className="md:hidden">
                   <RowActionsMenu title={account.name}>{actions}</RowActionsMenu>
                 </div>
               </div>
+              {!isCard &&
+                (account.currentBalance != null ? (
+                  <div className="mt-1">
+                    <p
+                      className={cn(
+                        'text-[30px] font-semibold leading-none tabular-nums',
+                        account.currentBalance < 0 ? 'text-expense-strong' : 'text-foreground'
+                      )}
+                    >
+                      {FN_UTILS_NUMBERS.formatCurrency(account.currentBalance)}
+                    </p>
+                    <p className="mt-1.5 text-[13px] text-muted-foreground">
+                      Saldo atual
+                      {account.openingBalanceDate &&
+                        ` · desde ${FN_UTILS_DATE.formatInBusinessTZ(account.openingBalanceDate, 'dd/MM')}`}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-[13px] text-muted-foreground">
+                    Informe o saldo inicial para ver o saldo atual.
+                  </p>
+                ))}
               {!isSavings && <AccountPeriodSummary accountId={account.id} isCard={isCard} />}
-              <div className="hidden justify-end gap-2 md:flex">{actions}</div>
             </article>
           );
         })}
-        <div className="sm:col-span-2 xl:col-span-3">
+        <div className="sm:col-span-2">
           <TransfersSection />
         </div>
       </div>
