@@ -1,13 +1,13 @@
 /**
- * Generates every raster icon asset from the Moneyly design-system mark.
+ * Generates every raster icon asset from the Moneyly mark (M "sobra", ver .specs/design/10-style-guide.md, seção 5).
  * Single source of truth: the SVG below mirrors public/logo-moneyly.svg
- * (gradient 135deg primary -> -12% L, glyph 55%, radius 17.2%).
+ * (lime #C6F432 square, black M, radius 17.2%, glyph ~54% of the icon).
  *
  * - rounded master  -> src/app/icon.png, public/logo-moneyly.png
  * - full-bleed mask  -> public/icon-192x192.png, public/icon-512x512.png
- *   (manifest purpose "maskable any": no radius, glyph inside 80% safe zone)
+ *   (manifest purpose "maskable any": no radius, glyph inside the 80% safe zone)
  * - favicon.ico      -> src/app/favicon.ico (16/32/48, PNG-in-ICO frames;
- *   16 px uses the simplified thick-stroke glyph per design-system spec)
+ *   stroke gets thicker as the icon gets smaller so the 16 px frame does not thin out)
  *
  * ICO is hand-encoded (PNG payload) so no extra dependency is needed —
  * modern browsers accept PNG-compressed ICO entries.
@@ -16,39 +16,30 @@
 const sharp = require('sharp');
 const path = require('path');
 
-const GRAD = `
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="hsl(127, 44%, 68%)"/>
-      <stop offset="1" stop-color="hsl(127, 44%, 56%)"/>
-    </linearGradient>
-  </defs>`;
+const LIME = '#C6F432';
+const INK = '#0B0B0B';
 
-// Canonical glyph (>= 32 px): 24-unit DollarSign, stroke 2.4, 55% box.
-const GLYPH = `
-  <g transform="translate(115.2 115.2) scale(11.7333)" fill="none" stroke="#ffffff"
-     stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="12" y1="2" x2="12" y2="22"/>
-    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-  </g>`;
-
-// Simplified glyph (<= 24 px): thicker stroke 3.6, fewer anchor points.
-const GLYPH_SMALL = `
-  <g transform="translate(115.2 115.2) scale(11.7333)" fill="none" stroke="#ffffff"
-     stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="12" y1="3" x2="12" y2="21"/>
-    <path d="M17 6H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7"/>
-  </g>`;
+// 17 unidades de largura com o ponto incluído; 278.4 px = 54% de 512.
+const glyph = (strokeWidth, dotRadius) => `
+  <svg x="116.8" y="116.8" width="278.4" height="278.4" viewBox="3.65 4 17 17" overflow="visible" fill="none" stroke="${INK}"
+       stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 19V6l7 8 7-8v7"/>
+    <circle cx="19" cy="18" r="${dotRadius}" fill="${INK}" stroke="none"/>
+  </svg>`;
 
 const wrap = (body) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">${GRAD}${body}</svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">${body}</svg>`;
 
-const rounded = wrap(`<rect width="512" height="512" rx="88" ry="88" fill="url(#g)"/>${GLYPH}`);
-const maskable = wrap(`<rect width="512" height="512" fill="url(#g)"/>${GLYPH}`);
-const faviconBig = rounded;
-const faviconSmall = wrap(
-  `<rect width="512" height="512" rx="88" ry="88" fill="url(#g)"/>${GLYPH_SMALL}`
-);
+const roundedWith = (strokeWidth, dotRadius) =>
+  wrap(
+    `<rect width="512" height="512" rx="88" ry="88" fill="${LIME}"/>${glyph(strokeWidth, dotRadius)}`
+  );
+
+const rounded = roundedWith(2.8, 1.7);
+const maskable = wrap(`<rect width="512" height="512" fill="${LIME}"/>${glyph(2.8, 1.7)}`);
+const favicon48 = rounded;
+const favicon32 = roundedWith(3.4, 2.1);
+const favicon16 = roundedWith(3.9, 2.1);
 
 const targets = [
   { svg: rounded, size: 512, out: '../src/app/icon.png' },
@@ -94,9 +85,9 @@ async function run() {
   }
 
   const icoSizes = [
-    { size: 16, svg: faviconSmall },
-    { size: 32, svg: faviconBig },
-    { size: 48, svg: faviconBig },
+    { size: 16, svg: favicon16 },
+    { size: 32, svg: favicon32 },
+    { size: 48, svg: favicon48 },
   ];
   const frames = [];
   for (const { size, svg } of icoSizes) {

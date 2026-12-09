@@ -1,4 +1,4 @@
-export type LogoVariant = 'gradient' | 'solid' | 'mono-black' | 'mono-white' | 'reverse';
+export type LogoVariant = 'solid' | 'reverse';
 
 export type LogoLockup = 'horizontal' | 'stacked' | 'mark';
 

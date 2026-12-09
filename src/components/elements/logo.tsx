@@ -8,42 +8,56 @@ import type {
 } from '@/types/components-elements.type';
 
 const MARK_BG: Record<LogoVariant, string> = {
-  gradient: 'bg-[linear-gradient(135deg,hsl(127_44%_68%),hsl(127_44%_56%))]',
   solid: 'bg-primary',
-  'mono-black': 'bg-[#0b0f0c]',
-  'mono-white': 'bg-white',
-  reverse: 'bg-primary',
+  reverse: 'bg-[hsl(0_0%_4%)]',
 };
 
 const MARK_STROKE: Record<LogoVariant, string> = {
-  gradient: '#ffffff',
-  solid: '#ffffff',
-  'mono-black': '#ffffff',
-  'mono-white': 'hsl(144 53% 4%)',
-  reverse: 'hsl(127 30% 18%)',
+  solid: 'hsl(0 0% 4%)',
+  reverse: 'hsl(74 90% 58%)',
 };
 
+const GLYPH_RATIO = 0.58;
+const THIN_SIZE = 44;
+const TINY_SIZE = 28;
+const STROKE_DEFAULT = 2.8;
+const STROKE_SMALL = 3.4;
+const STROKE_TINY = 3.9;
+
+const strokeFor = (size: number) => {
+  if (size >= THIN_SIZE) return STROKE_DEFAULT;
+  if (size >= TINY_SIZE) return STROKE_SMALL;
+  return STROKE_TINY;
+};
+
+// M "sobra": perna direita curta e solta, com um ponto embaixo (o "livre para gastar").
 const Mark = ({ size, variant, animate }: MarkProps) => (
   <div
     className={cn(
       'flex items-center justify-center shrink-0',
       MARK_BG[variant],
-      variant === 'gradient' && 'shadow-[0_14px_32px_-10px_hsl(127_44%_50%/0.55)]',
       animate && 'animate-float'
     )}
     style={{ width: size, height: size, borderRadius: size * 0.172 }}
   >
     <svg
-      viewBox="0 0 24 24"
+      viewBox="3.65 4 17 17"
       fill="none"
       stroke={MARK_STROKE[variant]}
-      strokeWidth={2.4}
+      strokeWidth={strokeFor(size)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ width: size * 0.55, height: size * 0.55 }}
+      aria-hidden
+      style={{ width: size * GLYPH_RATIO, height: size * GLYPH_RATIO }}
     >
-      <line x1="12" y1="2" x2="12" y2="22" />
-      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+      <path d="M5 19V6l7 8 7-8v7" />
+      <circle
+        cx="19"
+        cy="18"
+        r={size < TINY_SIZE ? 2.1 : 1.7}
+        fill={MARK_STROKE[variant]}
+        stroke="none"
+      />
     </svg>
   </div>
 );
@@ -54,7 +68,7 @@ export const Logo = ({
   href = false,
   animate = true,
   size = 36,
-  variant = 'gradient',
+  variant = 'solid',
   lockup,
 }: LogoProps) => {
   let resolvedLockup: LogoLockup = fullName ? 'horizontal' : 'mark';
@@ -66,9 +80,7 @@ export const Logo = ({
     <div className={cn('flex items-center justify-center gap-2', stacked && 'flex-col')}>
       <Mark size={size} variant={variant} animate={animate} />
       {showWord && (
-        <span className="text-lg font-bold tracking-[-0.02em] text-slate-950 dark:text-white">
-          Moneyly
-        </span>
+        <span className="text-xl font-semibold tracking-[-0.01em] text-foreground">Moneyly</span>
       )}
     </div>
   );
