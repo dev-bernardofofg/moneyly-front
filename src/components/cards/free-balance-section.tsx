@@ -36,12 +36,14 @@ export const FreeBalanceSection = ({
 }: FreeBalanceSectionProps) => {
   if (loading) {
     return (
-      <Section Icon={WalletCards} title="Saldo Livre">
-        <div className="space-y-4" aria-label="Carregando saldo livre">
-          <Skeleton className="h-10 w-48" />
-          <Skeleton className="h-20 w-full" />
-        </div>
-      </Section>
+      <section
+        className="flex flex-col gap-3.5 rounded-2xl border border-border bg-highlight p-6 md:p-7"
+        aria-label="Carregando saldo livre"
+      >
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="h-16 w-64" />
+        <Skeleton className="h-20 w-full" />
+      </section>
     );
   }
 
@@ -62,73 +64,73 @@ export const FreeBalanceSection = ({
   const perDay = describePerDay(freeBalance.total, daysUntilNextPayment(freeBalance.until, today));
 
   return (
-    <Section Icon={WalletCards} title="Saldo Livre">
-      <div className="rounded-2xl bg-highlight p-6">
-        <p
-          className={cn(
-            'font-semibold leading-none tracking-[-0.02em] tabular-nums',
-            compact ? 'text-[44px]' : 'text-[44px] md:text-[64px]',
-            isNegative ? 'text-expense-strong' : 'text-foreground'
-          )}
-        >
-          {money(freeBalance.total)}
-        </p>
-        <p className="mt-3 text-sm text-muted-foreground">
-          até {FN_UTILS_DATE.formatInBusinessTZ(freeBalance.until, 'dd/MM')}
-        </p>
-        {perDay && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            ≈{' '}
-            <span className="font-medium text-foreground tabular-nums">{money(perDay.perDay)}</span>{' '}
-            por dia · {perDay.daysLabel}
-          </p>
+    <section className="flex flex-col gap-3.5 rounded-2xl border border-border bg-highlight p-6 md:p-7">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
+          Saldo Livre
+        </span>
+        <span className="inline-flex h-6 items-center gap-1 rounded-full bg-card px-2.5 text-xs font-medium text-muted-foreground">
+          <CircleGauge className="size-3.5" aria-hidden />
+          Confiança {confidenceLabel[freeBalance.confidence]}
+        </span>
+      </div>
+      <p
+        className={cn(
+          'font-semibold leading-none tracking-[-0.02em] tabular-nums',
+          compact ? 'text-[44px]' : 'text-[44px] md:text-[64px]',
+          isNegative ? 'text-expense-strong' : 'text-foreground'
         )}
-        {!compact &&
-          (accountsLoading ? (
-            <Skeleton className="mt-2 h-5 w-56" aria-label="Carregando contas" />
-          ) : accountsError ? (
-            <p role="alert" className="mt-2 text-sm text-muted-foreground">
-              Não foi possível carregar as contas.
+      >
+        {money(freeBalance.total)}
+      </p>
+      <p className="text-[15px] text-muted-foreground">
+        livre para gastar até {FN_UTILS_DATE.formatInBusinessTZ(freeBalance.until, 'dd/MM')}
+        {perDay && (
+          <>
+            {' · '}
+            {perDay.daysLabel}
+            {' · ≈ '}
+            <span className="font-medium text-foreground tabular-nums">
+              {money(perDay.perDay)}
+            </span>{' '}
+            por dia
+          </>
+        )}
+      </p>
+      {!compact &&
+        (accountsLoading ? (
+          <Skeleton className="h-5 w-56" aria-label="Carregando contas" />
+        ) : accountsError ? (
+          <p role="alert" className="text-sm text-muted-foreground">
+            Não foi possível carregar as contas.
+          </p>
+        ) : (
+          accounts && (
+            <p className="text-sm text-muted-foreground">{describeFreshness(accounts, today)}</p>
+          )
+        ))}
+
+      <div className="mt-1 grid gap-3 sm:grid-cols-2">
+        {nextPayment && (
+          <div className="rounded-2xl border border-border bg-card px-4 py-3.5">
+            <p className="text-[13px] text-muted-foreground">Próximo pagamento</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums">{money(nextPayment.total)}</p>
+            <p className="text-xs text-muted-foreground">
+              salário {money(nextPayment.salary)} + horas {money(nextPayment.overtime)}
             </p>
-          ) : (
-            accounts && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                {describeFreshness(accounts, today)}
-              </p>
-            )
-          ))}
-
-        <dl className="mt-4 space-y-1 text-sm">
-          {nextPayment && (
-            <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-muted-foreground">Próximo pagamento</dt>
-              <dd className="text-right font-medium tabular-nums">
-                salário {money(nextPayment.salary)} + horas {money(nextPayment.overtime)}
-              </dd>
-            </div>
-          )}
-          <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-muted-foreground">Já comprometido depois</dt>
-            <dd className="font-medium tabular-nums">{money(freeBalance.committedAfter)}</dd>
           </div>
-        </dl>
-
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <CircleGauge className="size-4" aria-hidden />
-            Confiança {confidenceLabel[freeBalance.confidence]}
-          </span>
-          {/* O detalhamento (contas, entradas, recorrentes, faturas) mora em /insights. */}
-          <Link
-            href={ROUTES.INSIGHTS}
-            className="ml-auto font-medium text-primary-strong underline-offset-2 hover:underline"
-          >
-            Ver como é calculado
-          </Link>
+        )}
+        <div className="rounded-2xl border border-border bg-card px-4 py-3.5">
+          <p className="text-[13px] text-muted-foreground">Já comprometido depois</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums">
+            {money(freeBalance.committedAfter)}
+          </p>
         </div>
+      </div>
 
+      <div className="mt-1 flex flex-wrap items-center gap-2.5">
         {!compact && (
-          <div className="mt-4 flex flex-wrap gap-2">
+          <>
             <Link href={ROUTES.CHECK_IN} className={buttonVariants({ variant: 'default' })}>
               Fazer check-in
             </Link>
@@ -139,9 +141,17 @@ export const FreeBalanceSection = ({
             >
               <UpsertOvertimeForm />
             </BaseDialog>
-          </div>
+          </>
         )}
+        {/* O detalhamento (contas, entradas, recorrentes, faturas) mora em /insights. */}
+        <Link
+          href={ROUTES.INSIGHTS}
+          className="ml-auto text-sm font-medium text-primary-strong underline-offset-2 hover:underline"
+        >
+          Ver como é calculado
+          <span aria-hidden> →</span>
+        </Link>
       </div>
-    </Section>
+    </section>
   );
 };
