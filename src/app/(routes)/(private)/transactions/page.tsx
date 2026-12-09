@@ -10,19 +10,12 @@ import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { UpsertTransactionForm } from '@/forms/upsert-transaction.form';
 import type { Transaction } from '@/api/generated';
-import { GetTransactionsQueryParamsTypeEnumKey } from '@/api/generated/types/GetTransactions';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { TransactionTable } from '@/app/(routes)/(private)/transactions/transaction.table';
 import { TRANSACTION_STATS_INTERATOR, useTransactionsAction } from './transaction.action';
 import { ExportCsvButton } from './export-csv-button';
 import { ExportCsvForm } from './export-csv-form';
 import { AccountFilter } from './account-filter';
+import { TransactionTypeFilter } from './transaction-type-filter';
 import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/lib/routes';
 import { Download, FileUp, Plus, Scale } from 'lucide-react';
@@ -41,8 +34,6 @@ const TransactionsPage = () => {
     allPeriods,
     setAllPeriods,
   } = useTransactionsAction();
-  let typeFilterValue = 'all';
-  if (typeFilter != null) typeFilterValue = typeFilter;
   let items: Transaction[] = [];
   if (transactions?.data != null) items = transactions.data;
   let total = 0;
@@ -55,23 +46,6 @@ const TransactionsPage = () => {
       <Header
         title="Transações"
         actions={[
-          <Select
-            key="type-filter"
-            value={typeFilterValue}
-            onValueChange={(v) =>
-              setTypeFilter(v === 'all' ? undefined : (v as GetTransactionsQueryParamsTypeEnumKey))
-            }
-          >
-            <SelectTrigger className="w-36">
-              <SelectValue placeholder="Tipo" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos</SelectItem>
-              <SelectItem value="income">Entradas</SelectItem>
-              <SelectItem value="expense">Saídas</SelectItem>
-            </SelectContent>
-          </Select>,
-          <AccountFilter key="account-filter" value={accountFilter} onChange={setAccountFilter} />,
           <ExportCsvButton key="export-csv" />,
           <Link
             key="check-in-link"
@@ -88,30 +62,6 @@ const TransactionsPage = () => {
           >
             <UpsertTransactionForm />
           </BaseDialog>,
-        ]}
-        mobileHeaderActions={[
-          <AccountFilter
-            key="account-filter-mobile"
-            className="w-36"
-            value={accountFilter}
-            onChange={setAccountFilter}
-          />,
-          <Select
-            key="type-filter-mobile"
-            value={typeFilterValue}
-            onValueChange={(v) =>
-              setTypeFilter(v === 'all' ? undefined : (v as GetTransactionsQueryParamsTypeEnumKey))
-            }
-          >
-            <SelectTrigger className="w-32">
-              <SelectValue placeholder="Tipo" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos</SelectItem>
-              <SelectItem value="income">Entradas</SelectItem>
-              <SelectItem value="expense">Saídas</SelectItem>
-            </SelectContent>
-          </Select>,
         ]}
         fabActions={[
           {
@@ -137,8 +87,8 @@ const TransactionsPage = () => {
       />
       <StaggeredFade
         variant="page"
-        className="grid grid-rows-[auto_auto_1fr]"
-        itemClassNames={['min-w-0', undefined, 'overflow-y-hidden size-full']}
+        className="grid grid-rows-[auto_auto_auto_1fr] gap-4"
+        itemClassNames={['min-w-0', undefined, undefined, 'overflow-y-hidden size-full']}
       >
         <div className="flex flex-wrap items-center gap-2">
           <div className={cn('min-w-0 flex-1', allPeriods && 'pointer-events-none opacity-50')}>
@@ -153,7 +103,7 @@ const TransactionsPage = () => {
             Todos os períodos
           </BaseButton>
         </div>
-        <StaggeredFade className="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <StaggeredFade className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {TRANSACTION_STATS_INTERATOR.map((stat) => {
             let value = 0;
             if (transactions?.summary?.[stat.indicator] != null) {
@@ -180,10 +130,18 @@ const TransactionsPage = () => {
             Icon={Scale}
             description="Entradas menos saídas"
             isMonetary
-            variant="neutral"
+            variant="highlight"
             loading={isLoading}
           />
         </StaggeredFade>
+        <div className="flex flex-wrap items-center gap-3">
+          <TransactionTypeFilter value={typeFilter} onChange={setTypeFilter} />
+          <AccountFilter
+            className="h-10 w-auto min-w-44"
+            value={accountFilter}
+            onChange={setAccountFilter}
+          />
+        </div>
         <TransactionTable
           isLoading={isLoading}
           transactions={items}

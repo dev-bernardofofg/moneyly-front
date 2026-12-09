@@ -1,4 +1,5 @@
 import type { Transaction } from '@/api/generated';
+import type { GetTransactionsQueryParamsTypeEnumKey } from '@/api/generated/types/GetTransactions';
 import type { BaseTableOptions } from '@/types/components-tables.type';
 
 export interface AccountFilterProps {
@@ -10,4 +11,9 @@ export interface AccountFilterProps {
 export interface TransactionTableProps extends BaseTableOptions {
   transactions: Transaction[];
   isLoading: boolean;
+}
+
+export interface TransactionTypeFilterProps {
+  value?: GetTransactionsQueryParamsTypeEnumKey;
+  onChange: (value?: GetTransactionsQueryParamsTypeEnumKey) => void;
 }
