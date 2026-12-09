@@ -24,6 +24,7 @@ export const itemsStatusEnum = {
   possible_duplicate: 'possible_duplicate',
   bill_payment: 'bill_payment',
   transfer: 'transfer',
+  savings: 'savings',
 } as const;
 
 export type ItemsStatusEnumKey = (typeof itemsStatusEnum)[keyof typeof itemsStatusEnum];
@@ -120,6 +121,10 @@ export type TransactionImportPreview = {
        */
       accountId: string;
     } | null;
+    /**
+     * @type string, uuid
+     */
+    savingsAccountId: string | null;
     /**
      * @type string, uuid
      */

@@ -32,7 +32,7 @@
           "title": { "type": "string" },
           "status": {
             "type": "string",
-            "enum": ["new", "imported", "possible_duplicate", "bill_payment", "transfer"]
+            "enum": ["new", "imported", "possible_duplicate", "bill_payment", "transfer", "savings"]
           },
           "duplicateOf": { "type": "string", "nullable": true, "format": "uuid" },
           "transferOf": {
@@ -44,6 +44,7 @@
             },
             "required": ["transactionId", "accountId"]
           },
+          "savingsAccountId": { "type": "string", "nullable": true, "format": "uuid" },
           "suggestedCategoryId": { "type": "string", "nullable": true, "format": "uuid" },
           "suggestionSource": { "type": "string", "enum": ["history", "rule", "fallback"] }
         },
@@ -56,6 +57,7 @@
           "status",
           "duplicateOf",
           "transferOf",
+          "savingsAccountId",
           "suggestedCategoryId",
           "suggestionSource"
         ]

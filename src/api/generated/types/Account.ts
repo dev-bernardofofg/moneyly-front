@@ -6,6 +6,7 @@
 export const accountTypeEnum = {
   checking: 'checking',
   credit_card: 'credit_card',
+  savings: 'savings',
 } as const;
 
 export type AccountTypeEnumKey = (typeof accountTypeEnum)[keyof typeof accountTypeEnum];

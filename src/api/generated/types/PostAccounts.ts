@@ -71,11 +71,18 @@ export type PostAccountsMutationRequestTypeEnumKey =
   (typeof postAccountsMutationRequestTypeEnum)[keyof typeof postAccountsMutationRequestTypeEnum];
 
 export const postAccountsMutationRequestTypeEnum2 = {
-  credit_card: 'credit_card',
+  savings: 'savings',
 } as const;
 
 export type PostAccountsMutationRequestTypeEnum2Key =
   (typeof postAccountsMutationRequestTypeEnum2)[keyof typeof postAccountsMutationRequestTypeEnum2];
+
+export const postAccountsMutationRequestTypeEnum3 = {
+  credit_card: 'credit_card',
+} as const;
+
+export type PostAccountsMutationRequestTypeEnum3Key =
+  (typeof postAccountsMutationRequestTypeEnum3)[keyof typeof postAccountsMutationRequestTypeEnum3];
 
 export type PostAccountsMutationRequest =
   | {
@@ -106,6 +113,29 @@ export type PostAccountsMutationRequest =
        * @type string
        */
       type: PostAccountsMutationRequestTypeEnum2Key;
+      /**
+       * @minLength 1
+       * @maxLength 60
+       * @type string
+       */
+      name: string;
+      /**
+       * @minLength -999999999
+       * @maxLength 999999999
+       * @type integer | undefined
+       */
+      openingBalance?: number;
+      /**
+       * @pattern ^\d{4}-\d{2}-\d{2}$
+       * @type string | undefined
+       */
+      openingBalanceDate?: string;
+    }
+  | {
+      /**
+       * @type string
+       */
+      type: PostAccountsMutationRequestTypeEnum3Key;
       /**
        * @minLength 1
        * @maxLength 60

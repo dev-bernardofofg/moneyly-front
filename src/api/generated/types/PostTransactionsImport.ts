@@ -124,6 +124,10 @@ export type PostTransactionsImportMutationRequest = {
      * @type string | undefined, uuid
      */
     duplicateOf?: string;
+    /**
+     * @type string | undefined, uuid
+     */
+    savingsAccountId?: string;
   }[];
   /**
    * @minLength 1

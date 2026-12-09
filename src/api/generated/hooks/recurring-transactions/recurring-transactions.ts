@@ -288,100 +288,6 @@ export function useGetRecurringTransactions<
 }
 
 /**
- * @summary Converter assinatura detectada em recorrente (F10)
- */
-export const postRecurringTransactionsFromSubscription = (
-  postRecurringTransactionsFromSubscriptionBody?: PostRecurringTransactionsFromSubscriptionBody,
-  signal?: AbortSignal
-) => {
-  return customInstance<PostRecurringTransactionsFromSubscription201>({
-    url: `/recurring-transactions/from-subscription`,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    data: postRecurringTransactionsFromSubscriptionBody,
-    signal,
-  });
-};
-
-export const getPostRecurringTransactionsFromSubscriptionMutationKey = () =>
-  ['postRecurringTransactionsFromSubscription'] as const;
-
-export const getPostRecurringTransactionsFromSubscriptionMutationOptions = <
-  TError =
-    PostRecurringTransactionsFromSubscription400 | PostRecurringTransactionsFromSubscription401,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof postRecurringTransactionsFromSubscription>>,
-    TError,
-    PostRecurringTransactionsFromSubscriptionMutationVariables,
-    TContext
-  >;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof postRecurringTransactionsFromSubscription>>,
-  TError,
-  PostRecurringTransactionsFromSubscriptionMutationVariables,
-  TContext
-> => {
-  const mutationKey = getPostRecurringTransactionsFromSubscriptionMutationKey();
-  const { mutation: mutationOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey } };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof postRecurringTransactionsFromSubscription>>,
-    PostRecurringTransactionsFromSubscriptionMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
-
-    return postRecurringTransactionsFromSubscription(data);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type PostRecurringTransactionsFromSubscriptionMutationResult = NonNullable<
-  Awaited<ReturnType<typeof postRecurringTransactionsFromSubscription>>
->;
-export type PostRecurringTransactionsFromSubscriptionMutationBody =
-  PostRecurringTransactionsFromSubscriptionBody | undefined;
-export type PostRecurringTransactionsFromSubscriptionMutationError =
-  PostRecurringTransactionsFromSubscription400 | PostRecurringTransactionsFromSubscription401;
-export type PostRecurringTransactionsFromSubscriptionMutationVariables = {
-  data?: PostRecurringTransactionsFromSubscriptionBody;
-};
-
-/**
- * @summary Converter assinatura detectada em recorrente (F10)
- */
-export const usePostRecurringTransactionsFromSubscription = <
-  TError =
-    PostRecurringTransactionsFromSubscription400 | PostRecurringTransactionsFromSubscription401,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof postRecurringTransactionsFromSubscription>>,
-      TError,
-      PostRecurringTransactionsFromSubscriptionMutationVariables,
-      TContext
-    >;
-  },
-  queryClient?: QueryClient
-): UseMutationResult<
-  Awaited<ReturnType<typeof postRecurringTransactionsFromSubscription>>,
-  TError,
-  PostRecurringTransactionsFromSubscriptionMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getPostRecurringTransactionsFromSubscriptionMutationOptions(options),
-    queryClient
-  );
-};
-/**
  * @summary Atualizar recorrente
  */
 export const putRecurringTransactionsId = (
@@ -910,6 +816,100 @@ export const usePatchRecurringTransactionsIdDeactivate = <
 > => {
   return useMutation(
     getPatchRecurringTransactionsIdDeactivateMutationOptions(options),
+    queryClient
+  );
+};
+/**
+ * @summary Converter assinatura detectada em recorrente (F10)
+ */
+export const postRecurringTransactionsFromSubscription = (
+  postRecurringTransactionsFromSubscriptionBody?: PostRecurringTransactionsFromSubscriptionBody,
+  signal?: AbortSignal
+) => {
+  return customInstance<PostRecurringTransactionsFromSubscription201>({
+    url: `/recurring-transactions/from-subscription`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: postRecurringTransactionsFromSubscriptionBody,
+    signal,
+  });
+};
+
+export const getPostRecurringTransactionsFromSubscriptionMutationKey = () =>
+  ['postRecurringTransactionsFromSubscription'] as const;
+
+export const getPostRecurringTransactionsFromSubscriptionMutationOptions = <
+  TError =
+    PostRecurringTransactionsFromSubscription400 | PostRecurringTransactionsFromSubscription401,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postRecurringTransactionsFromSubscription>>,
+    TError,
+    PostRecurringTransactionsFromSubscriptionMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postRecurringTransactionsFromSubscription>>,
+  TError,
+  PostRecurringTransactionsFromSubscriptionMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostRecurringTransactionsFromSubscriptionMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postRecurringTransactionsFromSubscription>>,
+    PostRecurringTransactionsFromSubscriptionMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return postRecurringTransactionsFromSubscription(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostRecurringTransactionsFromSubscriptionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postRecurringTransactionsFromSubscription>>
+>;
+export type PostRecurringTransactionsFromSubscriptionMutationBody =
+  PostRecurringTransactionsFromSubscriptionBody | undefined;
+export type PostRecurringTransactionsFromSubscriptionMutationError =
+  PostRecurringTransactionsFromSubscription400 | PostRecurringTransactionsFromSubscription401;
+export type PostRecurringTransactionsFromSubscriptionMutationVariables = {
+  data?: PostRecurringTransactionsFromSubscriptionBody;
+};
+
+/**
+ * @summary Converter assinatura detectada em recorrente (F10)
+ */
+export const usePostRecurringTransactionsFromSubscription = <
+  TError =
+    PostRecurringTransactionsFromSubscription400 | PostRecurringTransactionsFromSubscription401,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postRecurringTransactionsFromSubscription>>,
+      TError,
+      PostRecurringTransactionsFromSubscriptionMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof postRecurringTransactionsFromSubscription>>,
+  TError,
+  PostRecurringTransactionsFromSubscriptionMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getPostRecurringTransactionsFromSubscriptionMutationOptions(options),
     queryClient
   );
 };
