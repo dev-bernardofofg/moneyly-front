@@ -10,6 +10,7 @@ export interface SidebarItemProps {
   href: string;
   title: string;
   Icon: IconType;
+  rail?: boolean;
 }
 
 export interface FabBaseAction {
@@ -50,9 +51,19 @@ export interface NavItem {
   label: string;
 }
 
+export interface InstallPWAButtonProps {
+  rail?: boolean;
+}
+
+export interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
 export interface SidebarGroupCustomProps {
   children: React.ReactNode;
   label: string;
+  rail?: boolean;
 }
 
 export interface FabSpeedDialProps {

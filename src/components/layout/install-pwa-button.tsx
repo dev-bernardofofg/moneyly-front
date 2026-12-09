@@ -1,11 +1,13 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { usePWA } from '@/hooks/use-pwa';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
+import type { InstallPWAButtonProps } from '@/types/components-layout.type';
 
-export function InstallPWAButton() {
+export function InstallPWAButton({ rail = false }: InstallPWAButtonProps) {
   const { isInstallable, installPWA } = usePWA();
   const [isInstalling, setIsInstalling] = useState(false);
 
@@ -24,15 +26,34 @@ export function InstallPWAButton() {
 
   if (!isInstallable) return null;
 
+  if (rail) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={handleInstall}
+            disabled={isInstalling}
+            aria-label="Instalar app"
+          >
+            <Download className="size-[18px]" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="right">Instalar app</TooltipContent>
+      </Tooltip>
+    );
+  }
+
   return (
     <Button
+      variant="outline"
       onClick={handleInstall}
       disabled={isInstalling}
-      size="sm"
-      className={`w-full gap-2 text-xs ${isInstallable && 'hidden'}`}
+      className="w-full gap-2"
     >
-      <Download className="h-4 w-4" />
-      {isInstalling ? 'Instalando...' : 'Instalar App'}
+      <Download className="size-[18px]" />
+      {isInstalling ? 'Instalando...' : 'Instalar app'}
     </Button>
   );
 }

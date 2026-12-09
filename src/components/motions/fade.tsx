@@ -13,7 +13,7 @@ export const Fade = ({
   distance = 50,
   className,
 }: FadeProps) => {
-  const { open } = useSidebar();
+  const { open, isTablet } = useSidebar();
 
   const getDirectionalAnimation = () => {
     if (!direction) return {};
@@ -49,8 +49,8 @@ export const Fade = ({
         ease: 'easeOut',
       }}
       className={cn(
-        'w-full h-screen bg-white dark:bg-slate-900 base:w-auto md:max-w-[calc(100vw-16rem)] grid grid-rows-[auto_1fr]',
-        !open && 'md:max-w-[100vw]',
+        'w-full h-screen bg-background base:w-auto tablet:max-w-[calc(100vw-var(--sidebar-width))] grid grid-rows-[auto_1fr]',
+        !open && !isTablet && 'tablet:max-w-[100vw]',
         className
       )}
     >

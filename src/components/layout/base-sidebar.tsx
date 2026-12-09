@@ -2,6 +2,7 @@
 
 import { useAuth } from '@/contexts/auth-provider';
 import { FN_UTILS_STRING } from '@/lib/string';
+import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -10,156 +11,179 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenuButton,
-  SidebarSeparator,
-  useSidebar,
-} from '@/components/ui/sidebar';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { Sidebar, useSidebar } from '@/components/ui/sidebar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { ChevronUp, LogOut, Moon, Sun, User } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/elements/logo';
 import { InstallPWAButton } from '@/components/layout/install-pwa-button';
-import { MORE_NAV_ITEMS, PRIMARY_NAV_ITEMS } from '@/components/layout/navigation';
-import type { SidebarGroupCustomProps, SidebarItemProps } from '@/types/components-layout.type';
+import { NAV_GROUPS, PROFILE_NAV_ITEM } from '@/components/layout/navigation';
+import type { SidebarItemProps } from '@/types/components-layout.type';
 
-const SidebarItem = ({ Icon, href, title }: SidebarItemProps) => {
+const SidebarItem = ({ Icon, href, title, rail = false }: SidebarItemProps) => {
   const pathname = usePathname();
   const active = pathname === href;
-  const { toggleSidebar } = useSidebar();
-  const isMobile = useIsMobile();
 
-  return (
+  const link = (
     <Link
       href={href}
-      onClick={() => isMobile && toggleSidebar()}
-      id="sidebar-item"
-      className={`group/item flex gap-2 w-full items-center transition-all text-slate-950 dark:text-white text-sm relative  ${
-        active && 'text-primary-strong bg-primary/20'
-      } hover:text-primary-strong hover:bg-primary/10 dark:hover:bg-primary/10 p-2 rounded-md`}
+      aria-current={active ? 'page' : undefined}
+      aria-label={rail ? title : undefined}
+      className={cn(
+        'relative flex items-center rounded-[10px] text-[15px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+        rail ? 'size-11 justify-center' : 'h-[42px] gap-3 px-3',
+        active && 'bg-muted font-semibold text-foreground'
+      )}
     >
-      <div
-        className={`w-1 h-5 absolute left-0 top-1/2 -translate-y-1/2 ${
-          active
-            ? 'bg-primary'
-            : 'group-hover/item:bg-primary  bg-neutral-900/40 dark:bg-neutral-200/40 '
-        } rounded-full`}
-      />
-      <div className="flex items-center gap-3">
-        <Icon
-          className={`size-4 ${active ? 'text-primary-strong group-hover/item:text-primary-strong' : 'group-hover/item:text-neutral-700 dark:group-hover/item:text-neutral-200'}`}
-        />
+      {active && (
         <span
-          className={`${active ? 'text-primary-strong group-hover/item:text-primary-strong' : 'group-hover/item:text-neutral-700 dark:group-hover/item:text-neutral-200'}`}
-        >
-          {title}
-        </span>
-      </div>
+          aria-hidden
+          className={cn(
+            'absolute top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary',
+            rail ? '-left-4' : '-left-3.5'
+          )}
+        />
+      )}
+      <Icon className={cn('size-5 shrink-0', active && 'text-primary-strong')} />
+      {!rail && <span className="truncate">{title}</span>}
     </Link>
   );
-};
 
-const SidebarGroupCustom = ({ children, label }: SidebarGroupCustomProps) => {
+  if (!rail) return link;
+
   return (
-    <SidebarGroup className="flex flex-col gap-2">
-      <SidebarGroupLabel>
-        <span>{label}</span>
-      </SidebarGroupLabel>
-      <SidebarGroupContent>{children}</SidebarGroupContent>
-    </SidebarGroup>
+    <Tooltip>
+      <TooltipTrigger asChild>{link}</TooltipTrigger>
+      <TooltipContent side="right">{title}</TooltipContent>
+    </Tooltip>
   );
 };
 
 export const BaseSidebar = () => {
-  const { setTheme, resolvedTheme, theme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   const { user, signOut } = useAuth();
-  const toggleTheme = () => {
-    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
-  };
+  const { isTablet: rail } = useSidebar();
+  const pathname = usePathname();
+  const isDark = resolvedTheme === 'dark';
+  const profileActive = pathname === PROFILE_NAV_ITEM.href;
+
+  const userCard = (
+    <button
+      type="button"
+      aria-label={rail ? user?.name : undefined}
+      className={cn(
+        'flex items-center rounded-xl border border-border text-left transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted',
+        rail ? 'size-12 justify-center' : 'w-full gap-3 p-2.5',
+        profileActive && 'border-primary bg-muted'
+      )}
+    >
+      <Avatar className="size-9 rounded-lg">
+        <AvatarFallback className="rounded-lg bg-primary text-primary-foreground">
+          {FN_UTILS_STRING.avatarUser(user?.name || '')}
+        </AvatarFallback>
+      </Avatar>
+      {!rail && (
+        <>
+          <div className="grid min-w-0 flex-1 text-left leading-tight">
+            <span className="truncate text-sm font-semibold">{user?.name}</span>
+            <span className="truncate text-xs text-muted-foreground">Perfil e conta</span>
+          </div>
+          <ChevronUp className="size-4 shrink-0 text-muted-foreground" />
+        </>
+      )}
+    </button>
+  );
 
   return (
     <Sidebar>
-      <SidebarHeader>
-        <Logo className="w-full" fullName href animate={false} />
-      </SidebarHeader>
+      <div
+        className={cn(
+          'flex h-full flex-col',
+          rail ? 'items-center px-4 py-[22px]' : 'px-3.5 py-[22px]'
+        )}
+      >
+        <div className={cn(!rail && 'px-3')}>
+          <Logo size={32} fullName={!rail} href animate={false} />
+        </div>
 
-      <SidebarContent className="p-2">
-        <SidebarGroupCustom label="Rotina">
-          {PRIMARY_NAV_ITEMS.map(({ href, icon, label }) => (
-            <SidebarItem key={href} Icon={icon} href={href} title={label} />
+        <nav
+          aria-label="Principal"
+          className={cn(
+            'mt-6 flex min-h-0 flex-1 flex-col overflow-y-auto',
+            rail && 'items-center'
+          )}
+        >
+          {NAV_GROUPS.map(({ label, items }, index) => (
+            <div
+              key={label}
+              className={cn(index > 0 && (rail ? 'mt-3 border-t border-border pt-3' : 'mt-5'))}
+            >
+              {!rail && (
+                <p className="mb-1.5 px-3 text-xs font-medium text-muted-foreground">{label}</p>
+              )}
+              <ul className="flex flex-col gap-0.5" aria-label={label}>
+                {items.map(({ href, icon, label: itemLabel }) => (
+                  <li key={href}>
+                    <SidebarItem Icon={icon} href={href} title={itemLabel} rail={rail} />
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </SidebarGroupCustom>
-        <SidebarGroupCustom label="Mais">
-          {MORE_NAV_ITEMS.map(({ href, icon, label }) => (
-            <SidebarItem key={href} Icon={icon} href={href} title={label} />
-          ))}
-        </SidebarGroupCustom>
-      </SidebarContent>
-      <div className="p-2">
-        <InstallPWAButton />
+        </nav>
+
+        <div className={cn('mt-4 flex flex-col gap-3', rail && 'items-center')}>
+          <InstallPWAButton rail={rail} />
+          <DropdownMenu>
+            {rail ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DropdownMenuTrigger asChild>{userCard}</DropdownMenuTrigger>
+                </TooltipTrigger>
+                <TooltipContent side="right">{user?.name}</TooltipContent>
+              </Tooltip>
+            ) : (
+              <DropdownMenuTrigger asChild>{userCard}</DropdownMenuTrigger>
+            )}
+            <DropdownMenuContent
+              className="min-w-56 rounded-xl"
+              side="top"
+              align={rail ? 'start' : 'end'}
+              sideOffset={8}
+            >
+              <DropdownMenuItem asChild>
+                <Link
+                  href={PROFILE_NAV_ITEM.href}
+                  className="flex cursor-pointer items-center gap-2"
+                >
+                  <User className="size-4" />
+                  <span>{PROFILE_NAV_ITEM.label}</span>
+                </Link>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                onClick={() => setTheme(isDark ? 'light' : 'dark')}
+                className="flex cursor-pointer items-center gap-2"
+              >
+                {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+                <span>{isDark ? 'Modo claro' : 'Modo escuro'}</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem
+                onClick={signOut}
+                className="flex cursor-pointer items-center gap-2 text-expense-strong focus:text-expense-strong"
+              >
+                <LogOut className="size-4" />
+                <span>Sair</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
-      <SidebarSeparator />
-      <SidebarFooter>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <SidebarMenuButton
-              size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-            >
-              <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarFallback className="rounded-lg bg-primary text-primary-foreground">
-                  {FN_UTILS_STRING.avatarUser(user?.name || '')}
-                </AvatarFallback>
-              </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">{user?.name}</span>
-                <span className="truncate text-xs text-muted-foreground">{user?.email}</span>
-              </div>
-              <ChevronUp className="ml-auto size-4" />
-            </SidebarMenuButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
-            side="top"
-            align="end"
-            sideOffset={4}
-          >
-            <DropdownMenuItem asChild>
-              <Link href="/profile" className="flex items-center gap-2 cursor-pointer">
-                <User className="size-4" />
-                <span>Perfil</span>
-              </Link>
-            </DropdownMenuItem>
-
-            <DropdownMenuItem
-              onClick={toggleTheme}
-              className="flex items-center gap-2 cursor-pointer"
-            >
-              {theme === 'light' ? <Moon className="size-4" /> : <Sun className="size-4" />}
-              <span>{theme === 'light' ? 'Modo Escuro' : 'Modo Claro'}</span>
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuItem
-              onClick={signOut}
-              className="flex items-center gap-2 cursor-pointer text-destructive focus:text-destructive"
-            >
-              <LogOut className="size-4" />
-              <span>Sair</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarFooter>
     </Sidebar>
   );
 };

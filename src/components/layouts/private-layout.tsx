@@ -13,7 +13,7 @@ export const PrivateLayout = ({ children }: React.PropsWithChildren) => {
     <InitialConfigGuard>
       <SidebarProvider>
         {!isMobile && <BaseSidebar />}
-        <div className="flex-1 overflow-hidden pb-16 md:pb-0">{children}</div>
+        <div className="flex-1 overflow-hidden pb-[68px] tablet:pb-0">{children}</div>
         <BottomNav />
       </SidebarProvider>
     </InitialConfigGuard>
