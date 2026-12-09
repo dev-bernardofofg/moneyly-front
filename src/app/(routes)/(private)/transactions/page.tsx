@@ -91,7 +91,12 @@ const TransactionsPage = () => {
         itemClassNames={['min-w-0', undefined, undefined, 'overflow-y-hidden size-full']}
       >
         <div className="flex flex-wrap items-center gap-2">
-          <div className={cn('min-w-0 flex-1', allPeriods && 'pointer-events-none opacity-50')}>
+          <div
+            className={cn(
+              'min-w-0 flex-1 basis-full sm:basis-0',
+              allPeriods && 'pointer-events-none opacity-50'
+            )}
+          >
             <PeriodNavigatorWrapper />
           </div>
           <BaseButton
@@ -103,7 +108,10 @@ const TransactionsPage = () => {
             Todos os períodos
           </BaseButton>
         </div>
-        <StaggeredFade className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        <StaggeredFade
+          className="grid grid-cols-2 gap-4 md:grid-cols-3"
+          itemClassNames={[undefined, undefined, 'col-span-2 md:col-span-1']}
+        >
           {TRANSACTION_STATS_INTERATOR.map((stat) => {
             let value = 0;
             if (transactions?.summary?.[stat.indicator] != null) {

@@ -21,7 +21,7 @@ const variantsStats = cva(
   }
 );
 
-const variantsText = cva('text-[28px] font-semibold tabular-nums leading-tight', {
+const variantsText = cva('text-[22px] md:text-[28px] font-semibold tabular-nums leading-tight', {
   variants: {
     variant: {
       default: 'text-income-strong',
