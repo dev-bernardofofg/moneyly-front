@@ -431,6 +431,7 @@ export const TransactionImportPreviewItemsItemStatus = {
   possible_duplicate: 'possible_duplicate',
   bill_payment: 'bill_payment',
   transfer: 'transfer',
+  savings: 'savings',
 } as const;
 
 /**
@@ -461,6 +462,8 @@ export type TransactionImportPreviewItemsItem = {
   duplicateOf: string | null;
   /** @nullable */
   transferOf: TransactionImportPreviewItemsItemTransferOf;
+  /** @nullable */
+  savingsAccountId: string | null;
   /** @nullable */
   suggestedCategoryId: string | null;
   suggestionSource: TransactionImportPreviewItemsItemSuggestionSource;
@@ -709,6 +712,7 @@ export type AccountType = (typeof AccountType)[keyof typeof AccountType];
 export const AccountType = {
   checking: 'checking',
   credit_card: 'credit_card',
+  savings: 'savings',
 } as const;
 
 export type AccountFreshness = (typeof AccountFreshness)[keyof typeof AccountFreshness];
@@ -1938,46 +1942,6 @@ export type GetRecurringTransactions401 = {
   details?: unknown;
 };
 
-export type PostRecurringTransactionsFromSubscriptionBodyCadence =
-  (typeof PostRecurringTransactionsFromSubscriptionBodyCadence)[keyof typeof PostRecurringTransactionsFromSubscriptionBodyCadence];
-
-export const PostRecurringTransactionsFromSubscriptionBodyCadence = {
-  weekly: 'weekly',
-  monthly: 'monthly',
-  yearly: 'yearly',
-} as const;
-
-export type PostRecurringTransactionsFromSubscriptionBody = {
-  /**
-   * @minLength 1
-   * @maxLength 100
-   */
-  title: string;
-  amount: string | number;
-  categoryId: string;
-  cadence: PostRecurringTransactionsFromSubscriptionBodyCadence;
-  nextEstimatedDate: string;
-  /** @maxLength 500 */
-  description?: string;
-};
-
-export type PostRecurringTransactionsFromSubscription201 = {
-  data: RecurringTransaction;
-  message?: string;
-};
-
-export type PostRecurringTransactionsFromSubscription400 = {
-  success: false;
-  error: string;
-  details?: unknown;
-};
-
-export type PostRecurringTransactionsFromSubscription401 = {
-  success: false;
-  error: string;
-  details?: unknown;
-};
-
 export type PutRecurringTransactionsIdBodyFrequency =
   (typeof PutRecurringTransactionsIdBodyFrequency)[keyof typeof PutRecurringTransactionsIdBodyFrequency];
 
@@ -2377,23 +2341,6 @@ export type GetTransactionsExport401 = {
   details?: unknown;
 };
 
-export type GetTransactionsSubscriptions200 = {
-  data: SubscriptionCandidate[];
-  message?: string;
-};
-
-export type GetTransactionsSubscriptions400 = {
-  success: false;
-  error: string;
-  details?: unknown;
-};
-
-export type GetTransactionsSubscriptions401 = {
-  success: false;
-  error: string;
-  details?: unknown;
-};
-
 export type PostTransactionsImportPreviewBody = {
   /**
    * @minLength 1
@@ -2450,6 +2397,7 @@ export type PostTransactionsImportBodyItemsItem = {
   categoryId?: string;
   transferOf?: string;
   duplicateOf?: string;
+  savingsAccountId?: string;
 };
 
 export type PostTransactionsImportBodyBillPaymentsItemType =
@@ -2504,6 +2452,63 @@ export type PostTransactionsImport400 = {
 };
 
 export type PostTransactionsImport401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransactionsSubscriptions200 = {
+  data: SubscriptionCandidate[];
+  message?: string;
+};
+
+export type GetTransactionsSubscriptions400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransactionsSubscriptions401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostRecurringTransactionsFromSubscriptionBodyCadence =
+  (typeof PostRecurringTransactionsFromSubscriptionBodyCadence)[keyof typeof PostRecurringTransactionsFromSubscriptionBodyCadence];
+
+export const PostRecurringTransactionsFromSubscriptionBodyCadence = {
+  weekly: 'weekly',
+  monthly: 'monthly',
+  yearly: 'yearly',
+} as const;
+
+export type PostRecurringTransactionsFromSubscriptionBody = {
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  title: string;
+  amount: string | number;
+  categoryId: string;
+  cadence: PostRecurringTransactionsFromSubscriptionBodyCadence;
+  nextEstimatedDate: string;
+  /** @maxLength 500 */
+  description?: string;
+};
+
+export type PostRecurringTransactionsFromSubscription201 = {
+  data: RecurringTransaction;
+  message?: string;
+};
+
+export type PostRecurringTransactionsFromSubscription400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostRecurringTransactionsFromSubscription401 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2628,6 +2633,21 @@ export type GetAccounts401 = {
 export type PostAccountsBody =
   | {
       type: 'checking';
+      /**
+       * @minLength 1
+       * @maxLength 60
+       */
+      name: string;
+      /**
+       * @minimum -999999999
+       * @maximum 999999999
+       */
+      openingBalance?: number;
+      /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+      openingBalanceDate?: string;
+    }
+  | {
+      type: 'savings';
       /**
        * @minLength 1
        * @maxLength 60

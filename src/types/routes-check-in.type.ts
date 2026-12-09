@@ -10,7 +10,7 @@ export interface ImportRowState {
   categoryId: string;
   // create = nova transação; transfer = junta com a outra ponta; link = confirma o lançamento
   // que já está no app. Os dois últimos não levam categoria.
-  mode: 'create' | 'transfer' | 'link';
+  mode: 'create' | 'transfer' | 'link' | 'savings';
 }
 
 export type CheckInStatus =

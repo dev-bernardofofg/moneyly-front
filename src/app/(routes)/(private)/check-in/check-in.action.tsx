@@ -49,7 +49,10 @@ export const useCheckInAction = () => {
   const preview = usePostTransactionsImportPreview();
   const confirm = usePostTransactionsImport();
 
-  const activeAccounts = accounts.filter((account) => account.isActive);
+  // Caixinha não tem extrato para enviar nem frescor para mostrar.
+  const activeAccounts = accounts.filter(
+    (account) => account.isActive && account.type !== 'savings'
+  );
   const busy = importing || files.some((file) => file.status === 'previewing');
   const finished =
     !importing &&

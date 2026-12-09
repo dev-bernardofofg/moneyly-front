@@ -494,6 +494,7 @@ export type {
   PostAccountsMutation,
   PostAccountsMutationRequest,
   PostAccountsMutationRequestTypeEnum2Key,
+  PostAccountsMutationRequestTypeEnum3Key,
   PostAccountsMutationRequestTypeEnumKey,
   PostAccountsMutationResponse,
 } from './types/PostAccounts.ts';
@@ -967,6 +968,7 @@ export { postAccounts400SuccessEnum } from './types/PostAccounts.ts';
 export { postAccounts401SuccessEnum } from './types/PostAccounts.ts';
 export { postAccountsMutationRequestTypeEnum } from './types/PostAccounts.ts';
 export { postAccountsMutationRequestTypeEnum2 } from './types/PostAccounts.ts';
+export { postAccountsMutationRequestTypeEnum3 } from './types/PostAccounts.ts';
 export { postAccountsIdBillPayment400SuccessEnum } from './types/PostAccountsIdBillPayment.ts';
 export { postAccountsIdBillPayment401SuccessEnum } from './types/PostAccountsIdBillPayment.ts';
 export { postAccountsIdBillPayment404SuccessEnum } from './types/PostAccountsIdBillPayment.ts';

@@ -7,7 +7,7 @@ const dayOfMonth = z.coerce.number().int().min(1).max(31).optional();
 export const AccountSchema = z
   .object({
     name: z.string().trim().min(1, 'Nome é obrigatório').max(60, 'Máximo de 60 caracteres'),
-    type: z.enum(['checking', 'credit_card']),
+    type: z.enum(['checking', 'credit_card', 'savings']),
     closingDay: dayOfMonth,
     dueDay: dayOfMonth,
     creditLimit: z.string().optional(),
@@ -22,10 +22,13 @@ export const AccountSchema = z
     message: 'Informe o dia de vencimento',
     path: ['dueDay'],
   })
-  .refine((data) => data.type !== 'checking' || !data.openingBalance || !!data.openingBalanceDate, {
-    message: 'Informe a data do saldo',
-    path: ['openingBalanceDate'],
-  });
+  .refine(
+    (data) => data.type === 'credit_card' || !data.openingBalance || !!data.openingBalanceDate,
+    {
+      message: 'Informe a data do saldo',
+      path: ['openingBalanceDate'],
+    }
+  );
 
 export const AccountDefaultValues: AccountFormValues = {
   name: '',

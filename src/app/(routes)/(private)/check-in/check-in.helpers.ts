@@ -203,7 +203,8 @@ export const sortCardsFirst = (files: CheckInFile[], accounts: AccountIdWithType
 // Extrato em cartão vira dívida de fatura: só oferece conta que o arquivo aceita.
 export const accountsForFile = <T extends AccountWithType>(file: CheckInFile, accounts: T[]) => {
   const required = file.preview?.requiredAccountType;
-  return required ? accounts.filter((account) => account.type === required) : accounts;
+  if (required) return accounts.filter((account) => account.type === required);
+  return accounts.filter((account) => account.type !== 'savings');
 };
 
 export const buildImportPayload = (file: CheckInFile): PostTransactionsImportBody => {
@@ -223,6 +224,7 @@ export const buildImportPayload = (file: CheckInFile): PostTransactionsImportBod
         title: item.title,
       };
       if (row.mode === 'transfer') payloadItem.transferOf = item.transferOf!.transactionId;
+      else if (row.mode === 'savings') payloadItem.savingsAccountId = item.savingsAccountId!;
       else if (row.mode === 'link') payloadItem.duplicateOf = item.duplicateOf!;
       else payloadItem.categoryId = row.categoryId;
       return payloadItem;
@@ -247,6 +249,7 @@ export const describePreview = (items: ImportPreviewItem[]) => {
     ...count(total('new'), 'nova', 'novas'),
     ...count(total('possible_duplicate'), 'já lançada', 'já lançadas'),
     ...count(total('transfer'), 'transferência', 'transferências'),
+    ...count(total('savings'), 'movimento de caixinha', 'movimentos de caixinha'),
     ...count(total('bill_payment'), 'pagamento de fatura', 'pagamentos de fatura'),
   ];
 

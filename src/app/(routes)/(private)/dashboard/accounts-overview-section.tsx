@@ -7,7 +7,7 @@ import { useAccounts } from '@/hooks/use-accounts';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
-import { CreditCard, Landmark, Wallet } from 'lucide-react';
+import { CreditCard, Landmark, PiggyBank, Wallet } from 'lucide-react';
 import Link from 'next/link';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
@@ -17,6 +17,7 @@ export const AccountsOverviewSection = ({ cardBills }: AccountsOverviewSectionPr
   const { accounts, isLoading } = useAccounts();
   const checking = accounts.filter((account) => account.type === 'checking');
   const cards = accounts.filter((account) => account.type === 'credit_card');
+  const savings = accounts.filter((account) => account.type === 'savings');
   const known = checking.filter((account) => account.currentBalance != null);
   const total = known.reduce((sum, account) => {
     let balance = 0;
@@ -71,6 +72,24 @@ export const AccountsOverviewSection = ({ cardBills }: AccountsOverviewSectionPr
                 )}
               </li>
             ))}
+            {savings.map((account) => (
+              <li key={account.id} className="flex items-center gap-3 py-2 text-sm">
+                <PiggyBank className="size-4 shrink-0 text-primary-strong" aria-hidden />
+                <span className="min-w-0 flex-1 truncate">{account.name}</span>
+                {account.currentBalance != null ? (
+                  <span className="font-semibold tabular-nums">
+                    {money(account.currentBalance)}
+                  </span>
+                ) : (
+                  <Link
+                    href={ROUTES.ACCOUNTS}
+                    className="text-xs font-medium text-primary-strong underline-offset-2 hover:underline"
+                  >
+                    Informar saldo
+                  </Link>
+                )}
+              </li>
+            ))}
             {cards.map((card) => {
               const limit = limitOf(card.id);
               return (
@@ -94,6 +113,11 @@ export const AccountsOverviewSection = ({ cardBills }: AccountsOverviewSectionPr
               );
             })}
           </ul>
+          {savings.length > 0 && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              A caixinha não entra no saldo em contas nem no Saldo Livre.
+            </p>
+          )}
           {known.length > 0 && known.length < checking.length && (
             <p className="mt-2 text-xs text-muted-foreground">
               O total soma só as contas com saldo inicial informado.

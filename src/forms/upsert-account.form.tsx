@@ -72,7 +72,12 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
   const createMutation = usePostAccounts({ mutation: { onSuccess: onCreated, onError } });
   const updateMutation = usePutAccountsId({ mutation: { onSuccess: onUpdated, onError } });
 
-  const isCard = form.watch('type') === 'credit_card';
+  const type = form.watch('type');
+  const isCard = type === 'credit_card';
+  const isSavings = type === 'savings';
+  let namePlaceholder = 'Ex: Conta Nubank';
+  if (isCard) namePlaceholder = 'Ex: Cartão Inter';
+  if (isSavings) namePlaceholder = 'Ex: Caixinha Nubank';
 
   // Valor novo costuma ser o saldo de agora. Data escolhida à mão continua valendo.
   const suggestBalanceDate = (value: string) => {
@@ -142,6 +147,7 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
               options={[
                 { label: 'Cartão de crédito', value: 'credit_card' },
                 { label: 'Conta corrente', value: 'checking' },
+                { label: 'Caixinha', value: 'savings' },
               ]}
             />
           )}
@@ -149,7 +155,7 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
             name="name"
             label="Nome"
             control={form.control}
-            placeholder={isCard ? 'Ex: Cartão Inter' : 'Ex: Conta Nubank'}
+            placeholder={namePlaceholder}
             autoFocus
           />
           {isCard && (
@@ -199,8 +205,9 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                Saldo no fim desse dia. Lançamentos até essa data já estão nele e não contam de novo
-                no Saldo Livre.
+                {isSavings
+                  ? 'Quanto estava guardado no fim desse dia. Depois dele, só o dinheiro guardado e resgatado muda o saldo. A caixinha não entra no Saldo Livre.'
+                  : 'Saldo no fim desse dia. Lançamentos até essa data já estão nele e não contam de novo no Saldo Livre.'}
               </p>
             </>
           )}

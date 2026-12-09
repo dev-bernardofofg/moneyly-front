@@ -4,7 +4,7 @@
     "id": { "type": "string", "format": "uuid" },
     "userId": { "type": "string", "format": "uuid" },
     "name": { "type": "string" },
-    "type": { "type": "string", "enum": ["checking", "credit_card"] },
+    "type": { "type": "string", "enum": ["checking", "credit_card", "savings"] },
     "closingDay": { "type": "integer", "nullable": true },
     "dueDay": { "type": "integer", "nullable": true },
     "creditLimit": {

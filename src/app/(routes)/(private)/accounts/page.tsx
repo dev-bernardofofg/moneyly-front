@@ -16,7 +16,7 @@ import type { CustomAxiosError } from '@/types/error.type';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQueryClient } from '@tanstack/react-query';
-import { CreditCard, Landmark, PencilIcon, Trash2, WalletCards } from 'lucide-react';
+import { CreditCard, Landmark, PencilIcon, PiggyBank, Trash2, WalletCards } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AccountPeriodSummary } from './account-period-summary';
 import { TransfersSection } from './transfers-section';
@@ -55,8 +55,8 @@ const AccountsPage = () => {
           {
             icon: WalletCards,
             label: 'Nova conta',
-            dialogTitle: 'Nova conta ou cartão',
-            dialogDescription: 'Cadastre de onde o dinheiro sai',
+            dialogTitle: 'Nova conta, cartão ou caixinha',
+            dialogDescription: 'Cadastre de onde o dinheiro sai e onde ele fica guardado',
             children: <UpsertAccountForm />,
           },
         ]}
@@ -70,7 +70,12 @@ const AccountsPage = () => {
           Array.from({ length: 2 }, (_, i) => <Skeleton key={i} className="h-28 w-full" />)}
         {accounts.map((account) => {
           const isCard = account.type === 'credit_card';
-          const Icon = isCard ? CreditCard : Landmark;
+          const isSavings = account.type === 'savings';
+          let Icon = Landmark;
+          if (isCard) Icon = CreditCard;
+          if (isSavings) Icon = PiggyBank;
+          let typeLabel = 'Conta corrente';
+          if (isSavings) typeLabel = 'Caixinha';
           return (
             <article
               key={account.id}
@@ -88,7 +93,7 @@ const AccountsPage = () => {
                   <p className="text-sm text-muted-foreground">
                     {isCard
                       ? `Cartão · fecha dia ${account.closingDay} · vence dia ${account.dueDay}`
-                      : 'Conta corrente'}
+                      : typeLabel}
                   </p>
                   {!isCard &&
                     (account.currentBalance != null ? (
@@ -116,7 +121,7 @@ const AccountsPage = () => {
                     ))}
                 </div>
               </div>
-              <AccountPeriodSummary accountId={account.id} isCard={isCard} />
+              {!isSavings && <AccountPeriodSummary accountId={account.id} isCard={isCard} />}
               <div className="flex justify-end gap-2">
                 <BaseDialog
                   title="Editar conta"
