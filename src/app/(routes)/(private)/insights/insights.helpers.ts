@@ -13,13 +13,13 @@ export const freeBalanceComposition = (forecast: ForecastResponse) => {
       key: 'recurring',
       label: 'Contas recorrentes',
       value: components.recurringExpense,
-      color: 'var(--series-2)',
+      color: 'var(--series-3)',
     },
     {
       key: 'cards',
       label: 'Faturas de cartão',
       value: components.cardBills,
-      color: 'var(--series-3)',
+      color: 'var(--series-2)',
     },
   ];
   const committedTotal = committed.reduce((sum, segment) => sum + segment.value, 0);
@@ -31,7 +31,7 @@ export const freeBalanceComposition = (forecast: ForecastResponse) => {
     base: free + committedTotal,
     shortfall: total < 0 ? -total : 0,
     segments: [
-      { key: 'free', label: 'Livre para gastar', value: free, color: 'var(--series-1)' },
+      { key: 'free', label: 'Livre para gastar', value: free, color: 'hsl(var(--primary-strong))' },
       ...committed,
     ].filter((segment) => segment.value > 0) as CompositionSegment[],
   };
