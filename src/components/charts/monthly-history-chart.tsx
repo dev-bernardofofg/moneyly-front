@@ -10,15 +10,15 @@ const chartConfig = {
   income: {
     label: 'Receita',
     colors: {
-      light: ['#89D192', '#b8eabe'],
-      dark: ['#89D192', '#5aba69'],
+      light: ['#16A34A'],
+      dark: ['#16A34A'],
     },
   },
   expense: {
     label: 'Despesa',
     colors: {
-      light: ['#ef4444', '#f87171'],
-      dark: ['#dc2626', '#ef4444'],
+      light: ['#DC2626'],
+      dark: ['#DC2626'],
     },
   },
 } satisfies ChartConfig;
@@ -40,7 +40,7 @@ export function MonthlyHistoryChart({ data, isLoading }: MonthlyHistoryChartProp
       data={sorted}
       chartConfig={chartConfig}
       xDataKey="name"
-      barVariant="gradient"
+      barVariant="default"
       showAverageLine
       showHoverBounds
       isLoading={isLoading}
