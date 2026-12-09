@@ -54,12 +54,13 @@ export const SignUpForm = () => {
           type="password"
         />
         <BaseButton isLoading={signUpPending} className="w-full" type="submit">
-          Criar Conta
+          Criar conta
         </BaseButton>
 
         <GoogleAuthButton
           onSuccess={(idToken: string) => googleMutate({ data: { idToken } })}
           isLoading={googlePending}
+          label="Cadastrar com Google"
         />
       </BaseForm>
     </Form>

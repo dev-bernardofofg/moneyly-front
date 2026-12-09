@@ -1,13 +1,12 @@
+import { Logo } from '@/components/elements/logo';
 import { LoaderCircle } from 'lucide-react';
-import Image from 'next/image';
 
 export const LoadingScreen = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-slate-800">
+    <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="flex flex-col items-center justify-center gap-4">
-        <Image src="/logo-moneyly.png" alt="Moneyly" width={64} height={64} />
-        <span className="text-lg font-bold text-slate-950 dark:text-white">Moneyly</span>
-        <LoaderCircle className="animate-spin size-10 text-primary-strong" />
+        <Logo lockup="stacked" size={64} animate={false} />
+        <LoaderCircle className="animate-spin size-8 text-primary-strong" aria-label="Carregando" />
       </div>
     </div>
   );
