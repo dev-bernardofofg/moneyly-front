@@ -32,16 +32,16 @@ const AuthPage = () => {
           <CardContent className="space-y-6">
             <Tabs defaultValue="login" className="w-full">
               <StaggeredFade>
-                <TabsList className="grid w-full grid-cols-2 transition-colors duration-300 bg-muted border-border">
+                <TabsList className="grid h-auto w-full grid-cols-2 gap-0 rounded-xl border border-border bg-card p-1">
                   <TabsTrigger
                     value="login"
-                    className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-medium transition-colors duration-300 text-muted-foreground"
+                    className="h-[38px] rounded-[9px] font-medium text-muted-foreground transition-colors data-[state=active]:bg-primary data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
                   >
                     Entrar
                   </TabsTrigger>
                   <TabsTrigger
                     value="register"
-                    className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-medium transition-colors duration-300 text-muted-foreground"
+                    className="h-[38px] rounded-[9px] font-medium text-muted-foreground transition-colors data-[state=active]:bg-primary data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
                   >
                     Criar conta
                   </TabsTrigger>

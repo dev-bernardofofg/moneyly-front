@@ -80,7 +80,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
           <ServiceWorkerRegister />
           <OfflineIndicator />
           {children}
-          <Toaster richColors position="bottom-center" closeButton />
+          <Toaster position="bottom-center" closeButton />
           <Analytics />
           <PWAInstallPrompt />
         </Contexts>
