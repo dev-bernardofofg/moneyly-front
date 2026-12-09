@@ -27,11 +27,15 @@ const download = (blob: Blob, fileName: string) => {
 
 export const exportOvertimePdf = async (params: ExportOvertimePdfParams) => {
   // react-pdf pesa ~500 KB: só carrega quando alguém exporta.
-  const [records, { pdf }, { OvertimeReportDocument }] = await Promise.all([
-    fetchAllRecords(params),
-    import('@react-pdf/renderer'),
-    import('./overtime-report.pdf'),
-  ]);
+  const [records, { pdf }, { OvertimeReportDocument }, { registerReportFonts }] = await Promise.all(
+    [
+      fetchAllRecords(params),
+      import('@react-pdf/renderer'),
+      import('./overtime-report.pdf'),
+      import('./overtime-report.fonts'),
+    ]
+  );
+  registerReportFonts(window.location.origin);
 
   // Chamado como função: pdf() quer o elemento <Document> de raiz, não um componente.
   const blob = await pdf(
