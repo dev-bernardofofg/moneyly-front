@@ -50,7 +50,7 @@ export const PeriodNavigator = ({
       <Button
         variant="outline"
         size="icon"
-        className="h-9 w-9 shrink-0"
+        className="h-10 w-10 shrink-0"
         disabled={!canGoPrev}
         onClick={() => onPeriodSelect(chronological[currentIndex - 1].id)}
         aria-label="Período anterior"
@@ -59,7 +59,7 @@ export const PeriodNavigator = ({
       </Button>
 
       <Select value={selectedPeriodId} onValueChange={onPeriodSelect}>
-        <SelectTrigger className="w-full justify-center gap-4">
+        <SelectTrigger className="h-10 w-full justify-center gap-4">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -67,7 +67,11 @@ export const PeriodNavigator = ({
             <SelectItem key={p.id} value={p.id}>
               <div className="flex items-center gap-2">
                 <span>{p.label}</span>
-                {p.isCurrent && <Badge className="h-4 px-1.5 text-[10px]">Atual</Badge>}
+                {p.isCurrent && (
+                  <Badge className="h-6 border-transparent bg-highlight px-2.5 text-xs text-primary-strong hover:bg-highlight">
+                    Atual
+                  </Badge>
+                )}
               </div>
             </SelectItem>
           ))}
@@ -77,7 +81,7 @@ export const PeriodNavigator = ({
       <Button
         variant="outline"
         size="icon"
-        className="h-9 w-9 shrink-0"
+        className="h-10 w-10 shrink-0"
         disabled={!canGoNext}
         onClick={() => onPeriodSelect(chronological[currentIndex + 1].id)}
         aria-label="Próximo período"

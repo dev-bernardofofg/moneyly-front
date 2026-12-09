@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
-import { CircleCheck, Landmark } from 'lucide-react';
+import { CircleCheck, Landmark, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { type ChangeEvent, type DragEvent, useState } from 'react';
 import { describeAccount, describeLastImport } from '@/components/cards/account-freshness.helpers';
@@ -132,17 +132,23 @@ const FileDropZone = ({ busy, onFiles }: FileDropZoneProps) => {
       onDragOver={(event) => event.preventDefault()}
       onDrop={handleDrop}
       className={cn(
-        'rounded-xl border-2 border-dashed transition-colors hover:border-primary-strong focus-within:border-primary-strong focus-within:ring-2 focus-within:ring-ring',
+        'rounded-2xl border-2 border-dashed border-primary-strong bg-highlight transition-colors hover:border-primary-strong focus-within:border-primary-strong focus-within:ring-2 focus-within:ring-ring',
         busy && 'opacity-60'
       )}
     >
       <label
         htmlFor="check-in-files"
-        className="block cursor-pointer p-8 text-center text-sm font-medium"
+        className="flex cursor-pointer flex-col items-center gap-2 p-9 text-center"
       >
-        Solte os extratos aqui ou clique para escolher
-        <span className="block text-xs font-normal text-muted-foreground">
+        <Upload className="size-8 text-primary-strong" aria-hidden />
+        <span className="text-xl font-semibold">
+          Solte os extratos aqui ou clique para escolher
+        </span>
+        <span className="text-sm text-muted-foreground">
           Arquivos .ofx ou .pdf. Pode enviar vários de uma vez.
+        </span>
+        <span aria-hidden className={cn(buttonVariants({ variant: 'default' }), 'mt-2')}>
+          Escolher arquivos
         </span>
       </label>
       <input
@@ -211,49 +217,52 @@ const CheckInPage = () => {
   } = useCheckInAction();
 
   const flow = (
-    <>
-      <FileDropZone busy={busy} onFiles={addFiles} />
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="space-y-4">
+        <FileDropZone busy={busy} onFiles={addFiles} />
 
-      {files.length > 0 && (
-        <>
-          <ul className="space-y-3" aria-label="Arquivos do check-in">
-            {files.map((file) => (
-              <CheckInFileCard
-                key={file.id}
-                file={file}
-                busy={busy}
-                accountOptions={accountOptionsFor(file)}
-                accountName={nameById.get(accountIdOf(file))}
-                onChooseAccount={(accountId) => chooseAccount(file, accountId)}
-                onChooseCategory={(title, categoryId) => chooseCategory(file.id, title, categoryId)}
-                onChooseMode={(externalId, mode) => chooseMode(file.id, externalId, mode)}
-                onRetry={() => retryFile(file)}
-                onRemove={() => removeFile(file.id)}
-              />
-            ))}
-          </ul>
+        {files.length > 0 && (
+          <>
+            <ul className="space-y-3" aria-label="Arquivos do check-in">
+              {files.map((file) => (
+                <CheckInFileCard
+                  key={file.id}
+                  file={file}
+                  busy={busy}
+                  accountOptions={accountOptionsFor(file)}
+                  accountName={nameById.get(accountIdOf(file))}
+                  onChooseAccount={(accountId) => chooseAccount(file, accountId)}
+                  onChooseCategory={(title, categoryId) =>
+                    chooseCategory(file.id, title, categoryId)
+                  }
+                  onChooseMode={(externalId, mode) => chooseMode(file.id, externalId, mode)}
+                  onRetry={() => retryFile(file)}
+                  onRemove={() => removeFile(file.id)}
+                />
+              ))}
+            </ul>
 
-          <BaseButton
-            type="button"
-            className="w-full"
-            disabled={busy || confirmableFiles(files).length === 0}
-            isLoading={importing}
-            onClick={confirmAll}
-          >
-            Importar
-          </BaseButton>
-        </>
-      )}
-
+            <BaseButton
+              type="button"
+              className="w-full"
+              disabled={busy || confirmableFiles(files).length === 0}
+              isLoading={importing}
+              onClick={confirmAll}
+            >
+              Importar
+            </BaseButton>
+          </>
+        )}
+      </div>
       <AccountsFreshness accounts={activeAccounts} />
-    </>
+    </div>
   );
 
   return (
     <Fade>
       <Header title="Check-in" />
       <div className="min-h-0 overflow-y-auto">
-        <div className="mx-auto w-full max-w-3xl space-y-4 p-4 pb-20 md:pb-4">
+        <div className="mx-auto w-full max-w-[1120px] space-y-4 p-4 pb-20 md:pb-4">
           <p aria-live="polite" className="min-h-5 text-sm text-muted-foreground">
             {describeProgress(files, importing, finished, balance)}
           </p>
