@@ -20,6 +20,7 @@ export interface FreeBalanceBreakdownSectionProps {
   forecast?: ForecastResponse;
   loading: boolean;
   error: boolean;
+  onRetry?: () => void;
 }
 
 export interface BreakdownLineProps {
@@ -54,12 +55,14 @@ export interface SpendingByCategorySectionProps {
   insights?: FinancialInsights;
   loading: boolean;
   error: boolean;
+  onRetry?: () => void;
 }
 
 export interface SpendingHistorySectionProps {
   insights?: FinancialInsights;
   loading: boolean;
   error: boolean;
+  onRetry?: () => void;
 }
 
 export interface InsightsPanelProps {

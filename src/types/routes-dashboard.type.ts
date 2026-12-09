@@ -52,6 +52,7 @@ export interface CardBillsSectionProps {
   data?: CardBills;
   loading: boolean;
   error: boolean;
+  onRetry?: () => void;
 }
 
 export interface CardLimitProps {

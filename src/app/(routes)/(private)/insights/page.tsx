@@ -13,8 +13,16 @@ import { SpendingHistorySection } from './spending-history-section';
 
 // Uma pergunta por bloco, todos sobre o período selecionado no topo.
 const InsightsPage = () => {
-  const { insights, insightsLoading, insightsError, forecast, forecastLoading, forecastError } =
-    useInsightsAction();
+  const {
+    insights,
+    insightsLoading,
+    insightsError,
+    forecast,
+    forecastLoading,
+    forecastError,
+    retryInsights,
+    retryForecast,
+  } = useInsightsAction();
   let categories: InsightCategory[] = [];
   if (insights?.categories != null) categories = insights.categories;
 
@@ -27,17 +35,20 @@ const InsightsPage = () => {
           forecast={forecast}
           loading={forecastLoading}
           error={forecastError}
+          onRetry={retryForecast}
         />
         <div className="grid gap-2 lg:grid-cols-2">
           <SpendingHistorySection
             insights={insights}
             loading={insightsLoading}
             error={insightsError}
+            onRetry={retryInsights}
           />
           <SpendingByCategorySection
             insights={insights}
             loading={insightsLoading}
             error={insightsError}
+            onRetry={retryInsights}
           />
         </div>
         <AdjustmentsSection categories={categories} />

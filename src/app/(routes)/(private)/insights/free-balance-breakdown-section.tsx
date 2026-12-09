@@ -1,3 +1,4 @@
+import { BlockError } from '@/components/states/block-error';
 import { Section } from '@/components/cards/section';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
@@ -21,7 +22,7 @@ const Line = ({ label, value, sign }: BreakdownLineProps) => {
   return (
     <li className="flex items-center justify-between gap-3 py-2 text-sm">
       <span className="text-muted-foreground">{label}</span>
-      <span className={cn('font-medium tabular-nums', shownSign === '−' && 'text-expense')}>
+      <span className={cn('font-medium tabular-nums', shownSign === '−' && 'text-expense-strong')}>
         {shownSign} {money(Math.abs(value))}
       </span>
     </li>
@@ -63,7 +64,7 @@ const CompositionBar = ({ forecast }: CompositionBarProps) => {
         ))}
       </ul>
       {shortfall > 0 && (
-        <p className="text-sm text-expense">
+        <p className="text-sm text-expense-strong">
           Faltam {money(shortfall)} para cobrir tudo até o próximo salário.
         </p>
       )}
@@ -75,6 +76,7 @@ export const FreeBalanceBreakdownSection = ({
   forecast,
   loading,
   error,
+  onRetry,
 }: FreeBalanceBreakdownSectionProps) => {
   if (loading) {
     return (
@@ -91,9 +93,7 @@ export const FreeBalanceBreakdownSection = ({
   if (error || !forecast) {
     return (
       <Section Icon={WalletCards} title={TITLE} className="p-2">
-        <p role="alert" className="py-5 text-sm text-muted-foreground">
-          Não foi possível detalhar o Saldo Livre.
-        </p>
+        <BlockError message="Não foi possível detalhar o Saldo Livre." onRetry={onRetry} />
       </Section>
     );
   }
@@ -114,7 +114,7 @@ export const FreeBalanceBreakdownSection = ({
           <p
             className={cn(
               'text-5xl font-bold',
-              freeBalance.total < 0 ? 'text-expense' : 'text-income'
+              freeBalance.total < 0 ? 'text-expense-strong' : 'text-foreground'
             )}
           >
             {money(freeBalance.total)}
@@ -132,7 +132,7 @@ export const FreeBalanceBreakdownSection = ({
           ))}
         </ul>
 
-        <details className="group rounded-lg border border-slate-200 dark:border-slate-700">
+        <details className="group rounded-lg border border-border">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-sm font-medium">
             Ver o cálculo completo
             <ChevronDown
@@ -140,8 +140,8 @@ export const FreeBalanceBreakdownSection = ({
               aria-hidden
             />
           </summary>
-          <div className="border-t border-slate-200 p-3 dark:border-slate-700">
-            <ul className="divide-y divide-slate-200 dark:divide-slate-700">
+          <div className="border-t border-border p-3">
+            <ul className="divide-y divide-border">
               <Line label="Saldo das contas" value={components.accountsBalance} sign="+" />
               <Line label="Outras entradas previstas" value={components.otherIncome} sign="+" />
               <Line
@@ -151,12 +151,12 @@ export const FreeBalanceBreakdownSection = ({
               />
               <Line label="Faturas a pagar" value={components.cardBills} sign="−" />
             </ul>
-            <div className="mt-2 flex items-center justify-between border-t-2 border-slate-300 pt-3 dark:border-slate-600">
+            <div className="mt-2 flex items-center justify-between border-t-2 border-border pt-3">
               <span className="font-semibold">Saldo Livre</span>
               <span
                 className={cn(
                   'font-bold tabular-nums',
-                  freeBalance.total < 0 ? 'text-expense' : 'text-income'
+                  freeBalance.total < 0 ? 'text-expense-strong' : 'text-foreground'
                 )}
               >
                 {money(freeBalance.total)}

@@ -1,5 +1,6 @@
 'use client';
 
+import { BlockError } from '@/components/states/block-error';
 import type { InsightsPanelProps, SpendingHistorySectionProps } from '@/types/routes-insights.type';
 import { Section } from '@/components/cards/section';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,8 +16,8 @@ const money = FN_UTILS_NUMBERS.formatCurrency;
 const day = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, 'dd/MM');
 
 const SIGNAL = {
-  up: { Icon: ArrowUpRight, word: 'acima', className: 'text-expense' },
-  down: { Icon: ArrowDownRight, word: 'abaixo', className: 'text-income' },
+  up: { Icon: ArrowUpRight, word: 'acima', className: 'text-expense-strong' },
+  down: { Icon: ArrowDownRight, word: 'abaixo', className: 'text-income-strong' },
   stable: { Icon: Minus, word: 'dentro', className: 'text-muted-foreground' },
 } as const;
 
@@ -80,7 +81,7 @@ const HistoryChart = ({ insights }: InsightsPanelProps) => {
           Previsto
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-slate-300 dark:bg-slate-600" aria-hidden />
+          <span className="size-2.5 rounded-sm bg-muted-foreground/30" aria-hidden />
           Períodos anteriores
         </span>
         {average !== null && (
@@ -93,7 +94,7 @@ const HistoryChart = ({ insights }: InsightsPanelProps) => {
 
       {/* pt-5 reserva o espaço do rótulo acima da coluna mais alta; linha e colunas usam a mesma base. */}
       <div className="h-44 pt-5">
-        <div className="relative flex h-full items-end justify-around border-b border-slate-200 dark:border-slate-700">
+        <div className="relative flex h-full items-end justify-around border-b border-border">
           {average !== null && (
             <div
               className="pointer-events-none absolute inset-x-0 border-t border-muted-foreground/60"
@@ -131,7 +132,7 @@ const HistoryChart = ({ insights }: InsightsPanelProps) => {
                         className={cn(
                           'w-full flex-1',
                           upcoming <= 0 && 'rounded-t',
-                          item.isSelected ? 'bg-primary-strong' : 'bg-slate-300 dark:bg-slate-600'
+                          item.isSelected ? 'bg-primary-strong' : 'bg-muted-foreground/30'
                         )}
                       />
                     </span>
@@ -198,6 +199,7 @@ export const SpendingHistorySection = ({
   insights,
   loading,
   error,
+  onRetry,
 }: SpendingHistorySectionProps) => (
   <Section Icon={History} title={TITLE} className="p-3" classNameHeader="p-3">
     {loading ? (
@@ -206,9 +208,7 @@ export const SpendingHistorySection = ({
         <Skeleton className="h-40 w-full" />
       </div>
     ) : error || !insights ? (
-      <p role="alert" className="py-5 text-sm text-muted-foreground">
-        Não foi possível carregar o histórico de gastos.
-      </p>
+      <BlockError message="Não foi possível carregar o histórico de gastos." onRetry={onRetry} />
     ) : (
       <div className="space-y-5">
         <Headline insights={insights} />
