@@ -37,6 +37,10 @@ describe('BaseTable mobile cards', () => {
 
     expect(screen.getByText('card Acme').closest('ul')).toHaveClass('md:hidden');
     expect(screen.getByRole('table')).toHaveClass('hidden', 'md:table');
-    expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Mais ações' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog'
+    );
   });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { BaseButton } from '@/components/clickable/base-button';
+import { RowActionButton } from '@/components/clickable/row-action-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseTable } from '@/components/tables/base-table';
 import { FN_UTILS_DATE } from '@/lib/date';
@@ -27,6 +27,7 @@ export const CategoryTable = ({
   return (
     <BaseTable
       title="Categorias"
+      paginationLabel="categorias"
       data={categories || []}
       loading={isLoading}
       emptyMessage="Nenhuma categoria encontrada"
@@ -37,11 +38,7 @@ export const CategoryTable = ({
           <BaseDialog
             title="Editar categoria"
             description="Editar categoria"
-            trigger={
-              <BaseButton>
-                <PencilIcon className="size-4" />
-              </BaseButton>
-            }
+            trigger={<RowActionButton icon={PencilIcon} label="Editar" />}
           >
             <UpsertCategoryForm category={item} />
           </BaseDialog>
@@ -50,12 +47,18 @@ export const CategoryTable = ({
             onConfirm={() => handleConfirm(item.id || '')}
             title="Remover categoria"
             description="Tem certeza que deseja remover esta categoria?"
-            trigger={
-              <BaseButton variant="destructive" className="w-fit">
-                <Trash2 className="size-4" />
-              </BaseButton>
-            }
+            trigger={<RowActionButton icon={Trash2} label="Remover" destructive />}
           />
+        </div>
+      )}
+      mobileCard={(item) => (
+        <div className="min-w-0">
+          <p className="truncate font-medium">{item.name}</p>
+          {item.createdAt && (
+            <p className="text-xs text-muted-foreground">
+              Criada em {FN_UTILS_DATE.formatInBusinessTZ(item.createdAt, 'dd/MM/yyyy')}
+            </p>
+          )}
         </div>
       )}
       columns={[

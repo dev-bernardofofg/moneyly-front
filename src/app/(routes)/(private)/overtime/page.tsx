@@ -123,7 +123,7 @@ const CompaniesManager = () => {
                   title="Editar empresa"
                   description="Editar dados da empresa"
                   trigger={
-                    <BaseButton className="w-fit h-8 px-2">
+                    <BaseButton variant="rowAction" size="icon" aria-label="Editar">
                       <PencilIcon className="size-3.5" />
                     </BaseButton>
                   }
@@ -135,7 +135,7 @@ const CompaniesManager = () => {
                   title="Remover empresa"
                   description={`Remover a empresa "${company.name}"? Registros existentes serão mantidos.`}
                   trigger={
-                    <BaseButton variant="destructive" className="w-fit h-8 px-2">
+                    <BaseButton variant="rowActionDestructive" size="icon" aria-label="Remover">
                       <Trash2 className="size-3.5" />
                     </BaseButton>
                   }
@@ -237,7 +237,7 @@ const OvertimePage = () => {
   return (
     <Fade>
       <Header
-        title="Horas Extras"
+        title="Horas extras"
         actions={[
           <DropdownMenu key="export">
             <DropdownMenuTrigger asChild>
@@ -322,14 +322,14 @@ const OvertimePage = () => {
 
         <StaggeredFade className="grid grid-cols-2 gap-2">
           <BaseStats
-            name="Total Horas"
+            name="Total de horas"
             value={summary ? fmtHours(summary.totalHours) : '0h'}
             Icon={Clock}
-            variant="secondary"
+            variant="neutral"
             loading={isLoading}
           />
           <BaseStats
-            name="Total Valor"
+            name="Valor total"
             value={totalAmount}
             Icon={Briefcase}
             isMonetary

@@ -1,6 +1,8 @@
 'use client';
 
+import { RowActionButton } from '@/components/clickable/row-action-button';
 import { BaseButton } from '@/components/clickable/base-button';
+import { RowActionsMenu } from '@/components/tables/row-actions-menu';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { PeriodNavigatorWrapper } from '@/components/layout/period-navigator-wrapper';
 import { Header } from '@/components/layout/header';
@@ -76,16 +78,49 @@ const AccountsPage = () => {
           if (isSavings) Icon = PiggyBank;
           let typeLabel = 'Conta corrente';
           if (isSavings) typeLabel = 'Caixinha';
+          const actions = (
+            <>
+              <BaseDialog
+                title="Editar conta"
+                description={account.name}
+                trigger={
+                  <RowActionButton
+                    icon={PencilIcon}
+                    label="Editar"
+                    accessibleName={`Editar ${account.name}`}
+                  />
+                }
+              >
+                <UpsertAccountForm account={account} />
+              </BaseDialog>
+              {!account.isDefault && (
+                <ConfirmActionForm
+                  isLoading={remove.isPending}
+                  onConfirm={() => remove.mutate({ id: account.id })}
+                  title="Remover conta"
+                  description="As transações já lançadas continuam no histórico."
+                  trigger={
+                    <RowActionButton
+                      icon={Trash2}
+                      label="Remover"
+                      destructive
+                      accessibleName={`Remover ${account.name}`}
+                    />
+                  }
+                />
+              )}
+            </>
+          );
           return (
             <article
               key={account.id}
-              className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white/95 p-4 dark:border-slate-700 dark:bg-slate-800"
+              className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
             >
               <div className="flex items-start gap-3">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-strong">
                   <Icon className="size-5" aria-hidden />
                 </span>
-                <div className="min-w-0 space-y-1">
+                <div className="min-w-0 flex-1 space-y-1">
                   <h2 className="flex flex-wrap items-center gap-2 font-semibold">
                     <span className="truncate">{account.name}</span>
                     {account.isDefault && <Badge variant="outline">Padrão</Badge>}
@@ -102,7 +137,9 @@ const AccountsPage = () => {
                         <span
                           className={cn(
                             'font-semibold tabular-nums',
-                            account.currentBalance < 0 ? 'text-expense' : 'text-income'
+                            account.currentBalance < 0
+                              ? 'text-expense-strong'
+                              : 'text-income-strong'
                           )}
                         >
                           {FN_UTILS_NUMBERS.formatCurrency(account.currentBalance)}
@@ -120,34 +157,12 @@ const AccountsPage = () => {
                       </p>
                     ))}
                 </div>
+                <div className="md:hidden">
+                  <RowActionsMenu title={account.name}>{actions}</RowActionsMenu>
+                </div>
               </div>
               {!isSavings && <AccountPeriodSummary accountId={account.id} isCard={isCard} />}
-              <div className="flex justify-end gap-2">
-                <BaseDialog
-                  title="Editar conta"
-                  description={account.name}
-                  trigger={
-                    <BaseButton variant="outline" aria-label={`Editar ${account.name}`}>
-                      <PencilIcon className="size-4" />
-                    </BaseButton>
-                  }
-                >
-                  <UpsertAccountForm account={account} />
-                </BaseDialog>
-                {!account.isDefault && (
-                  <ConfirmActionForm
-                    isLoading={remove.isPending}
-                    onConfirm={() => remove.mutate({ id: account.id })}
-                    title="Remover conta"
-                    description="As transações já lançadas continuam no histórico."
-                    trigger={
-                      <BaseButton variant="destructive" aria-label={`Remover ${account.name}`}>
-                        <Trash2 className="size-4" />
-                      </BaseButton>
-                    }
-                  />
-                )}
-              </div>
+              <div className="hidden justify-end gap-2 md:flex">{actions}</div>
             </article>
           );
         })}

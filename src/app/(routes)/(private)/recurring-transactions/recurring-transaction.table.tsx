@@ -1,10 +1,11 @@
 'use client';
 
-import { BaseButton } from '@/components/clickable/base-button';
+import { RowActionButton } from '@/components/clickable/row-action-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseTable } from '@/components/tables/base-table';
 import { queryClient } from '@/contexts';
 import { FN_UTILS_DATE } from '@/lib/date';
+import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/errors';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { CustomAxiosError } from '@/types/error.type';
@@ -82,7 +83,8 @@ export const RecurringTransactionTable = ({
   return (
     <BaseTable
       data={recurringTransactions}
-      title="Transações Recorrentes"
+      title="Transações recorrentes"
+      paginationLabel="recorrentes"
       emptyMessage="Nenhuma transação recorrente encontrada"
       loading={isLoading}
       pagination={tableOptions.pagination}
@@ -99,11 +101,7 @@ export const RecurringTransactionTable = ({
               <BaseDialog
                 title="Editar recorrente"
                 description="Editar transação recorrente"
-                trigger={
-                  <BaseButton className="w-fit">
-                    <PencilIcon className="size-4" />
-                  </BaseButton>
-                }
+                trigger={<RowActionButton icon={PencilIcon} label="Editar" />}
               >
                 <UpsertTransactionRecurringForm recurringTransaction={item} />
               </BaseDialog>
@@ -121,13 +119,10 @@ export const RecurringTransactionTable = ({
                     : 'Ativar esta transação recorrente? Nova execução será gerada.'
                 }
                 trigger={
-                  <BaseButton variant="outline" className="w-fit">
-                    {item.isActive ? (
-                      <PowerOff className="size-4" />
-                    ) : (
-                      <PowerIcon className="size-4" />
-                    )}
-                  </BaseButton>
+                  <RowActionButton
+                    icon={item.isActive ? PowerOff : PowerIcon}
+                    label={item.isActive ? 'Desativar' : 'Ativar'}
+                  />
                 }
               />
             )}
@@ -135,12 +130,45 @@ export const RecurringTransactionTable = ({
               onConfirm={() => remove({ id: item.id })}
               title="Remover recorrente"
               description="Tem certeza que deseja remover esta transação recorrente?"
-              trigger={
-                <BaseButton variant="destructive" className="w-fit">
-                  <Trash2 className="size-4" />
-                </BaseButton>
-              }
+              trigger={<RowActionButton icon={Trash2} label="Remover" destructive />}
             />
+          </div>
+        );
+      }}
+      mobileCard={(item) => {
+        const isIncome = item.type === 'income';
+        return (
+          <div className="flex items-start gap-3">
+            <span
+              className={cn(
+                'flex size-9 shrink-0 items-center justify-center rounded-full',
+                isIncome ? 'bg-income/10 text-income-strong' : 'bg-expense/10 text-expense-strong'
+              )}
+              aria-hidden
+            >
+              {isIncome ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium">{item.title}</p>
+              <p className="text-xs text-muted-foreground">
+                {formatFrequency(item.frequency, item.dayOfWeek, item.dayOfMonth)} · Próxima:{' '}
+                {item.nextExecution
+                  ? FN_UTILS_DATE.formatInBusinessTZ(item.nextExecution, 'dd/MM/yyyy')
+                  : '—'}
+              </p>
+              <Badge variant={item.isActive ? 'default' : 'secondary'} className="mt-1">
+                {item.isActive ? 'Ativo' : 'Inativo'}
+              </Badge>
+            </div>
+            <span
+              className={cn(
+                'shrink-0 text-base font-semibold tabular-nums',
+                isIncome ? 'text-income-strong' : 'text-expense-strong'
+              )}
+            >
+              <span className="sr-only">{isIncome ? 'Entrada de ' : 'Saída de '}</span>
+              {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
+            </span>
           </div>
         );
       }}
@@ -149,7 +177,7 @@ export const RecurringTransactionTable = ({
           header: 'Tipo',
           accessorKey: 'type',
           cell: (value) => (
-            <Badge variant={value === 'income' ? 'default' : 'destructive'} className="w-24">
+            <Badge variant={value === 'income' ? 'income' : 'expense'} className="w-24">
               {value === 'income' ? (
                 <TrendingUp className="size-4" />
               ) : (
