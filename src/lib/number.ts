@@ -10,10 +10,16 @@ const BRL_DECIMAL_FORMATTER = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 2,
 });
 
+const HYPHEN_MINUS = '-';
+const MINUS_SIGN = '−';
+
 export const FN_UTILS_NUMBERS = {
-  // Dinheiro trafega em centavos (1050 = R$ 10,50).
+  // Dinheiro trafega em centavos (1050 = R$ 10,50). Negativo usa o menos tipográfico (U+2212).
   formatCurrency: (cents: number): string =>
-    BRL_CURRENCY_FORMATTER.format(Number.isFinite(cents) ? cents / 100 : 0),
+    BRL_CURRENCY_FORMATTER.format(Number.isFinite(cents) ? cents / 100 : 0).replace(
+      HYPHEN_MINUS,
+      MINUS_SIGN
+    ),
 
   formatPercentage: (value: number): string => {
     if (!Number.isFinite(value)) return '0,00%';
