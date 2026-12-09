@@ -15,6 +15,7 @@ const variantsStats = cva(
         secondary: 'bg-secondary text-secondary-foreground',
         destructive: 'text-card-foreground',
         neutral: 'text-card-foreground',
+        highlight: 'border-transparent bg-highlight text-card-foreground',
       },
     },
   }
@@ -27,17 +28,7 @@ const variantsText = cva('text-[28px] font-semibold tabular-nums leading-tight',
       secondary: 'text-info',
       destructive: 'text-expense-strong',
       neutral: 'text-foreground',
-    },
-  },
-});
-
-const variantsIconWrap = cva('flex size-9 shrink-0 items-center justify-center rounded-lg', {
-  variants: {
-    variant: {
-      default: 'bg-income/10 text-income-strong',
-      secondary: 'bg-info/10 text-info',
-      destructive: 'bg-expense/10 text-expense-strong',
-      neutral: 'bg-muted text-muted-foreground',
+      highlight: 'text-foreground',
     },
   },
 });
@@ -45,7 +36,6 @@ const variantsIconWrap = cva('flex size-9 shrink-0 items-center justify-center r
 export const BaseStats = ({
   name,
   value,
-  Icon,
   description,
   isMonetary = false,
   variant = 'default',
@@ -75,15 +65,12 @@ export const BaseStats = ({
           : undefined
       }
     >
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-0">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 pb-0 pt-[18px]">
         <CardTitle className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
           {name}
         </CardTitle>
-        <span className={variantsIconWrap({ variant })}>
-          <Icon className="size-4" />
-        </span>
       </CardHeader>
-      <CardContent className="p-3 pt-2">
+      <CardContent className="px-5 pb-[18px] pt-2">
         <div className={cn(variantsText({ variant }), 'flex min-h-8 items-center')}>
           <AnimatePresence mode="wait">
             {loading ? (

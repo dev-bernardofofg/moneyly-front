@@ -26,7 +26,7 @@ const CategoriesPage = () => {
             key="new-category-dialog"
             title="Nova categoria"
             description="Adicione uma nova categoria"
-            trigger={<BaseButton>Nova categoria</BaseButton>}
+            trigger={<BaseButton clickAction="create">Nova categoria</BaseButton>}
           >
             <UpsertCategoryForm />
           </BaseDialog>,
