@@ -13,7 +13,7 @@ export const MobileActionsMenu = ({ actions }: MobileActionsMenuProps) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <ArrowDownCircleIcon className="size-6 text-slate-950 dark:text-white" />
+        <ArrowDownCircleIcon className="size-6 text-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto max-w-56 space-y-1">
         {renderActionsInDropdown(actions)}

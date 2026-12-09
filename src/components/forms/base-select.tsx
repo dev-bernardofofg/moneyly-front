@@ -58,10 +58,10 @@ export const BaseSelect = <T extends FieldValues>({
 
           {/* FormControl no trigger: é o elemento focável que o <label> nomeia. */}
           {isLoading ? (
-            <div className="relative w-full rounded-md border border-slate-200 dark:border-slate-700 dark:bg-slate-800/95 bg-white/95 overflow-hidden">
+            <div className="relative w-full rounded-[10px] border border-border bg-card overflow-hidden">
               <div className="h-10 px-3 flex items-center justify-between">
                 {/* shimmer de texto */}
-                <div className="h-3.5 w-2/5 rounded-sm bg-slate-200 dark:bg-slate-700 animate-pulse" />
+                <div className="h-3.5 w-2/5 rounded-sm bg-muted animate-pulse" />
                 {/* chevron fantasma */}
                 <ChevronDown className="size-4 opacity-50" />
               </div>
@@ -73,7 +73,7 @@ export const BaseSelect = <T extends FieldValues>({
               disabled={disabled || Boolean(selectDate)}
             >
               <motion.div
-                className="relative group rounded-md border focus-within:border-primary focus-within:ring-0.5 focus-within:ring-primary focus-within:outline-hidden dark:bg-slate-800/95  dark:shadow-black/20 bg-white/95 border-slate-200 dark:border-slate-700 shadow-slate-900/10 dark:text-slate-300 text-slate-600"
+                className="relative group rounded-[10px] border focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30 focus-within:outline-hidden  bg-card border-border text-muted-foreground"
                 transition={{
                   type: 'spring',
                   stiffness: 300,

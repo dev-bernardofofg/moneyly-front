@@ -12,16 +12,10 @@ export const TransactionItem = ({ amount, type, category, date }: RecentTransact
         <div
           className={cn(
             'flex size-10 shrink-0 items-center justify-center rounded-full',
-            isIncome
-              ? 'bg-linear-to-br from-income/70 to-income'
-              : 'bg-linear-to-br from-expense/70 to-expense'
+            isIncome ? 'bg-income/10 text-income-strong' : 'bg-expense/10 text-expense-strong'
           )}
         >
-          {isIncome ? (
-            <TrendingUp className="size-5 text-white" />
-          ) : (
-            <TrendingDown className="size-5 text-white" />
-          )}
+          {isIncome ? <TrendingUp className="size-5" /> : <TrendingDown className="size-5" />}
         </div>
         <div className="flex min-w-0 flex-col">
           <p className="truncate text-sm font-medium text-foreground">{category}</p>
@@ -31,10 +25,10 @@ export const TransactionItem = ({ amount, type, category, date }: RecentTransact
       <p
         className={cn(
           'shrink-0 text-sm font-semibold tabular-nums',
-          isIncome ? 'text-income' : 'text-expense'
+          isIncome ? 'text-income-strong' : 'text-expense-strong'
         )}
       >
-        {isIncome ? '+' : '-'} {FN_UTILS_NUMBERS.formatCurrency(Math.abs(amount))}
+        {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(Math.abs(amount))}
       </p>
     </div>
   );

@@ -122,7 +122,7 @@ export function BaseShiftPicker<T extends FieldValues>({
     <BaseButton
       variant="input"
       className={cn(
-        'w-full justify-start text-left font-normal dark:bg-slate-800 bg-white/95',
+        'w-full justify-start text-left font-normal bg-card',
         !summary && 'text-muted-foreground'
       )}
     >

@@ -70,16 +70,16 @@ const focusTitle = (title: HTMLHeadingElement | null) => title?.focus();
 const FinalSummary = ({ balance, files, onRestart }: FinalSummaryProps) => (
   <Section Icon={CircleCheck} title="Check-in concluído" titleRef={focusTitle}>
     <div className="space-y-4 py-2">
-      <dl className="space-y-1 rounded-xl bg-primary/10 p-4">
+      <dl className="space-y-1 rounded-2xl bg-highlight p-4">
         {balance.before !== null && (
           <div className="flex items-baseline justify-between gap-3 text-sm">
-            <dt className="text-slate-600 dark:text-slate-300">Saldo Livre antes</dt>
+            <dt className="text-muted-foreground">Saldo Livre antes</dt>
             <dd className="font-medium tabular-nums">{money(balance.before)}</dd>
           </div>
         )}
         {balance.after !== null && (
           <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-sm text-slate-600 dark:text-slate-300">Saldo Livre depois</dt>
+            <dt className="text-sm text-muted-foreground">Saldo Livre depois</dt>
             <dd className="text-2xl font-bold tabular-nums">{money(balance.after)}</dd>
           </div>
         )}
@@ -132,7 +132,7 @@ const FileDropZone = ({ busy, onFiles }: FileDropZoneProps) => {
       onDragOver={(event) => event.preventDefault()}
       onDrop={handleDrop}
       className={cn(
-        'rounded-xl border-2 border-dashed transition-colors hover:border-primary focus-within:border-primary focus-within:ring-2 focus-within:ring-ring',
+        'rounded-xl border-2 border-dashed transition-colors hover:border-primary-strong focus-within:border-primary-strong focus-within:ring-2 focus-within:ring-ring',
         busy && 'opacity-60'
       )}
     >

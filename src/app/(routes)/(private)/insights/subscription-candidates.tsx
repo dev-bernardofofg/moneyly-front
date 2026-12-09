@@ -68,14 +68,14 @@ export const SubscriptionRow = ({ candidate }: SubscriptionRowProps) => {
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-3">
       <div className="min-w-0">
-        <p className="truncate font-medium text-slate-900 dark:text-slate-100">{candidate.title}</p>
+        <p className="truncate font-medium text-foreground">{candidate.title}</p>
         <p className="truncate text-xs text-muted-foreground">
           {candidate.categoryName} · {CADENCE_LABEL[candidate.cadence]} · {candidate.occurrences}x ·
           ~{FN_UTILS_NUMBERS.formatCurrency(candidate.monthlyCost)}/mês
         </p>
       </div>
       <div className="flex items-center gap-3 whitespace-nowrap">
-        <span className="text-sm font-semibold text-expense">
+        <span className="text-sm font-semibold text-expense-strong">
           {FN_UTILS_NUMBERS.formatCurrency(candidate.averageAmount)}
         </span>
         <BaseButton

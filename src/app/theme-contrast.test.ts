@@ -21,9 +21,6 @@ const hsl = (block: string, token: string): Rgb => {
   return [channel(0) * 255, channel(8) * 255, channel(4) * 255];
 };
 
-const blend = (top: Rgb, alpha: number, bottom: Rgb): Rgb =>
-  top.map((value, index) => value * alpha + bottom[index]! * (1 - alpha)) as Rgb;
-
 const luminance = (color: Rgb) => {
   const [r, g, b] = color.map((value) => {
     const c = value / 255;
@@ -37,25 +34,76 @@ const contrast = (a: Rgb, b: Rgb) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-const SLATE_600: Rgb = [71, 85, 105];
-const SLATE_300: Rgb = [203, 213, 225];
-
 describe.each([
-  ['claro', ':root', SLATE_600],
-  ['escuro', '.dark', SLATE_300],
-] as const)('contraste no tema %s', (_name, selector, slate) => {
+  ['claro', ':root'],
+  ['escuro', '.dark'],
+] as const)('contraste no tema %s', (_name, selector) => {
   const block = themeBlock(selector);
   const card = hsl(block, 'card');
-  const tinted = blend(hsl(block, 'primary'), 0.1, card);
+  const background = hsl(block, 'background');
+  const highlight = hsl(block, 'highlight');
 
   it.each(['income-strong', 'expense-strong'])('%s passa em texto pequeno', (token) => {
     const text = hsl(block, token);
 
     expect(contrast(text, card)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(text, tinted)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(text, highlight)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('o texto secundário do bloco de Saldo Livre passa sobre bg-primary/10', () => {
-    expect(contrast(slate, tinted)).toBeGreaterThanOrEqual(4.5);
+  it('o texto principal e o secundário passam sobre card, fundo e bloco de destaque', () => {
+    const foreground = hsl(block, 'foreground');
+    const muted = hsl(block, 'muted-foreground');
+
+    for (const surface of [card, background, highlight]) {
+      expect(contrast(foreground, surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(muted, surface)).toBeGreaterThanOrEqual(4.5);
+    }
   });
+
+  it('a marca em texto (primary-strong) passa sobre card, fundo e bloco de destaque', () => {
+    const strong = hsl(block, 'primary-strong');
+
+    for (const surface of [card, background, highlight]) {
+      expect(contrast(strong, surface)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('o texto sobre o preenchimento lima passa', () => {
+    expect(
+      contrast(hsl(block, 'primary-foreground'), hsl(block, 'primary'))
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('o texto sobre o botão destrutivo cheio passa', () => {
+    expect(
+      contrast(hsl(block, 'destructive-foreground'), hsl(block, 'destructive'))
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('os tokens derivados (muted, popover, sidebar) mantêm o texto legível', () => {
+    const muted = hsl(block, 'muted');
+    const popover = hsl(block, 'popover');
+    const sidebar = hsl(block, 'sidebar-background');
+
+    expect(contrast(hsl(block, 'foreground'), muted)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(hsl(block, 'muted-foreground'), muted)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(hsl(block, 'primary-strong'), muted)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(hsl(block, 'popover-foreground'), popover)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(hsl(block, 'muted-foreground'), popover)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(hsl(block, 'sidebar-foreground'), sidebar)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(hsl(block, 'primary-strong'), sidebar)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('o anel de foco passa 3:1 sobre card e fundo', () => {
+    const ring = hsl(block, 'ring');
+
+    expect(contrast(ring, card)).toBeGreaterThanOrEqual(3);
+    expect(contrast(ring, background)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+it('o lima como texto ou foco reprova sobre o card claro (por isso existe o primary-strong)', () => {
+  const light = themeBlock(':root');
+
+  expect(contrast(hsl(light, 'primary'), hsl(light, 'card'))).toBeLessThan(3);
 });

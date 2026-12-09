@@ -514,13 +514,9 @@ describe('CheckInPage', () => {
   });
 
   it('tela final usa cores que passam no contraste', async () => {
-    const { container } = await finishCheckIn();
+    await finishCheckIn();
 
-    expect(container.querySelector('.bg-primary\\/10 .text-muted-foreground')).toBeNull();
-    expect(screen.getByText('Saldo Livre depois')).toHaveClass(
-      'text-slate-600',
-      'dark:text-slate-300'
-    );
+    expect(screen.getByText('Saldo Livre depois')).toHaveClass('text-muted-foreground');
   });
 
   it('exceção mostra o valor com a cor de texto do tema', async () => {

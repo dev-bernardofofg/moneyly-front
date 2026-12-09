@@ -12,22 +12,11 @@ import {
 export const severityIcon = (severity: Notification['severity']) => {
   switch (severity) {
     case 'danger':
-      return <XCircle className="size-4 text-expense" />;
+      return <XCircle className="size-4 text-expense-strong" />;
     case 'warning':
-      return <AlertTriangle className="size-4 text-warn" />;
+      return <AlertTriangle className="size-4 text-muted-foreground" />;
     default:
       return <Info className="size-4 text-info" />;
-  }
-};
-
-export const severityColor = (severity: Notification['severity']) => {
-  switch (severity) {
-    case 'danger':
-      return 'border-l-expense bg-expense/5';
-    case 'warning':
-      return 'border-l-warn bg-warn/5';
-    default:
-      return 'border-l-info bg-info/5';
   }
 };
 
@@ -36,28 +25,14 @@ export const severityColor = (severity: Notification['severity']) => {
 export const notificationIcon = (n: Pick<Notification, 'type' | 'severity'>) => {
   switch (n.type) {
     case 'bill_reminder':
-      return <CalendarClock className="size-4 text-warn" />;
+      return <CalendarClock className="size-4 text-muted-foreground" />;
     case 'goal_milestone':
-      return <PartyPopper className="size-4 text-income" />;
+      return <PartyPopper className="size-4 text-income-strong" />;
     case 'transaction_income':
-      return <TrendingUp className="size-4 text-income" />;
+      return <TrendingUp className="size-4 text-income-strong" />;
     case 'transaction_expense':
-      return <TrendingDown className="size-4 text-expense" />;
+      return <TrendingDown className="size-4 text-expense-strong" />;
     default:
       return severityIcon(n.severity);
-  }
-};
-
-export const notificationColor = (n: Pick<Notification, 'type' | 'severity'>) => {
-  switch (n.type) {
-    case 'bill_reminder':
-      return 'border-l-warn bg-warn/5';
-    case 'goal_milestone':
-    case 'transaction_income':
-      return 'border-l-income bg-income/5';
-    case 'transaction_expense':
-      return 'border-l-expense bg-expense/5';
-    default:
-      return severityColor(n.severity);
   }
 };

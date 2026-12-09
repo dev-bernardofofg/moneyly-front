@@ -24,11 +24,11 @@ export const NotificationsPopover = ({
   const getNotificationIcon = (type: Notification['type']) => {
     switch (type) {
       case 'success':
-        return <Check className="size-4 text-income" />;
+        return <Check className="size-4 text-income-strong" />;
       case 'warning':
         return <Clock className="size-4 text-warn" />;
       case 'error':
-        return <X className="size-4 text-expense" />;
+        return <X className="size-4 text-expense-strong" />;
       default:
         return <Bell className="size-4 text-info" />;
     }
@@ -115,7 +115,7 @@ export const NotificationsPopover = ({
                         onClick={() => onMarkAsRead?.(notification.id)}
                         className="size-6 p-0 hover:bg-income/10"
                       >
-                        <Check className="size-3 text-income" />
+                        <Check className="size-3 text-income-strong" />
                       </Button>
                     )}
                     <Button
@@ -124,7 +124,7 @@ export const NotificationsPopover = ({
                       onClick={() => onDelete?.(notification.id)}
                       className="size-6 p-0 hover:bg-expense/10"
                     >
-                      <X className="size-3 text-expense" />
+                      <X className="size-3 text-expense-strong" />
                     </Button>
                   </div>
                 </div>

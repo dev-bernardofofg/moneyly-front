@@ -43,7 +43,7 @@ export const AccountsOverviewSection = ({ cardBills }: AccountsOverviewSectionPr
           <p
             className={cn(
               'mb-4 text-2xl font-bold tabular-nums',
-              total < 0 ? 'text-expense' : 'text-income'
+              total < 0 ? 'text-expense-strong' : 'text-income-strong'
             )}
           >
             {known.length ? money(total) : '—'}
@@ -57,7 +57,7 @@ export const AccountsOverviewSection = ({ cardBills }: AccountsOverviewSectionPr
                   <span
                     className={cn(
                       'font-semibold tabular-nums',
-                      account.currentBalance < 0 && 'text-expense'
+                      account.currentBalance < 0 && 'text-expense-strong'
                     )}
                   >
                     {money(account.currentBalance)}

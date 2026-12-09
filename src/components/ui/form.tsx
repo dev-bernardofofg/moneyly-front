@@ -91,7 +91,7 @@ const FormLabel = React.forwardRef<
     <Label
       ref={ref}
       className={cn(
-        'text-sm font-medium  dark:text-slate-300 text-slate-600',
+        'text-sm font-medium text-muted-foreground',
         error && 'text-destructive!',
         error && 'text-destructive',
         className
