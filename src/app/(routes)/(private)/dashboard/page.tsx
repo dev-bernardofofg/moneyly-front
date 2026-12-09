@@ -25,7 +25,7 @@ import { FreeBalanceSection } from '@/components/cards/free-balance-section';
 
 const DashboardPage = () => {
   const { push } = useRouter();
-  const { data, loading } = useDashboardAction();
+  const { data, loading, retry } = useDashboardAction();
   // Estável durante a vida da página: new Date() no render quebraria a pureza.
   const [today] = useState(() => new Date());
   const { forecast, accounts, subs, cmp, recentTransactions, chartSeries, stats, cardBills } = data;
@@ -86,7 +86,7 @@ const DashboardPage = () => {
 
       <StaggeredFade
         variant="default"
-        className="grid size-full min-h-0 grid-rows-[auto_auto_auto_1fr] gap-2 overflow-y-auto p-2"
+        className="grid size-full min-h-0 grid-rows-[auto_auto_auto_minmax(24rem,1fr)] gap-2 overflow-y-auto p-2"
         itemClassNames={['min-w-0', 'min-w-0', 'min-w-0', 'min-h-0']}
       >
         <PeriodNavigatorWrapper />
@@ -102,6 +102,7 @@ const DashboardPage = () => {
             today={today}
             loading={forecastLoading}
             error={forecastError}
+            onRetry={retry.forecast}
           />
           <div className="grid content-start gap-2">
             <div className="grid grid-cols-2 gap-2">
@@ -131,7 +132,7 @@ const DashboardPage = () => {
                     <button
                       type="button"
                       onClick={() => push(ROUTES.INSIGHTS)}
-                      className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-left text-sm hover:bg-muted dark:border-slate-700 dark:bg-slate-800"
+                      className="flex w-full items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left text-sm hover:bg-muted"
                     >
                       <alert.Icon className="size-4 shrink-0 text-primary-strong" aria-hidden />
                       <span className="min-w-0 flex-1 truncate">{alert.text}</span>
@@ -146,7 +147,12 @@ const DashboardPage = () => {
         <div className="grid min-w-0 gap-2">
           <SetupChecklist />
           <div className="grid gap-2 lg:grid-cols-2">
-            <CardBillsSection data={cardBills} loading={cardBillsLoading} error={cardBillsError} />
+            <CardBillsSection
+              data={cardBills}
+              loading={cardBillsLoading}
+              error={cardBillsError}
+              onRetry={retry.cardBills}
+            />
             <AccountsOverviewSection cardBills={cardBills} />
           </div>
         </div>
@@ -155,7 +161,7 @@ const DashboardPage = () => {
           itemClassNames={['min-h-0', 'md:col-span-2 min-h-0']}
         >
           <BaseCard
-            title="Transações Recentes"
+            title="Transações recentes"
             description="Suas últimas movimentações financeiras"
             className="size-full"
             footer={
@@ -191,7 +197,7 @@ const DashboardPage = () => {
             </StaggeredFade>
           </BaseCard>
           <BaseCard
-            title="Histórico Mensal"
+            title="Histórico mensal"
             description="Receitas e despesas ao longo dos meses"
             className="size-full min-h-80 md:min-h-0"
             contentClassName="size-full"

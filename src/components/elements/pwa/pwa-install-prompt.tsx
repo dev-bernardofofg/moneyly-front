@@ -32,7 +32,7 @@ export function PWAInstallPrompt() {
   if (!showInstallPrompt) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 z-50 dark:bg-slate-800  bg-white border border-border rounded-lg shadow-lg p-4 w-1/2 mx-auto">
+    <div className="fixed bottom-4 left-4 right-4 z-50  bg-card border border-border rounded-lg shadow-lg p-4 w-1/2 mx-auto">
       <div className="flex items-center justify-between">
         <div className="flex-1">
           <h3 className="font-semibold text-sm">Instalar Moneyly</h3>

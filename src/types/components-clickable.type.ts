@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import type { Button } from '@/components/ui/button';
+import type { LucideIcon } from 'lucide-react';
 
 export interface BaseButtonProps extends ComponentProps<typeof Button> {
   isLoading?: boolean;
@@ -11,4 +12,16 @@ export interface GoogleAuthButtonProps {
   onSuccess: (idToken: string) => void;
   isLoading?: boolean;
   label?: string;
+}
+
+export type RowActionsLayout = 'icons' | 'list';
+
+export interface RowActionButtonProps extends Omit<
+  ComponentProps<typeof Button>,
+  'children' | 'variant' | 'size'
+> {
+  icon: LucideIcon;
+  label: string;
+  destructive?: boolean;
+  accessibleName?: string;
 }

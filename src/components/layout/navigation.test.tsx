@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { BaseSidebar } from './base-sidebar';
 import { BottomNav } from './bottom-nav';
-import { MORE_NAV_ITEMS, PRIMARY_NAV_ITEMS } from './navigation';
+import { BOTTOM_NAV_ITEMS, MORE_NAV_ITEMS, NAV_GROUPS } from './navigation';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/dashboard',
@@ -20,12 +20,22 @@ vi.mock('@/components/layout/install-pwa-button', () => ({ InstallPWAButton: () 
 afterEach(cleanup);
 
 describe('navegação', () => {
-  it('foca a rotina semanal no grupo principal e leva o resto para Mais', () => {
-    expect(PRIMARY_NAV_ITEMS.map((item) => item.label)).toEqual([
+  it('agrupa a sidebar por intenção e mantém a barra inferior no ritual do dia a dia', () => {
+    expect(NAV_GROUPS.map((group) => group.label)).toEqual([
+      'Visão geral',
+      'Movimentação',
+      'Cadastros',
+    ]);
+    expect(NAV_GROUPS.map((group) => group.items.map((item) => item.label))).toEqual([
+      ['Início', 'Gastos'],
+      ['Check-in', 'Transações', 'Recorrentes', 'Horas extras'],
+      ['Contas e cartões', 'Categorias'],
+    ]);
+    expect(BOTTOM_NAV_ITEMS.map((item) => item.label)).toEqual([
       'Início',
       'Check-in',
       'Transações',
-      'Horas Extras',
+      'Horas extras',
     ]);
     expect(MORE_NAV_ITEMS.map((item) => item.label)).toEqual([
       'Gastos',
@@ -34,27 +44,31 @@ describe('navegação', () => {
       'Categorias',
       'Perfil',
     ]);
-    expect(PRIMARY_NAV_ITEMS.map((item) => item.href)).toContain('/check-in');
   });
 
-  it('sidebar mostra os dois grupos e não mostra Planejamento', () => {
+  it('sidebar mostra os três grupos, o card do usuário e não lista o Perfil', () => {
     render(
       <SidebarProvider>
         <BaseSidebar />
       </SidebarProvider>
     );
 
-    for (const { label } of [...PRIMARY_NAV_ITEMS, ...MORE_NAV_ITEMS]) {
-      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+    for (const { label, items } of NAV_GROUPS) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+      for (const item of items) {
+        expect(screen.getByRole('link', { name: item.label })).toHaveAttribute('href', item.href);
+      }
     }
-    expect(screen.getByText('Mais')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Início' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Perfil e conta')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Perfil' })).not.toBeInTheDocument();
     expect(screen.queryByText('Planejamento')).not.toBeInTheDocument();
   });
 
   it('barra inferior mostra os itens principais e o botão Mais', () => {
     render(<BottomNav />);
 
-    for (const { label } of PRIMARY_NAV_ITEMS) {
+    for (const { label } of BOTTOM_NAV_ITEMS) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
     expect(screen.getByText('Mais')).toBeInTheDocument();

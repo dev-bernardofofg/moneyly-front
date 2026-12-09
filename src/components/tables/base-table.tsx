@@ -5,6 +5,8 @@ import { Loader2, Table2Icon } from 'lucide-react';
 import Link from 'next/link';
 
 import { Pagination } from '@/components/pagination/pagination';
+import { RowActionsMenu } from '@/components/tables/row-actions-menu';
+import { EmptyState } from '@/components/states/empty-state';
 import { PaginationType } from '@/types/pagination.type';
 import {
   Table,
@@ -32,11 +34,13 @@ export function BaseTable<T>({
   keyExtractor,
   footer,
   mobileCard,
+  paginationLabel,
 }: BaseTableProps<T>) {
+  const hasPagination = Boolean(pagination?.total);
   return (
     <div
       className={cn(
-        'grid grid-rows-[auto_1fr] border-slate-200 dark:border-slate-700 rounded-md border bg-white/95 dark:bg-slate-800 px-3 py-2 text-slate-950 dark:text-white relative size-full'
+        'grid grid-rows-[auto_1fr] border-border rounded-2xl border bg-card px-4 py-3 text-foreground relative size-full'
       )}
     >
       {title && (
@@ -59,10 +63,7 @@ export function BaseTable<T>({
           <p className="text-muted-foreground text-sm">Carregando...</p>
         </div>
       ) : data.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-8 text-center">
-          <Table2Icon className="size-12 text-muted-foreground/50 mb-2" />
-          <p className="text-muted-foreground text-sm">{emptyMessage}</p>
-        </div>
+        <EmptyState Icon={Table2Icon} title={emptyMessage} className="my-4" />
       ) : (
         <AnimatePresence mode="wait">
           <motion.div
@@ -73,17 +74,20 @@ export function BaseTable<T>({
               duration: 0.4,
               ease: [0.4, 0, 0.2, 1],
             }}
-            className="size-full overflow-auto pb-4"
+            className={cn(
+              'size-full overflow-auto pb-4',
+              hasPagination && 'pb-[190px] tablet:pb-24'
+            )}
           >
             {mobileCard && (
               <ul className="space-y-2 md:hidden">
                 {data.map((item, index) => (
                   <li
                     key={keyExtractor ? keyExtractor(item, index) : index}
-                    className="rounded-lg border border-slate-200 p-3 dark:border-slate-700"
+                    className="flex items-start gap-1 rounded-xl border border-border p-3"
                   >
-                    {mobileCard(item)}
-                    {actions && <div className="mt-2 flex justify-end">{actions(item)}</div>}
+                    <div className="min-w-0 flex-1">{mobileCard(item)}</div>
+                    {actions && <RowActionsMenu>{actions(item)}</RowActionsMenu>}
                   </li>
                 ))}
               </ul>
@@ -151,27 +155,15 @@ export function BaseTable<T>({
         </AnimatePresence>
       )}
 
-      {pagination && pagination.totalPages && pagination.totalPages > 1 ? (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-          className={cn(
-            'sticky bottom-4 mx-auto w-fit max-w-full rounded-xl',
-            'border border-border/50 shadow-lg shadow-black/5 dark:shadow-black/40',
-            'bg-background/50 dark:bg-background/40',
-            'backdrop-blur-xl backdrop-saturate-150',
-            'ring-1 ring-border/20 dark:ring-white/10'
-          )}
-        >
-          <Pagination
-            page={pagination.page}
-            limit={pagination.limit}
-            total={pagination.total || 0}
-            onPageChange={(pagination) => onPaginationChange?.(pagination as PaginationType)}
-          />
-        </motion.div>
-      ) : null}
+      {pagination && hasPagination && (
+        <Pagination
+          page={pagination.page}
+          limit={pagination.limit}
+          total={pagination.total || 0}
+          itemLabel={paginationLabel}
+          onPageChange={(value) => onPaginationChange?.(value as PaginationType)}
+        />
+      )}
     </div>
   );
 }

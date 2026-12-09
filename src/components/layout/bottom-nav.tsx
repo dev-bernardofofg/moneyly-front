@@ -2,18 +2,26 @@
 
 import { useAuth } from '@/contexts/auth-provider';
 import { cn } from '@/lib/utils';
-import { LogOut, Moon, MoreHorizontal, Sun } from 'lucide-react';
+import { LogOut, MoreHorizontal } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { MORE_NAV_ITEMS, PRIMARY_NAV_ITEMS } from '@/components/layout/navigation';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { InstallPWAButton } from '@/components/layout/install-pwa-button';
+import { BOTTOM_NAV_ITEMS, MORE_NAV_ITEMS } from '@/components/layout/navigation';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { TAB_CLASS, THEME_OPTIONS } from '@/components/layout/bottom-nav.constant';
 
 export const BottomNav = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const { signOut } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -21,19 +29,20 @@ export const BottomNav = () => {
 
   return (
     <>
-      <nav className="fixed bottom-0 left-0 right-0 z-40 flex h-16 rounded-t-xl items-center border-t border-border bg-background md:hidden">
-        {PRIMARY_NAV_ITEMS.map(({ href, icon: Icon, label }) => {
+      <nav
+        aria-label="Navegação principal"
+        className="fixed bottom-0 left-0 right-0 z-40 flex h-[68px] items-center border-t border-border bg-background tablet:hidden"
+      >
+        {BOTTOM_NAV_ITEMS.map(({ href, icon: Icon, label }) => {
           const active = pathname === href;
           return (
             <Link
               key={href}
               href={href}
-              className={cn(
-                'flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium transition-colors',
-                active ? 'text-primary-strong' : 'text-muted-foreground'
-              )}
+              aria-current={active ? 'page' : undefined}
+              className={cn(TAB_CLASS, active ? 'text-primary-strong' : 'text-muted-foreground')}
             >
-              <Icon className="size-5" />
+              <Icon className="size-[22px]" />
               <span>{label}</span>
             </Link>
           );
@@ -43,12 +52,9 @@ export const BottomNav = () => {
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
           onClick={() => setMoreOpen(true)}
-          className={cn(
-            'flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium transition-colors',
-            isMoreActive ? 'text-primary-strong' : 'text-muted-foreground'
-          )}
+          className={cn(TAB_CLASS, isMoreActive ? 'text-primary-strong' : 'text-muted-foreground')}
         >
-          <MoreHorizontal className="size-5" />
+          <MoreHorizontal className="size-[22px]" />
           <span>Mais</span>
         </button>
       </nav>
@@ -57,6 +63,7 @@ export const BottomNav = () => {
         <SheetContent side="bottom" className="rounded-t-2xl pb-10">
           <SheetHeader className="mb-2">
             <SheetTitle>Mais opções</SheetTitle>
+            <SheetDescription className="sr-only">Outras telas, aparência e conta</SheetDescription>
           </SheetHeader>
           <div className="flex flex-col gap-1">
             {MORE_NAV_ITEMS.map(({ href, icon: Icon, label }) => (
@@ -67,30 +74,54 @@ export const BottomNav = () => {
                   setMoreOpen(false);
                 }}
                 className={cn(
-                  'flex items-center gap-3 rounded-md px-3 py-3 text-sm transition-colors',
+                  'flex h-12 items-center gap-3 rounded-[10px] px-3 text-[15px] transition-colors',
                   pathname === href
-                    ? 'bg-primary/10 text-primary-strong font-medium'
-                    : 'text-foreground hover:bg-muted'
+                    ? 'bg-muted font-semibold text-foreground'
+                    : 'font-medium text-foreground hover:bg-muted'
                 )}
               >
-                <Icon className="size-5" />
+                <Icon className={cn('size-5', pathname === href && 'text-primary-strong')} />
                 {label}
               </button>
             ))}
 
             <div className="my-2 border-t border-border" />
 
-            <button
-              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-              className="flex items-center gap-3 rounded-md px-3 py-3 text-sm text-foreground transition-colors hover:bg-muted"
-            >
-              {resolvedTheme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
-              {resolvedTheme === 'dark' ? 'Modo Claro' : 'Modo Escuro'}
-            </button>
+            <div className="flex items-center justify-between gap-3 px-3 py-1">
+              <span id="theme-label" className="text-[15px] font-medium">
+                Aparência
+              </span>
+              <div
+                role="radiogroup"
+                aria-labelledby="theme-label"
+                className="flex rounded-xl border border-border p-1"
+              >
+                {THEME_OPTIONS.map(({ value, label }) => (
+                  <button
+                    key={value}
+                    role="radio"
+                    aria-checked={theme === value}
+                    onClick={() => setTheme(value)}
+                    className={cn(
+                      'h-8 rounded-[9px] px-3 text-sm font-medium transition-colors',
+                      theme === value
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="empty:hidden px-3 py-1">
+              <InstallPWAButton />
+            </div>
 
             <button
               onClick={signOut}
-              className="flex items-center gap-3 rounded-md px-3 py-3 text-sm text-destructive transition-colors hover:bg-destructive/10"
+              className="flex h-12 items-center gap-3 rounded-[10px] px-3 text-[15px] font-medium text-expense-strong transition-colors hover:bg-expense/10"
             >
               <LogOut className="size-5" />
               Sair

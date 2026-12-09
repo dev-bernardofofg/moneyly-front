@@ -7,24 +7,27 @@ import {
   overtimeReportTotals,
   reportPeriodLabel,
 } from './overtime-report.helpers';
-
-// Cores da marca (globals.css: --primary hsl(127 44% 68%)) em hex: o PDF não lê CSS.
-const BRAND = '#8AD192';
-const BRAND_DARK = '#2B6E33';
-const BRAND_SOFT = '#EEF8F0';
-const INK = '#1F2937';
-const MUTED = '#6B7280';
-const LINE = '#E5E7EB';
+import {
+  FONT_BOLD,
+  FONT_FAMILY,
+  FONT_REGULAR,
+  FONT_SEMIBOLD,
+  INK,
+  LINE,
+  MUTED,
+  RULE,
+  SOFT,
+  WHITE,
+  ZEBRA,
+} from './overtime-report.constant';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
 const styles = StyleSheet.create({
-  page: { paddingTop: 0, paddingBottom: 48, fontFamily: 'Helvetica', fontSize: 9, color: INK },
-  // Fundo escuro: texto branco sobre o verde claro da marca não tem contraste.
+  page: { paddingTop: 0, paddingBottom: 48, fontFamily: FONT_FAMILY, fontSize: 9, color: INK },
   header: {
-    backgroundColor: BRAND_DARK,
     borderBottomWidth: 4,
-    borderBottomColor: BRAND,
+    borderBottomColor: RULE,
     paddingHorizontal: 36,
     paddingVertical: 22,
     flexDirection: 'row',
@@ -33,38 +36,38 @@ const styles = StyleSheet.create({
   },
   brand: { flexDirection: 'row', alignItems: 'center' },
   logo: { width: 30, height: 30, marginRight: 10 },
-  brandName: { fontSize: 18, fontFamily: 'Helvetica-Bold', color: '#FFFFFF' },
+  brandName: { fontSize: 18, fontWeight: FONT_SEMIBOLD, color: INK },
   headerRight: { alignItems: 'flex-end' },
-  headerTitle: { fontSize: 11, fontFamily: 'Helvetica-Bold', color: '#FFFFFF' },
-  headerSub: { fontSize: 9, color: BRAND_SOFT, marginTop: 2 },
+  headerTitle: { fontSize: 11, fontWeight: FONT_SEMIBOLD, color: INK },
+  headerSub: { fontSize: 9, color: MUTED, marginTop: 2 },
   body: { paddingHorizontal: 36, paddingTop: 24 },
   owner: { fontSize: 10, color: MUTED, marginBottom: 14 },
   cards: { flexDirection: 'row', marginBottom: 20 },
   card: {
     flex: 1,
-    backgroundColor: BRAND_SOFT,
+    backgroundColor: SOFT,
     borderRadius: 8,
     padding: 12,
     marginRight: 10,
   },
   cardLast: { marginRight: 0 },
   cardLabel: { fontSize: 8, color: MUTED, textTransform: 'uppercase', letterSpacing: 0.6 },
-  cardValue: { fontSize: 16, fontFamily: 'Helvetica-Bold', color: BRAND_DARK, marginTop: 4 },
+  cardValue: { fontSize: 16, fontWeight: FONT_SEMIBOLD, color: INK, marginTop: 4 },
   cardHint: { fontSize: 8, color: MUTED, marginTop: 2 },
   sectionTitle: {
     fontSize: 10,
-    fontFamily: 'Helvetica-Bold',
-    color: BRAND_DARK,
+    fontWeight: FONT_SEMIBOLD,
+    color: INK,
     marginBottom: 6,
     marginTop: 4,
   },
   table: { borderRadius: 6, borderWidth: 1, borderColor: LINE, marginBottom: 18 },
   row: { flexDirection: 'row', paddingVertical: 6, paddingHorizontal: 8 },
-  rowAlt: { backgroundColor: '#F9FAFB' },
-  headRow: { backgroundColor: BRAND_DARK },
-  headCell: { color: '#FFFFFF', fontFamily: 'Helvetica-Bold', fontSize: 8 },
-  totalRow: { backgroundColor: BRAND_SOFT, borderTopWidth: 1, borderTopColor: BRAND },
-  totalCell: { fontFamily: 'Helvetica-Bold', color: BRAND_DARK },
+  rowAlt: { backgroundColor: ZEBRA },
+  headRow: { backgroundColor: INK },
+  headCell: { color: WHITE, fontWeight: FONT_SEMIBOLD, fontSize: 8 },
+  totalRow: { backgroundColor: SOFT, borderTopWidth: 1, borderTopColor: RULE },
+  totalCell: { fontWeight: FONT_SEMIBOLD, color: INK },
   date: { width: '13%' },
   company: { width: '22%' },
   time: { width: '15%' },

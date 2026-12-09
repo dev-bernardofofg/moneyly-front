@@ -1,5 +1,6 @@
 'use client';
 
+import { BlockError } from '@/components/states/block-error';
 import type {
   CategoryRowProps,
   InsightCategory,
@@ -23,8 +24,8 @@ const versusAverage = (category: InsightCategory) => {
     return { text: 'na média', className: '' };
   }
   return category.signal === 'up'
-    ? { text: `↑ ${formatPercent(category.deltaPct)} vs média`, className: 'text-expense' }
-    : { text: `↓ ${formatPercent(category.deltaPct)} vs média`, className: 'text-income' };
+    ? { text: `↑ ${formatPercent(category.deltaPct)} vs média`, className: 'text-expense-strong' }
+    : { text: `↓ ${formatPercent(category.deltaPct)} vs média`, className: 'text-income-strong' };
 };
 
 const Row = ({ name, amount, share, note }: CategoryRowProps) => (
@@ -53,6 +54,7 @@ export const SpendingByCategorySection = ({
   insights,
   loading,
   error,
+  onRetry,
 }: SpendingByCategorySectionProps) => {
   if (loading) {
     return (
@@ -69,9 +71,10 @@ export const SpendingByCategorySection = ({
   if (error || !insights) {
     return (
       <Section Icon={PieChart} title={TITLE} className="p-3" classNameHeader="p-3">
-        <p role="alert" className="py-5 text-sm text-muted-foreground">
-          Não foi possível carregar os gastos por categoria.
-        </p>
+        <BlockError
+          message="Não foi possível carregar os gastos por categoria."
+          onRetry={onRetry}
+        />
       </Section>
     );
   }

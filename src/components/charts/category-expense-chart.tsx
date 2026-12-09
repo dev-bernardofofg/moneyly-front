@@ -10,8 +10,8 @@ const chartConfig = {
   amount: {
     label: 'Gasto',
     colors: {
-      light: ['#f43f5e', '#fb923c'],
-      dark: ['#f43f5e', '#c026d3'],
+      light: ['#4D6B00'],
+      dark: ['#C6F432'],
     },
   },
 } satisfies ChartConfig;
@@ -24,7 +24,7 @@ export function CategoryExpenseChart({ data, categories, isLoading }: CategoryEx
       data={chartData}
       chartConfig={chartConfig}
       xDataKey="category"
-      barVariant="gradient"
+      barVariant="default"
       hideLegend
       isLoading={isLoading}
       tooltipValueFormatter={(v) => FN_UTILS_NUMBERS.formatCurrency(Number(v))}

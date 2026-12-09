@@ -20,6 +20,7 @@ export interface FreeBalanceSectionProps {
   today: Date;
   loading: boolean;
   error: boolean;
+  onRetry?: () => void;
   // Sem frescor nem ações: usado onde só o valor importa (onboarding).
   compact?: boolean;
 }

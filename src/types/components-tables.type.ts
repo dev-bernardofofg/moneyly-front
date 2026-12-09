@@ -20,6 +20,7 @@ export interface BaseTableProps<T> {
   loading?: boolean;
   onPaginationChange?: (value: PaginationType) => void;
   pagination?: PaginationType;
+  paginationLabel?: string;
   keyExtractor?: (item: T, index: number) => string | number;
   /** Linha de totais alinhada às colunas (chave = accessorKey). */
   footer?: Partial<Record<keyof T, React.ReactNode>>;
@@ -32,4 +33,9 @@ export interface BaseTableOptions {
     pagination: PaginationType;
   };
   onPaginationChange?: (value: PaginationType) => void;
+}
+
+export interface RowActionsMenuProps {
+  children: React.ReactNode;
+  title?: string;
 }

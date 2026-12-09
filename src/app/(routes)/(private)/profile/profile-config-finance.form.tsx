@@ -4,10 +4,12 @@ import { BaseButton } from '@/components/clickable/base-button';
 import { BaseForm } from '@/components/forms/base-form';
 import { BaseSelect } from '@/components/forms/base-select';
 import { useAuth } from '@/contexts/auth-provider';
+import { FN_UTILS_DATE } from '@/lib/date';
 import { Form } from '@/components/ui/form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import {
   getGetUserFinancialPeriodsQueryKey,
@@ -19,6 +21,7 @@ import type {
   ProfileConfigFinanceFormValues,
 } from '@/types/routes-profile.type';
 import { profileConfigFinanceFormSchema } from './profile-config-finance.schema';
+import { previewCurrentPeriod } from './profile-period-preview.helpers';
 
 export const ProfileConfigFinanceForm = ({ defaultValues }: ProfileConfigFinanceFormProps) => {
   const { updateUser, user } = useAuth();
@@ -31,6 +34,13 @@ export const ProfileConfigFinanceForm = ({ defaultValues }: ProfileConfigFinance
       financialDayEnd: defaultValues.financialDayEnd!,
     },
   });
+
+  const [today] = useState(() => FN_UTILS_DATE.today());
+  const [startDay, endDay] = useWatch({
+    control: form.control,
+    name: ['financialDayStart', 'financialDayEnd'],
+  });
+  const periodPreview = previewCurrentPeriod(Number(startDay), Number(endDay), today);
 
   const { mutate: updateProfile } = usePutUserIncomeAndPeriod({
     mutation: {
@@ -86,6 +96,13 @@ export const ProfileConfigFinanceForm = ({ defaultValues }: ProfileConfigFinance
           name="financialDayEnd"
           type="full-date"
         />
+
+        {periodPreview && (
+          <p className="col-span-2 text-sm text-muted-foreground">
+            Período atual:{' '}
+            <span className="font-medium text-foreground tabular-nums">{periodPreview}</span>
+          </p>
+        )}
 
         <BaseButton type="submit" className="w-fit" disabled={!form.formState.isDirty}>
           Salvar

@@ -30,7 +30,10 @@ export const AdjustmentsSection = ({ categories }: AdjustmentsSectionProps) => {
                 if (category.averageAmount != null) averageAmount = category.averageAmount;
                 return (
                   <li key={category.categoryId} className="flex gap-2 text-sm">
-                    <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-expense" aria-hidden />
+                    <ArrowUpRight
+                      className="mt-0.5 size-4 shrink-0 text-expense-strong"
+                      aria-hidden
+                    />
                     <span>
                       <span className="font-medium">{category.name}</span>: {money(category.amount)}
                       , {formatPercent(deltaPct)} acima da sua média de {money(averageAmount)}.
@@ -52,7 +55,7 @@ export const AdjustmentsSection = ({ categories }: AdjustmentsSectionProps) => {
               Cobranças que se repetem e ainda não são recorrências. Cadastre para elas entrarem
               previstas no Saldo Livre.
             </p>
-            <ul className="divide-y divide-slate-200 dark:divide-slate-700">
+            <ul className="divide-y divide-border">
               {candidates.map((candidate) => (
                 <SubscriptionRow
                   key={`${candidate.title}-${candidate.categoryId}-${candidate.firstDate}`}

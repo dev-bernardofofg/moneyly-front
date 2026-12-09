@@ -21,5 +21,7 @@ export const useInsightsAction = () => {
     forecast: forecast.data?.data,
     forecastLoading: forecast.isLoading,
     forecastError: forecast.isError,
+    retryInsights: () => insights.refetch(),
+    retryForecast: () => forecast.refetch(),
   };
 };

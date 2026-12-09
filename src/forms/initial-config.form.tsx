@@ -70,9 +70,7 @@ export const InitialConfigForm = ({ onSuccess }: InitialConfigFormProps) => {
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Calendar className="size-4 text-info" />
-            <h3 className="text-base font-semibold text-gray-900 dark:text-white">
-              Período Financeiro
-            </h3>
+            <h3 className="text-base font-semibold text-foreground">Período Financeiro</h3>
           </div>
 
           <div className="bg-info/5 border border-info/20 rounded-lg p-4">
@@ -112,44 +110,38 @@ export const InitialConfigForm = ({ onSuccess }: InitialConfigFormProps) => {
             </p>
           </div>
 
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 dark:bg-gray-800 dark:border-gray-700">
+          <div className="bg-muted border border-border rounded-lg p-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-income rounded-full"></div>
-                <span className="text-gray-700 dark:text-white/40">
-                  Dia 1 ao 31: Período mensal completo
-                </span>
+                <span className="text-muted-foreground">Dia 1 ao 31: Período mensal completo</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-info rounded-full"></div>
-                <span className="text-gray-700 dark:text-white/40">
+                <span className="text-muted-foreground">
                   Dia 5 ao 4: Cruza meses (5 jan - 4 fev)
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                <span className="text-gray-700 dark:text-white/40">Dia 15 ao 14: Meio do mês</span>
+                <span className="text-muted-foreground">Dia 15 ao 14: Meio do mês</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                <span className="text-gray-700 dark:text-white/40">Dia 10 ao 9: Início do mês</span>
+                <span className="text-muted-foreground">Dia 10 ao 9: Início do mês</span>
               </div>
             </div>
           </div>
         </div>
 
-        <Button
-          type="submit"
-          className="w-full h-10 font-medium bg-income text-income-foreground hover:bg-income/90"
-          disabled={isPending}
-        >
+        <Button type="submit" className="w-full" disabled={isPending}>
           {isPending ? (
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              <span className="text-white">Salvando...</span>
+              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
+              <span>Salvando...</span>
             </div>
           ) : (
-            'Salvar Configurações'
+            'Salvar configurações'
           )}
         </Button>
       </BaseForm>

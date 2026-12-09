@@ -5,16 +5,23 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useState } from 'react';
 import type { FabSpeedDialProps } from '@/types/components-layout.type';
 
-// nav: 64px + gap: 8px = bottom-[72px] pro botão
-// itens começam acima do botão: 72 + 56 (size-14) + 12 (gap-3) = 140px
-const BTN_BOTTOM = 72;
-const ITEMS_BOTTOM = BTN_BOTTOM + 56 + 12;
+// celular: nav de 68px + gap de 8px; tablet não tem nav
+const BTN_BOTTOM_WITH_NAV = 76;
+const BTN_BOTTOM_NO_NAV = 24;
+const BTN_SIZE_AND_GAP = 56 + 12;
+// A barra de paginação publica a própria altura em --pagination-offset.
+const withPaginationOffset = (bottom: number) =>
+  `calc(${bottom}px + var(--pagination-offset, 0px))`;
 
 export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
   const [open, setOpen] = useState(false);
+  const isMobile = useIsMobile();
+  const BTN_BOTTOM = isMobile ? BTN_BOTTOM_WITH_NAV : BTN_BOTTOM_NO_NAV;
+  const ITEMS_BOTTOM = BTN_BOTTOM + BTN_SIZE_AND_GAP;
 
   return (
     <>
@@ -23,7 +30,7 @@ export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
       {/* Itens — container ancorado acima do botão, abre pra cima */}
       <div
         className="fixed right-6 z-50 flex flex-col-reverse items-end gap-3"
-        style={{ bottom: ITEMS_BOTTOM }}
+        style={{ bottom: withPaginationOffset(ITEMS_BOTTOM) }}
       >
         {actions.map((action, i) => (
           <div
@@ -73,7 +80,7 @@ export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
       </div>
 
       {/* Botão FAB */}
-      <div className="fixed right-6 z-50" style={{ bottom: BTN_BOTTOM }}>
+      <div className="fixed right-6 z-50" style={{ bottom: withPaginationOffset(BTN_BOTTOM) }}>
         <Button
           size="icon"
           className="size-14 rounded-full shadow-lg"

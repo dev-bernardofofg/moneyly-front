@@ -25,7 +25,7 @@ import { ExportCsvForm } from './export-csv-form';
 import { AccountFilter } from './account-filter';
 import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/lib/routes';
-import { Download, FileUp, Plus } from 'lucide-react';
+import { Download, FileUp, Plus, Scale } from 'lucide-react';
 import Link from 'next/link';
 
 const TransactionsPage = () => {
@@ -153,7 +153,7 @@ const TransactionsPage = () => {
             Todos os períodos
           </BaseButton>
         </div>
-        <StaggeredFade className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <StaggeredFade className="grid grid-cols-1 md:grid-cols-3 gap-2">
           {TRANSACTION_STATS_INTERATOR.map((stat) => {
             let value = 0;
             if (transactions?.summary?.[stat.indicator] != null) {
@@ -172,6 +172,17 @@ const TransactionsPage = () => {
               />
             );
           })}
+          <BaseStats
+            name="Resultado do período"
+            value={
+              (transactions?.summary?.totalIncome || 0) - (transactions?.summary?.totalExpense || 0)
+            }
+            Icon={Scale}
+            description="Entradas menos saídas"
+            isMonetary
+            variant="neutral"
+            loading={isLoading}
+          />
         </StaggeredFade>
         <TransactionTable
           isLoading={isLoading}

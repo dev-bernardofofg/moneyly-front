@@ -2,7 +2,7 @@
 
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 
-import { BaseButton } from '@/components/clickable/base-button';
+import { RowActionButton } from '@/components/clickable/row-action-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseTable } from '@/components/tables/base-table';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
@@ -70,7 +70,8 @@ export const OvertimeTable = ({
             }
           : undefined
       }
-      title="Horas Extras"
+      title="Horas extras"
+      paginationLabel="registros"
       emptyMessage="Nenhuma hora extra registrada"
       loading={isLoading}
       pagination={tableOptions?.pagination}
@@ -81,11 +82,7 @@ export const OvertimeTable = ({
           <BaseDialog
             title="Editar hora extra"
             description="Editar registro de hora extra"
-            trigger={
-              <BaseButton className="w-fit">
-                <PencilIcon className="size-4" />
-              </BaseButton>
-            }
+            trigger={<RowActionButton icon={PencilIcon} label="Editar" />}
           >
             <UpsertOvertimeForm overtimeRecord={item} />
           </BaseDialog>
@@ -93,12 +90,23 @@ export const OvertimeTable = ({
             onConfirm={() => remove({ id: item.id })}
             title="Remover hora extra"
             description="Tem certeza que deseja remover este registro de hora extra?"
-            trigger={
-              <BaseButton variant="destructive" className="w-fit">
-                <Trash2 className="size-4" />
-              </BaseButton>
-            }
+            trigger={<RowActionButton icon={Trash2} label="Remover" destructive />}
           />
+        </div>
+      )}
+      mobileCard={(item) => (
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-medium">{item.company.name}</p>
+            <p className="text-xs text-muted-foreground">
+              {formatDate(item.startTime)} · {formatTime(item.startTime)} →{' '}
+              {formatTime(item.endTime)}
+            </p>
+            <p className="text-xs text-muted-foreground">{formatHours(item.hoursWorked)}</p>
+          </div>
+          <span className="shrink-0 text-base font-semibold tabular-nums">
+            {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
+          </span>
         </div>
       )}
       columns={[

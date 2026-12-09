@@ -57,7 +57,7 @@ export const SetupChecklist = () => {
   return (
     <section
       aria-labelledby="setup-checklist-title"
-      className="rounded-lg border border-primary/40 bg-primary/10 p-3"
+      className="rounded-2xl border border-border bg-card p-4"
     >
       <div className="mb-2 flex items-center gap-2">
         <ListChecks className="size-5 shrink-0 text-primary-strong" aria-hidden />
@@ -78,7 +78,7 @@ export const SetupChecklist = () => {
           <li key={step.key}>
             <Link
               href={step.href}
-              className="flex items-center gap-2 rounded-md bg-white/80 px-3 py-2 text-sm hover:bg-white dark:bg-slate-800/80 dark:hover:bg-slate-800"
+              className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm hover:bg-muted"
             >
               <span className="min-w-0 flex-1">{step.text}</span>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />

@@ -2,7 +2,7 @@
 
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 
-import { BaseButton } from '@/components/clickable/base-button';
+import { RowActionButton } from '@/components/clickable/row-action-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseTable } from '@/components/tables/base-table';
 import { queryClient } from '@/contexts';
@@ -58,6 +58,7 @@ export const TransactionTable = ({
     <BaseTable
       data={transactions}
       title="Transações"
+      paginationLabel="transações"
       emptyMessage="Nenhuma transação encontrada"
       pagination={tableOptions.pagination}
       onPaginationChange={onPaginationChange}
@@ -70,7 +71,7 @@ export const TransactionTable = ({
             <span
               className={cn(
                 'flex size-9 shrink-0 items-center justify-center rounded-full',
-                isIncome ? 'bg-income/10 text-income' : 'bg-expense/10 text-expense'
+                isIncome ? 'bg-income/10 text-income-strong' : 'bg-expense/10 text-expense-strong'
               )}
               aria-hidden
             >
@@ -89,7 +90,7 @@ export const TransactionTable = ({
             <span
               className={cn(
                 'shrink-0 text-base font-semibold tabular-nums',
-                isIncome ? 'text-income' : 'text-expense'
+                isIncome ? 'text-income-strong' : 'text-expense-strong'
               )}
             >
               <span className="sr-only">{isIncome ? 'Entrada de ' : 'Saída de '}</span>
@@ -103,11 +104,7 @@ export const TransactionTable = ({
           <BaseDialog
             title="Editar transação"
             description="Editar transação"
-            trigger={
-              <BaseButton className="w-fit">
-                <PencilIcon className="size-4" />
-              </BaseButton>
-            }
+            trigger={<RowActionButton icon={PencilIcon} label="Editar" />}
           >
             <UpsertTransactionForm transaction={item} />
           </BaseDialog>
@@ -115,11 +112,7 @@ export const TransactionTable = ({
             onConfirm={() => mutate({ id: item.id || '' })}
             title="Remover transação"
             description="Tem certeza que deseja remover esta transação?"
-            trigger={
-              <BaseButton variant="destructive" className="w-fit">
-                <Trash2 className="size-4" />
-              </BaseButton>
-            }
+            trigger={<RowActionButton icon={Trash2} label="Remover" destructive />}
           />
         </div>
       )}
@@ -129,7 +122,7 @@ export const TransactionTable = ({
           accessorKey: 'type',
           cell: (value) => {
             return (
-              <Badge variant={value === 'income' ? 'default' : 'destructive'} className="w-24">
+              <Badge variant={value === 'income' ? 'income' : 'expense'} className="w-24">
                 {value === 'income' ? (
                   <TrendingUp className="size-4" />
                 ) : (
@@ -141,6 +134,15 @@ export const TransactionTable = ({
               </Badge>
             );
           },
+        },
+        {
+          header: 'Data',
+          accessorKey: 'date',
+          cell: (_, item) => (
+            <span className="text-sm font-medium tabular-nums text-muted-foreground">
+              {FN_UTILS_DATE.formatInBusinessTZ(item.date, 'dd/MM/yyyy')}
+            </span>
+          ),
         },
         {
           header: 'Título',
@@ -174,9 +176,9 @@ export const TransactionTable = ({
           accessorKey: 'category',
           cell: (_, item) => {
             return (
-              <span className="text-sm font-medium text-muted-foreground">
+              <Badge variant="secondary" className="text-xs font-medium">
                 {item.category?.name || 'Nenhuma categoria'}
-              </span>
+              </Badge>
             );
           },
         },
@@ -192,10 +194,17 @@ export const TransactionTable = ({
         {
           header: 'Valor',
           accessorKey: 'amount',
+          className: 'text-right',
           cell: (_, item) => {
+            const isIncome = item.type === 'income';
             return (
-              <span className="text-sm font-medium text-muted-foreground">
-                {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
+              <span
+                className={cn(
+                  'text-sm font-semibold tabular-nums',
+                  isIncome ? 'text-income-strong' : 'text-expense-strong'
+                )}
+              >
+                {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
               </span>
             );
           },

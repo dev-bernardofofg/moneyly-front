@@ -6,7 +6,7 @@ export interface BaseStatsProps {
   Icon: LucideIcon;
   description?: string | React.ReactNode;
   isMonetary?: boolean;
-  variant?: 'default' | 'secondary' | 'destructive';
+  variant?: 'default' | 'secondary' | 'destructive' | 'neutral';
   loading?: boolean;
   children?: React.ReactNode;
   onClick?: () => void;

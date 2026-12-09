@@ -38,12 +38,14 @@ export const useDashboardAction = () => {
     data: forecastData,
     isLoading: forecastLoading,
     isError: forecastError,
+    refetch: retryForecast,
   } = useGetOverviewForecast();
 
   const {
     data: cardBillsData,
     isLoading: cardBillsLoading,
     isError: cardBillsError,
+    refetch: retryCardBills,
   } = useGetOverviewCardBills({ periodId: selectedPeriodId || undefined });
 
   const { accounts, isLoading: accountsLoading, isError: accountsError } = useAccounts();
@@ -78,6 +80,10 @@ export const useDashboardAction = () => {
       accountsError,
       cardBillsLoading,
       cardBillsError,
+    },
+    retry: {
+      forecast: () => retryForecast(),
+      cardBills: () => retryCardBills(),
     },
   };
 };

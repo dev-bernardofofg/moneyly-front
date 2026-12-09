@@ -34,7 +34,7 @@ export const BillPaymentStatus = ({ bill }: BillPaymentStatusProps) => {
   if (bill.payment) {
     return (
       <div className="flex items-center gap-2">
-        <Badge variant="outline" className="border-income text-income">
+        <Badge variant="outline" className="border-income text-income-strong">
           {bill.payment.source === 'import' ? 'Paga (extrato)' : 'Paga'}
         </Badge>
         <BaseButton

@@ -3,31 +3,34 @@
 import { FabSpeedDial } from '@/components/layout/fab-speed-dial';
 import { NotificationBell } from '@/components/notifications/notification-bell';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { useIsMobile, useIsTablet } from '@/hooks/use-mobile';
 import type { HeaderProps } from '@/types/components-layout.type';
 
 export const Header = ({ title, actions, mobileHeaderActions, fabActions }: HeaderProps) => {
   const isMobile = useIsMobile();
+  const isTablet = useIsTablet();
+  // Até 996 px as ações não cabem no cabeçalho: menu ⋯ e FAB, como no celular.
+  const compact = isMobile || isTablet;
 
   return (
     <>
-      <header className="h-14 md:h-16 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+      <header className="h-14 min-w-0 overflow-x-auto scrollbar-hide tablet:h-16 border-b border-border bg-background">
         <div className="flex items-center justify-between gap-3 px-4 h-full">
-          {!isMobile && <SidebarTrigger />}
+          {!compact && <SidebarTrigger />}
           <div className="flex items-center gap-3 w-full">
-            <h1 className="base:text-base md:text-lg font-bold text-slate-950 dark:text-white">
+            <h1 className="base:text-base tablet:text-[22px] font-semibold leading-tight text-foreground">
               {title}
             </h1>
           </div>
           <div className="flex items-center gap-3 w-fit">
             <NotificationBell />
-            {isMobile
+            {compact
               ? mobileHeaderActions?.map((action, i) => <div key={i}>{action}</div>)
               : actions?.map((action, i) => <div key={i}>{action}</div>)}
           </div>
         </div>
       </header>
-      {isMobile && fabActions && <FabSpeedDial actions={fabActions} />}
+      {compact && fabActions && <FabSpeedDial actions={fabActions} />}
     </>
   );
 };

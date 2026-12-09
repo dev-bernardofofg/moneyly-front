@@ -14,15 +14,15 @@ const AuthPage = () => {
       <AuthFloatingElements />
 
       <div className="w-full max-w-md relative z-30 px-4">
-        <Card className="dark:bg-slate-800/95 dark:border-slate-700/50 dark:shadow-black/20 bg-white/95 backdrop-blur-xs border border-slate-200/50 shadow-slate-900/10">
+        <Card className="rounded-[20px] bg-card">
           <CardHeader className="text-center space-y-4 pb-8">
             <StaggeredFade>
               <Logo className="w-full" />
               <div className="space-y-2">
-                <CardTitle className="text-3xl font-bold transition-colors duration-300 dark:text-white text-slate-800">
+                <CardTitle className="text-3xl font-semibold tracking-[-0.02em] text-foreground">
                   Moneyly
                 </CardTitle>
-                <CardDescription className="text-base transition-colors duration-300 dark:text-slate-400 text-slate-600">
+                <CardDescription className="text-base transition-colors duration-300 text-muted-foreground">
                   Saiba quanto pode gastar até receber novamente
                 </CardDescription>
               </div>
@@ -32,18 +32,18 @@ const AuthPage = () => {
           <CardContent className="space-y-6">
             <Tabs defaultValue="login" className="w-full">
               <StaggeredFade>
-                <TabsList className="grid w-full grid-cols-2 transition-colors duration-300 dark:bg-slate-700/50 dark:border-slate-600 bg-slate-100 border-slate-200">
+                <TabsList className="grid w-full grid-cols-2 transition-colors duration-300 bg-muted border-border">
                   <TabsTrigger
                     value="login"
-                    className="data-[state=active]:bg-primary data-[state=active]:text-slate-700 dark:data-[state=active]:text-slate-700 font-medium transition-colors duration-300  dark:text-slate-300 text-slate-600"
+                    className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-medium transition-colors duration-300 text-muted-foreground"
                   >
                     Entrar
                   </TabsTrigger>
                   <TabsTrigger
                     value="register"
-                    className="data-[state=active]:bg-primary data-[state=active]:text-slate-700 dark:data-[state=active]:text-slate-700 font-medium transition-colors duration-300  dark:text-slate-300 text-slate-600"
+                    className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-medium transition-colors duration-300 text-muted-foreground"
                   >
-                    Criar Conta
+                    Criar conta
                   </TabsTrigger>
                 </TabsList>
                 <div>
@@ -55,7 +55,7 @@ const AuthPage = () => {
                   </TabsContent>
                 </div>
                 <div className="text-center mt-6">
-                  <p className="text-sm transition-colors duration-300 dark:text-slate-500 text-slate-500">
+                  <p className="text-sm transition-colors duration-300 text-muted-foreground">
                     Protegido por criptografia de ponta a ponta
                   </p>
                 </div>

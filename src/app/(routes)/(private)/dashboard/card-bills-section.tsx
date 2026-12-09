@@ -1,3 +1,4 @@
+import { BlockError } from '@/components/states/block-error';
 import { Section } from '@/components/cards/section';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { CardBillsSectionProps, CardLimitProps } from '@/types/routes-dashboard.type';
@@ -38,7 +39,7 @@ const CardLimit = ({ limit }: CardLimitProps) => {
   );
 };
 
-export const CardBillsSection = ({ data, loading, error }: CardBillsSectionProps) => {
+export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSectionProps) => {
   if (loading) {
     return (
       <Section Icon={CreditCard} title="Faturas do período">
@@ -53,9 +54,7 @@ export const CardBillsSection = ({ data, loading, error }: CardBillsSectionProps
   if (error || !data) {
     return (
       <Section Icon={CreditCard} title="Faturas do período">
-        <p role="alert" className="py-4 text-sm text-muted-foreground">
-          Não foi possível carregar as faturas do período.
-        </p>
+        <BlockError message="Não foi possível carregar as faturas do período." onRetry={onRetry} />
       </Section>
     );
   }
@@ -82,7 +81,9 @@ export const CardBillsSection = ({ data, loading, error }: CardBillsSectionProps
   return (
     <Section Icon={CreditCard} title="Faturas do período">
       <p className="text-sm text-muted-foreground">Total que vence neste período</p>
-      <p className="mb-4 text-2xl font-bold tabular-nums text-expense">{money(data.total)}</p>
+      <p className="mb-4 text-2xl font-bold tabular-nums text-expense-strong">
+        {money(data.total)}
+      </p>
 
       <ul className="space-y-4">
         {data.bills.map((bill) => {

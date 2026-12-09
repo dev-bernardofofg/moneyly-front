@@ -13,7 +13,7 @@ import { usePushNotifications } from '@/hooks/use-push-notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff, BellRing, Check } from 'lucide-react';
 import { useState } from 'react';
-import { notificationIcon, notificationColor } from './notification-bell.helpers';
+import { notificationIcon } from './notification-bell.helpers';
 
 export const NotificationBell = () => {
   const [open, setOpen] = useState(false);
@@ -46,17 +46,20 @@ export const NotificationBell = () => {
         <button
           type="button"
           aria-label={`Notificações${unreadCount ? ` (${unreadCount} não lidas)` : ''}`}
-          className="relative flex size-9 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700"
+          className="relative flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted"
         >
           <Bell className="size-5" />
           {unreadCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-expense px-1 text-[10px] font-bold leading-4 text-white">
+            <span className="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-4 text-destructive-foreground">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="max-h-96 w-80 overflow-hidden" align="end">
+      <PopoverContent
+        className="max-h-[min(34rem,80vh)] w-[420px] max-w-[calc(100vw-2rem)] overflow-hidden"
+        align="end"
+      >
         <div className="mb-3 flex items-center justify-between">
           <h4 className="text-sm font-semibold">Notificações</h4>
           {unreadCount > 0 && (
@@ -99,7 +102,7 @@ export const NotificationBell = () => {
 
         <Separator className="mb-3" />
 
-        <div className="max-h-64 space-y-2 overflow-y-auto">
+        <div className="max-h-[min(24rem,60vh)] space-y-2 overflow-y-auto">
           {notifications.length === 0 ? (
             <div className="py-8 text-center text-muted-foreground">
               <Bell className="mx-auto mb-2 size-8 opacity-50" />
@@ -109,18 +112,23 @@ export const NotificationBell = () => {
             notifications.map((n) => (
               <div
                 key={n.id}
-                className={`rounded-lg border-l-4 p-3 transition-colors ${
-                  n.isRead ? 'opacity-60' : notificationColor(n)
-                }`}
+                className={`rounded-xl p-3 transition-colors ${n.isRead ? '' : 'bg-highlight'}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex flex-1 items-start gap-2">
                     {notificationIcon(n)}
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-foreground">{n.title}</p>
+                      <p
+                        className={`text-sm text-foreground ${n.isRead ? 'font-medium' : 'font-semibold'}`}
+                      >
+                        {n.title}
+                      </p>
                       <p className="mt-1 text-xs text-muted-foreground">{n.message}</p>
                     </div>
                   </div>
+                  {!n.isRead && (
+                    <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
+                  )}
                   {!n.isRead && (
                     <Button
                       variant="ghost"
@@ -129,7 +137,7 @@ export const NotificationBell = () => {
                       className="size-6 p-0 hover:bg-income/10"
                       aria-label="Marcar como lida"
                     >
-                      <Check className="size-3 text-income" />
+                      <Check className="size-3 text-income-strong" />
                     </Button>
                   )}
                 </div>

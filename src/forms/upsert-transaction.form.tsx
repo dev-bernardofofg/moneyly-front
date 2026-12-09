@@ -196,7 +196,7 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
           )}
 
           <DialogFormFooter
-            submitLabel={transaction ? 'Atualizar Transação' : 'Criar Transação'}
+            submitLabel={transaction ? 'Atualizar transação' : 'Criar transação'}
             isLoading={isPending || isUpdating}
           />
         </BaseForm>
