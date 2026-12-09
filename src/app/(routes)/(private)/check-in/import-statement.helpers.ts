@@ -25,12 +25,14 @@ export const isUncategorized = (item: ImportPreviewItem, row: ImportRowState) =>
 // Já importada nunca entra; pagamento de fatura (não é renda) começa desmarcado. Linha que já
 // está no app vem marcada para confirmar, não para duplicar.
 export const initialRowState = (item: ImportPreviewItem): ImportRowState => ({
-  selected: ['new', 'transfer', 'possible_duplicate'].includes(item.status),
+  selected: ['new', 'transfer', 'possible_duplicate', 'savings'].includes(item.status),
   categoryId: suggestedCategoryOf(item),
   mode:
     item.status === 'transfer'
       ? 'transfer'
-      : item.status === 'possible_duplicate' && item.duplicateOf
-        ? 'link'
-        : 'create',
+      : item.status === 'savings'
+        ? 'savings'
+        : item.status === 'possible_duplicate' && item.duplicateOf
+          ? 'link'
+          : 'create',
 });

@@ -20,9 +20,9 @@ import type { TransferFormValues } from '@/types/schemas.type';
 
 export const UpsertTransferForm = () => {
   const { accounts, isLoading } = useAccounts();
-  // Só entre contas correntes: pagar fatura é marcar a fatura como paga.
+  // Só entre contas correntes e caixinhas: pagar fatura é marcar a fatura como paga.
   const options = accounts
-    .filter((account) => account.type === 'checking')
+    .filter((account) => account.type !== 'credit_card')
     .map((account) => ({ label: accountLabel(account), value: account.id }));
 
   const { form, onCreated, onError, DialogCloseHidden } = useUpsertDialog<TransferFormValues>({

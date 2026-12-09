@@ -34,7 +34,8 @@ export const describeLastImport = (account: Account): string | null => {
 };
 
 export const describeFreshness = (accounts: Account[], today: Date): string => {
-  const active = accounts.filter((account) => account.isActive);
+  // Caixinha não tem extrato: nunca ficaria em dia.
+  const active = accounts.filter((account) => account.isActive && account.type !== 'savings');
   if (active.length === 0) return 'Nenhuma conta ativa';
 
   // A data mais antiga é a que limita o que o Saldo Livre sabe.

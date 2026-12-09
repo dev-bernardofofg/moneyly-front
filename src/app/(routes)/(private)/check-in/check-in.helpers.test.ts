@@ -29,6 +29,7 @@ const item = (overrides: Partial<ImportPreviewItem>): ImportPreviewItem => ({
   status: 'new',
   duplicateOf: null,
   transferOf: null,
+  savingsAccountId: null,
   suggestedCategoryId: MERCADO,
   suggestionSource: 'rule',
   ...overrides,
