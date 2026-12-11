@@ -37,6 +37,7 @@ export function BaseTable<T>({
   mobileCard,
   paginationLabel,
   groupHeader,
+  mobileFooter,
 }: BaseTableProps<T>) {
   const hasPagination = Boolean(pagination?.total);
   return (
@@ -96,6 +97,7 @@ export function BaseTable<T>({
                 })}
               </ul>
             )}
+            {mobileFooter && mobileFooter}
             <Table className={cn(mobileCard && 'hidden md:table')}>
               <TableHeader>
                 <TableRow>
