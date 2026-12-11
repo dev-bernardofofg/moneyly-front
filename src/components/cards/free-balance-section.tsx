@@ -110,34 +110,49 @@ export const FreeBalanceSection = ({
           )
         ))}
 
-      <div className="mt-1 grid gap-3 sm:grid-cols-2">
+      <div className="mt-1 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-3 sm:grid sm:grid-cols-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
         {nextPayment && (
-          <div className="rounded-2xl border border-border bg-card px-4 py-3.5">
-            <p className="text-[13px] text-muted-foreground">Próximo pagamento</p>
-            <p className="mt-1 text-xl font-semibold tabular-nums">{money(nextPayment.total)}</p>
-            <p className="text-xs text-muted-foreground">
+          <div className="sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:px-4 sm:py-3.5">
+            <p className="text-xs text-muted-foreground sm:text-[13px]">Próximo pagamento</p>
+            <p className="font-semibold tabular-nums sm:mt-1 sm:text-xl">
+              {money(nextPayment.total)}
+            </p>
+            <p className="hidden text-xs text-muted-foreground sm:block">
               salário {money(nextPayment.salary)} + horas {money(nextPayment.overtime)}
             </p>
           </div>
         )}
-        <div className="rounded-2xl border border-border bg-card px-4 py-3.5">
-          <p className="text-[13px] text-muted-foreground">Já comprometido depois</p>
-          <p className="mt-1 text-xl font-semibold tabular-nums">
+        <div className="text-right sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:px-4 sm:py-3.5 sm:text-left">
+          <p className="text-xs text-muted-foreground sm:text-[13px]">Já comprometido depois</p>
+          <p className="font-semibold tabular-nums sm:mt-1 sm:text-xl">
             {money(freeBalance.committedAfter)}
           </p>
         </div>
       </div>
 
-      <div className="mt-1 flex flex-wrap items-center gap-2.5">
+      <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
         {!compact && (
           <>
-            <Link href={ROUTES.CHECK_IN} className={buttonVariants({ variant: 'default' })}>
+            <Link
+              href={ROUTES.CHECK_IN}
+              className={cn(
+                buttonVariants({ variant: 'default' }),
+                'h-[46px] flex-1 rounded-xl text-[15px] sm:h-10 sm:flex-none sm:rounded-md'
+              )}
+            >
               Fazer check-in
             </Link>
             <BaseDialog
               title="Registrar horas"
               description="Registre horas extras sem sair do início"
-              trigger={<BaseButton variant="outline">Registrar horas</BaseButton>}
+              trigger={
+                <BaseButton
+                  variant="outline"
+                  className="h-[46px] flex-1 rounded-xl text-[15px] sm:h-10 sm:flex-none sm:rounded-md"
+                >
+                  Registrar horas
+                </BaseButton>
+              }
             >
               <UpsertOvertimeForm />
             </BaseDialog>
@@ -146,7 +161,7 @@ export const FreeBalanceSection = ({
         {/* O detalhamento (contas, entradas, recorrentes, faturas) mora em /insights. */}
         <Link
           href={ROUTES.INSIGHTS}
-          className="ml-auto text-sm font-medium text-primary-strong underline-offset-2 hover:underline"
+          className="w-full text-center text-sm font-medium text-primary-strong underline-offset-2 hover:underline sm:ml-auto sm:w-auto sm:text-left"
         >
           Ver como é calculado
           <span aria-hidden> →</span>
