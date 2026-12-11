@@ -14,7 +14,17 @@ import { TransactionTabs } from '@/forms/transaction.tabs';
 import { RecentTransactionItem } from '@/api/generated';
 import type { DashboardAlert } from '@/types/routes-dashboard.type';
 import { ROUTES } from '@/lib/routes';
-import { Loader2, Plus, Receipt, RefreshCcw, Scale } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import {
+  ArrowRight,
+  Loader2,
+  Plus,
+  Receipt,
+  RefreshCcw,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { DASHBOARD_STATS_CONFIG, useDashboardAction } from './dashboard.action';
@@ -44,14 +54,18 @@ const DashboardPage = () => {
     alerts.push({
       key: 'subs',
       Icon: RefreshCcw,
+      iconClassName: 'text-primary-strong',
       text: `${subs.count} ${subs.count === 1 ? 'possível assinatura' : 'possíveis assinaturas'}${subs.topTitle ? ` · maior: ${subs.topTitle}` : ''}`,
     });
   }
   if (cmp && cmp.deltaPct != null && cmp.signal !== 'stable') {
+    const isAbove = cmp.deltaPct > 0;
     alerts.push({
       key: 'cmp',
-      Icon: Scale,
-      text: `Gastos ${Math.abs(cmp.deltaPct).toFixed(0)}% ${cmp.deltaPct > 0 ? 'acima' : 'abaixo'} da média`,
+      Icon: isAbove ? TrendingUp : TrendingDown,
+      iconClassName: isAbove ? 'text-expense-strong' : 'text-income-strong',
+      text: `Gastos ${Math.abs(cmp.deltaPct).toFixed(0)}% ${isAbove ? 'acima' : 'abaixo'} da média`,
+      description: 'Dos períodos anteriores com lançamentos',
     });
   }
 
@@ -127,17 +141,27 @@ const DashboardPage = () => {
             </div>
             {/* Assinaturas e comparativo viram alertas de uma linha, só quando há algo a dizer. */}
             {alerts.length > 0 && (
-              <ul className="space-y-1" aria-label="Alertas">
+              <ul className="grid gap-2" aria-label="Alertas">
                 {alerts.map((alert) => (
                   <li key={alert.key}>
                     <button
                       type="button"
                       onClick={() => push(ROUTES.INSIGHTS)}
-                      className="flex w-full items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left text-sm hover:bg-muted"
+                      className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card px-[18px] py-4 text-left hover:bg-muted"
                     >
-                      <alert.Icon className="size-4 shrink-0 text-primary-strong" aria-hidden />
-                      <span className="min-w-0 flex-1 truncate">{alert.text}</span>
-                      <span className="shrink-0 text-xs text-muted-foreground">Ver</span>
+                      <alert.Icon
+                        className={cn('size-5 shrink-0', alert.iconClassName)}
+                        aria-hidden
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[15px] font-medium">{alert.text}</span>
+                        {alert.description && (
+                          <span className="block text-[13px] text-muted-foreground">
+                            {alert.description}
+                          </span>
+                        )}
+                      </span>
+                      <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                     </button>
                   </li>
                 ))}
@@ -163,17 +187,15 @@ const DashboardPage = () => {
         >
           <BaseCard
             title="Transações recentes"
-            description="Suas últimas movimentações financeiras"
             className="size-full"
-            footer={
-              <BaseButton
-                variant="outline"
-                className="w-full"
-                clickAction="default"
-                onClick={() => push(ROUTES.TRANSACTIONS)}
+            headerAction={
+              <Link
+                href={ROUTES.TRANSACTIONS}
+                className="text-sm font-medium text-primary-strong underline-offset-2 hover:underline"
               >
-                Ver mais
-              </BaseButton>
+                Ver todas
+                <span aria-hidden> →</span>
+              </Link>
             }
           >
             <StaggeredFade className="space-y-1">
@@ -199,7 +221,6 @@ const DashboardPage = () => {
           </BaseCard>
           <BaseCard
             title="Entradas e saídas por período"
-            description="Receitas e despesas ao longo dos meses"
             className="size-full min-h-80 md:min-h-0"
             contentClassName="size-full"
           >

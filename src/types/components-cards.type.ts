@@ -10,6 +10,7 @@ export interface BaseCardProps {
   className?: string;
   contentClassName?: string;
   footer?: React.ReactNode;
+  headerAction?: React.ReactNode;
 }
 
 export interface FreeBalanceSectionProps {
