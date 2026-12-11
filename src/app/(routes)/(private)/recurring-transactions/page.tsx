@@ -53,11 +53,7 @@ const RecurringTransactionsPage = () => {
           },
         ]}
       />
-      <StaggeredFade
-        variant="page"
-        className="grid grid-rows-[1fr]"
-        itemClassNames={['overflow-y-hidden size-full']}
-      >
+      <StaggeredFade variant="page" className="grid grid-rows-[1fr]" itemClassNames={[undefined]}>
         <RecurringTransactionTable
           isLoading={isLoading}
           recurringTransactions={items}

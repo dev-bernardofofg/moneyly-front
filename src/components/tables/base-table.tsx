@@ -40,7 +40,8 @@ export function BaseTable<T>({
   return (
     <div
       className={cn(
-        'grid grid-rows-[auto_1fr] border-border overflow-hidden rounded-2xl border bg-card p-0 text-foreground relative size-full'
+        'relative w-full self-start overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground',
+        hasPagination && 'mb-[190px] tablet:mb-24'
       )}
     >
       {title && (
@@ -74,10 +75,7 @@ export function BaseTable<T>({
               duration: 0.4,
               ease: [0.4, 0, 0.2, 1],
             }}
-            className={cn(
-              'size-full overflow-auto pb-4',
-              hasPagination && 'pb-[190px] tablet:pb-24'
-            )}
+            className="overflow-x-auto"
           >
             {mobileCard && (
               <ul className="space-y-2 md:hidden">
