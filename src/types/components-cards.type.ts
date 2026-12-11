@@ -34,4 +34,5 @@ export interface SectionProps {
   classNameHeader?: string;
   classNameContent?: string;
   titleRef?: React.Ref<HTMLHeadingElement>;
+  action?: React.ReactNode;
 }

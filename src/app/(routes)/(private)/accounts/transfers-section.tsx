@@ -51,16 +51,23 @@ export const TransfersSection = () => {
   };
 
   return (
-    <Section Icon={ArrowLeftRight} title="Transferências do período">
-      <div className="mb-3 flex justify-end">
+    <Section
+      Icon={ArrowLeftRight}
+      title="Transferências do período"
+      action={
         <BaseDialog
           title="Nova transferência"
           description="Dinheiro movido entre as suas contas"
-          trigger={<BaseButton clickAction="create">Nova transferência</BaseButton>}
+          trigger={
+            <BaseButton className="h-9 border border-border bg-transparent px-3 text-foreground hover:bg-muted sm:border-transparent sm:bg-primary sm:text-primary-foreground sm:hover:bg-primary/90">
+              Nova<span className="hidden sm:inline">&nbsp;transferência</span>
+            </BaseButton>
+          }
         >
           <UpsertTransferForm />
         </BaseDialog>
-      </div>
+      }
+    >
       {isLoading ? (
         <Skeleton className="h-12 w-full" />
       ) : transfers.length === 0 ? (

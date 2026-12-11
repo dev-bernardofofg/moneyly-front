@@ -12,11 +12,18 @@ export const Section = ({
   classNameHeader,
   classNameContent,
   titleRef,
+  action,
 }: SectionProps) => {
   return (
     <StaggeredFade className="size-full">
       <Card className={classNameContent}>
-        <CardHeader className={cn('px-[22px] pb-0 pt-[22px]', classNameHeader)}>
+        <CardHeader
+          className={cn(
+            'px-[22px] pb-0 pt-[22px]',
+            action && 'flex-row items-center justify-between space-y-0',
+            classNameHeader
+          )}
+        >
           <CardTitle
             ref={titleRef}
             tabIndex={titleRef ? -1 : undefined}
@@ -24,6 +31,7 @@ export const Section = ({
           >
             <span className="text-[17px] font-semibold">{title}</span>
           </CardTitle>
+          {action}
         </CardHeader>
 
         <CardContent className={cn('px-[22px] pb-[22px] pt-4', className)}>{children}</CardContent>
