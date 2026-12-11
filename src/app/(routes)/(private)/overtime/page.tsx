@@ -233,6 +233,11 @@ const OvertimePage = () => {
   if (pagination?.total != null) total = pagination.total;
   let totalPages = 0;
   if (pagination?.totalPages != null) totalPages = pagination.totalPages;
+  let shiftsLabel = '';
+  // O resumo é do mês inteiro; com filtro de empresa a contagem da tabela não bate com ele.
+  if (companyFilter === 'all' && pagination?.total != null) {
+    shiftsLabel = `em ${pagination.total} ${pagination.total === 1 ? 'plantão' : 'plantões'}`;
+  }
 
   return (
     <Fade>
@@ -327,6 +332,7 @@ const OvertimePage = () => {
             value={summary ? fmtHours(summary.totalHours) : '0h'}
             Icon={Clock}
             variant="neutral"
+            description={shiftsLabel}
             loading={isLoading}
           />
           <BaseStats
