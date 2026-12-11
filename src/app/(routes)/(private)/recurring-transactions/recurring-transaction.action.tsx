@@ -1,6 +1,7 @@
 import { useGetRecurringTransactions } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { usePagination } from '@/hooks/use-pagination';
 import { keepPreviousData } from '@tanstack/react-query';
+import { RECURRING_SUMMARY_LIMIT } from './recurring-transaction.constant';
 
 export const useRecurringTransactionsAction = () => {
   const { paginationParams, setPaginationParams } = usePagination();
@@ -14,8 +15,16 @@ export const useRecurringTransactionsAction = () => {
     { query: { placeholderData: keepPreviousData } }
   );
 
+  // Os totais mensais precisam de todas as ativas, não só da página atual (máx. 100 no back).
+  const { data: activeData, isLoading: activeLoading } = useGetRecurringTransactions({
+    includeInactive: false,
+    limit: RECURRING_SUMMARY_LIMIT,
+  });
+
   return {
     data,
+    activeData,
+    activeLoading,
     isLoading: isLoading || isFetching,
     paginationParams,
     setPaginationParams,
