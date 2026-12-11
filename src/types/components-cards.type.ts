@@ -26,7 +26,7 @@ export interface FreeBalanceSectionProps {
 }
 
 export interface SectionProps {
-  Icon: LucideIcon;
+  Icon?: LucideIcon;
   title: string;
   children: React.ReactNode;
   className?: string;

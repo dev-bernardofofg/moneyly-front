@@ -17,7 +17,7 @@ export const AdjustmentsSection = ({ categories }: AdjustmentsSectionProps) => {
   if (isLoading || (rising.length === 0 && candidates.length === 0)) return null;
 
   return (
-    <Section Icon={Lightbulb} title="O que dá para ajustar" className="p-3" classNameHeader="p-3">
+    <Section Icon={Lightbulb} title="O que dá para ajustar">
       <div className="space-y-5">
         {rising.length > 0 && (
           <div className="space-y-2">

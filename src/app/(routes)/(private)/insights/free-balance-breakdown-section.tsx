@@ -93,7 +93,7 @@ export const FreeBalanceBreakdownSection = ({
 
   if (error || !forecast) {
     return (
-      <Section Icon={WalletCards} title={TITLE} className="p-2">
+      <Section Icon={WalletCards} title={TITLE}>
         <BlockError message="Não foi possível detalhar o Saldo Livre." onRetry={onRetry} />
       </Section>
     );

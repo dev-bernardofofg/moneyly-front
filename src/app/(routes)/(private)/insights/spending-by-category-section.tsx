@@ -58,7 +58,7 @@ export const SpendingByCategorySection = ({
 }: SpendingByCategorySectionProps) => {
   if (loading) {
     return (
-      <Section Icon={PieChart} title={TITLE} className="p-3" classNameHeader="p-3">
+      <Section Icon={PieChart} title={TITLE}>
         <div className="space-y-3" aria-label="Carregando gastos por categoria">
           {Array.from({ length: 4 }, (_, index) => (
             <Skeleton key={index} className="h-10 w-full" />
@@ -70,7 +70,7 @@ export const SpendingByCategorySection = ({
 
   if (error || !insights) {
     return (
-      <Section Icon={PieChart} title={TITLE} className="p-3" classNameHeader="p-3">
+      <Section Icon={PieChart} title={TITLE}>
         <BlockError
           message="Não foi possível carregar os gastos por categoria."
           onRetry={onRetry}
@@ -82,7 +82,7 @@ export const SpendingByCategorySection = ({
   const { top, other } = foldCategories(insights.categories);
 
   return (
-    <Section Icon={PieChart} title={TITLE} className="p-3" classNameHeader="p-3">
+    <Section Icon={PieChart} title={TITLE}>
       {top.length === 0 ? (
         <p className="py-5 text-sm text-muted-foreground">Nenhum gasto neste período.</p>
       ) : (
