@@ -4,7 +4,7 @@ import { RowActionButton } from '@/components/clickable/row-action-button';
 import { BaseButton } from '@/components/clickable/base-button';
 import { RowActionsMenu } from '@/components/tables/row-actions-menu';
 import { BaseDialog } from '@/components/portals/base-dialog';
-import { PeriodNavigatorWrapper } from '@/components/layout/period-navigator-wrapper';
+import { PeriodRow } from '@/components/layout/period-row';
 import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { FN_UTILS_DATE } from '@/lib/date';
@@ -28,6 +28,14 @@ const AccountsPage = () => {
   const queryClient = useQueryClient();
   const { data, isLoading } = useGetAccounts();
   const accounts = data?.data == null ? [] : data.data;
+  const knownBalances = accounts.filter(
+    (account) => account.type === 'checking' && account.currentBalance != null
+  );
+  const totalBalance = knownBalances.reduce((sum, account) => {
+    let balance = 0;
+    if (account.currentBalance != null) balance = account.currentBalance;
+    return sum + balance;
+  }, 0);
 
   const remove = useDeleteAccountsId({
     mutation: {
@@ -43,6 +51,7 @@ const AccountsPage = () => {
     <Fade>
       <Header
         title="Contas e cartões"
+        showPeriod
         actions={[
           <BaseDialog
             key="new-account-dialog"
@@ -64,10 +73,30 @@ const AccountsPage = () => {
         ]}
       />
       {/* content-start: o Fade dá 1fr de altura; sem isso as linhas do grid esticam e os cards ficam gigantes. */}
-      <div className="grid content-start gap-4 overflow-y-auto p-2 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <PeriodNavigatorWrapper />
+      <div className="grid content-start gap-4 overflow-y-auto p-4 md:px-7 md:py-6 sm:grid-cols-2">
+        <div className="sm:col-span-2 tablet:hidden">
+          <PeriodRow />
         </div>
+        {knownBalances.length > 0 && (
+          <section className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl border border-border bg-highlight px-[26px] py-[22px] sm:col-span-2">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
+                Saldo em contas
+              </p>
+              <p
+                className={cn(
+                  'mt-1 text-4xl font-semibold leading-none tabular-nums',
+                  totalBalance < 0 ? 'text-expense-strong' : 'text-foreground'
+                )}
+              >
+                {FN_UTILS_NUMBERS.formatCurrency(totalBalance)}
+              </p>
+            </div>
+            <p className="max-w-md text-sm text-muted-foreground">
+              O total soma só as contas com saldo inicial informado.
+            </p>
+          </section>
+        )}
         {isLoading &&
           Array.from({ length: 2 }, (_, i) => <Skeleton key={i} className="h-28 w-full" />)}
         {accounts.map((account) => {
