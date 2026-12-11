@@ -1,0 +1,105 @@
+'use client';
+
+import { FN_UTILS_DATE } from '@/lib/date';
+import { FN_UTILS_NUMBERS } from '@/lib/number';
+import { cn } from '@/lib/utils';
+import type { ExceptionsCardProps } from '@/types/routes-check-in.type';
+import { accountIdOf, listExceptions } from './check-in.helpers';
+import { ImportCategoryPicker } from './import-category-picker';
+
+export const ExceptionsCard = ({
+  files,
+  nameById,
+  disabled,
+  onChooseCategory,
+  onChooseMode,
+}: ExceptionsCardProps) => {
+  const exceptions = listExceptions(files);
+
+  return (
+    <section className="rounded-2xl border border-border bg-card px-[22px] py-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[17px] font-semibold">Revisar exceções</h2>
+        <span className="inline-flex h-6 items-center rounded-full bg-muted px-2.5 text-xs font-medium text-muted-foreground">
+          {exceptions.length} {exceptions.length === 1 ? 'item' : 'itens'}
+        </span>
+      </div>
+      <p className="mt-1.5 text-sm text-muted-foreground">
+        {exceptions.length > 0
+          ? 'Só o que o Moneyly não soube classificar. O resto entra sozinho.'
+          : 'Nenhuma exceção: o Moneyly classificou tudo sozinho.'}
+      </p>
+
+      {exceptions.length > 0 && (
+        <ul aria-label="Exceções">
+          {exceptions.map(({ file, item, row }) => {
+            const isDuplicate = item.status === 'possible_duplicate';
+            const accountName = nameById.get(accountIdOf(file));
+            return (
+              <li
+                key={`${file.id}-${item.externalId}`}
+                className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3.5"
+              >
+                <div className="min-w-0 flex-1 basis-40">
+                  <p className="truncate text-[15px] font-medium">{item.title}</p>
+                  <p className="text-[13px] text-muted-foreground">
+                    {[FN_UTILS_DATE.formatInBusinessTZ(item.date, 'dd/MM'), accountName]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {isDuplicate
+                      ? 'Parece um lançamento que já está no app.'
+                      : 'Sem categoria definida. Se não escolher, fica em Outros.'}
+                  </p>
+                </div>
+                <p
+                  className={cn(
+                    'font-semibold tabular-nums',
+                    item.type === 'expense' ? 'text-expense-strong' : 'text-income-strong'
+                  )}
+                >
+                  {item.type === 'expense' ? '−' : '+'}{' '}
+                  {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
+                </p>
+                <div className="w-full space-y-2 sm:w-auto sm:min-w-[11rem]">
+                  {isDuplicate && (
+                    <fieldset className="space-y-1 text-sm" disabled={disabled}>
+                      <legend className="sr-only">Como tratar {item.title}</legend>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name={`${file.id}-${item.externalId}`}
+                          checked={row.mode === 'link'}
+                          onChange={() => onChooseMode(file.id, item.externalId, 'link')}
+                        />
+                        Vincular ao lançamento
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name={`${file.id}-${item.externalId}`}
+                          checked={row.mode === 'create'}
+                          onChange={() => onChooseMode(file.id, item.externalId, 'create')}
+                        />
+                        Criar novo lançamento
+                      </label>
+                    </fieldset>
+                  )}
+                  {row.mode === 'create' && (
+                    <ImportCategoryPicker
+                      label={item.title}
+                      value={row.categoryId}
+                      disabled={disabled}
+                      onChange={(categoryId) => onChooseCategory(file.id, item.title, categoryId)}
+                    />
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+};

@@ -11,15 +11,18 @@ import {
 } from '@/components/ui/select';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import { cn } from '@/lib/utils';
-import { describeImportResult, describePreview, hasMissingCategory } from './check-in.helpers';
-import { ImportCategoryPicker } from './import-category-picker';
+import {
+  accountIdOf,
+  describeImportResult,
+  hasMissingCategory,
+  summarizeImport,
+} from './check-in.helpers';
+import { FileText } from 'lucide-react';
 import type {
   BillSummaryProps,
   CheckInFileCardProps,
-  CheckInReviewProps,
+  SentFilesCardProps,
   CheckInStatus,
-  ImportPreviewItem,
 } from '@/types/routes-check-in.type';
 
 const STATUS_LABEL: Record<CheckInStatus, string> = {
@@ -36,85 +39,6 @@ const STATUS_LABEL: Record<CheckInStatus, string> = {
 const REMOVABLE: CheckInStatus[] = ['needsAccount', 'ready', 'review', 'failed', 'confirmFailed'];
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
-
-export const CheckInReview = ({
-  file,
-  disabled,
-  onChooseCategory,
-  onChooseMode,
-}: CheckInReviewProps) => {
-  let previewItems: ImportPreviewItem[] = [];
-  if (file.preview?.items != null) previewItems = file.preview.items;
-  const items = previewItems.filter((item) => file.exceptionIds.includes(item.externalId));
-
-  return (
-    <ul className="divide-y rounded-lg border" aria-label={`Exceções de ${file.source.name}`}>
-      {items.map((item) => {
-        const row = file.rows[item.externalId]!;
-        const isDuplicate = item.status === 'possible_duplicate';
-        return (
-          <li key={item.externalId} className="grid gap-3 p-3 sm:grid-cols-[1fr_14rem]">
-            <div className="min-w-0 space-y-1 text-sm">
-              <p className="flex flex-wrap items-center gap-2">
-                <span className="tabular-nums text-muted-foreground">
-                  {FN_UTILS_DATE.formatInBusinessTZ(item.date, 'dd/MM')}
-                </span>
-                <span className="truncate font-medium">{item.title}</span>
-              </p>
-              <p
-                className={cn(
-                  'font-semibold tabular-nums',
-                  item.type === 'expense' ? 'text-expense-strong' : 'text-income-strong'
-                )}
-              >
-                {item.type === 'expense' ? '−' : '+'} {money(item.amount)}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {isDuplicate
-                  ? 'Parece um lançamento que já está no app.'
-                  : 'Sem categoria definida. Se não escolher, fica em Outros.'}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              {isDuplicate && (
-                <fieldset className="space-y-1 text-sm" disabled={disabled}>
-                  <legend className="sr-only">Como tratar {item.title}</legend>
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name={`${file.id}-${item.externalId}`}
-                      checked={row.mode === 'link'}
-                      onChange={() => onChooseMode(item.externalId, 'link')}
-                    />
-                    Vincular ao lançamento
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name={`${file.id}-${item.externalId}`}
-                      checked={row.mode === 'create'}
-                      onChange={() => onChooseMode(item.externalId, 'create')}
-                    />
-                    Criar novo lançamento
-                  </label>
-                </fieldset>
-              )}
-              {row.mode === 'create' && (
-                <ImportCategoryPicker
-                  label={item.title}
-                  value={row.categoryId}
-                  disabled={disabled}
-                  onChange={(categoryId) => onChooseCategory(item.title, categoryId)}
-                />
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
-};
 
 const BillSummary = ({ file }: BillSummaryProps) => {
   const { bill, items } = file.preview!;
@@ -149,26 +73,45 @@ const BillSummary = ({ file }: BillSummaryProps) => {
   );
 };
 
+const describeFile = (file: CheckInFileCardProps['file'], accountName?: string) => {
+  if (!file.preview || file.status === 'needsAccount' || file.status === 'previewing') return '';
+  const { read, from, through } = summarizeImport([file]);
+  const period = [from, through]
+    .filter(Boolean)
+    .map((date) => FN_UTILS_DATE.formatInBusinessTZ(date!, 'dd/MM'))
+    .join(' a ');
+  return [accountName, `${read} ${read === 1 ? 'lançamento' : 'lançamentos'}`, period]
+    .filter(Boolean)
+    .join(' · ');
+};
+
 export const CheckInFileCard = ({
   file,
   busy,
   accountOptions,
   accountName,
   onChooseAccount,
-  onChooseCategory,
-  onChooseMode,
   onRetry,
   onRemove,
 }: CheckInFileCardProps) => {
   const { preview, status, error, result } = file;
   const name = file.source.name;
   const missingCategory = hasMissingCategory(file);
-  const showRows = status !== 'needsAccount' && status !== 'previewing' && preview !== null;
+  const meta = describeFile(file, accountName);
 
   return (
-    <li aria-label={`Arquivo ${name}`} className="space-y-3 rounded-xl border p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="min-w-0 flex-1 truncate text-sm font-medium">{name}</p>
+    <li aria-label={`Arquivo ${name}`} className="mt-3.5 space-y-3">
+      <div className="flex items-center gap-3">
+        <span
+          className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-muted"
+          aria-hidden
+        >
+          <FileText className="size-[18px]" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-medium">{name}</p>
+          {meta && <p className="text-[13px] text-muted-foreground">{meta}</p>}
+        </div>
         <Badge variant={error ? 'destructive' : 'outline'}>{STATUS_LABEL[status]}</Badge>
         {REMOVABLE.includes(status) && (
           <BaseButton type="button" size="sm" variant="ghost" disabled={busy} onClick={onRemove}>
@@ -207,22 +150,7 @@ export const CheckInFileCard = ({
 
       {preview?.bill && status !== 'done' && <BillSummary file={file} />}
 
-      {showRows && (
-        <p className="text-sm text-muted-foreground">
-          {[accountName, describePreview(preview.items)].filter(Boolean).join(' · ')}
-        </p>
-      )}
-
       {result && <p className="text-sm text-muted-foreground">{describeImportResult(result)}</p>}
-
-      {file.exceptionIds.length > 0 && status !== 'done' && status !== 'needsAccount' && (
-        <CheckInReview
-          file={file}
-          disabled={busy}
-          onChooseCategory={onChooseCategory}
-          onChooseMode={onChooseMode}
-        />
-      )}
 
       {missingCategory && status !== 'done' && (
         <p role="alert" className="text-sm text-expense-strong">
@@ -242,5 +170,42 @@ export const CheckInFileCard = ({
         </BaseButton>
       )}
     </li>
+  );
+};
+
+export const SentFilesCard = ({
+  files,
+  busy,
+  nameById,
+  accountOptionsFor,
+  onChooseAccount,
+  onRetry,
+  onRemove,
+}: SentFilesCardProps) => {
+  const read = files.filter((file) => file.preview !== null && file.status !== 'needsAccount');
+
+  return (
+    <section className="rounded-2xl border border-border bg-card px-[22px] pb-5 pt-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[17px] font-semibold">Arquivos enviados</h2>
+        <span className="text-[13px] text-muted-foreground">
+          {read.length} de {files.length} {files.length === 1 ? 'lido' : 'lidos'}
+        </span>
+      </div>
+      <ul aria-label="Arquivos do check-in">
+        {files.map((file) => (
+          <CheckInFileCard
+            key={file.id}
+            file={file}
+            busy={busy}
+            accountOptions={accountOptionsFor(file)}
+            accountName={nameById.get(accountIdOf(file))}
+            onChooseAccount={(accountId) => onChooseAccount(file, accountId)}
+            onRetry={() => onRetry(file)}
+            onRemove={() => onRemove(file.id)}
+          />
+        ))}
+      </ul>
+    </section>
   );
 };

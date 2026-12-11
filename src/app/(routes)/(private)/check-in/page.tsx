@@ -16,18 +16,17 @@ import { describeAccount, describeLastImport } from '@/components/cards/account-
 import type {
   AccountsFreshnessProps,
   CheckInFile,
+  ContinueCardProps,
   FileDropZoneProps,
   FinalSummaryProps,
   FreeBalanceChange,
 } from '@/types/routes-check-in.type';
 import { useCheckInAction } from './check-in.action';
-import {
-  accountIdOf,
-  confirmableFiles,
-  describeImportResult,
-  summarizeFiles,
-} from './check-in.helpers';
-import { CheckInFileCard } from './check-in-review';
+import { describeImportResult, summarizeFiles, summarizeImport } from './check-in.helpers';
+import { ExceptionsCard } from './check-in-exceptions';
+import { SentFilesCard } from './check-in-review';
+import { CheckInStepper } from './check-in-stepper';
+import { CheckInSummary } from './check-in-summary';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
@@ -194,9 +193,36 @@ const AccountsFreshness = ({ accounts }: AccountsFreshnessProps) => {
   );
 };
 
+const ContinueCard = ({ read, canContinue, onContinue }: ContinueCardProps) => (
+  <section className="rounded-2xl border border-border bg-highlight p-[22px]">
+    <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
+      Check-in
+    </p>
+    <p className="mt-2 text-[15px]">
+      {read} {read === 1 ? 'lançamento lido' : 'lançamentos lidos'}. Nada é salvo até você
+      confirmar.
+    </p>
+    <div className="mt-4 max-md:fixed max-md:inset-x-0 max-md:bottom-[68px] max-md:z-10 max-md:mt-0 max-md:border-t max-md:border-border max-md:bg-card/90 max-md:p-3 max-md:backdrop-blur">
+      <BaseButton
+        type="button"
+        className="h-[46px] w-full"
+        disabled={!canContinue}
+        onClick={onContinue}
+      >
+        Continuar
+      </BaseButton>
+    </div>
+  </section>
+);
+
 const CheckInPage = () => {
   const {
     files,
+    stage,
+    canContinue,
+    before,
+    openSummary,
+    closeSummary,
     busy,
     importing,
     finished,
@@ -216,45 +242,62 @@ const CheckInPage = () => {
     restart,
   } = useCheckInAction();
 
-  const flow = (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+  let stepBody = (
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <div className="space-y-4">
         <FileDropZone busy={busy} onFiles={addFiles} />
 
         {files.length > 0 && (
           <>
-            <ul className="space-y-3" aria-label="Arquivos do check-in">
-              {files.map((file) => (
-                <CheckInFileCard
-                  key={file.id}
-                  file={file}
-                  busy={busy}
-                  accountOptions={accountOptionsFor(file)}
-                  accountName={nameById.get(accountIdOf(file))}
-                  onChooseAccount={(accountId) => chooseAccount(file, accountId)}
-                  onChooseCategory={(title, categoryId) =>
-                    chooseCategory(file.id, title, categoryId)
-                  }
-                  onChooseMode={(externalId, mode) => chooseMode(file.id, externalId, mode)}
-                  onRetry={() => retryFile(file)}
-                  onRemove={() => removeFile(file.id)}
-                />
-              ))}
-            </ul>
-
-            <BaseButton
-              type="button"
-              className="w-full"
-              disabled={busy || confirmableFiles(files).length === 0}
-              isLoading={importing}
-              onClick={confirmAll}
-            >
-              Importar
-            </BaseButton>
+            <SentFilesCard
+              files={files}
+              busy={busy}
+              nameById={nameById}
+              accountOptionsFor={accountOptionsFor}
+              onChooseAccount={chooseAccount}
+              onRetry={retryFile}
+              onRemove={removeFile}
+            />
+            <ExceptionsCard
+              files={files}
+              nameById={nameById}
+              disabled={busy}
+              onChooseCategory={chooseCategory}
+              onChooseMode={chooseMode}
+            />
           </>
         )}
       </div>
-      <AccountsFreshness accounts={activeAccounts} />
+      <div className="space-y-4">
+        <AccountsFreshness accounts={activeAccounts} />
+        {files.length > 0 && (
+          <ContinueCard
+            read={summarizeImport(files).read}
+            canContinue={canContinue && !busy}
+            onContinue={openSummary}
+          />
+        )}
+      </div>
+    </div>
+  );
+
+  if (stage === 'summary') {
+    stepBody = (
+      <CheckInSummary
+        files={files}
+        nameById={nameById}
+        before={before === undefined ? null : before}
+        importing={importing}
+        onConfirm={confirmAll}
+        onBack={closeSummary}
+      />
+    );
+  }
+
+  const flow = (
+    <div className="space-y-5">
+      <CheckInStepper stage={stage} />
+      {stepBody}
     </div>
   );
 
@@ -262,8 +305,8 @@ const CheckInPage = () => {
     <Fade>
       <Header title="Check-in" />
       <div className="min-h-0 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1120px] space-y-4 p-4 pb-20 md:pb-4">
-          <p aria-live="polite" className="min-h-5 text-sm text-muted-foreground">
+        <div className="w-full max-w-[1120px] space-y-4 p-4 pb-40 md:px-7 md:py-6">
+          <p aria-live="polite" className="sr-only">
             {describeProgress(files, importing, finished, balance)}
           </p>
 
@@ -276,7 +319,10 @@ const CheckInPage = () => {
           ) : activeAccounts.length === 0 ? (
             <NoActiveAccount />
           ) : finished && balance ? (
-            <FinalSummary balance={balance} files={files} onRestart={restart} />
+            <div className="space-y-5">
+              <CheckInStepper stage="done" />
+              <FinalSummary balance={balance} files={files} onRestart={restart} />
+            </div>
           ) : (
             flow
           )}

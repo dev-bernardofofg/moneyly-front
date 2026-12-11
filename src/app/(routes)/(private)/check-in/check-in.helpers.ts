@@ -9,8 +9,13 @@ import type {
   AccountWithType,
   CheckInAction,
   CheckInFile,
+  CheckInStage,
+  CheckInStageInput,
+  ImportAccountSummary,
+  ImportException,
   ImportPreviewItem,
   ImportRowState,
+  ImportSummary,
 } from '@/types/routes-check-in.type';
 import { initialRowState, isUncategorized } from './import-statement.helpers';
 
@@ -189,6 +194,114 @@ export const confirmableFiles = (files: CheckInFile[]) =>
     (file) =>
       ['ready', 'review', 'confirmFailed'].includes(file.status) && !hasMissingCategory(file)
   );
+
+const EXCLUDED_FROM_SUMMARY: CheckInFile['status'][] = ['failed', 'needsAccount', 'previewing'];
+
+// Arquivo com erro ou sem conta não trava os demais: só fica de fora do resumo.
+export const includedFiles = (files: CheckInFile[]) =>
+  files.filter(
+    (file) =>
+      file.preview !== null &&
+      !EXCLUDED_FROM_SUMMARY.includes(file.status) &&
+      !(file.status !== 'done' && file.status !== 'confirming' && hasMissingCategory(file))
+  );
+
+const canContinueOrBusy = (files: CheckInFile[]) =>
+  !files.some((file) => file.status === 'previewing') && includedFiles(files).length > 0;
+
+export const canContinue = (files: CheckInFile[]) =>
+  !files.some((file) => file.status === 'previewing') && confirmableFiles(files).length > 0;
+
+// Derivado, não guardado: confirmar um lote fecha o resumo, e o que sobrar volta para a revisão.
+export const checkInStage = (
+  files: CheckInFile[],
+  { finished, importing, summaryOpen }: CheckInStageInput
+): CheckInStage => {
+  if (finished) return 'done';
+  if (files.length === 0) return 'upload';
+  if (!summaryOpen) return 'review';
+  if (importing) return 'summary';
+  if (canContinueOrBusy(files)) return 'summary';
+  return 'review';
+};
+
+export const listExceptions = (files: CheckInFile[]): ImportException[] =>
+  files.flatMap((file) => {
+    if (file.status === 'done' || file.status === 'needsAccount' || !file.preview) return [];
+    return file.preview.items
+      .filter((item) => file.exceptionIds.includes(item.externalId))
+      .map((item) => ({ file, item, row: file.rows[item.externalId]! }));
+  });
+
+const earliest = (current: string | null, candidate: string | null) => {
+  if (candidate === null) return current;
+  if (current === null || candidate < current) return candidate;
+  return current;
+};
+
+const latest = (current: string | null, candidate: string | null) => {
+  if (candidate === null) return current;
+  if (current === null || candidate > current) return candidate;
+  return current;
+};
+
+// Entrada e saída só contam linhas que viram transação nova: transferência, caixinha e
+// vínculo com lançamento existente não mudam a renda nem o gasto.
+export const summarizeImport = (files: CheckInFile[]): ImportSummary => {
+  const summary: ImportSummary = {
+    read: 0,
+    fileCount: 0,
+    from: null,
+    through: null,
+    auto: 0,
+    reviewed: 0,
+    ignored: 0,
+    income: 0,
+    expense: 0,
+    byAccount: [],
+  };
+  const byAccount = new Map<string, ImportAccountSummary>();
+
+  for (const file of files) {
+    const { preview } = file;
+    if (!preview) continue;
+    summary.fileCount += 1;
+    summary.through = latest(summary.through, preview.through);
+    summary.from = earliest(summary.from, preview.from);
+
+    const accountId = accountIdOf(file);
+    let account = byAccount.get(accountId);
+    if (!account) {
+      account = { accountId, count: 0, income: 0, expense: 0 };
+      byAccount.set(accountId, account);
+    }
+
+    for (const item of preview.items) {
+      summary.read += 1;
+      account.count += 1;
+      if (preview.from === null) summary.from = earliest(summary.from, item.date);
+      if (item.status === 'imported') {
+        summary.ignored += 1;
+        continue;
+      }
+      if (file.exceptionIds.includes(item.externalId)) summary.reviewed += 1;
+      else summary.auto += 1;
+
+      const row = file.rows[item.externalId];
+      if (!row || !row.selected || row.mode !== 'create') continue;
+      if (item.type === 'income') {
+        summary.income += item.amount;
+        account.income += item.amount;
+      } else {
+        summary.expense += item.amount;
+        account.expense += item.amount;
+      }
+    }
+  }
+
+  summary.byAccount = [...byAccount.values()];
+  return summary;
+};
 
 // Com dois ou mais cartões, o pagamento no extrato só marca a fatura se o total dela já existir.
 export const sortCardsFirst = (files: CheckInFile[], accounts: AccountIdWithType[]) => {

@@ -19,7 +19,9 @@ import type { CheckInFile, FreeBalanceChange, ImportRowState } from '@/types/rou
 import {
   accountsForFile,
   buildImportPayload,
+  canContinue,
   checkInReducer,
+  checkInStage,
   confirmableFiles,
   createCheckInFile,
   isSupportedFile,
@@ -45,6 +47,9 @@ export const useCheckInAction = () => {
   const [files, dispatch] = useReducer(checkInReducer, []);
   const [balance, setBalance] = useState<FreeBalanceChange | null>(null);
   const [importing, setImporting] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  // undefined = ainda não lido; null = leitura falhou.
+  const [before, setBefore] = useState<number | null | undefined>(undefined);
   const nextId = useRef(0);
   const preview = usePostTransactionsImportPreview();
   const confirm = usePostTransactionsImport();
@@ -76,12 +81,14 @@ export const useCheckInAction = () => {
   };
 
   const addFiles = async (selected: File[]) => {
+    setSummaryOpen(false);
     const added = selected.map((source) => createCheckInFile(String(nextId.current++), source));
     dispatch({ type: 'added', files: added });
     for (const file of added) await previewFile(file);
   };
 
   const chooseAccount = async (file: CheckInFile, accountId: string) => {
+    setSummaryOpen(false);
     dispatch({ type: 'previewing', id: file.id });
     await previewFile(file, accountId);
   };
@@ -99,7 +106,9 @@ export const useCheckInAction = () => {
     setImporting(true);
     try {
       // Numa nova tentativa o saldo já pode ter mudado: "antes" é sempre o da primeira leitura.
-      const before = balance ? balance.before : await readFreeBalance();
+      let beforeBalance = before;
+      if (balance) beforeBalance = balance.before;
+      if (beforeBalance === undefined) beforeBalance = await readFreeBalance();
 
       let confirmedAny = false;
       for (const [index, target] of sortCardsFirst(targets, accounts).entries()) {
@@ -129,15 +138,26 @@ export const useCheckInAction = () => {
       if (confirmedAny) {
         invalidateImportedData();
         const after = await readFreeBalance();
-        setBalance({ before, after });
+        setBalance({ before: beforeBalance, after });
       }
     } finally {
       setImporting(false);
+      setSummaryOpen(false);
     }
+  };
+
+  const openSummary = async () => {
+    setSummaryOpen(true);
+    if (before === undefined) setBefore(await readFreeBalance());
   };
 
   return {
     files,
+    stage: checkInStage(files, { finished, importing, summaryOpen }),
+    canContinue: canContinue(files),
+    before,
+    openSummary,
+    closeSummary: () => setSummaryOpen(false),
     busy,
     importing,
     finished,
@@ -156,12 +176,17 @@ export const useCheckInAction = () => {
       dispatch({ type: 'categoryChosen', id, title, categoryId }),
     chooseMode: (id: string, externalId: string, mode: ImportRowState['mode']) =>
       dispatch({ type: 'modeChosen', id, externalId, mode }),
-    removeFile: (id: string) => dispatch({ type: 'removed', id }),
+    removeFile: (id: string) => {
+      setSummaryOpen(false);
+      dispatch({ type: 'removed', id });
+    },
     confirmAll: () => confirmFiles(confirmableFiles(files)),
     retryFile: (file: CheckInFile) => confirmFiles([file]),
     restart: () => {
       dispatch({ type: 'reset' });
       setBalance(null);
+      setSummaryOpen(false);
+      setBefore(undefined);
     },
   };
 };
