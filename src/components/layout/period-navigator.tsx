@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { shortPeriodLabel } from './period-navigator.helpers';
 
 export const PeriodNavigator = ({
   periods,
@@ -66,7 +67,8 @@ export const PeriodNavigator = ({
           {periods.map((p) => (
             <SelectItem key={p.id} value={p.id}>
               <div className="flex items-center gap-2">
-                <span>{p.label}</span>
+                <span className="sm:hidden">{shortPeriodLabel(p.label)}</span>
+                <span className="hidden sm:inline">{p.label}</span>
                 {p.isCurrent && (
                   <Badge className="h-6 border-transparent bg-highlight px-2.5 text-xs text-primary-strong hover:bg-highlight">
                     Atual
