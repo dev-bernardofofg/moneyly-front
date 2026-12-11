@@ -3,7 +3,7 @@
 import { BaseCard } from '@/components/cards/base-card';
 import { MonthlyHistoryChart } from '@/components/charts/monthly-history-chart';
 import { BaseButton } from '@/components/clickable/base-button';
-import { PeriodNavigatorWrapper } from '@/components/layout/period-navigator-wrapper';
+import { PeriodRow } from '@/components/layout/period-row';
 import { TransactionItem } from '@/components/list/transaction-item';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseStats } from '@/components/stats/base-stats';
@@ -59,6 +59,7 @@ const DashboardPage = () => {
     <Fade>
       <Header
         title="Início"
+        showPeriod
         actions={[
           <BaseDialog
             key="new-transaction-dialog"
@@ -86,10 +87,10 @@ const DashboardPage = () => {
 
       <StaggeredFade
         variant="default"
-        className="grid size-full min-h-0 grid-rows-[auto_auto_auto_minmax(24rem,1fr)] gap-2 overflow-y-auto p-2"
-        itemClassNames={['min-w-0', 'min-w-0', 'min-w-0', 'min-h-0']}
+        className="grid size-full min-h-0 grid-rows-[auto_auto_auto_minmax(24rem,1fr)] gap-4 overflow-y-auto p-4 md:px-7 md:py-6"
+        itemClassNames={['min-w-0 tablet:-mb-2', 'min-w-0', 'min-w-0', 'min-h-0']}
       >
-        <PeriodNavigatorWrapper />
+        <PeriodRow />
         <StaggeredFade
           className="grid gap-2 lg:grid-cols-2"
           itemClassNames={['min-w-0', 'min-w-0']}

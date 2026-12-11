@@ -11,7 +11,7 @@ const fmtHours = (n: number) => {
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseStats } from '@/components/stats/base-stats';
-import { PeriodNavigatorWrapper } from '@/components/layout/period-navigator-wrapper';
+import { PeriodRow } from '@/components/layout/period-row';
 import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
@@ -238,6 +238,7 @@ const OvertimePage = () => {
     <Fade>
       <Header
         title="Horas extras"
+        showPeriod
         actions={[
           <DropdownMenu key="export">
             <DropdownMenuTrigger asChild>
@@ -316,9 +317,9 @@ const OvertimePage = () => {
       <StaggeredFade
         variant="page"
         className="grid grid-rows-[auto_auto_1fr]"
-        itemClassNames={[undefined, undefined, 'overflow-y-hidden size-full']}
+        itemClassNames={['tablet:-mb-2', undefined, undefined]}
       >
-        <PeriodNavigatorWrapper />
+        <PeriodRow />
 
         <StaggeredFade className="grid grid-cols-2 gap-2">
           <BaseStats

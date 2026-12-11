@@ -46,20 +46,20 @@ export const PeriodNavigator = ({
   const canGoNext = currentIndex < chronological.length - 1;
 
   return (
-    <div className="flex w-full items-center gap-1.5">
+    <div className="flex h-10 w-full items-center gap-1 rounded-[10px] border border-border bg-card px-1 md:h-10">
       <Button
-        variant="outline"
+        variant="ghost"
         size="icon"
-        className="h-10 w-10 shrink-0"
+        className="size-8 shrink-0"
         disabled={!canGoPrev}
         onClick={() => onPeriodSelect(chronological[currentIndex - 1].id)}
         aria-label="Período anterior"
       >
-        <ChevronLeft className="size-4" />
+        <ChevronLeft className="size-[18px] text-muted-foreground" />
       </Button>
 
       <Select value={selectedPeriodId} onValueChange={onPeriodSelect}>
-        <SelectTrigger className="h-10 w-full justify-center gap-4">
+        <SelectTrigger className="h-8 w-full justify-center gap-3 border-0 bg-transparent px-2 text-sm font-medium shadow-none focus:ring-0">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -79,14 +79,14 @@ export const PeriodNavigator = ({
       </Select>
 
       <Button
-        variant="outline"
+        variant="ghost"
         size="icon"
-        className="h-10 w-10 shrink-0"
+        className="size-8 shrink-0"
         disabled={!canGoNext}
         onClick={() => onPeriodSelect(chronological[currentIndex + 1].id)}
         aria-label="Próximo período"
       >
-        <ChevronRight className="size-4" />
+        <ChevronRight className="size-[18px] text-muted-foreground" />
       </Button>
     </div>
   );
