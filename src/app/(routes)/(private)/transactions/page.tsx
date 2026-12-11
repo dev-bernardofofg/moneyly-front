@@ -88,7 +88,7 @@ const TransactionsPage = () => {
       />
       <StaggeredFade
         variant="page"
-        className="grid grid-rows-[auto_auto_auto_1fr] gap-4"
+        className="grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_auto_1fr] gap-4"
         itemClassNames={['min-w-0 tablet:-mb-4', undefined, undefined, undefined]}
       >
         <div className="flex flex-wrap items-center gap-2">
