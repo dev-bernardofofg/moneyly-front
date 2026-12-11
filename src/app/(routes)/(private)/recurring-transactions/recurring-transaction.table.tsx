@@ -10,9 +10,8 @@ import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/errors';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { CustomAxiosError } from '@/types/error.type';
-import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Info, PencilIcon, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
+import { Info, PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
@@ -121,37 +120,33 @@ export const RecurringTransactionTable = ({
       mobileCard={(item) => {
         const isIncome = item.type === 'income';
         return (
-          <div className="flex items-start gap-3">
-            <span
-              className={cn(
-                'flex size-9 shrink-0 items-center justify-center rounded-full',
-                isIncome ? 'bg-income/10 text-income-strong' : 'bg-expense/10 text-expense-strong'
-              )}
-              aria-hidden
-            >
-              {isIncome ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
-            </span>
+          <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{item.title}</p>
               <p className="text-xs text-muted-foreground">
-                {formatFrequency(item.frequency, item.dayOfWeek, item.dayOfMonth)} · Próxima:{' '}
+                {formatFrequency(item.frequency, item.dayOfWeek, item.dayOfMonth)} · próxima{' '}
                 {item.nextExecution
-                  ? FN_UTILS_DATE.formatInBusinessTZ(item.nextExecution, 'dd/MM/yyyy')
+                  ? FN_UTILS_DATE.formatInBusinessTZ(item.nextExecution, 'dd/MM')
                   : '—'}
               </p>
-              <Badge variant={item.isActive ? 'default' : 'secondary'} className="mt-1">
-                {item.isActive ? 'Ativo' : 'Inativo'}
-              </Badge>
             </div>
             <span
               className={cn(
-                'shrink-0 text-base font-semibold tabular-nums',
+                'shrink-0 text-[15px] font-semibold tabular-nums',
                 isIncome ? 'text-income-strong' : 'text-expense-strong'
               )}
             >
               <span className="sr-only">{isIncome ? 'Entrada de ' : 'Saída de '}</span>
               {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
             </span>
+            <StatusSwitch
+              checked={item.isActive}
+              label={`${item.isActive ? 'Desativar' : 'Ativar'} ${item.title}`}
+              disabled={isCompletedInstallment(item)}
+              onToggle={() =>
+                item.isActive ? deactivate({ id: item.id }) : activate({ id: item.id })
+              }
+            />
           </div>
         );
       }}

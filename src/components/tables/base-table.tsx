@@ -81,15 +81,19 @@ export function BaseTable<T>({
           >
             {mobileCard && (
               <ul className="space-y-2 md:hidden">
-                {data.map((item, index) => (
-                  <li
-                    key={keyExtractor ? keyExtractor(item, index) : index}
-                    className="flex items-start gap-1 rounded-xl border border-border p-3"
-                  >
-                    <div className="min-w-0 flex-1">{mobileCard(item)}</div>
-                    {actions && <RowActionsMenu>{actions(item)}</RowActionsMenu>}
-                  </li>
-                ))}
+                {data.map((item, index) => {
+                  const header = groupHeader?.(item, data[index - 1]);
+                  const rowKey = keyExtractor ? keyExtractor(item, index) : index;
+                  return (
+                    <Fragment key={rowKey}>
+                      {header && <li className="px-1 pt-2">{header}</li>}
+                      <li className="flex items-start gap-1 rounded-xl border border-border p-3">
+                        <div className="min-w-0 flex-1">{mobileCard(item)}</div>
+                        {actions && <RowActionsMenu>{actions(item)}</RowActionsMenu>}
+                      </li>
+                    </Fragment>
+                  );
+                })}
               </ul>
             )}
             <Table className={cn(mobileCard && 'hidden md:table')}>
