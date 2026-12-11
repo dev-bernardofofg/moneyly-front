@@ -41,7 +41,15 @@ const CategoriesPage = () => {
           },
         ]}
       />
-      <StaggeredFade variant="page" className="grid grid-rows-[auto]">
+      <StaggeredFade
+        variant="page"
+        className="grid grid-rows-[auto_auto] content-start"
+        itemClassNames={['min-w-0', 'min-w-0']}
+      >
+        <p className="rounded-2xl border border-border bg-highlight px-[18px] py-3.5 text-sm text-muted-foreground">
+          As categorias do Moneyly são fixas: não dá para renomeá-las. As suas podem ser renomeadas
+          ou excluídas.
+        </p>
         <CategoryTable
           categories={data?.data || []}
           tableOptions={{

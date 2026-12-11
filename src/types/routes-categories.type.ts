@@ -5,3 +5,7 @@ export interface CategoryTableProps extends BaseTableOptions {
   categories: Category[];
   isLoading: boolean;
 }
+
+export interface CategoryOriginProps {
+  category: Category;
+}
