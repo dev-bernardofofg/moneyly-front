@@ -5,7 +5,6 @@ import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
 import { Outfit } from 'next/font/google';
 import { OfflineIndicator } from '@/components/elements/pwa/offline-indicator';
-import { PWAInstallPrompt } from '@/components/elements/pwa/pwa-install-prompt';
 import { ServiceWorkerRegister } from '@/components/elements/pwa/service-worker-register';
 import { Contexts } from '@/contexts';
 import type { RootLayoutProps } from '@/types/app.type';
@@ -82,7 +81,6 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
           {children}
           <Toaster position="bottom-center" closeButton />
           <Analytics />
-          <PWAInstallPrompt />
         </Contexts>
       </body>
     </html>
