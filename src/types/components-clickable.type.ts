@@ -25,3 +25,10 @@ export interface RowActionButtonProps extends Omit<
   destructive?: boolean;
   accessibleName?: string;
 }
+
+export interface StatusSwitchProps {
+  checked: boolean;
+  label: string;
+  disabled?: boolean;
+  onToggle: () => void;
+}

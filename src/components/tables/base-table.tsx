@@ -1,6 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
+import { Fragment } from 'react';
 import { Loader2, Table2Icon } from 'lucide-react';
 import Link from 'next/link';
 
@@ -35,6 +36,7 @@ export function BaseTable<T>({
   footer,
   mobileCard,
   paginationLabel,
+  groupHeader,
 }: BaseTableProps<T>) {
   const hasPagination = Boolean(pagination?.total);
   return (
@@ -107,34 +109,52 @@ export function BaseTable<T>({
               </TableHeader>
               <TableBody>
                 <AnimatePresence initial={false}>
-                  {data.map((item: T, index: number) => (
-                    <motion.tr
-                      key={keyExtractor ? keyExtractor(item, index) : index}
-                      layout
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, x: -16, scaleY: 0.8 }}
-                      transition={{
-                        duration: 0.25,
-                        delay: index * 0.03,
-                        ease: [0.4, 0, 0.2, 1],
-                      }}
-                      onClick={() => onRowClick?.(item)}
-                      className={cn(
-                        onRowClick && 'cursor-pointer',
-                        'hover:bg-muted/50 transition-colors'
-                      )}
-                    >
-                      {columns.map((column) => (
-                        <TableCell key={String(column.accessorKey)} className={column.className}>
-                          {column.cell
-                            ? column.cell(item[column.accessorKey], item)
-                            : (item[column.accessorKey] as React.ReactNode)}
-                        </TableCell>
-                      ))}
-                      {actions && <TableCell className="w-14">{actions(item)}</TableCell>}
-                    </motion.tr>
-                  ))}
+                  {data.map((item: T, index: number) => {
+                    const header = groupHeader?.(item, data[index - 1]);
+                    const rowKey = keyExtractor ? keyExtractor(item, index) : index;
+                    return (
+                      <Fragment key={rowKey}>
+                        {header && (
+                          <TableRow className="hover:bg-transparent">
+                            <TableCell
+                              colSpan={columns.length + (actions ? 1 : 0)}
+                              className="h-9 bg-muted/40 px-[22px] py-0"
+                            >
+                              {header}
+                            </TableCell>
+                          </TableRow>
+                        )}
+                        <motion.tr
+                          layout
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, x: -16, scaleY: 0.8 }}
+                          transition={{
+                            duration: 0.25,
+                            delay: index * 0.03,
+                            ease: [0.4, 0, 0.2, 1],
+                          }}
+                          onClick={() => onRowClick?.(item)}
+                          className={cn(
+                            onRowClick && 'cursor-pointer',
+                            'hover:bg-muted/50 transition-colors'
+                          )}
+                        >
+                          {columns.map((column) => (
+                            <TableCell
+                              key={String(column.accessorKey)}
+                              className={column.className}
+                            >
+                              {column.cell
+                                ? column.cell(item[column.accessorKey], item)
+                                : (item[column.accessorKey] as React.ReactNode)}
+                            </TableCell>
+                          ))}
+                          {actions && <TableCell className="w-14">{actions(item)}</TableCell>}
+                        </motion.tr>
+                      </Fragment>
+                    );
+                  })}
                 </AnimatePresence>
               </TableBody>
               {footer && (
