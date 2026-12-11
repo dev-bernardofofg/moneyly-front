@@ -44,7 +44,8 @@ export function BaseTable<T>({
     <div
       className={cn(
         'relative w-full self-start overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground',
-        hasPagination && 'mb-[190px] tablet:mb-24'
+        hasPagination && 'mb-[190px] tablet:mb-24',
+        mobileCard && 'max-md:border-0 max-md:bg-transparent'
       )}
     >
       {title && (
