@@ -117,24 +117,6 @@ export const TransactionTable = ({
       )}
       columns={[
         {
-          header: 'Tipo',
-          accessorKey: 'type',
-          cell: (value) => {
-            return (
-              <Badge variant={value === 'income' ? 'income' : 'expense'} className="w-24">
-                {value === 'income' ? (
-                  <TrendingUp className="size-4" />
-                ) : (
-                  <TrendingDown className="size-4" />
-                )}
-                <span className="text-sm font-medium">
-                  {value === 'income' ? 'Entrada' : 'Saída'}
-                </span>
-              </Badge>
-            );
-          },
-        },
-        {
           header: 'Data',
           accessorKey: 'date',
           cell: (_, item) => (
@@ -205,32 +187,6 @@ export const TransactionTable = ({
               >
                 {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
               </span>
-            );
-          },
-        },
-        {
-          header: 'Criado em',
-          accessorKey: 'createdAt',
-          cell: (_, item) => {
-            if (!item.createdAt) return null;
-            return (
-              <div className="flex flex-col text-sm font-medium text-muted-foreground">
-                <span>{FN_UTILS_DATE.formatInBusinessTZ(item.createdAt, 'dd/MM/yyyy')}</span>
-                <span>{FN_UTILS_DATE.formatInBusinessTZ(item.createdAt, 'HH:mm')}</span>
-              </div>
-            );
-          },
-        },
-        {
-          header: 'Atualizado em',
-          accessorKey: 'updatedAt',
-          cell: (_, item) => {
-            if (!item.updatedAt) return null;
-            return (
-              <div className="flex flex-col text-sm font-medium text-muted-foreground">
-                <span>{FN_UTILS_DATE.formatInBusinessTZ(item.updatedAt, 'dd/MM/yyyy')}</span>
-                <span>{FN_UTILS_DATE.formatInBusinessTZ(item.updatedAt, 'HH:mm')}</span>
-              </div>
             );
           },
         },
