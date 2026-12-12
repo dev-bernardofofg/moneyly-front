@@ -26,6 +26,10 @@ export interface BaseTableProps<T> {
   footer?: Partial<Record<keyof T, React.ReactNode>>;
   /** Abaixo de md, troca a tabela por uma lista de cards (as ações vão junto). */
   mobileCard?: (item: T) => React.ReactNode;
+  /** Linha de totais da lista de cards (a tabela usa footer). */
+  mobileFooter?: React.ReactNode;
+  /** Cabeçalho de grupo antes da linha; devolva null para não abrir grupo novo. */
+  groupHeader?: (item: T, previous?: T) => React.ReactNode;
 }
 
 export interface BaseTableOptions {

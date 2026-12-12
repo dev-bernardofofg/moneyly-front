@@ -2,7 +2,7 @@
 
 import { useAuth } from '@/contexts/auth-provider';
 import { cn } from '@/lib/utils';
-import { LogOut, MoreHorizontal } from 'lucide-react';
+import { ChevronRight, LogOut, Moon, MoreHorizontal } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -31,7 +31,7 @@ export const BottomNav = () => {
     <>
       <nav
         aria-label="Navegação principal"
-        className="fixed bottom-0 left-0 right-0 z-40 flex h-[68px] items-center border-t border-border bg-background tablet:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 flex h-[68px] items-center border-t border-border bg-card tablet:hidden"
       >
         {BOTTOM_NAV_ITEMS.map(({ href, icon: Icon, label }) => {
           const active = pathname === href;
@@ -60,12 +60,13 @@ export const BottomNav = () => {
       </nav>
 
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-        <SheetContent side="bottom" className="rounded-t-2xl pb-10">
-          <SheetHeader className="mb-2">
+        <SheetContent side="bottom" className="rounded-t-[20px] px-5 pb-7 pt-2.5 [&>button]:hidden">
+          <div className="mx-auto h-1 w-10 rounded-full bg-border" aria-hidden />
+          <SheetHeader className="mb-1 mt-4 text-left">
             <SheetTitle>Mais opções</SheetTitle>
             <SheetDescription className="sr-only">Outras telas, aparência e conta</SheetDescription>
           </SheetHeader>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col">
             {MORE_NAV_ITEMS.map(({ href, icon: Icon, label }) => (
               <button
                 key={href}
@@ -73,28 +74,27 @@ export const BottomNav = () => {
                   router.push(href);
                   setMoreOpen(false);
                 }}
-                className={cn(
-                  'flex h-12 items-center gap-3 rounded-[10px] px-3 text-[15px] transition-colors',
-                  pathname === href
-                    ? 'bg-muted font-semibold text-foreground'
-                    : 'font-medium text-foreground hover:bg-muted'
-                )}
+                className="flex h-14 items-center gap-3.5 border-t border-border text-left text-base font-medium text-foreground transition-colors"
               >
-                <Icon className={cn('size-5', pathname === href && 'text-primary-strong')} />
-                {label}
+                <span className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-muted">
+                  <Icon className={cn('size-5', pathname === href && 'text-primary-strong')} />
+                </span>
+                <span className="flex-1">{label}</span>
+                <ChevronRight className="size-[18px] text-muted-foreground" aria-hidden />
               </button>
             ))}
 
-            <div className="my-2 border-t border-border" />
-
-            <div className="flex items-center justify-between gap-3 px-3 py-1">
-              <span id="theme-label" className="text-[15px] font-medium">
+            <div className="flex h-16 items-center gap-3.5 border-t border-border">
+              <span className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-muted">
+                <Moon className="size-5" aria-hidden />
+              </span>
+              <span id="theme-label" className="flex-1 text-base font-medium">
                 Aparência
               </span>
               <div
                 role="radiogroup"
                 aria-labelledby="theme-label"
-                className="flex rounded-xl border border-border p-1"
+                className="flex rounded-xl border border-border bg-background p-[3px]"
               >
                 {THEME_OPTIONS.map(({ value, label }) => (
                   <button
@@ -103,10 +103,10 @@ export const BottomNav = () => {
                     aria-checked={theme === value}
                     onClick={() => setTheme(value)}
                     className={cn(
-                      'h-8 rounded-[9px] px-3 text-sm font-medium transition-colors',
+                      'h-8 rounded-[9px] px-3 text-sm transition-colors',
                       theme === value
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-muted-foreground hover:text-foreground'
+                        ? 'bg-muted font-semibold text-foreground'
+                        : 'font-medium text-muted-foreground hover:text-foreground'
                     )}
                   >
                     {label}
@@ -115,15 +115,17 @@ export const BottomNav = () => {
               </div>
             </div>
 
-            <div className="empty:hidden px-3 py-1">
-              <InstallPWAButton />
+            <div className="empty:hidden border-t border-border">
+              <InstallPWAButton row />
             </div>
 
             <button
               onClick={signOut}
-              className="flex h-12 items-center gap-3 rounded-[10px] px-3 text-[15px] font-medium text-expense-strong transition-colors hover:bg-expense/10"
+              className="flex h-14 items-center gap-3.5 border-t border-border text-left text-base font-medium text-expense-strong transition-colors"
             >
-              <LogOut className="size-5" />
+              <span className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-muted">
+                <LogOut className="size-5" aria-hidden />
+              </span>
               Sair
             </button>
           </div>

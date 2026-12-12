@@ -1,6 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
+import { Fragment } from 'react';
 import { Loader2, Table2Icon } from 'lucide-react';
 import Link from 'next/link';
 
@@ -35,12 +36,16 @@ export function BaseTable<T>({
   footer,
   mobileCard,
   paginationLabel,
+  groupHeader,
+  mobileFooter,
 }: BaseTableProps<T>) {
   const hasPagination = Boolean(pagination?.total);
   return (
     <div
       className={cn(
-        'grid grid-rows-[auto_1fr] border-border overflow-hidden rounded-2xl border bg-card p-0 text-foreground relative size-full'
+        'relative w-full self-start overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground',
+        hasPagination && 'mb-[190px] tablet:mb-24',
+        mobileCard && 'max-md:border-0 max-md:bg-transparent'
       )}
     >
       {title && (
@@ -74,24 +79,26 @@ export function BaseTable<T>({
               duration: 0.4,
               ease: [0.4, 0, 0.2, 1],
             }}
-            className={cn(
-              'size-full overflow-auto pb-4',
-              hasPagination && 'pb-[190px] tablet:pb-24'
-            )}
+            className="overflow-x-auto"
           >
             {mobileCard && (
               <ul className="space-y-2 md:hidden">
-                {data.map((item, index) => (
-                  <li
-                    key={keyExtractor ? keyExtractor(item, index) : index}
-                    className="flex items-start gap-1 rounded-xl border border-border p-3"
-                  >
-                    <div className="min-w-0 flex-1">{mobileCard(item)}</div>
-                    {actions && <RowActionsMenu>{actions(item)}</RowActionsMenu>}
-                  </li>
-                ))}
+                {data.map((item, index) => {
+                  const header = groupHeader?.(item, data[index - 1]);
+                  const rowKey = keyExtractor ? keyExtractor(item, index) : index;
+                  return (
+                    <Fragment key={rowKey}>
+                      {header && <li className="px-1 pt-2">{header}</li>}
+                      <li className="flex items-start gap-1 rounded-xl border border-border p-3">
+                        <div className="min-w-0 flex-1">{mobileCard(item)}</div>
+                        {actions && <RowActionsMenu>{actions(item)}</RowActionsMenu>}
+                      </li>
+                    </Fragment>
+                  );
+                })}
               </ul>
             )}
+            {mobileFooter && mobileFooter}
             <Table className={cn(mobileCard && 'hidden md:table')}>
               <TableHeader>
                 <TableRow>
@@ -109,34 +116,52 @@ export function BaseTable<T>({
               </TableHeader>
               <TableBody>
                 <AnimatePresence initial={false}>
-                  {data.map((item: T, index: number) => (
-                    <motion.tr
-                      key={keyExtractor ? keyExtractor(item, index) : index}
-                      layout
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, x: -16, scaleY: 0.8 }}
-                      transition={{
-                        duration: 0.25,
-                        delay: index * 0.03,
-                        ease: [0.4, 0, 0.2, 1],
-                      }}
-                      onClick={() => onRowClick?.(item)}
-                      className={cn(
-                        onRowClick && 'cursor-pointer',
-                        'hover:bg-muted/50 transition-colors'
-                      )}
-                    >
-                      {columns.map((column) => (
-                        <TableCell key={String(column.accessorKey)} className={column.className}>
-                          {column.cell
-                            ? column.cell(item[column.accessorKey], item)
-                            : (item[column.accessorKey] as React.ReactNode)}
-                        </TableCell>
-                      ))}
-                      {actions && <TableCell className="w-14">{actions(item)}</TableCell>}
-                    </motion.tr>
-                  ))}
+                  {data.map((item: T, index: number) => {
+                    const header = groupHeader?.(item, data[index - 1]);
+                    const rowKey = keyExtractor ? keyExtractor(item, index) : index;
+                    return (
+                      <Fragment key={rowKey}>
+                        {header && (
+                          <TableRow className="hover:bg-transparent">
+                            <TableCell
+                              colSpan={columns.length + (actions ? 1 : 0)}
+                              className="h-9 bg-muted/40 px-[22px] py-0"
+                            >
+                              {header}
+                            </TableCell>
+                          </TableRow>
+                        )}
+                        <motion.tr
+                          layout
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, x: -16, scaleY: 0.8 }}
+                          transition={{
+                            duration: 0.25,
+                            delay: index * 0.03,
+                            ease: [0.4, 0, 0.2, 1],
+                          }}
+                          onClick={() => onRowClick?.(item)}
+                          className={cn(
+                            onRowClick && 'cursor-pointer',
+                            'hover:bg-muted/50 transition-colors'
+                          )}
+                        >
+                          {columns.map((column) => (
+                            <TableCell
+                              key={String(column.accessorKey)}
+                              className={column.className}
+                            >
+                              {column.cell
+                                ? column.cell(item[column.accessorKey], item)
+                                : (item[column.accessorKey] as React.ReactNode)}
+                            </TableCell>
+                          ))}
+                          {actions && <TableCell className="w-14">{actions(item)}</TableCell>}
+                        </motion.tr>
+                      </Fragment>
+                    );
+                  })}
                 </AnimatePresence>
               </TableBody>
               {footer && (

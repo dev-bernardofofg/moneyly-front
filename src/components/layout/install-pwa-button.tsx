@@ -7,7 +7,7 @@ import { Download } from 'lucide-react';
 import { useState } from 'react';
 import type { InstallPWAButtonProps } from '@/types/components-layout.type';
 
-export function InstallPWAButton({ rail = false }: InstallPWAButtonProps) {
+export function InstallPWAButton({ rail = false, row = false }: InstallPWAButtonProps) {
   const { isInstallable, installPWA } = usePWA();
   const [isInstalling, setIsInstalling] = useState(false);
 
@@ -25,6 +25,22 @@ export function InstallPWAButton({ rail = false }: InstallPWAButtonProps) {
   };
 
   if (!isInstallable) return null;
+
+  if (row) {
+    return (
+      <button
+        type="button"
+        onClick={handleInstall}
+        disabled={isInstalling}
+        className="flex h-14 w-full items-center gap-3.5 text-left text-base font-medium text-foreground disabled:opacity-40"
+      >
+        <span className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-muted">
+          <Download className="size-5" aria-hidden />
+        </span>
+        {isInstalling ? 'Instalando...' : 'Instalar app'}
+      </button>
+    );
+  }
 
   if (rail) {
     return (

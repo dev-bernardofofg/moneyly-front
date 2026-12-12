@@ -1,7 +1,7 @@
 'use client';
 
 import { Header } from '@/components/layout/header';
-import { PeriodNavigatorWrapper } from '@/components/layout/period-navigator-wrapper';
+import { PeriodRow } from '@/components/layout/period-row';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import type { InsightCategory } from '@/types/routes-insights.type';
@@ -28,9 +28,13 @@ const InsightsPage = () => {
 
   return (
     <Fade>
-      <Header title="Gastos" />
-      <StaggeredFade variant="page" className="grid content-start gap-2 overflow-y-auto p-1">
-        <PeriodNavigatorWrapper />
+      <Header title="Gastos" showPeriod />
+      <StaggeredFade
+        variant="page"
+        className="grid content-start gap-4 overflow-y-auto p-4 md:px-7 md:py-6"
+        itemClassNames={['tablet:-mb-2']}
+      >
+        <PeriodRow />
         <FreeBalanceBreakdownSection
           forecast={forecast}
           loading={forecastLoading}

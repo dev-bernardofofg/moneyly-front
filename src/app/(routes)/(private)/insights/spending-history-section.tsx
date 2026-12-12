@@ -31,7 +31,7 @@ const Headline = ({ insights }: InsightsPanelProps) => {
       <p className="text-sm text-muted-foreground">
         {period.isOpen ? 'Previsto para este período' : 'Gasto neste período'}
       </p>
-      <p className="text-2xl font-bold">{money(amount)}</p>
+      <p className="text-[32px] font-semibold leading-tight tabular-nums">{money(amount)}</p>
       {period.isOpen && spending.upcomingExpense > 0 && (
         <p className="text-xs text-muted-foreground">
           {money(spending.expense)} já gastos + {money(spending.upcomingExpense)} em contas que
@@ -93,11 +93,19 @@ const HistoryChart = ({ insights }: InsightsPanelProps) => {
       </figcaption>
 
       {/* pt-5 reserva o espaço do rótulo acima da coluna mais alta; linha e colunas usam a mesma base. */}
-      <div className="h-44 pt-5">
+      <div className="h-[200px] pt-6">
         <div className="relative flex h-full items-end justify-around border-b border-border">
           {average !== null && (
+            <span
+              className="pointer-events-none absolute left-3 top-0 text-xs text-muted-foreground"
+              aria-hidden
+            >
+              ┄ média {money(average)}
+            </span>
+          )}
+          {average !== null && (
             <div
-              className="pointer-events-none absolute inset-x-0 border-t border-muted-foreground/60"
+              className="pointer-events-none absolute inset-x-0 border-t border-dashed border-muted-foreground/60"
               style={{ bottom: pct(average) }}
               aria-hidden
             />
@@ -114,24 +122,29 @@ const HistoryChart = ({ insights }: InsightsPanelProps) => {
                   >
                     {/* Coluna de até 24px: barra fina, o resto do espaço é respiro. */}
                     <span
-                      className="relative flex w-full max-w-6 flex-col gap-0.5 rounded-t"
+                      className="relative flex w-full max-w-[90px] flex-col gap-0.5 rounded-t-lg"
                       style={{ height: pct(item.projectedExpense) }}
                     >
-                      {item.isSelected && (
-                        <span className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold text-foreground">
-                          {money(item.projectedExpense)}
-                        </span>
-                      )}
+                      <span
+                        className={cn(
+                          'absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs',
+                          item.isSelected
+                            ? 'font-semibold text-foreground'
+                            : 'text-muted-foreground'
+                        )}
+                      >
+                        {money(item.projectedExpense)}
+                      </span>
                       {upcoming > 0 && (
                         <span
-                          className="w-full rounded-t bg-primary-strong/35"
+                          className="w-full rounded-t-lg bg-primary-strong/35"
                           style={{ height: `${(upcoming / item.projectedExpense) * 100}%` }}
                         />
                       )}
                       <span
                         className={cn(
                           'w-full flex-1',
-                          upcoming <= 0 && 'rounded-t',
+                          upcoming <= 0 && 'rounded-t-lg',
                           item.isSelected ? 'bg-primary-strong' : 'bg-muted-foreground/30'
                         )}
                       />
@@ -201,7 +214,7 @@ export const SpendingHistorySection = ({
   error,
   onRetry,
 }: SpendingHistorySectionProps) => (
-  <Section Icon={History} title={TITLE} className="p-3" classNameHeader="p-3">
+  <Section Icon={History} title={TITLE}>
     {loading ? (
       <div className="space-y-3" aria-label="Carregando histórico de gastos">
         <Skeleton className="h-16 w-48" />

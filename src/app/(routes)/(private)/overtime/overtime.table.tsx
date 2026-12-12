@@ -23,6 +23,7 @@ import {
 } from '@/api/generated/hooks/overtime/overtime';
 
 const formatTime = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, 'HH:mm');
+const formatDateShort = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, 'dd/MM');
 const formatDate = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, 'dd/MM/yyyy');
 
 const formatHours = (hours: string) => {
@@ -93,17 +94,33 @@ export const OvertimeTable = ({
           />
         </div>
       )}
+      mobileFooter={
+        totals && (
+          <div className="mt-2 flex items-center justify-between rounded-xl border border-border bg-highlight px-4 py-3 text-sm font-semibold md:hidden">
+            <span>Total do mês</span>
+            <span className="flex items-center gap-4 tabular-nums">
+              <span>{formatHoursLong(totals.hours)}</span>
+              <span>{FN_UTILS_NUMBERS.formatCurrency(totals.amount)}</span>
+            </span>
+          </div>
+        )
+      }
       mobileCard={(item) => (
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">{item.company.name}</p>
-            <p className="text-xs text-muted-foreground">
-              {formatDate(item.startTime)} · {formatTime(item.startTime)} →{' '}
-              {formatTime(item.endTime)}
+            {item.description && (
+              <p className="truncate text-xs text-muted-foreground">{item.description}</p>
+            )}
+            <p className="mt-1.5 flex gap-3 text-xs text-muted-foreground">
+              <span>{formatDateShort(item.startTime)}</span>
+              <span>
+                {formatTime(item.startTime)} → {formatTime(item.endTime)}
+              </span>
+              <span>{formatHours(item.hoursWorked)}</span>
             </p>
-            <p className="text-xs text-muted-foreground">{formatHours(item.hoursWorked)}</p>
           </div>
-          <span className="shrink-0 text-base font-semibold tabular-nums">
+          <span className="shrink-0 text-[15px] font-semibold tabular-nums">
             {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
           </span>
         </div>

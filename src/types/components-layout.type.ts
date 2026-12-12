@@ -35,6 +35,7 @@ export interface HeaderProps {
   actions?: React.ReactNode[];
   mobileHeaderActions?: React.ReactNode[];
   fabActions?: FabAction[];
+  showPeriod?: boolean;
 }
 
 export interface InitialConfigGuardProps {
@@ -53,6 +54,7 @@ export interface NavItem {
 
 export interface InstallPWAButtonProps {
   rail?: boolean;
+  row?: boolean;
 }
 
 export interface NavGroup {

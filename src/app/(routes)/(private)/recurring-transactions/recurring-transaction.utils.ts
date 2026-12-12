@@ -1,3 +1,5 @@
+import type { RecurringTransaction } from '@/api/generated';
+
 const DAY_OF_WEEK_LABELS: Record<number, string> = {
   0: 'Dom',
   1: 'Seg',
@@ -31,4 +33,26 @@ export function formatFrequency(
     return `${base} (dia ${dayOfMonth})`;
   }
   return base;
+}
+
+const MONTHS_PER_YEAR = 12;
+const WEEKS_PER_YEAR = 52;
+const DAYS_PER_YEAR = 365;
+
+export function monthlyEquivalent(amount: number, frequency: string): number {
+  if (frequency === 'daily') return Math.round((amount * DAYS_PER_YEAR) / MONTHS_PER_YEAR);
+  if (frequency === 'weekly') return Math.round((amount * WEEKS_PER_YEAR) / MONTHS_PER_YEAR);
+  if (frequency === 'yearly') return Math.round(amount / MONTHS_PER_YEAR);
+  return amount;
+}
+
+// Parcelada concluída: transações já materializadas. O back rejeita editar/reativar (409).
+export function isCompletedInstallment(item: RecurringTransaction): boolean {
+  return item.totalInstallments != null && item.executedInstallments >= item.totalInstallments;
+}
+
+export function sortByType(items: RecurringTransaction[]): RecurringTransaction[] {
+  const incomes = items.filter((item) => item.type === 'income');
+  const expenses = items.filter((item) => item.type !== 'income');
+  return [...incomes, ...expenses];
 }

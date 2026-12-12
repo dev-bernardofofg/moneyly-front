@@ -80,7 +80,7 @@ export const ProfileConfigFinanceForm = ({ defaultValues }: ProfileConfigFinance
   return (
     <Form {...form}>
       <BaseForm onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <div className="grid gap-3.5 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3.5">
           <BaseSelect
             control={form.control}
             label="Dia de início"
@@ -102,7 +102,11 @@ export const ProfileConfigFinanceForm = ({ defaultValues }: ProfileConfigFinance
           </p>
         )}
 
-        <BaseButton type="submit" className="w-fit" disabled={!form.formState.isDirty}>
+        <BaseButton
+          type="submit"
+          className="h-11 w-full sm:h-10 sm:w-fit"
+          disabled={!form.formState.isDirty}
+        >
           Salvar
         </BaseButton>
       </BaseForm>

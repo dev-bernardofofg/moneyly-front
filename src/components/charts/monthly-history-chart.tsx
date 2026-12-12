@@ -8,14 +8,14 @@ import type { MonthlyHistoryChartProps } from '@/types/components-charts.type';
 
 const chartConfig = {
   income: {
-    label: 'Receita',
+    label: 'Entradas',
     colors: {
       light: ['#16A34A'],
       dark: ['#16A34A'],
     },
   },
   expense: {
-    label: 'Despesa',
+    label: 'Saídas',
     colors: {
       light: ['#DC2626'],
       dark: ['#DC2626'],
@@ -42,6 +42,8 @@ export function MonthlyHistoryChart({ data, isLoading }: MonthlyHistoryChartProp
       xDataKey="name"
       barVariant="default"
       showAverageLine
+      legendAlign="left"
+      legendVariant="circle"
       showHoverBounds
       isLoading={isLoading}
       tooltipValueFormatter={(v) => FN_UTILS_NUMBERS.formatCurrency(Number(v))}

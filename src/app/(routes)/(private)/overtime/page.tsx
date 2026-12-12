@@ -11,7 +11,7 @@ const fmtHours = (n: number) => {
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseStats } from '@/components/stats/base-stats';
-import { PeriodNavigatorWrapper } from '@/components/layout/period-navigator-wrapper';
+import { PeriodRow } from '@/components/layout/period-row';
 import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
@@ -233,11 +233,17 @@ const OvertimePage = () => {
   if (pagination?.total != null) total = pagination.total;
   let totalPages = 0;
   if (pagination?.totalPages != null) totalPages = pagination.totalPages;
+  let shiftsLabel = '';
+  // O resumo é do mês inteiro; com filtro de empresa a contagem da tabela não bate com ele.
+  if (companyFilter === 'all' && pagination?.total != null) {
+    shiftsLabel = `em ${pagination.total} ${pagination.total === 1 ? 'plantão' : 'plantões'}`;
+  }
 
   return (
     <Fade>
       <Header
         title="Horas extras"
+        showPeriod
         actions={[
           <DropdownMenu key="export">
             <DropdownMenuTrigger asChild>
@@ -316,9 +322,9 @@ const OvertimePage = () => {
       <StaggeredFade
         variant="page"
         className="grid grid-rows-[auto_auto_1fr]"
-        itemClassNames={[undefined, undefined, 'overflow-y-hidden size-full']}
+        itemClassNames={['tablet:-mb-2', undefined, undefined]}
       >
-        <PeriodNavigatorWrapper />
+        <PeriodRow />
 
         <StaggeredFade className="grid grid-cols-2 gap-2">
           <BaseStats
@@ -326,6 +332,7 @@ const OvertimePage = () => {
             value={summary ? fmtHours(summary.totalHours) : '0h'}
             Icon={Clock}
             variant="neutral"
+            description={shiftsLabel}
             loading={isLoading}
           />
           <BaseStats

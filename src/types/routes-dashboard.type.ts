@@ -37,7 +37,9 @@ export interface SetupStep {
 export interface DashboardAlert {
   key: string;
   Icon: LucideIcon;
+  iconClassName: string;
   text: string;
+  description?: string;
 }
 
 export interface AccountsOverviewSectionProps {

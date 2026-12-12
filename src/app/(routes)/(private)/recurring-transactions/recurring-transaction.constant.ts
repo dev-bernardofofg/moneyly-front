@@ -1,0 +1,1 @@
+export const RECURRING_SUMMARY_LIMIT = 100;

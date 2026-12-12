@@ -3,12 +3,19 @@
 import { RowActionButton } from '@/components/clickable/row-action-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseTable } from '@/components/tables/base-table';
-import { FN_UTILS_DATE } from '@/lib/date';
+import { Badge } from '@/components/ui/badge';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertCategoryForm } from '@/forms/upsert-category.form';
-import type { CategoryTableProps } from '@/types/routes-categories.type';
+import type { CategoryOriginProps, CategoryTableProps } from '@/types/routes-categories.type';
 import { PencilIcon, Trash2 } from 'lucide-react';
 import { useCategoryAction } from './category.action';
+import { isGlobalCategory } from './category.utils';
+
+const CategoryOrigin = ({ category }: CategoryOriginProps) => (
+  <Badge variant={isGlobalCategory(category) ? 'secondary' : 'default'}>
+    {isGlobalCategory(category) ? 'Moneyly' : 'Sua'}
+  </Badge>
+);
 
 export const CategoryTable = ({
   categories,
@@ -37,7 +44,9 @@ export const CategoryTable = ({
           <BaseDialog
             title="Editar categoria"
             description="Editar categoria"
-            trigger={<RowActionButton icon={PencilIcon} label="Editar" />}
+            trigger={
+              <RowActionButton icon={PencilIcon} label="Editar" disabled={isGlobalCategory(item)} />
+            }
           >
             <UpsertCategoryForm category={item} />
           </BaseDialog>
@@ -51,13 +60,9 @@ export const CategoryTable = ({
         </div>
       )}
       mobileCard={(item) => (
-        <div className="min-w-0">
-          <p className="truncate font-medium">{item.name}</p>
-          {item.createdAt && (
-            <p className="text-xs text-muted-foreground">
-              Criada em {FN_UTILS_DATE.formatInBusinessTZ(item.createdAt, 'dd/MM/yyyy')}
-            </p>
-          )}
+        <div className="flex min-w-0 items-center gap-3">
+          <p className="min-w-0 flex-1 truncate font-medium">{item.name}</p>
+          <CategoryOrigin category={item} />
         </div>
       )}
       columns={[
@@ -69,30 +74,9 @@ export const CategoryTable = ({
           ),
         },
         {
-          header: 'Criado em',
-          accessorKey: 'createdAt',
-          cell: (_, item) => {
-            if (!item.createdAt) return null;
-            return (
-              <div className="flex flex-col text-sm font-medium text-muted-foreground">
-                <span>{FN_UTILS_DATE.formatInBusinessTZ(item.createdAt, 'dd/MM/yyyy')}</span>
-                <span>{FN_UTILS_DATE.formatInBusinessTZ(item.createdAt, 'HH:mm')}</span>
-              </div>
-            );
-          },
-        },
-        {
-          header: 'Atualizado em',
-          accessorKey: 'updatedAt',
-          cell: (_, item) => {
-            if (!item.updatedAt) return null;
-            return (
-              <div className="flex flex-col text-sm font-medium text-muted-foreground">
-                <span>{FN_UTILS_DATE.formatInBusinessTZ(item.updatedAt, 'dd/MM/yyyy')}</span>
-                <span>{FN_UTILS_DATE.formatInBusinessTZ(item.updatedAt, 'HH:mm')}</span>
-              </div>
-            );
-          },
+          header: 'Origem',
+          accessorKey: 'userId',
+          cell: (_, item) => <CategoryOrigin category={item} />,
         },
       ]}
     />

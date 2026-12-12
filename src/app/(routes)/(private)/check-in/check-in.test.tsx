@@ -148,6 +148,12 @@ const upload = (...names: string[]) =>
 const fileCard = (name: string) =>
   within(screen.getByRole('listitem', { name: `Arquivo ${name}` }));
 
+// Continuar abre o resumo; só o botão de lá grava.
+const startImport = async () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Confirmar check-in' }));
+};
+
 const forecastOf = (total: number) => ({ data: { freeBalance: { total } } });
 const RESULT = { data: { created: 1, skipped: 0, billsPaid: 0, transfers: 0, linked: 0 } };
 
@@ -188,7 +194,7 @@ describe('CheckInPage', () => {
     );
     await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
 
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     await screen.findByText('Saldo Livre depois');
     expect(confirmMutate).toHaveBeenCalledTimes(1);
@@ -236,7 +242,7 @@ describe('CheckInPage', () => {
     upload('novo.ofx');
 
     const select = await screen.findByRole('combobox', { name: 'Conta de novo.ofx' });
-    expect(screen.getByRole('button', { name: 'Importar' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
 
     fireEvent.keyDown(select, { key: 'Enter' });
     expect(screen.queryByRole('option', { name: 'Antiga' })).not.toBeInTheDocument();
@@ -249,7 +255,7 @@ describe('CheckInPage', () => {
       accountId: NUBANK,
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     await screen.findByText('Saldo Livre depois');
     expect(confirmMutate.mock.calls[0]![0].data).toMatchObject({
@@ -269,7 +275,7 @@ describe('CheckInPage', () => {
     upload('novo.ofx', 'bom.ofx');
     await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
 
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     await waitFor(() => expect(fileCard('bom.ofx').getByText('Importado')).toBeInTheDocument());
     expect(screen.getByRole('combobox', { name: 'Conta de novo.ofx' })).toBeInTheDocument();
@@ -289,7 +295,7 @@ describe('CheckInPage', () => {
 
     upload('a.ofx', 'b.ofx');
     await waitFor(() => expect(fileCard('b.ofx').getByText('Pronto')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     await screen.findByText('Saldo Livre depois');
     expect(confirmMutate).toHaveBeenCalledTimes(2);
@@ -311,7 +317,7 @@ describe('CheckInPage', () => {
     expect(screen.queryByText('Salário')).not.toBeInTheDocument();
     expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     await screen.findByText('Saldo Livre depois');
     const { items } = confirmMutate.mock.calls[0]![0].data;
@@ -336,7 +342,7 @@ describe('CheckInPage', () => {
     );
 
     expect(await screen.findByText('BOX CHINA')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     await screen.findByText('Saldo Livre depois');
     expect(confirmMutate.mock.calls[0]![0].data.items[0]).toMatchObject({ categoryId: MERCADO.id });
@@ -352,7 +358,7 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Criar novo lançamento' }));
     expect(screen.getByRole('combobox', { name: 'Categoria de Farmácia' })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     await screen.findByText('Saldo Livre depois');
     const [row] = confirmMutate.mock.calls[0]![0].data.items;
@@ -367,7 +373,7 @@ describe('CheckInPage', () => {
     upload('extrato.ofx');
     await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
 
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     await screen.findByText('Saldo Livre depois');
     expect(confirmMutate.mock.calls[0]![0].data).toMatchObject({ items: [], billPayments: [] });
@@ -399,7 +405,7 @@ describe('CheckInPage', () => {
 
     upload('falha.ofx', 'bom.ofx');
     await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Servidor indisponível');
     await waitFor(() => expect(fileCard('bom.ofx').getByText('Importado')).toBeInTheDocument());
@@ -421,7 +427,7 @@ describe('CheckInPage', () => {
 
     upload('extrato.ofx');
     await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     const before = (await screen.findByText('Saldo Livre antes')).closest('div')!;
     const after = screen.getByText('Saldo Livre depois').closest('div')!;
@@ -455,7 +461,7 @@ describe('CheckInPage', () => {
 
     upload('extrato.ofx');
     await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     await screen.findByText('Saldo Livre depois');
     expect(order).toEqual(['forecast', 'confirm', 'forecast']);
@@ -468,7 +474,7 @@ describe('CheckInPage', () => {
 
     upload('extrato.ofx');
     await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     expect(await screen.findByText('Saldo Livre depois')).toBeInTheDocument();
     expect(screen.queryByText('Saldo Livre antes')).not.toBeInTheDocument();
@@ -480,7 +486,7 @@ describe('CheckInPage', () => {
 
     upload('extrato.ofx');
     await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
     await screen.findByRole('heading', { name: 'Check-in concluído' });
 
     return view;
@@ -641,7 +647,7 @@ describe('CheckInPage', () => {
 
       upload('ruim.ofx', 'bom.ofx');
       await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+      await startImport();
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Erro inesperado');
       await waitFor(() => expect(fileCard('bom.ofx').getByText('Importado')).toBeInTheDocument());
@@ -671,7 +677,7 @@ describe('CheckInPage', () => {
 
       upload('inter.ofx', 'nubank.ofx');
       await waitFor(() => expect(fileCard('nubank.ofx').getByText('Pronto')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+      await startImport();
 
       await screen.findByText('Saldo Livre depois');
       const refreshed = previewMutate.mock.calls[2]![0].data;
@@ -687,7 +693,7 @@ describe('CheckInPage', () => {
 
       upload('extrato.ofx');
       await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+      await startImport();
 
       await screen.findByText('Saldo Livre depois');
       expect(previewMutate).toHaveBeenCalledTimes(1);
@@ -706,7 +712,7 @@ describe('CheckInPage', () => {
 
       upload('extrato.ofx');
       await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+      await startImport();
 
       fireEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }));
 
@@ -734,11 +740,11 @@ describe('CheckInPage', () => {
 
       upload('a.ofx', 'b.ofx', 'c.ofx');
       await waitFor(() => expect(fileCard('c.ofx').getByText('Pronto')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+      await startImport();
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Prévia indisponível');
       await waitFor(() => expect(fileCard('c.ofx').getByText('Importado')).toBeInTheDocument());
-      expect(fileCard('b.ofx').getByText('BOX CHINA')).toBeInTheDocument();
+      expect(screen.getByText('BOX CHINA')).toBeInTheDocument();
       expect(confirmMutate).toHaveBeenCalledTimes(2);
 
       fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
@@ -766,16 +772,16 @@ describe('CheckInPage', () => {
 
       upload('a.ofx', 'b.ofx', 'c.ofx');
       await waitFor(() => expect(fileCard('c.ofx').getByText('Pronto')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+      await startImport();
 
       await waitFor(() => expect(fileCard('c.ofx').getByText('Importado')).toBeInTheDocument());
       await waitFor(() => expect(fileCard('b.ofx').getByText('Revisar')).toBeInTheDocument());
       expect(fileCard('b.ofx').getByRole('alert')).toHaveTextContent('Apareceram novas exceções');
-      expect(fileCard('b.ofx').getByText('Mercadinho')).toBeInTheDocument();
+      expect(screen.getByText('Mercadinho')).toBeInTheDocument();
       expect(confirmMutate).toHaveBeenCalledTimes(2);
       expect(screen.queryByText('Saldo Livre depois')).not.toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+      await startImport();
 
       await screen.findByText('Saldo Livre depois');
       expect(confirmMutate).toHaveBeenCalledTimes(3);
@@ -801,19 +807,20 @@ describe('CheckInPage', () => {
 
     upload('extrato.ofx', 'fatura.pdf');
     await waitFor(() => expect(fileCard('fatura.pdf').getByText('Pronto')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Importar' }));
+    await startImport();
 
     await screen.findByText('Saldo Livre depois');
     expect(confirmMutate.mock.calls.map(([{ data }]) => data.accountId)).toEqual([CARD, INTER]);
   });
 
-  it('duplo clique em Importar confirma uma vez', async () => {
+  it('duplo clique em Confirmar check-in confirma uma vez', async () => {
     previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([CATEGORIZED]) }) };
     renderPage();
 
     upload('extrato.ofx');
     await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
-    const button = screen.getByRole('button', { name: 'Importar' });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    const button = await screen.findByRole('button', { name: 'Confirmar check-in' });
     fireEvent.click(button);
     fireEvent.click(button);
 

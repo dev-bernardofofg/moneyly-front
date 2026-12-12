@@ -5,3 +5,8 @@ export interface RecurringTransactionTableProps extends BaseTableOptions {
   recurringTransactions: RecurringTransaction[];
   isLoading: boolean;
 }
+
+export interface RecurringSummaryProps {
+  recurringTransactions: RecurringTransaction[];
+  loading: boolean;
+}

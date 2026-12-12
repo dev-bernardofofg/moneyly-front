@@ -138,18 +138,12 @@ export interface CheckInAccountOption {
   value: string;
 }
 
-export interface CheckInReviewProps {
-  file: CheckInFile;
-  disabled: boolean;
-  onChooseCategory: (title: string, categoryId: string) => void;
-  onChooseMode: (externalId: string, mode: ImportRowState['mode']) => void;
-}
-
 export interface BillSummaryProps {
   file: CheckInFile;
 }
 
-export interface CheckInFileCardProps extends Omit<CheckInReviewProps, 'disabled'> {
+export interface CheckInFileCardProps {
+  file: CheckInFile;
   busy: boolean;
   accountOptions: CheckInAccountOption[];
   accountName?: string;
@@ -203,4 +197,75 @@ export interface CheckInWrapperProps {
 
 export interface CheckInExternalIdRow {
   externalId: string;
+}
+
+export type CheckInStage = 'upload' | 'review' | 'summary' | 'done';
+
+export interface CheckInStageInput {
+  finished: boolean;
+  importing: boolean;
+  summaryOpen: boolean;
+}
+
+export interface CheckInStepperProps {
+  stage: CheckInStage;
+}
+
+export interface ImportAccountSummary {
+  accountId: string;
+  count: number;
+  income: number;
+  expense: number;
+}
+
+export interface ImportSummary {
+  read: number;
+  fileCount: number;
+  from: string | null;
+  through: string | null;
+  auto: number;
+  reviewed: number;
+  ignored: number;
+  income: number;
+  expense: number;
+  byAccount: ImportAccountSummary[];
+}
+
+export interface ImportException {
+  file: CheckInFile;
+  item: ImportPreviewItem;
+  row: ImportRowState;
+}
+
+export interface ExceptionsCardProps {
+  files: CheckInFile[];
+  nameById: Map<string, string>;
+  disabled: boolean;
+  onChooseCategory: (fileId: string, title: string, categoryId: string) => void;
+  onChooseMode: (fileId: string, externalId: string, mode: ImportRowState['mode']) => void;
+}
+
+export interface SentFilesCardProps {
+  files: CheckInFile[];
+  busy: boolean;
+  nameById: Map<string, string>;
+  accountOptionsFor: (file: CheckInFile) => CheckInAccountOption[];
+  onChooseAccount: (file: CheckInFile, accountId: string) => void;
+  onRetry: (file: CheckInFile) => void;
+  onRemove: (fileId: string) => void;
+}
+
+export interface CheckInSummaryProps {
+  files: CheckInFile[];
+  nameById: Map<string, string>;
+  before: number | null;
+  importing: boolean;
+  onConfirm: () => void;
+  onBack: () => void;
+}
+
+export interface ContinueCardProps {
+  read: number;
+  canContinue: boolean;
+  onContinue: () => void;
 }

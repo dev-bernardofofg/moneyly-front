@@ -6,29 +6,35 @@ import { cn } from '@/lib/utils';
 import type { SectionProps } from '@/types/components-cards.type';
 
 export const Section = ({
-  Icon,
   title,
   children,
   className,
   classNameHeader,
   classNameContent,
   titleRef,
+  action,
 }: SectionProps) => {
   return (
     <StaggeredFade className="size-full">
       <Card className={classNameContent}>
-        <CardHeader className={cn('border-b border-border', classNameHeader)}>
+        <CardHeader
+          className={cn(
+            'px-[22px] pb-0 pt-[22px]',
+            action && 'flex-row items-center justify-between space-y-0',
+            classNameHeader
+          )}
+        >
           <CardTitle
             ref={titleRef}
             tabIndex={titleRef ? -1 : undefined}
             className="flex items-center gap-2 outline-hidden"
           >
-            <Icon className="size-5 text-primary-strong" />
             <span className="text-[17px] font-semibold">{title}</span>
           </CardTitle>
+          {action}
         </CardHeader>
 
-        <CardContent className={cn('pt-4', className)}>{children}</CardContent>
+        <CardContent className={cn('px-[22px] pb-[22px] pt-4', className)}>{children}</CardContent>
       </Card>
     </StaggeredFade>
   );

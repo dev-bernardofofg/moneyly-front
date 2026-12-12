@@ -3,7 +3,7 @@
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseStats } from '@/components/stats/base-stats';
-import { PeriodNavigatorWrapper } from '@/components/layout/period-navigator-wrapper';
+import { PeriodRow } from '@/components/layout/period-row';
 import { Header } from '@/components/layout/header';
 import { cn } from '@/lib/utils';
 import { Fade } from '@/components/motions/fade';
@@ -45,6 +45,7 @@ const TransactionsPage = () => {
     <Fade>
       <Header
         title="Transações"
+        showPeriod
         actions={[
           <ExportCsvButton key="export-csv" />,
           <Link
@@ -87,23 +88,23 @@ const TransactionsPage = () => {
       />
       <StaggeredFade
         variant="page"
-        className="grid grid-rows-[auto_auto_auto_1fr] gap-4"
-        itemClassNames={['min-w-0', undefined, undefined, 'overflow-y-hidden size-full']}
+        className="grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_auto_1fr] gap-4"
+        itemClassNames={['min-w-0 tablet:-mb-4', undefined, undefined, undefined]}
       >
         <div className="flex flex-wrap items-center gap-2">
-          <div className={cn('min-w-0 flex-1', allPeriods && 'pointer-events-none opacity-50')}>
-            <PeriodNavigatorWrapper />
-          </div>
-          <BaseButton
-            type="button"
-            variant={allPeriods ? 'default' : 'outline'}
-            aria-pressed={allPeriods}
-            onClick={() => setAllPeriods((current) => !current)}
+          <div
+            className={cn(
+              'min-w-0 flex-1 basis-full sm:basis-0 tablet:hidden',
+              allPeriods && 'pointer-events-none opacity-50'
+            )}
           >
-            Todos os períodos
-          </BaseButton>
+            <PeriodRow />
+          </div>
         </div>
-        <StaggeredFade className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        <StaggeredFade
+          className="grid grid-cols-2 gap-4 md:grid-cols-3"
+          itemClassNames={[undefined, undefined, 'col-span-2 md:col-span-1']}
+        >
           {TRANSACTION_STATS_INTERATOR.map((stat) => {
             let value = 0;
             if (transactions?.summary?.[stat.indicator] != null) {
@@ -141,6 +142,15 @@ const TransactionsPage = () => {
             value={accountFilter}
             onChange={setAccountFilter}
           />
+          <BaseButton
+            className="ml-auto"
+            type="button"
+            variant={allPeriods ? 'default' : 'outline'}
+            aria-pressed={allPeriods}
+            onClick={() => setAllPeriods((current) => !current)}
+          >
+            Todos os períodos
+          </BaseButton>
         </div>
         <TransactionTable
           isLoading={isLoading}

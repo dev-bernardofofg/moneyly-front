@@ -89,6 +89,7 @@ type EvilBarChartProps<
   barCategoryGap?: number;
   tickGap?: number;
   legendVariant?: ChartLegendVariant;
+  legendAlign?: 'left' | 'center' | 'right';
   // Hide Stuffs
   hideTooltip?: boolean;
   hideCartesianGrid?: boolean;
@@ -155,6 +156,7 @@ export function EvilBarChart<
   barCategoryGap,
   tickGap = 8,
   legendVariant,
+  legendAlign = 'right',
   hideTooltip = false,
   hideCartesianGrid = false,
   hideLegend = false,
@@ -273,7 +275,7 @@ export function EvilBarChart<
         {!hideLegend && (
           <ChartLegend
             verticalAlign="top"
-            align="right"
+            align={legendAlign}
             content={
               <ChartLegendContent
                 selected={selectedDataKey}
@@ -315,8 +317,7 @@ export function EvilBarChart<
                     payload?: { value: number | string };
                   }) => {
                     const fmt = yAxisProps?.tickFormatter as
-                      | ((v: number | string) => string)
-                      | undefined;
+                      ((v: number | string) => string) | undefined;
                     const tx = Number(tickProps.x);
                     const ty = Number(tickProps.y);
                     const tv = tickProps.payload?.value ?? '';
@@ -333,7 +334,6 @@ export function EvilBarChart<
                         {fmt ? fmt(tv) : String(tv)}
                       </text>
                     );
-                     
                   }) as any)
                 : yAxisProps?.tick
             }
@@ -433,8 +433,7 @@ export function EvilBarChart<
           <Customized
             component={(props: Record<string, unknown>) => {
               const yAxisMap = props.yAxisMap as
-                | Record<string, { scale: (v: number) => number }>
-                | undefined;
+                Record<string, { scale: (v: number) => number }> | undefined;
               const offset = props.offset as { left: number } | undefined;
               if (!yAxisMap || !offset) return null;
               const yAxis = Object.values(yAxisMap)[0];
@@ -469,8 +468,7 @@ export function EvilBarChart<
           <Customized
             component={(props: Record<string, unknown>) => {
               const yAxisMap = props.yAxisMap as
-                | Record<string, { scale: (v: number) => number }>
-                | undefined;
+                Record<string, { scale: (v: number) => number }> | undefined;
               const offset = props.offset as { left: number } | undefined;
               if (!yAxisMap || !offset) return null;
               const yAxis = Object.values(yAxisMap)[0];

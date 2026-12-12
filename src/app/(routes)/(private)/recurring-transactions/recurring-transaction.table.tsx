@@ -1,6 +1,7 @@
 'use client';
 
 import { RowActionButton } from '@/components/clickable/row-action-button';
+import { StatusSwitch } from '@/components/clickable/status-switch';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseTable } from '@/components/tables/base-table';
 import { queryClient } from '@/contexts';
@@ -9,17 +10,8 @@ import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/errors';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { CustomAxiosError } from '@/types/error.type';
-import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import {
-  Info,
-  PencilIcon,
-  PowerIcon,
-  PowerOff,
-  Trash2,
-  TrendingDown,
-  TrendingUp,
-} from 'lucide-react';
+import { Info, PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
@@ -31,7 +23,7 @@ import {
   usePatchRecurringTransactionsIdReactivate,
 } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
-import { formatFrequency } from './recurring-transaction.utils';
+import { formatFrequency, isCompletedInstallment, sortByType } from './recurring-transaction.utils';
 
 export const RecurringTransactionTable = ({
   recurringTransactions,
@@ -80,23 +72,34 @@ export const RecurringTransactionTable = ({
     },
   });
 
+  const sortedTransactions = sortByType(recurringTransactions);
+
   return (
     <BaseTable
-      data={recurringTransactions}
+      data={sortedTransactions}
+      groupHeader={(item, previous) => {
+        if (previous && previous.type === item.type) return null;
+        const isIncome = item.type === 'income';
+        return (
+          <span
+            className={cn(
+              'text-[13px] font-semibold',
+              isIncome ? 'text-income-strong' : 'text-expense-strong'
+            )}
+          >
+            {isIncome ? 'Entradas' : 'Saídas'}
+          </span>
+        );
+      }}
       paginationLabel="recorrentes"
       emptyMessage="Nenhuma transação recorrente encontrada"
       loading={isLoading}
       pagination={tableOptions.pagination}
       onPaginationChange={onPaginationChange}
       actions={(item) => {
-        // Parcelada concluída: transações já materializadas — o back rejeita
-        // editar/reativar (409), então nem oferecemos as ações.
-        const isCompletedInstallment =
-          item.totalInstallments != null && item.executedInstallments >= item.totalInstallments;
-
         return (
           <div className="flex items-center gap-2">
-            {!isCompletedInstallment && (
+            {!isCompletedInstallment(item) && (
               <BaseDialog
                 title="Editar recorrente"
                 description="Editar transação recorrente"
@@ -104,26 +107,6 @@ export const RecurringTransactionTable = ({
               >
                 <UpsertTransactionRecurringForm recurringTransaction={item} />
               </BaseDialog>
-            )}
-            {!isCompletedInstallment && (
-              <ConfirmActionForm
-                variant={!item.isActive ? 'active' : 'default'}
-                onConfirm={() =>
-                  item.isActive ? deactivate({ id: item.id }) : activate({ id: item.id })
-                }
-                title={item.isActive ? 'Desativar recorrente' : 'Ativar recorrente'}
-                description={
-                  item.isActive
-                    ? 'Desativar esta transação recorrente? Nenhuma nova execução será gerada.'
-                    : 'Ativar esta transação recorrente? Nova execução será gerada.'
-                }
-                trigger={
-                  <RowActionButton
-                    icon={item.isActive ? PowerOff : PowerIcon}
-                    label={item.isActive ? 'Desativar' : 'Ativar'}
-                  />
-                }
-              />
             )}
             <ConfirmActionForm
               onConfirm={() => remove({ id: item.id })}
@@ -137,57 +120,37 @@ export const RecurringTransactionTable = ({
       mobileCard={(item) => {
         const isIncome = item.type === 'income';
         return (
-          <div className="flex items-start gap-3">
-            <span
-              className={cn(
-                'flex size-9 shrink-0 items-center justify-center rounded-full',
-                isIncome ? 'bg-income/10 text-income-strong' : 'bg-expense/10 text-expense-strong'
-              )}
-              aria-hidden
-            >
-              {isIncome ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
-            </span>
+          <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{item.title}</p>
               <p className="text-xs text-muted-foreground">
-                {formatFrequency(item.frequency, item.dayOfWeek, item.dayOfMonth)} · Próxima:{' '}
+                {formatFrequency(item.frequency, item.dayOfWeek, item.dayOfMonth)} · próxima{' '}
                 {item.nextExecution
-                  ? FN_UTILS_DATE.formatInBusinessTZ(item.nextExecution, 'dd/MM/yyyy')
+                  ? FN_UTILS_DATE.formatInBusinessTZ(item.nextExecution, 'dd/MM')
                   : '—'}
               </p>
-              <Badge variant={item.isActive ? 'default' : 'secondary'} className="mt-1">
-                {item.isActive ? 'Ativo' : 'Inativo'}
-              </Badge>
             </div>
             <span
               className={cn(
-                'shrink-0 text-base font-semibold tabular-nums',
+                'shrink-0 text-[15px] font-semibold tabular-nums',
                 isIncome ? 'text-income-strong' : 'text-expense-strong'
               )}
             >
               <span className="sr-only">{isIncome ? 'Entrada de ' : 'Saída de '}</span>
               {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
             </span>
+            <StatusSwitch
+              checked={item.isActive}
+              label={`${item.isActive ? 'Desativar' : 'Ativar'} ${item.title}`}
+              disabled={isCompletedInstallment(item)}
+              onToggle={() =>
+                item.isActive ? deactivate({ id: item.id }) : activate({ id: item.id })
+              }
+            />
           </div>
         );
       }}
       columns={[
-        {
-          header: 'Tipo',
-          accessorKey: 'type',
-          cell: (value) => (
-            <Badge variant={value === 'income' ? 'income' : 'expense'} className="w-24">
-              {value === 'income' ? (
-                <TrendingUp className="size-4" />
-              ) : (
-                <TrendingDown className="size-4" />
-              )}
-              <span className="text-sm font-medium">
-                {value === 'income' ? 'Entrada' : 'Saída'}
-              </span>
-            </Badge>
-          ),
-        },
         {
           header: 'Título',
           accessorKey: 'title',
@@ -211,21 +174,17 @@ export const RecurringTransactionTable = ({
           header: 'Frequência',
           accessorKey: 'frequency',
           cell: (_, item) => (
-            <span className="text-[15px] text-muted-foreground">
-              {formatFrequency(item.frequency, item.dayOfWeek, item.dayOfMonth)}
-            </span>
-          ),
-        },
-        {
-          header: 'Parcelas',
-          accessorKey: 'executedInstallments',
-          cell: (_, item) => (
-            <span className="text-[15px] text-muted-foreground">
-              {FN_UTILS_NUMBERS.formatInstallments(
-                item.executedInstallments,
-                item.totalInstallments
+            <div className="text-[15px] text-muted-foreground">
+              <span>{formatFrequency(item.frequency, item.dayOfWeek, item.dayOfMonth)}</span>
+              {item.totalInstallments != null && (
+                <span className="block text-xs">
+                  {FN_UTILS_NUMBERS.formatInstallments(
+                    item.executedInstallments,
+                    item.totalInstallments
+                  )}
+                </span>
               )}
-            </span>
+            </div>
           ),
         },
         {
@@ -258,10 +217,17 @@ export const RecurringTransactionTable = ({
           },
         },
         {
-          header: 'Status',
+          header: 'Ativo',
           accessorKey: 'isActive',
-          cell: (value) => (
-            <Badge variant={value ? 'default' : 'secondary'}>{value ? 'Ativo' : 'Inativo'}</Badge>
+          cell: (_, item) => (
+            <StatusSwitch
+              checked={item.isActive}
+              label={`${item.isActive ? 'Desativar' : 'Ativar'} ${item.title}`}
+              disabled={isCompletedInstallment(item)}
+              onToggle={() =>
+                item.isActive ? deactivate({ id: item.id }) : activate({ id: item.id })
+              }
+            />
           ),
         },
       ]}
