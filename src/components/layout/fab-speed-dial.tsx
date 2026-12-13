@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
+import { FAB_HIDE_SCROLL_THRESHOLD } from '@/components/layout/fab-speed-dial.constant';
+import { useHideOnScroll } from '@/hooks/use-hide-on-scroll';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useState } from 'react';
 import type { FabSpeedDialProps } from '@/types/components-layout.type';
@@ -20,6 +22,9 @@ const withPaginationOffset = (bottom: number) =>
 export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
+  const scrollingDown = useHideOnScroll(FAB_HIDE_SCROLL_THRESHOLD);
+  // Rolando para baixo a pessoa está lendo: o botão sai de cima dos valores. Com o menu aberto ele fica.
+  const hidden = scrollingDown && !open;
   const BTN_BOTTOM = isMobile ? BTN_BOTTOM_WITH_NAV : BTN_BOTTOM_NO_NAV;
   const ITEMS_BOTTOM = BTN_BOTTOM + BTN_SIZE_AND_GAP;
 
@@ -36,10 +41,10 @@ export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
           <div
             key={i}
             className={cn(
-              'flex items-center gap-2 transition-all duration-200',
+              'flex items-center gap-2 transition-[opacity,transform] duration-200',
               open
                 ? 'opacity-100 translate-y-0 pointer-events-auto'
-                : 'opacity-0 translate-y-10 pointer-events-none'
+                : 'opacity-0 translate-y-2 pointer-events-none'
             )}
             style={{ transitionDelay: open ? `${i * 50}ms` : '0ms' }}
           >
@@ -80,7 +85,13 @@ export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
       </div>
 
       {/* Botão FAB */}
-      <div className="fixed right-6 z-50" style={{ bottom: withPaginationOffset(BTN_BOTTOM) }}>
+      <div
+        className={cn(
+          'fixed right-6 z-50 transition-[opacity,transform] duration-200 focus-within:pointer-events-auto focus-within:translate-y-0 focus-within:opacity-100',
+          hidden && 'pointer-events-none translate-y-4 opacity-0'
+        )}
+        style={{ bottom: withPaginationOffset(BTN_BOTTOM) }}
+      >
         <Button
           size="icon"
           className="size-14 rounded-full shadow-lg"
