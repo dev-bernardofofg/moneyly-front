@@ -2,6 +2,7 @@
 
 import type { AccountsOverviewSectionProps } from '@/types/routes-dashboard.type';
 import { Section } from '@/components/cards/section';
+import { savingsBalance } from '@/components/cards/savings-yield.helpers';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAccounts } from '@/hooks/use-accounts';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
@@ -72,24 +73,32 @@ export const AccountsOverviewSection = ({ cardBills }: AccountsOverviewSectionPr
                 )}
               </li>
             ))}
-            {savings.map((account) => (
-              <li key={account.id} className="flex items-center gap-3 py-2 text-sm">
-                <PiggyBank className="size-4 shrink-0 text-primary-strong" aria-hidden />
-                <span className="min-w-0 flex-1 truncate">{account.name}</span>
-                {account.currentBalance != null ? (
-                  <span className="font-semibold tabular-nums">
-                    {money(account.currentBalance)}
-                  </span>
-                ) : (
-                  <Link
-                    href={ROUTES.ACCOUNTS}
-                    className="text-xs font-medium text-primary-strong underline-offset-2 hover:underline"
-                  >
-                    Informar saldo
-                  </Link>
-                )}
-              </li>
-            ))}
+            {savings.map((account) => {
+              const balance = savingsBalance(account);
+              return (
+                <li key={account.id} className="flex items-center gap-3 py-2 text-sm">
+                  <PiggyBank className="size-4 shrink-0 text-primary-strong" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">{account.name}</span>
+                  {balance != null ? (
+                    <span className="text-right tabular-nums">
+                      <span className="font-semibold">{money(balance)}</span>
+                      {account.estimatedYield != null && account.yieldThrough && (
+                        <span className="block text-xs text-muted-foreground">
+                          ~{money(account.estimatedYield)} de rendimento estimado
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    <Link
+                      href={ROUTES.ACCOUNTS}
+                      className="text-xs font-medium text-primary-strong underline-offset-2 hover:underline"
+                    >
+                      Informar saldo
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
             {cards.map((card) => {
               const limit = limitOf(card.id);
               return (

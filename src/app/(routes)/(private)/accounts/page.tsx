@@ -20,7 +20,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useQueryClient } from '@tanstack/react-query';
 import { CreditCard, Landmark, PencilIcon, PiggyBank, Trash2, WalletCards } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { savingsBalance } from '@/components/cards/savings-yield.helpers';
 import { AccountPeriodSummary } from './account-period-summary';
+import { SavingsYieldNote } from './savings-yield-note';
 import { TransfersSection } from './transfers-section';
 import { toast } from 'sonner';
 
@@ -107,6 +109,8 @@ const AccountsPage = () => {
           if (isSavings) Icon = PiggyBank;
           let typeLabel = 'Conta corrente';
           if (isSavings) typeLabel = 'Caixinha';
+          let balance = account.currentBalance;
+          if (isSavings) balance = savingsBalance(account);
           const actions = (
             <>
               <BaseDialog
@@ -170,21 +174,22 @@ const AccountsPage = () => {
                 </div>
               </div>
               {!isCard &&
-                (account.currentBalance != null ? (
+                (balance != null ? (
                   <div className="mt-1">
                     <p
                       className={cn(
                         'text-[30px] font-semibold leading-none tabular-nums',
-                        account.currentBalance < 0 ? 'text-expense-strong' : 'text-foreground'
+                        balance < 0 ? 'text-expense-strong' : 'text-foreground'
                       )}
                     >
-                      {FN_UTILS_NUMBERS.formatCurrency(account.currentBalance)}
+                      {FN_UTILS_NUMBERS.formatCurrency(balance)}
                     </p>
                     <p className="mt-1.5 text-[13px] text-muted-foreground">
                       Saldo atual
                       {account.openingBalanceDate &&
                         ` · desde ${FN_UTILS_DATE.formatInBusinessTZ(account.openingBalanceDate, 'dd/MM')}`}
                     </p>
+                    {isSavings && <SavingsYieldNote account={account} />}
                   </div>
                 ) : (
                   <p className="text-[13px] text-muted-foreground">

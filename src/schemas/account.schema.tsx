@@ -13,6 +13,13 @@ export const AccountSchema = z
     creditLimit: z.string().optional(),
     openingBalance: z.string().optional(),
     openingBalanceDate: z.string().optional(),
+    cdiPercent: z
+      .string()
+      .optional()
+      .refine(
+        (v) => !v || (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 300),
+        'Informe um número inteiro entre 1 e 300'
+      ),
   })
   .refine((data) => data.type !== 'credit_card' || data.closingDay !== undefined, {
     message: 'Informe o dia de fechamento',
@@ -38,4 +45,5 @@ export const AccountDefaultValues: AccountFormValues = {
   creditLimit: '',
   openingBalance: '',
   openingBalanceDate: '',
+  cdiPercent: '',
 };
