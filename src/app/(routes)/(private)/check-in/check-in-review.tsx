@@ -100,7 +100,7 @@ export const CheckInFileCard = ({
   const meta = describeFile(file, accountName);
 
   return (
-    <li aria-label={`Arquivo ${name}`} className="mt-3.5 space-y-3">
+    <li aria-label={`Arquivo ${name}`} className="mt-4 space-y-3">
       <div className="flex items-center gap-3">
         <span
           className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-muted"
@@ -185,7 +185,7 @@ export const SentFilesCard = ({
   const read = files.filter((file) => file.preview !== null && file.status !== 'needsAccount');
 
   return (
-    <section className="rounded-2xl border border-border bg-card px-[22px] pb-5 pt-5">
+    <section className="rounded-2xl border border-border bg-card p-6">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-semibold">Arquivos enviados</h2>
         <span className="text-[13px] text-muted-foreground">

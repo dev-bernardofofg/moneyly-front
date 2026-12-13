@@ -80,7 +80,7 @@ export const ProfileConfigFinanceForm = ({ defaultValues }: ProfileConfigFinance
   return (
     <Form {...form}>
       <BaseForm onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <div className="grid grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-2 gap-3">
           <BaseSelect
             control={form.control}
             label="Dia de início"
@@ -97,7 +97,7 @@ export const ProfileConfigFinanceForm = ({ defaultValues }: ProfileConfigFinance
         </div>
 
         {periodPreview && (
-          <p className="inline-flex h-[30px] w-fit items-center rounded-full bg-highlight px-3.5 text-[13px] text-primary-strong">
+          <p className="inline-flex h-8 w-fit items-center rounded-full bg-highlight px-3 text-[13px] text-primary-strong">
             Período atual: <span className="ml-1 font-medium tabular-nums">{periodPreview}</span>
           </p>
         )}

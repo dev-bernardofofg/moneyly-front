@@ -17,14 +17,14 @@ export const ExceptionsCard = ({
   const exceptions = listExceptions(files);
 
   return (
-    <section className="rounded-2xl border border-border bg-card px-[22px] py-5">
+    <section className="rounded-2xl border border-border bg-card p-6">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-semibold">Revisar exceções</h2>
         <span className="inline-flex h-6 items-center rounded-full bg-muted px-2.5 text-xs font-medium text-muted-foreground">
           {exceptions.length} {exceptions.length === 1 ? 'item' : 'itens'}
         </span>
       </div>
-      <p className="mt-1.5 text-sm text-muted-foreground">
+      <p className="mt-1 text-sm text-muted-foreground">
         {exceptions.length > 0
           ? 'Só o que o Moneyly não soube classificar. O resto entra sozinho.'
           : 'Nenhuma exceção: o Moneyly classificou tudo sozinho.'}
@@ -38,7 +38,7 @@ export const ExceptionsCard = ({
             return (
               <li
                 key={`${file.id}-${item.externalId}`}
-                className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3.5"
+                className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4"
               >
                 <div className="min-w-0 flex-1 basis-40">
                   <p className="truncate text-[15px] font-medium">{item.title}</p>

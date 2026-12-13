@@ -44,12 +44,12 @@ export function BaseTable<T>({
     <div
       className={cn(
         'relative w-full self-start overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground',
-        hasPagination && 'mb-[190px] tablet:mb-24',
+        hasPagination && 'mb-48 tablet:mb-24',
         mobileCard && 'max-md:border-0 max-md:bg-transparent'
       )}
     >
       {title && (
-        <div className="flex items-center justify-between gap-2 px-[22px] py-4">
+        <div className="flex items-center justify-between gap-2 px-6 py-4">
           <div className="flex items-center gap-2">
             <Table2Icon className="size-4" />
             <h1 className="text-base font-medium">{title}</h1>
@@ -125,7 +125,7 @@ export function BaseTable<T>({
                           <TableRow className="hover:bg-transparent">
                             <TableCell
                               colSpan={columns.length + (actions ? 1 : 0)}
-                              className="h-9 bg-muted/40 px-[22px] py-0"
+                              className="h-9 bg-muted/40 px-6 py-0"
                             >
                               {header}
                             </TableCell>

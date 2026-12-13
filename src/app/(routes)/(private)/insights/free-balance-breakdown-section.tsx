@@ -81,7 +81,7 @@ export const FreeBalanceBreakdownSection = ({
   if (loading) {
     return (
       <section
-        className="flex flex-col gap-3.5 rounded-2xl border border-border bg-highlight p-6 md:p-7"
+        className="flex flex-col gap-4 rounded-2xl border border-border bg-highlight p-6 md:p-7"
         aria-label="Carregando detalhamento do saldo livre"
       >
         <Skeleton className="h-6 w-40" />
@@ -104,12 +104,12 @@ export const FreeBalanceBreakdownSection = ({
   const messages = buildFreeBalanceMessages(forecast);
 
   return (
-    <section className="flex flex-col gap-3.5 rounded-2xl border border-border bg-highlight p-6 md:p-7">
+    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-highlight p-6 md:p-7">
       <span className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
         {TITLE}
       </span>
       <div className="space-y-5">
-        <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <p
             className={cn(
               'text-[44px] font-semibold leading-none tracking-[-0.02em] tabular-nums md:text-[56px]',

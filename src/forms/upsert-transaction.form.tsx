@@ -112,26 +112,26 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
                     type="button"
                     onClick={() => field.onChange('income')}
                     className={cn(
-                      'relative flex items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition-all duration-300',
+                      'relative flex items-center justify-center gap-2 rounded-md text-sm font-semibold transition-all duration-300',
                       field.value === 'income'
                         ? 'bg-income text-income-foreground shadow-sm shadow-income/40'
                         : 'text-muted-foreground hover:text-foreground hover:bg-income/10'
                     )}
                   >
-                    <TrendingUp className="size-3.5 shrink-0" />
+                    <TrendingUp className="size-4 shrink-0" />
                     Entrada
                   </button>
                   <button
                     type="button"
                     onClick={() => field.onChange('expense')}
                     className={cn(
-                      'relative flex items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition-all duration-300',
+                      'relative flex items-center justify-center gap-2 rounded-md text-sm font-semibold transition-all duration-300',
                       field.value === 'expense'
                         ? 'bg-expense text-expense-foreground shadow-sm shadow-expense/40'
                         : 'text-muted-foreground hover:text-foreground hover:bg-expense/10'
                     )}
                   >
-                    <TrendingDown className="size-3.5 shrink-0" />
+                    <TrendingDown className="size-4 shrink-0" />
                     Saída
                   </button>
                 </div>

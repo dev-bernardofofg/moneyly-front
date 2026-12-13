@@ -48,13 +48,13 @@ export default function ProfilePage() {
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1">
                 <Label className="text-[13px] font-medium text-muted-foreground">
                   Nome completo
                 </Label>
                 <Input placeholder="Nome completo" value={user?.name} readOnly />
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1">
                 <Label className="text-[13px] font-medium text-muted-foreground">Email</Label>
                 <Input placeholder="Email" value={user?.email} readOnly />
               </div>

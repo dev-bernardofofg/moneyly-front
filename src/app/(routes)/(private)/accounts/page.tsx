@@ -20,7 +20,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useQueryClient } from '@tanstack/react-query';
 import { CreditCard, Landmark, PencilIcon, PiggyBank, Trash2, WalletCards } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { savingsBalance } from '@/components/cards/savings-yield.helpers';
+import { savingsBalance, savingsRateLabel } from '@/components/cards/savings-yield.helpers';
 import { AccountPeriodSummary } from './account-period-summary';
 import { SavingsYieldNote } from './savings-yield-note';
 import { TransfersSection } from './transfers-section';
@@ -75,12 +75,12 @@ const AccountsPage = () => {
         ]}
       />
       {/* content-start: o Fade dá 1fr de altura; sem isso as linhas do grid esticam e os cards ficam gigantes. */}
-      <div className="grid content-start gap-4 overflow-y-auto p-4 md:px-7 md:py-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 content-start gap-4 overflow-y-auto p-4 pb-28 md:px-7 md:pt-6 tablet:pb-6 sm:grid-cols-2">
         <div className="sm:col-span-2 tablet:hidden">
           <PeriodRow />
         </div>
         {knownBalances.length > 0 && (
-          <section className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl border border-border bg-highlight px-[26px] py-[22px] sm:col-span-2">
+          <section className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl border border-border bg-highlight p-6 md:p-7 sm:col-span-2">
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
                 Saldo em contas
@@ -109,6 +109,8 @@ const AccountsPage = () => {
           if (isSavings) Icon = PiggyBank;
           let typeLabel = 'Conta corrente';
           if (isSavings) typeLabel = 'Caixinha';
+          const rateLabel = isSavings ? savingsRateLabel(account) : null;
+          if (rateLabel) typeLabel = `Caixinha · ${rateLabel}`;
           let balance = account.currentBalance;
           if (isSavings) balance = savingsBalance(account);
           const actions = (
@@ -147,7 +149,7 @@ const AccountsPage = () => {
           return (
             <article
               key={account.id}
-              className="flex flex-col gap-3.5 rounded-2xl border border-border bg-card p-[22px]"
+              className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6"
             >
               <div className="flex items-start gap-3">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
@@ -175,7 +177,7 @@ const AccountsPage = () => {
               </div>
               {!isCard &&
                 (balance != null ? (
-                  <div className="mt-1">
+                  <div>
                     <p
                       className={cn(
                         'text-[30px] font-semibold leading-none tabular-nums',
@@ -184,18 +186,18 @@ const AccountsPage = () => {
                     >
                       {FN_UTILS_NUMBERS.formatCurrency(balance)}
                     </p>
-                    <p className="mt-1.5 text-[13px] text-muted-foreground">
+                    <p className="mt-2 text-[13px] text-muted-foreground">
                       Saldo atual
                       {account.openingBalanceDate &&
                         ` · desde ${FN_UTILS_DATE.formatInBusinessTZ(account.openingBalanceDate, 'dd/MM')}`}
                     </p>
-                    {isSavings && <SavingsYieldNote account={account} />}
                   </div>
                 ) : (
                   <p className="text-[13px] text-muted-foreground">
                     Informe o saldo inicial para ver o saldo atual.
                   </p>
                 ))}
+              {isSavings && balance != null && <SavingsYieldNote account={account} />}
               {!isSavings && <AccountPeriodSummary accountId={account.id} isCard={isCard} />}
             </article>
           );

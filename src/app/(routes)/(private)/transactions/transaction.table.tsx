@@ -130,7 +130,7 @@ export const TransactionTable = ({
           accessorKey: 'title',
           cell: (_, item) => {
             return (
-              <div className="flex items-center gap-1.5 text-[15px] font-medium text-foreground">
+              <div className="flex items-center gap-2 text-[15px] font-medium text-foreground">
                 <span>{item.title}</span>
                 {item.recurringTransactionId && (
                   <Badge

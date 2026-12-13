@@ -213,7 +213,7 @@ const AccountsFreshness = ({ accounts }: AccountsFreshnessProps) => {
 };
 
 const ContinueCard = ({ read, canContinue, onContinue }: ContinueCardProps) => (
-  <section className="rounded-2xl border border-border bg-highlight p-[22px]">
+  <section className="rounded-2xl border border-border bg-highlight p-6">
     <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
       Check-in
     </p>
@@ -224,7 +224,7 @@ const ContinueCard = ({ read, canContinue, onContinue }: ContinueCardProps) => (
     <div className="mt-4 max-md:fixed max-md:inset-x-0 max-md:bottom-[68px] max-md:z-10 max-md:mt-0 max-md:border-t max-md:border-border max-md:bg-card/90 max-md:p-3 max-md:backdrop-blur">
       <BaseButton
         type="button"
-        className="h-[46px] w-full"
+        className="h-11 w-full"
         disabled={!canContinue}
         onClick={onContinue}
       >

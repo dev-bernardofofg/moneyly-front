@@ -33,7 +33,7 @@ const SidebarItem = ({ Icon, href, title, rail = false }: SidebarItemProps) => {
       aria-label={rail ? title : undefined}
       className={cn(
         'relative flex items-center rounded-[10px] text-[15px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
-        rail ? 'size-11 justify-center' : 'h-[42px] gap-3 px-3',
+        rail ? 'size-11 justify-center' : 'h-10 gap-3 px-3',
         active && 'bg-muted font-semibold text-foreground'
       )}
     >
@@ -75,7 +75,7 @@ export const BaseSidebar = () => {
       aria-label={rail ? user?.name : undefined}
       className={cn(
         'flex items-center rounded-xl border border-border text-left transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted',
-        rail ? 'size-12 justify-center' : 'w-full gap-3 p-2.5',
+        rail ? 'size-12 justify-center' : 'w-full gap-3 p-2',
         profileActive && 'border-primary bg-muted'
       )}
     >
@@ -98,12 +98,7 @@ export const BaseSidebar = () => {
 
   return (
     <Sidebar>
-      <div
-        className={cn(
-          'flex h-full flex-col',
-          rail ? 'items-center px-4 py-[22px]' : 'px-3.5 py-[22px]'
-        )}
-      >
+      <div className={cn('flex h-full flex-col', rail ? 'items-center px-4 py-6' : 'px-4 py-6')}>
         <div className={cn(!rail && 'px-3')}>
           <Logo size={32} fullName={!rail} href animate={false} />
         </div>
@@ -121,7 +116,7 @@ export const BaseSidebar = () => {
               className={cn(index > 0 && (rail ? 'mt-3 border-t border-border pt-3' : 'mt-5'))}
             >
               {!rail && (
-                <p className="mb-1.5 px-3 text-xs font-medium text-muted-foreground">{label}</p>
+                <p className="mb-2 px-3 text-xs font-medium text-muted-foreground">{label}</p>
               )}
               <ul className="flex flex-col gap-0.5" aria-label={label}>
                 {items.map(({ href, icon, label: itemLabel }) => (
@@ -148,7 +143,7 @@ export const BaseSidebar = () => {
               <DropdownMenuTrigger asChild>{userCard}</DropdownMenuTrigger>
             )}
             <DropdownMenuContent
-              className="w-[204px] min-w-0 rounded-xl p-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
+              className="w-[204px] min-w-0 rounded-xl p-1 shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
               side="top"
               align={rail ? 'start' : 'end'}
               sideOffset={8}
