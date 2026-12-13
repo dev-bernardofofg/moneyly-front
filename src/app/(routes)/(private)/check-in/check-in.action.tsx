@@ -10,12 +10,25 @@ import {
   usePostTransactionsImportPreview,
 } from '@/api/generated/hooks/transactions/transactions';
 import { getGetTransfersQueryKey } from '@/api/generated/hooks/transfers/transfers';
+import {
+  getAccounts,
+  getGetAccountsQueryKey,
+  usePutAccountsId,
+} from '@/api/generated/hooks/accounts/accounts';
+import { savingsBalance } from '@/components/cards/savings-yield.helpers';
 import { useAccounts } from '@/hooks/use-accounts';
+import { FN_UTILS_DATE } from '@/lib/date';
+import { FN_UTILS_STRING } from '@/lib/string';
 import { getErrorMessage } from '@/lib/errors';
 import type { CustomAxiosError } from '@/types/error.type';
 import { useQueryClient } from '@tanstack/react-query';
 import { useReducer, useRef, useState } from 'react';
-import type { CheckInFile, FreeBalanceChange, ImportRowState } from '@/types/routes-check-in.type';
+import type {
+  CheckInFile,
+  FreeBalanceChange,
+  ImportRowState,
+  SavingsCheck,
+} from '@/types/routes-check-in.type';
 import {
   accountsForFile,
   buildImportPayload,
@@ -51,12 +64,18 @@ export const useCheckInAction = () => {
   // undefined = ainda não lido; null = leitura falhou.
   const [before, setBefore] = useState<number | null | undefined>(undefined);
   const nextId = useRef(0);
+  const [savingsValues, setSavingsValues] = useState<Record<string, string>>({});
+  const [savingsChecks, setSavingsChecks] = useState<SavingsCheck[]>([]);
   const preview = usePostTransactionsImportPreview();
   const confirm = usePostTransactionsImport();
+  const updateAccount = usePutAccountsId();
 
   // Caixinha não tem extrato para enviar nem frescor para mostrar.
   const activeAccounts = accounts.filter(
     (account) => account.isActive && account.type !== 'savings'
+  );
+  const savingsAccounts = accounts.filter(
+    (account) => account.isActive && account.type === 'savings'
   );
   const busy = importing || files.some((file) => file.status === 'previewing');
   const finished =
@@ -102,6 +121,54 @@ export const useCheckInAction = () => {
       ...freeBalanceQueryKeys(),
     ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
 
+  // Depois da importação: as transferências do extrato já existem quando a data do saldo muda.
+  const confirmSavings = async () => {
+    const filled = savingsAccounts.flatMap((account) => {
+      const value = savingsValues[account.id];
+      return value ? [{ account, value }] : [];
+    });
+    if (filled.length === 0) return;
+
+    // A lista do render é anterior à importação: movimento da caixinha recém-importado ficaria
+    // fora da estimativa e viraria diferença falsa no resumo.
+    const estimates = new Map<string, number | null>();
+    try {
+      const { data } = await getAccounts();
+      data.forEach((account) => estimates.set(account.id, savingsBalance(account)));
+    } catch {
+      // Sem leitura nova não há estimativa confiável: o resumo só informa o saldo gravado.
+    }
+
+    const today = FN_UTILS_DATE.formatInBusinessTZ(new Date(), 'yyyy-MM-dd');
+    const checks: SavingsCheck[] = [];
+    for (const { account, value } of filled) {
+      const informed = FN_UTILS_STRING.formatMoneyInputToCents(value);
+      let estimated: number | null = null;
+      const fresh = estimates.get(account.id);
+      if (fresh !== undefined) estimated = fresh;
+      const check: SavingsCheck = {
+        accountId: account.id,
+        name: account.name,
+        estimated,
+        informed,
+        error: null,
+      };
+      try {
+        await updateAccount.mutateAsync({
+          id: account.id,
+          data: { openingBalance: informed, openingBalanceDate: today },
+        });
+      } catch (error) {
+        check.error = messageOf(error);
+      }
+      checks.push(check);
+    }
+
+    setSavingsChecks(checks);
+    setSavingsValues({});
+    queryClient.invalidateQueries({ queryKey: getGetAccountsQueryKey() });
+  };
+
   const confirmFiles = async (targets: CheckInFile[]) => {
     setImporting(true);
     try {
@@ -137,6 +204,7 @@ export const useCheckInAction = () => {
 
       if (confirmedAny) {
         invalidateImportedData();
+        await confirmSavings();
         const after = await readFreeBalance();
         setBalance({ before: beforeBalance, after });
       }
@@ -163,6 +231,13 @@ export const useCheckInAction = () => {
     finished,
     balance,
     activeAccounts,
+    savings: {
+      accounts: savingsAccounts,
+      values: savingsValues,
+      onChange: (accountId: string, value: string) =>
+        setSavingsValues((current) => ({ ...current, [accountId]: value })),
+    },
+    savingsChecks,
     accountsLoading: isLoading,
     accountsError: isError,
     accountOptionsFor: (file: CheckInFile) => {
@@ -187,6 +262,8 @@ export const useCheckInAction = () => {
       setBalance(null);
       setSummaryOpen(false);
       setBefore(undefined);
+      setSavingsValues({});
+      setSavingsChecks([]);
     },
   };
 };
