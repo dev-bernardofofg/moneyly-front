@@ -85,6 +85,19 @@ export type Account = {
    */
   statementKey: string | null;
   /**
+   * @type integer
+   */
+  cdiPercent: number | null;
+  /**
+   * @description Valor em centavos
+   * @type integer
+   */
+  estimatedYield?: number | null;
+  /**
+   * @type string
+   */
+  yieldThrough?: string | null;
+  /**
    * @type string | undefined
    */
   freshness?: AccountFreshnessEnumKey;

@@ -37,6 +37,7 @@ const account = (overrides: Partial<Account>): Account => ({
   lastImportThrough: null,
   lastImportDueDate: null,
   statementKey: null,
+  cdiPercent: null,
   freshness: 'fresh',
   isDefault: true,
   isActive: true,

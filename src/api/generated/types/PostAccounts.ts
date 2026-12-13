@@ -130,6 +130,12 @@ export type PostAccountsMutationRequest =
        * @type string | undefined
        */
       openingBalanceDate?: string;
+      /**
+       * @minLength 1
+       * @maxLength 300
+       * @type integer | undefined
+       */
+      cdiPercent?: number;
     }
   | {
       /**

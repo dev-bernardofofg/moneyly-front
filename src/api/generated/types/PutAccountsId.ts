@@ -127,6 +127,12 @@ export type PutAccountsIdMutationRequest = {
    * @type string
    */
   openingBalanceDate?: string | null;
+  /**
+   * @minLength 1
+   * @maxLength 300
+   * @type integer
+   */
+  cdiPercent?: number | null;
 };
 
 export type PutAccountsIdMutationResponse = PutAccountsId200;
