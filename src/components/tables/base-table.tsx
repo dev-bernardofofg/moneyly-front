@@ -7,6 +7,10 @@ import Link from 'next/link';
 
 import { Pagination } from '@/components/pagination/pagination';
 import { RowActionsMenu } from '@/components/tables/row-actions-menu';
+import {
+  TABLE_ROW_STAGGER_MAX,
+  TABLE_ROW_STAGGER_STEP,
+} from '@/components/tables/base-table.constant';
 import { EmptyState } from '@/components/states/empty-state';
 import { PaginationType } from '@/types/pagination.type';
 import {
@@ -74,11 +78,11 @@ export function BaseTable<T>({
       ) : (
         <AnimatePresence mode="wait">
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
             transition={{
-              duration: 0.4,
+              duration: 0.3,
               ease: [0.4, 0, 0.2, 1],
             }}
             className={cn('overflow-x-auto', mobileCard && 'max-md:overflow-visible')}
@@ -137,10 +141,10 @@ export function BaseTable<T>({
                           layout
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, x: -16, scaleY: 0.8 }}
+                          exit={{ opacity: 0, x: -16 }}
                           transition={{
                             duration: 0.25,
-                            delay: index * 0.03,
+                            delay: Math.min(index, TABLE_ROW_STAGGER_MAX) * TABLE_ROW_STAGGER_STEP,
                             ease: [0.4, 0, 0.2, 1],
                           }}
                           onClick={() => onRowClick?.(item)}
