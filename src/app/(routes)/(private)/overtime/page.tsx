@@ -346,9 +346,7 @@ const OvertimePage = () => {
 
         {byCompany.length > 1 && (
           <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4">
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Por empresa
-            </span>
+            <span className="text-[13px] font-medium text-muted-foreground">Por empresa</span>
             {byCompany.map((item) => (
               <div key={item.companyId} className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">{item.companyName}</span>

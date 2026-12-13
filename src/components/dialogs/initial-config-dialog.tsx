@@ -78,7 +78,7 @@ export const InitialConfigDialog = ({
               value={((stepIndex + 1) / STEPS.length) * 100}
               aria-label={`Etapa ${stepIndex + 1} de ${STEPS.length}`}
             />
-            <CardTitle className="text-lg font-bold">{step.title}</CardTitle>
+            <CardTitle className="text-lg font-semibold">{step.title}</CardTitle>
             <CardDescription>{step.description}</CardDescription>
           </CardHeader>
 

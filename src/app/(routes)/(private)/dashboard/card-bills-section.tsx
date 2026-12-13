@@ -81,7 +81,7 @@ export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSec
   return (
     <Section Icon={CreditCard} title="Faturas do período">
       <p className="text-sm text-muted-foreground">Total que vence neste período</p>
-      <p className="mb-4 text-2xl font-bold tabular-nums text-expense-strong">
+      <p className="mb-4 text-2xl font-semibold tabular-nums text-expense-strong">
         {money(data.total)}
       </p>
 
