@@ -217,7 +217,7 @@ const DashboardPage = () => {
             </StaggeredFade>
           </BaseCard>
           <BaseCard
-            title="Entradas e saídas por período"
+            title="Entradas e saídas por categoria"
             className="size-full min-h-80 md:min-h-0"
             contentClassName="size-full"
           >
