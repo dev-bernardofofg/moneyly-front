@@ -49,7 +49,7 @@ export const Fade = ({
         ease: 'easeOut',
       }}
       className={cn(
-        'w-full h-screen bg-background base:w-auto tablet:max-w-[calc(100vw-var(--sidebar-width))] grid grid-rows-[auto_1fr]',
+        'w-full h-full bg-background base:w-auto tablet:max-w-[calc(100vw-var(--sidebar-width))] grid grid-rows-[auto_1fr]',
         !open && !isTablet && 'tablet:max-w-[100vw]',
         className
       )}

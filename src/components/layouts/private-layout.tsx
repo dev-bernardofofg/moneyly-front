@@ -13,7 +13,8 @@ export const PrivateLayout = ({ children }: React.PropsWithChildren) => {
     <InitialConfigGuard>
       <SidebarProvider>
         {!isMobile && <BaseSidebar />}
-        <div className="flex-1 overflow-hidden pb-[68px] tablet:pb-0">{children}</div>
+        {/* Altura fixa: com h-screen no filho, o padding do menu inferior empurrava o fim da tela para trás dele. */}
+        <div className="h-dvh flex-1 overflow-hidden pb-[68px] tablet:pb-0">{children}</div>
         <BottomNav />
       </SidebarProvider>
     </InitialConfigGuard>
