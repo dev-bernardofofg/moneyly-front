@@ -1,6 +1,7 @@
 import type { Account } from '@/api/generated/types/Account';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
+import { SAVINGS_YIELD_PENDING } from './savings-yield.constant';
 
 // currentBalance não tem rendimento: o saldo da caixinha na tela soma a estimativa.
 export const savingsBalance = (account: Account): number | null => {
@@ -10,14 +11,20 @@ export const savingsBalance = (account: Account): number | null => {
   return account.currentBalance + estimated;
 };
 
-export const describeSavingsYield = (account: Account): string | null => {
-  if (account.cdiPercent == null || account.currentBalance == null) return null;
-  const rate = `${account.cdiPercent}% do CDI`;
-  if (!account.yieldThrough || account.estimatedYield == null) {
-    return `${rate} · aguardando o CDI publicado`;
-  }
+export const savingsRateLabel = (account: Account): string | null => {
+  if (account.cdiPercent == null) return null;
+  return `${account.cdiPercent}% do CDI`;
+};
 
-  const amount = FN_UTILS_NUMBERS.formatCurrency(account.estimatedYield);
+// Só há valor quando o back já usou algum CDI publicado.
+export const savingsYieldAmount = (account: Account): string | null => {
+  if (account.estimatedYield == null || !account.yieldThrough) return null;
+  return `+${FN_UTILS_NUMBERS.formatCurrency(account.estimatedYield)}`;
+};
+
+export const savingsYieldCaption = (account: Account): string | null => {
+  if (account.cdiPercent == null || account.currentBalance == null) return null;
+  if (!account.yieldThrough) return SAVINGS_YIELD_PENDING;
   const through = FN_UTILS_DATE.formatInBusinessTZ(account.yieldThrough, 'dd/MM');
-  return `inclui ~${amount} de rendimento estimado · ${rate} · CDI até ${through}`;
+  return `rendimento estimado até ${through}`;
 };

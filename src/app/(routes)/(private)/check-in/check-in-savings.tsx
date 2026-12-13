@@ -11,9 +11,7 @@ const money = FN_UTILS_NUMBERS.formatCurrency;
 export const CheckInSavings = ({ accounts, values, disabled, onChange }: CheckInSavingsProps) => (
   <section className="rounded-2xl border border-border bg-card p-6">
     <h2 className="text-[17px] font-semibold">Caixinhas</h2>
-    <p className="text-[13px] text-muted-foreground">
-      Opcional. O saldo informado passa a ser o ponto de partida da estimativa.
-    </p>
+    <p className="text-[13px] text-muted-foreground">Opcional. Confira com o app do banco</p>
     <ul>
       {accounts.map((account) => {
         const estimated = savingsBalance(account);
@@ -24,12 +22,12 @@ export const CheckInSavings = ({ accounts, values, disabled, onChange }: CheckIn
               <p className="truncate text-[15px] font-medium">{account.name}</p>
               {estimated != null && (
                 <p className="text-[13px] text-muted-foreground tabular-nums">
-                  Estimativa do app: {money(estimated)}
+                  estimado {money(estimated)}
                 </p>
               )}
             </div>
             <label htmlFor={inputId} className="block text-sm">
-              Saldo no app do banco hoje
+              Saldo no banco hoje
             </label>
             <div className="relative rounded-[10px] border border-border bg-card pl-8 focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30">
               <span

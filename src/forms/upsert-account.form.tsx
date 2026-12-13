@@ -168,8 +168,20 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
             placeholder={namePlaceholder}
             autoFocus
           />
+          {isSavings && (
+            <div className="space-y-2">
+              <BaseInput
+                control={form.control}
+                name="cdiPercent"
+                label="Rendimento (% do CDI)"
+                type="number"
+                placeholder="Ex.: 100"
+              />
+              <p className="text-xs text-muted-foreground">Opcional. Sem ele, não há estimativa</p>
+            </div>
+          )}
           {isCard && (
-            <>
+            <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <BaseSelect
                   control={form.control}
@@ -184,20 +196,22 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
                   options={DAYS}
                 />
               </div>
-              <BaseInput
-                name="creditLimit"
-                label="Limite (opcional)"
-                type="money"
-                placeholder="0,00"
-                control={form.control}
-              />
-              <p className="text-xs text-muted-foreground">
-                Compras do cartão contam no Saldo Livre do período em que a fatura vence.
-              </p>
-            </>
+              <div className="space-y-2">
+                <BaseInput
+                  name="creditLimit"
+                  label="Limite (opcional)"
+                  type="money"
+                  placeholder="0,00"
+                  control={form.control}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Compras do cartão contam no Saldo Livre do período em que a fatura vence.
+                </p>
+              </div>
+            </div>
           )}
           {!isCard && (
-            <>
+            <div className="space-y-2">
               <div className="grid grid-cols-2 gap-3">
                 <BaseInput
                   name="openingBalance"
@@ -219,17 +233,7 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
                   ? 'Quanto estava guardado no fim desse dia. Depois dele, só o dinheiro guardado e resgatado muda o saldo. A caixinha não entra no Saldo Livre.'
                   : 'Saldo no fim desse dia. Lançamentos até essa data já estão nele e não contam de novo no Saldo Livre.'}
               </p>
-              {isSavings && (
-                <BaseInput
-                  control={form.control}
-                  name="cdiPercent"
-                  label="Rende quanto do CDI? (%)"
-                  type="number"
-                  placeholder="Ex: 100"
-                  description="Opcional. Com ele, o app estima o rendimento da caixinha."
-                />
-              )}
-            </>
+            </div>
           )}
           <DialogFormFooter
             submitLabel={isUpdate ? 'Atualizar' : 'Criar'}

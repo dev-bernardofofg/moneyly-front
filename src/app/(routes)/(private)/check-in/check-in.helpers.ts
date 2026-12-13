@@ -394,10 +394,10 @@ export const describeImportResult = ({
 export const describeSavingsCheck = ({ name, estimated, informed, error }: SavingsCheck) => {
   if (error) return `${name}: ${error}`;
   const money = FN_UTILS_NUMBERS.formatCurrency;
-  if (estimated === null) return `${name}: saldo atualizado para ${money(informed)}.`;
+  if (estimated === null) return `${name}: saldo atualizado para ${money(informed)}`;
 
   const difference = informed - estimated;
-  if (difference === 0) return `${name}: o banco mostrou o mesmo valor da estimativa.`;
-  const direction = difference > 0 ? 'a mais' : 'a menos';
-  return `${name}: o banco mostrou ${money(Math.abs(difference))} ${direction} que a estimativa.`;
+  if (difference === 0) return `${name}: igual à estimativa`;
+  const direction = difference > 0 ? 'acima' : 'abaixo';
+  return `${name}: ${money(Math.abs(difference))} ${direction} da estimativa`;
 };
