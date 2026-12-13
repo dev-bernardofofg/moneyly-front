@@ -1,5 +1,6 @@
 'use client';
 
+import { Logo } from '@/components/elements/logo';
 import { FabSpeedDial } from '@/components/layout/fab-speed-dial';
 import { NotificationBell } from '@/components/notifications/notification-bell';
 import { PeriodNavigatorWrapper } from '@/components/layout/period-navigator-wrapper';
@@ -24,10 +25,13 @@ export const Header = ({
   return (
     <>
       <header className="h-14 min-w-0 overflow-x-auto scrollbar-hide tablet:h-[68px] border-b border-border bg-background">
-        <div className="flex h-full items-center justify-between gap-3 px-4 tablet:px-7">
-          {!compact && !isTablet && <SidebarTrigger />}
-          <div className="flex w-full items-center gap-4">
-            <h1 className="base:text-base tablet:text-[22px] font-semibold leading-tight text-foreground">
+        {/* Celular: colunas laterais iguais deixam a logo no centro exato. Desktop: a logo já está na
+            barra lateral, então o header volta a ser título à esquerda e ações à direita. */}
+        <div className="grid h-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 tablet:flex tablet:justify-between tablet:px-7">
+          <div className="flex min-w-0 items-center gap-4 tablet:w-full">
+            {!compact && !isTablet && <SidebarTrigger />}
+            {/* No celular o centro é da logo; o menu inferior já marca a tela atual. */}
+            <h1 className="sr-only font-semibold leading-tight text-foreground tablet:not-sr-only tablet:text-[22px]">
               {title}
             </h1>
             {showPeriod && !isMobile && (
@@ -36,7 +40,8 @@ export const Header = ({
               </div>
             )}
           </div>
-          <div className="flex items-center gap-3 w-fit">
+          {isMobile && <Logo size={28} fullName href animate={false} />}
+          <div className="flex w-fit items-center justify-end gap-3 justify-self-end">
             <NotificationBell />
             {compact
               ? mobileHeaderActions?.map((action, i) => <div key={i}>{action}</div>)

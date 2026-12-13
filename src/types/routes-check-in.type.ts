@@ -162,7 +162,24 @@ export interface ImportCategoryPickerProps {
 export interface FinalSummaryProps {
   balance: FreeBalanceChange;
   files: CheckInFile[];
+  savingsChecks: SavingsCheck[];
   onRestart: () => void;
+}
+
+// Saldo da caixinha conferido no check-in. estimated é null sem saldo inicial anterior.
+export interface SavingsCheck {
+  accountId: string;
+  name: string;
+  estimated: number | null;
+  informed: number;
+  error: string | null;
+}
+
+export interface CheckInSavingsProps {
+  accounts: Account[];
+  values: Record<string, string>;
+  disabled: boolean;
+  onChange: (accountId: string, value: string) => void;
 }
 
 export interface FileDropZoneProps {
@@ -260,6 +277,7 @@ export interface CheckInSummaryProps {
   nameById: Map<string, string>;
   before: number | null;
   importing: boolean;
+  savings: Omit<CheckInSavingsProps, 'disabled'>;
   onConfirm: () => void;
   onBack: () => void;
 }

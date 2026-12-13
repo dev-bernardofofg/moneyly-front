@@ -36,8 +36,8 @@ const ClockPicker = ({ value, onChange }: ClockPickerProps) => {
   return (
     <div className="space-y-3">
       <div>
-        <p className="mb-1.5 text-xs font-medium text-muted-foreground">Hora</p>
-        <div className="grid grid-cols-6 gap-1.5" role="group" aria-label="Hora">
+        <p className="mb-2 text-xs font-medium text-muted-foreground">Hora</p>
+        <div className="grid grid-cols-6 gap-2" role="group" aria-label="Hora">
           {HOURS.map((h) => (
             <button
               key={h}
@@ -52,8 +52,8 @@ const ClockPicker = ({ value, onChange }: ClockPickerProps) => {
         </div>
       </div>
       <div>
-        <p className="mb-1.5 text-xs font-medium text-muted-foreground">Minuto</p>
-        <div className="grid grid-cols-6 gap-1.5" role="group" aria-label="Minuto">
+        <p className="mb-2 text-xs font-medium text-muted-foreground">Minuto</p>
+        <div className="grid grid-cols-6 gap-2" role="group" aria-label="Minuto">
           {MINUTES.map((m) => (
             <button
               key={m}
@@ -171,8 +171,8 @@ export function BaseShiftPicker<T extends FieldValues>({
           <div className="space-y-3">
             <ClockPicker value={endValue} onChange={end.field.onChange} />
             {overnight && (
-              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Moon className="size-3.5" aria-hidden />
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Moon className="size-4" aria-hidden />
                 Fim antes do início: o turno termina no dia seguinte.
               </p>
             )}

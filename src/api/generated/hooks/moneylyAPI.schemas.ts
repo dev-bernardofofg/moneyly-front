@@ -756,6 +756,15 @@ export interface Account {
   lastImportDueDate: string | null;
   /** @nullable */
   statementKey: string | null;
+  /** @nullable */
+  cdiPercent: number | null;
+  /**
+   * Valor em centavos
+   * @nullable
+   */
+  estimatedYield?: number | null;
+  /** @nullable */
+  yieldThrough?: string | null;
   freshness?: AccountFreshness;
   isDefault: boolean;
   isActive: boolean;
@@ -2660,6 +2669,11 @@ export type PostAccountsBody =
       openingBalance?: number;
       /** @pattern ^\d{4}-\d{2}-\d{2}$ */
       openingBalanceDate?: string;
+      /**
+       * @minimum 1
+       * @maximum 300
+       */
+      cdiPercent?: number;
     }
   | {
       type: 'credit_card';
@@ -2734,6 +2748,12 @@ export type PutAccountsIdBody = {
    * @pattern ^\d{4}-\d{2}-\d{2}$
    */
   openingBalanceDate?: string | null;
+  /**
+   * @minimum 1
+   * @maximum 300
+   * @nullable
+   */
+  cdiPercent?: number | null;
 };
 
 export type PutAccountsId200 = {

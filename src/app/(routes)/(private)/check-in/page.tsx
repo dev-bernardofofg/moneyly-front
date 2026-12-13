@@ -22,7 +22,12 @@ import type {
   FreeBalanceChange,
 } from '@/types/routes-check-in.type';
 import { useCheckInAction } from './check-in.action';
-import { describeImportResult, summarizeFiles, summarizeImport } from './check-in.helpers';
+import {
+  describeImportResult,
+  describeSavingsCheck,
+  summarizeFiles,
+  summarizeImport,
+} from './check-in.helpers';
 import { ExceptionsCard } from './check-in-exceptions';
 import { SentFilesCard } from './check-in-review';
 import { CheckInStepper } from './check-in-stepper';
@@ -66,7 +71,7 @@ const NoActiveAccount = () => (
 // Identidade estável: o React só chama este ref ao montar a tela final.
 const focusTitle = (title: HTMLHeadingElement | null) => title?.focus();
 
-const FinalSummary = ({ balance, files, onRestart }: FinalSummaryProps) => (
+const FinalSummary = ({ balance, files, savingsChecks, onRestart }: FinalSummaryProps) => (
   <Section Icon={CircleCheck} title="Check-in concluído" titleRef={focusTitle}>
     <div className="space-y-4 py-2">
       <dl className="space-y-1 rounded-2xl bg-highlight p-4">
@@ -99,6 +104,20 @@ const FinalSummary = ({ balance, files, onRestart }: FinalSummaryProps) => (
           </li>
         ))}
       </ul>
+
+      {savingsChecks.length > 0 && (
+        <ul className="space-y-1 text-sm" aria-label="Caixinhas conferidas">
+          {savingsChecks.map((check) => (
+            <li
+              key={check.accountId}
+              role={check.error ? 'alert' : undefined}
+              className={cn(check.error ? 'text-expense-strong' : 'text-muted-foreground')}
+            >
+              {describeSavingsCheck(check)}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="flex flex-wrap gap-2">
         <Link href={ROUTES.DASHBOARD} className={buttonVariants({ variant: 'default' })}>
@@ -194,7 +213,7 @@ const AccountsFreshness = ({ accounts }: AccountsFreshnessProps) => {
 };
 
 const ContinueCard = ({ read, canContinue, onContinue }: ContinueCardProps) => (
-  <section className="rounded-2xl border border-border bg-highlight p-[22px]">
+  <section className="rounded-2xl border border-border bg-highlight p-6">
     <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
       Check-in
     </p>
@@ -205,7 +224,7 @@ const ContinueCard = ({ read, canContinue, onContinue }: ContinueCardProps) => (
     <div className="mt-4 max-md:fixed max-md:inset-x-0 max-md:bottom-[68px] max-md:z-10 max-md:mt-0 max-md:border-t max-md:border-border max-md:bg-card/90 max-md:p-3 max-md:backdrop-blur">
       <BaseButton
         type="button"
-        className="h-[46px] w-full"
+        className="h-11 w-full"
         disabled={!canContinue}
         onClick={onContinue}
       >
@@ -228,6 +247,8 @@ const CheckInPage = () => {
     finished,
     balance,
     activeAccounts,
+    savings,
+    savingsChecks,
     accountsLoading,
     accountsError,
     accountOptionsFor,
@@ -288,6 +309,7 @@ const CheckInPage = () => {
         nameById={nameById}
         before={before === undefined ? null : before}
         importing={importing}
+        savings={savings}
         onConfirm={confirmAll}
         onBack={closeSummary}
       />
@@ -321,7 +343,12 @@ const CheckInPage = () => {
           ) : finished && balance ? (
             <div className="space-y-5">
               <CheckInStepper stage="done" />
-              <FinalSummary balance={balance} files={files} onRestart={restart} />
+              <FinalSummary
+                balance={balance}
+                files={files}
+                savingsChecks={savingsChecks}
+                onRestart={restart}
+              />
             </div>
           ) : (
             flow

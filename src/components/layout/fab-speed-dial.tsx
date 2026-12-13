@@ -43,7 +43,7 @@ export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
             )}
             style={{ transitionDelay: open ? `${i * 50}ms` : '0ms' }}
           >
-            <span className="rounded-md border border-border bg-background px-2.5 py-1 text-sm font-medium shadow-md">
+            <span className="rounded-md border border-border bg-background px-3 py-1 text-sm font-medium shadow-md">
               {action.label}
             </span>
             {'href' in action ? (

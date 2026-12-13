@@ -32,9 +32,9 @@ export function InstallPWAButton({ rail = false, row = false }: InstallPWAButton
         type="button"
         onClick={handleInstall}
         disabled={isInstalling}
-        className="flex h-14 w-full items-center gap-3.5 text-left text-base font-medium text-foreground disabled:opacity-40"
+        className="flex h-14 w-full items-center gap-3 text-left text-base font-medium text-foreground disabled:opacity-40"
       >
-        <span className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-muted">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
           <Download className="size-5" aria-hidden />
         </span>
         {isInstalling ? 'Instalando...' : 'Instalar app'}

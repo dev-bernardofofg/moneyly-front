@@ -65,12 +65,12 @@ export const BaseStats = ({
           : undefined
       }
     >
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 pb-0 pt-[18px]">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 pb-0 pt-5">
         <CardTitle className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
           {name}
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-5 pb-[18px] pt-2">
+      <CardContent className="px-5 pb-5 pt-2">
         <div className={cn(variantsText({ variant }), 'flex min-h-8 items-center')}>
           <AnimatePresence mode="wait">
             {loading ? (

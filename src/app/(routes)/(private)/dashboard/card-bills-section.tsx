@@ -133,7 +133,7 @@ export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSec
                   {/* Legenda com valores: a cor nunca é a única pista (contraste baixo em 3 tons). */}
                   <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
                     {segments.map((segment) => (
-                      <li key={segment.key} className="flex items-center gap-1.5">
+                      <li key={segment.key} className="flex items-center gap-2">
                         <span
                           className="size-2.5 shrink-0 rounded-sm"
                           style={{ backgroundColor: segment.color }}

@@ -112,7 +112,7 @@ export const OvertimeTable = ({
             {item.description && (
               <p className="truncate text-xs text-muted-foreground">{item.description}</p>
             )}
-            <p className="mt-1.5 flex gap-3 text-xs text-muted-foreground">
+            <p className="mt-1 flex gap-3 text-xs text-muted-foreground">
               <span>{formatDateShort(item.startTime)}</span>
               <span>
                 {formatTime(item.startTime)} → {formatTime(item.endTime)}

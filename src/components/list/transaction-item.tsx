@@ -6,7 +6,7 @@ export const TransactionItem = ({ amount, type, category, date }: RecentTransact
   const isIncome = type === 'income';
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg px-1 py-1.5 transition-colors hover:bg-muted/50">
+    <div className="flex items-center justify-between gap-3 rounded-lg px-1 py-2 transition-colors hover:bg-muted/50">
       <div className="flex min-w-0 items-center gap-3">
         <div
           aria-hidden

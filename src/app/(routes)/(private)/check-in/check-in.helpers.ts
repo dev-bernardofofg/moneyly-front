@@ -16,7 +16,9 @@ import type {
   ImportPreviewItem,
   ImportRowState,
   ImportSummary,
+  SavingsCheck,
 } from '@/types/routes-check-in.type';
+import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { initialRowState, isUncategorized } from './import-statement.helpers';
 
 export const accountIdOf = (file: CheckInFile) => {
@@ -388,3 +390,14 @@ export const describeImportResult = ({
     ...count(transfers, 'transferência', 'transferências'),
     ...count(billsPaid, 'fatura paga', 'faturas pagas'),
   ].join(', ');
+
+export const describeSavingsCheck = ({ name, estimated, informed, error }: SavingsCheck) => {
+  if (error) return `${name}: ${error}`;
+  const money = FN_UTILS_NUMBERS.formatCurrency;
+  if (estimated === null) return `${name}: saldo atualizado para ${money(informed)}`;
+
+  const difference = informed - estimated;
+  if (difference === 0) return `${name}: igual à estimativa`;
+  const direction = difference > 0 ? 'acima' : 'abaixo';
+  return `${name}: ${money(Math.abs(difference))} ${direction} da estimativa`;
+};

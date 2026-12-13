@@ -30,7 +30,7 @@ export const AccountPeriodSummary = ({ accountId, isCard }: AccountPeriodSummary
     return (
       <div>
         <p className="text-[13px] text-muted-foreground">Fatura que vence neste período</p>
-        <p className="font-semibold tabular-nums text-expense-strong">
+        <p className="mt-1 font-semibold tabular-nums text-expense-strong">
           {FN_UTILS_NUMBERS.formatCurrency(totalExpense)}
         </p>
       </div>
@@ -38,19 +38,19 @@ export const AccountPeriodSummary = ({ accountId, isCard }: AccountPeriodSummary
   }
 
   return (
-    <div className="flex gap-6 text-sm">
-      <span className="text-muted-foreground">
-        Entradas no período{' '}
-        <b className="font-semibold tabular-nums text-income-strong">
+    <dl className="grid grid-cols-2 gap-4">
+      <div className="min-w-0">
+        <dt className="text-[13px] text-muted-foreground">Entradas no período</dt>
+        <dd className="mt-1 font-semibold tabular-nums text-income-strong">
           {FN_UTILS_NUMBERS.formatCurrency(totalIncome)}
-        </b>
-      </span>
-      <span className="text-muted-foreground">
-        Saídas no período{' '}
-        <b className="font-semibold tabular-nums text-expense-strong">
+        </dd>
+      </div>
+      <div className="min-w-0">
+        <dt className="text-[13px] text-muted-foreground">Saídas no período</dt>
+        <dd className="mt-1 font-semibold tabular-nums text-expense-strong">
           {FN_UTILS_NUMBERS.formatCurrency(totalExpense)}
-        </b>
-      </span>
-    </div>
+        </dd>
+      </div>
+    </dl>
   );
 };

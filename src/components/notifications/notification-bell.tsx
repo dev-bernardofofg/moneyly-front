@@ -86,12 +86,12 @@ export const NotificationBell = () => {
           >
             {push.isEnabled ? (
               <>
-                <BellOff className="size-3.5" />
+                <BellOff className="size-4" />
                 Desativar notificações neste dispositivo
               </>
             ) : (
               <>
-                <BellRing className="size-3.5" />
+                <BellRing className="size-4" />
                 {push.status === 'denied'
                   ? 'Notificações bloqueadas no navegador'
                   : 'Ativar notificações neste dispositivo'}

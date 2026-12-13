@@ -57,9 +57,9 @@ export const SetupChecklist = () => {
   return (
     <section
       aria-labelledby="setup-checklist-title"
-      className="rounded-2xl border border-border bg-card p-4"
+      className="rounded-2xl border border-border bg-card p-6"
     >
-      <div className="mb-2 flex items-center gap-2">
+      <div className="mb-4 flex items-center gap-2">
         <ListChecks className="size-5 shrink-0 text-primary-strong" aria-hidden />
         <h2 id="setup-checklist-title" className="flex-1 text-sm font-semibold">
           Deixe o Moneyly completo

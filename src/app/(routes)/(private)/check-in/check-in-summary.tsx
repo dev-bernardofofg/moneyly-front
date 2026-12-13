@@ -5,6 +5,7 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { CheckInSummaryProps } from '@/types/routes-check-in.type';
 import { includedFiles, summarizeImport } from './check-in.helpers';
+import { CheckInSavings } from './check-in-savings';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
@@ -19,6 +20,7 @@ export const CheckInSummary = ({
   nameById,
   before,
   importing,
+  savings,
   onConfirm,
   onBack,
 }: CheckInSummaryProps) => {
@@ -36,16 +38,16 @@ export const CheckInSummary = ({
           <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
             Resumo da importação
           </p>
-          <p className="mt-1.5 text-[28px] font-semibold">
+          <p className="mt-1 text-[28px] font-semibold">
             {summary.read} {summary.read === 1 ? 'lançamento lido' : 'lançamentos lidos'}
           </p>
           <p className="text-sm text-muted-foreground">
             de {summary.fileCount} {summary.fileCount === 1 ? 'arquivo' : 'arquivos'}
             {period && ` · ${period}`}
           </p>
-          <ul className="mt-[18px] grid gap-3 sm:grid-cols-3">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-3">
             {STAT_LABELS.map(({ key, label }) => (
-              <li key={key} className="rounded-xl bg-muted px-4 py-3.5">
+              <li key={key} className="rounded-xl bg-muted p-4">
                 <p className="text-[28px] font-semibold tabular-nums">{summary[key]}</p>
                 <p className="text-[13px] text-muted-foreground">{label}</p>
               </li>
@@ -82,8 +84,10 @@ export const CheckInSummary = ({
           </ul>
         </section>
 
+        {savings.accounts.length > 0 && <CheckInSavings {...savings} disabled={importing} />}
+
         {summary.ignored > 0 && (
-          <section className="rounded-2xl border border-border bg-card px-6 py-[18px]">
+          <section className="rounded-2xl border border-border bg-card px-6 py-4">
             <p className="text-[15px] font-medium">
               {summary.ignored}{' '}
               {summary.ignored === 1 ? 'duplicado ignorado' : 'duplicados ignorados'}
@@ -105,7 +109,7 @@ export const CheckInSummary = ({
         )}
       </div>
 
-      <section className="flex flex-col gap-3.5 rounded-2xl border border-border bg-highlight p-[26px]">
+      <section className="flex flex-col gap-4 rounded-2xl border border-border bg-highlight p-6 md:p-7">
         <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
           Saldo Livre hoje
         </p>
@@ -113,7 +117,7 @@ export const CheckInSummary = ({
           {before === null ? '—' : money(before)}
         </p>
         <p className="text-sm text-muted-foreground">antes de confirmar o check-in</p>
-        <dl className="flex flex-col gap-2.5 rounded-xl bg-card px-4 py-3.5 text-sm">
+        <dl className="flex flex-col gap-3 rounded-xl bg-card p-4 text-sm">
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Entradas lidas</dt>
             <dd className="font-semibold tabular-nums text-income-strong">
@@ -130,7 +134,7 @@ export const CheckInSummary = ({
         <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-[68px] max-md:z-10 max-md:border-t max-md:border-border max-md:bg-card/90 max-md:p-3 max-md:backdrop-blur">
           <BaseButton
             type="button"
-            className="h-[46px] w-full"
+            className="h-11 w-full"
             isLoading={importing}
             disabled={importing}
             onClick={onConfirm}
@@ -141,7 +145,7 @@ export const CheckInSummary = ({
         <BaseButton
           type="button"
           variant="outline"
-          className="h-[46px] w-full"
+          className="h-11 w-full"
           disabled={importing}
           onClick={onBack}
         >

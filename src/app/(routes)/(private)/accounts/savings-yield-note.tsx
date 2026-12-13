@@ -1,0 +1,41 @@
+import { BaseDialog } from '@/components/portals/base-dialog';
+import {
+  SAVINGS_YIELD_INVITE,
+  SAVINGS_YIELD_NOTE,
+} from '@/components/cards/savings-yield.constant';
+import { savingsYieldAmount, savingsYieldCaption } from '@/components/cards/savings-yield.helpers';
+import { UpsertAccountForm } from '@/forms/upsert-account.form';
+import type { SavingsYieldNoteProps } from '@/types/routes-accounts.type';
+
+export const SavingsYieldNote = ({ account }: SavingsYieldNoteProps) => {
+  const caption = savingsYieldCaption(account);
+  if (!caption) {
+    return (
+      <BaseDialog
+        title="Editar conta"
+        description={account.name}
+        trigger={
+          <button
+            type="button"
+            className="self-start text-[13px] font-medium text-primary-strong underline-offset-2 hover:underline"
+          >
+            {SAVINGS_YIELD_INVITE}
+          </button>
+        }
+      >
+        <UpsertAccountForm account={account} />
+      </BaseDialog>
+    );
+  }
+
+  const amount = savingsYieldAmount(account);
+  return (
+    <div className="space-y-1 text-[13px]">
+      <p className="text-muted-foreground">
+        {amount && <span className="font-medium text-income-strong tabular-nums">{amount} </span>}
+        {caption}
+      </p>
+      <p className="text-xs text-muted-foreground">{SAVINGS_YIELD_NOTE}</p>
+    </div>
+  );
+};

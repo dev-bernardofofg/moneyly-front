@@ -124,7 +124,7 @@ const CompaniesManager = () => {
                   description="Editar dados da empresa"
                   trigger={
                     <BaseButton variant="rowAction" size="icon" aria-label="Editar">
-                      <PencilIcon className="size-3.5" />
+                      <PencilIcon className="size-4" />
                     </BaseButton>
                   }
                 >
@@ -136,7 +136,7 @@ const CompaniesManager = () => {
                   description={`Remover a empresa "${company.name}"? Registros existentes serão mantidos.`}
                   trigger={
                     <BaseButton variant="rowActionDestructive" size="icon" aria-label="Remover">
-                      <Trash2 className="size-3.5" />
+                      <Trash2 className="size-4" />
                     </BaseButton>
                   }
                 />
@@ -345,7 +345,7 @@ const OvertimePage = () => {
         </StaggeredFade>
 
         {byCompany.length > 1 && (
-          <div className="flex flex-col gap-1.5 rounded-2xl border border-border bg-card p-4">
+          <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
               Por empresa
             </span>

@@ -72,20 +72,20 @@ const HistoryChart = ({ insights }: InsightsPanelProps) => {
   return (
     <figure className="space-y-2">
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-2">
           <span className="size-2.5 rounded-sm bg-primary-strong" aria-hidden />
           Período selecionado
         </span>
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-2">
           <span className="size-2.5 rounded-sm bg-primary-strong/35" aria-hidden />
           Previsto
         </span>
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-2">
           <span className="size-2.5 rounded-sm bg-muted-foreground/30" aria-hidden />
           Períodos anteriores
         </span>
         {average !== null && (
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-2">
             <span className="h-px w-3 bg-muted-foreground" aria-hidden />
             Média {money(average)}
           </span>
@@ -176,10 +176,7 @@ const HistoryChart = ({ insights }: InsightsPanelProps) => {
       <details className="group text-sm">
         <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground">
           Ver em tabela
-          <ChevronDown
-            className="size-3.5 transition-transform group-open:rotate-180"
-            aria-hidden
-          />
+          <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
         </summary>
         <table className="mt-2 w-full text-left text-xs">
           <thead className="text-muted-foreground">

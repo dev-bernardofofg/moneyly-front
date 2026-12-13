@@ -42,7 +42,7 @@ export const BottomNav = () => {
               aria-current={active ? 'page' : undefined}
               className={cn(TAB_CLASS, active ? 'text-primary-strong' : 'text-muted-foreground')}
             >
-              <Icon className="size-[22px]" />
+              <Icon className="size-6" />
               <span>{label}</span>
             </Link>
           );
@@ -54,13 +54,13 @@ export const BottomNav = () => {
           onClick={() => setMoreOpen(true)}
           className={cn(TAB_CLASS, isMoreActive ? 'text-primary-strong' : 'text-muted-foreground')}
         >
-          <MoreHorizontal className="size-[22px]" />
+          <MoreHorizontal className="size-6" />
           <span>Mais</span>
         </button>
       </nav>
 
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-        <SheetContent side="bottom" className="rounded-t-[20px] px-5 pb-7 pt-2.5 [&>button]:hidden">
+        <SheetContent side="bottom" className="rounded-t-[20px] px-5 pb-7 pt-3 [&>button]:hidden">
           <div className="mx-auto h-1 w-10 rounded-full bg-border" aria-hidden />
           <SheetHeader className="mb-1 mt-4 text-left">
             <SheetTitle>Mais opções</SheetTitle>
@@ -74,9 +74,9 @@ export const BottomNav = () => {
                   router.push(href);
                   setMoreOpen(false);
                 }}
-                className="flex h-14 items-center gap-3.5 border-t border-border text-left text-base font-medium text-foreground transition-colors"
+                className="flex h-14 items-center gap-3 border-t border-border text-left text-base font-medium text-foreground transition-colors"
               >
-                <span className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-muted">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
                   <Icon className={cn('size-5', pathname === href && 'text-primary-strong')} />
                 </span>
                 <span className="flex-1">{label}</span>
@@ -84,8 +84,8 @@ export const BottomNav = () => {
               </button>
             ))}
 
-            <div className="flex h-16 items-center gap-3.5 border-t border-border">
-              <span className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-muted">
+            <div className="flex h-16 items-center gap-3 border-t border-border">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
                 <Moon className="size-5" aria-hidden />
               </span>
               <span id="theme-label" className="flex-1 text-base font-medium">
@@ -121,9 +121,9 @@ export const BottomNav = () => {
 
             <button
               onClick={signOut}
-              className="flex h-14 items-center gap-3.5 border-t border-border text-left text-base font-medium text-expense-strong transition-colors"
+              className="flex h-14 items-center gap-3 border-t border-border text-left text-base font-medium text-expense-strong transition-colors"
             >
-              <span className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-muted">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
                 <LogOut className="size-5" aria-hidden />
               </span>
               Sair
