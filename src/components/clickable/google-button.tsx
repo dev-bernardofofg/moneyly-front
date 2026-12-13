@@ -34,7 +34,7 @@ export function GoogleAuthButton({
       <BaseButton
         type="button"
         variant="outline"
-        className="w-full gap-2"
+        className="h-12 w-full gap-2 rounded-xl"
         isLoading={isLoading}
         disabled={isLoading}
         onClick={triggerGoogleLogin}

@@ -3,3 +3,10 @@ import type { SignInSchema, SignUpSchema } from '@/app/(routes)/(public)/auth/au
 
 export type SignUpFormValues = z.infer<typeof SignUpSchema>;
 export type SignInFormValues = z.infer<typeof SignInSchema>;
+
+export type AuthTab = 'login' | 'register';
+
+export interface AuthTabCopy {
+  title: string;
+  subtitle: string;
+}
