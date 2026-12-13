@@ -44,8 +44,10 @@ export function BaseTable<T>({
     <div
       className={cn(
         'relative w-full self-start overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground',
-        hasPagination && 'mb-48 tablet:mb-24',
-        mobileCard && 'max-md:border-0 max-md:bg-transparent'
+        hasPagination && 'mb-20 tablet:mb-24',
+        // No celular cada item já é um cartão: o overflow e o raio do contêiner cortavam os cantos do primeiro e do último.
+        mobileCard &&
+          'max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent'
       )}
     >
       {title && (
@@ -79,7 +81,7 @@ export function BaseTable<T>({
               duration: 0.4,
               ease: [0.4, 0, 0.2, 1],
             }}
-            className="overflow-x-auto"
+            className={cn('overflow-x-auto', mobileCard && 'max-md:overflow-visible')}
           >
             {mobileCard && (
               <ul className="space-y-2 md:hidden">

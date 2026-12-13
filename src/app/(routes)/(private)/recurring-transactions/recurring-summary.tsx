@@ -15,27 +15,27 @@ export const RecurringSummary = ({ recurringTransactions, loading }: RecurringSu
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4">
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-        <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
+        <p className="text-[13px] font-medium text-muted-foreground">
           Entradas<span className="sm:hidden">/mês</span>
           <span className="hidden sm:inline"> previstas por mês</span>
         </p>
         {loading ? (
           <Skeleton className="mt-2 h-7 w-32" />
         ) : (
-          <p className="mt-1 text-xl font-semibold sm:text-[28px] tabular-nums text-income-strong">
+          <p className="mt-1 truncate text-lg font-semibold tabular-nums text-income-strong sm:text-[28px]">
             {FN_UTILS_NUMBERS.formatCurrency(income)}
           </p>
         )}
       </section>
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-        <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
+        <p className="text-[13px] font-medium text-muted-foreground">
           Saídas<span className="sm:hidden">/mês</span>
           <span className="hidden sm:inline"> previstas por mês</span>
         </p>
         {loading ? (
           <Skeleton className="mt-2 h-7 w-32" />
         ) : (
-          <p className="mt-1 text-xl font-semibold sm:text-[28px] tabular-nums text-expense-strong">
+          <p className="mt-1 truncate text-lg font-semibold tabular-nums text-expense-strong sm:text-[28px]">
             {FN_UTILS_NUMBERS.formatCurrency(expense)}
           </p>
         )}

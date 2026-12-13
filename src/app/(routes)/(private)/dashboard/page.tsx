@@ -101,11 +101,11 @@ const DashboardPage = () => {
 
       <StaggeredFade
         variant="default"
-        className="grid size-full min-h-0 grid-rows-[auto_auto_auto_auto] gap-4 overflow-y-auto p-4 pb-28 md:grid-rows-[auto_auto_auto_minmax(24rem,1fr)] md:px-7 md:pt-6 tablet:pb-6"
+        className="grid size-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_auto_auto] gap-4 overflow-y-auto p-4 pb-28 md:grid-rows-[auto_auto_auto_minmax(24rem,1fr)] md:px-7 md:pt-6 tablet:pb-6"
         itemClassNames={['min-w-0 tablet:-mb-2', 'min-w-0', 'min-w-0', 'md:min-h-0']}
       >
         <PeriodRow />
-        <StaggeredFade className="grid gap-4" itemClassNames={['min-w-0', 'min-w-0']}>
+        <StaggeredFade className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <FreeBalanceSection
             forecast={forecast}
             accounts={accounts}
@@ -116,7 +116,7 @@ const DashboardPage = () => {
             error={forecastError}
             onRetry={retry.forecast}
           />
-          <div className="grid content-start gap-4">
+          <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-4">
             <div className="grid grid-cols-2 gap-4">
               {DASHBOARD_STATS_CONFIG.map((stat) => {
                 let value = 0;
@@ -166,9 +166,9 @@ const DashboardPage = () => {
             )}
           </div>
         </StaggeredFade>
-        <div className="grid min-w-0 gap-4">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
           <SetupChecklist />
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
             <CardBillsSection
               data={cardBills}
               loading={cardBillsLoading}

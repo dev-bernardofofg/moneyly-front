@@ -120,33 +120,37 @@ export const RecurringTransactionTable = ({
       mobileCard={(item) => {
         const isIncome = item.type === 'income';
         return (
-          <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{item.title}</p>
-              <p className="text-xs text-muted-foreground">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-start gap-3">
+              <p className="line-clamp-2 min-w-0 flex-1 break-words font-medium leading-snug">
+                {item.title}
+              </p>
+              <span
+                className={cn(
+                  'shrink-0 text-[15px] font-semibold tabular-nums',
+                  isIncome ? 'text-income-strong' : 'text-expense-strong'
+                )}
+              >
+                <span className="sr-only">{isIncome ? 'Entrada de ' : 'Saída de '}</span>
+                {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <p className="min-w-0 text-xs text-muted-foreground">
                 {formatFrequency(item.frequency, item.dayOfWeek, item.dayOfMonth)} · próxima{' '}
                 {item.nextExecution
                   ? FN_UTILS_DATE.formatInBusinessTZ(item.nextExecution, 'dd/MM')
                   : '—'}
               </p>
+              <StatusSwitch
+                checked={item.isActive}
+                label={`${item.isActive ? 'Desativar' : 'Ativar'} ${item.title}`}
+                disabled={isCompletedInstallment(item)}
+                onToggle={() =>
+                  item.isActive ? deactivate({ id: item.id }) : activate({ id: item.id })
+                }
+              />
             </div>
-            <span
-              className={cn(
-                'shrink-0 text-[15px] font-semibold tabular-nums',
-                isIncome ? 'text-income-strong' : 'text-expense-strong'
-              )}
-            >
-              <span className="sr-only">{isIncome ? 'Entrada de ' : 'Saída de '}</span>
-              {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
-            </span>
-            <StatusSwitch
-              checked={item.isActive}
-              label={`${item.isActive ? 'Desativar' : 'Ativar'} ${item.title}`}
-              disabled={isCompletedInstallment(item)}
-              onToggle={() =>
-                item.isActive ? deactivate({ id: item.id }) : activate({ id: item.id })
-              }
-            />
           </div>
         );
       }}
