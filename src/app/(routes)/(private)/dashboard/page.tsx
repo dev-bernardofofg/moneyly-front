@@ -101,14 +101,11 @@ const DashboardPage = () => {
 
       <StaggeredFade
         variant="default"
-        className="grid size-full min-h-0 grid-rows-[auto_auto_auto_minmax(24rem,1fr)] gap-4 overflow-y-auto p-4 md:px-7 md:py-6"
-        itemClassNames={['min-w-0 tablet:-mb-2', 'min-w-0', 'min-w-0', 'min-h-0']}
+        className="grid size-full min-h-0 grid-rows-[auto_auto_auto_auto] gap-4 overflow-y-auto p-4 pb-28 md:grid-rows-[auto_auto_auto_minmax(24rem,1fr)] md:px-7 md:pt-6 tablet:pb-6"
+        itemClassNames={['min-w-0 tablet:-mb-2', 'min-w-0', 'min-w-0', 'md:min-h-0']}
       >
         <PeriodRow />
-        <StaggeredFade
-          className="grid gap-2 lg:grid-cols-2"
-          itemClassNames={['min-w-0', 'min-w-0']}
-        >
+        <StaggeredFade className="grid gap-4" itemClassNames={['min-w-0', 'min-w-0']}>
           <FreeBalanceSection
             forecast={forecast}
             accounts={accounts}
@@ -119,8 +116,8 @@ const DashboardPage = () => {
             error={forecastError}
             onRetry={retry.forecast}
           />
-          <div className="grid content-start gap-2">
-            <div className="grid grid-cols-2 gap-2">
+          <div className="grid content-start gap-4">
+            <div className="grid grid-cols-2 gap-4">
               {DASHBOARD_STATS_CONFIG.map((stat) => {
                 let value = 0;
                 const indicatorValue = stats?.[stat.indicator];
@@ -147,7 +144,7 @@ const DashboardPage = () => {
                     <button
                       type="button"
                       onClick={() => push(ROUTES.INSIGHTS)}
-                      className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card px-[18px] py-4 text-left hover:bg-muted"
+                      className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left hover:bg-muted"
                     >
                       <alert.Icon
                         className={cn('size-5 shrink-0', alert.iconClassName)}
@@ -169,9 +166,9 @@ const DashboardPage = () => {
             )}
           </div>
         </StaggeredFade>
-        <div className="grid min-w-0 gap-2">
+        <div className="grid min-w-0 gap-4">
           <SetupChecklist />
-          <div className="grid gap-2 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             <CardBillsSection
               data={cardBills}
               loading={cardBillsLoading}
@@ -182,7 +179,7 @@ const DashboardPage = () => {
           </div>
         </div>
         <StaggeredFade
-          className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-1 gap-2 w-full md:h-full min-h-0"
+          className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-1 gap-4 w-full md:h-full min-h-0"
           itemClassNames={['min-h-0', 'md:col-span-2 min-h-0']}
         >
           <BaseCard

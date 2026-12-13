@@ -75,7 +75,7 @@ describe('FreeBalanceSection', () => {
     expect(screen.getByText('Confiança alta')).toBeInTheDocument();
   });
 
-  it('shows the next payment and what is already committed afterwards', () => {
+  it('shows the daily amount, the next payment and the bills due after it', () => {
     render(
       <FreeBalanceSection
         forecast={makeForecast()}
@@ -86,14 +86,15 @@ describe('FreeBalanceSection', () => {
       />
     );
 
+    expect(screen.getByText('Por dia')).toBeInTheDocument();
     expect(screen.getByText('Próximo pagamento')).toBeInTheDocument();
     expect(screen.getByText(/R\$ 5\.000,00/)).toBeInTheDocument();
     expect(screen.getByText(/R\$ 400,00/)).toBeInTheDocument();
-    expect(screen.getByText('Já comprometido depois')).toBeInTheDocument();
+    expect(screen.getByText('Faturas depois de 03/12')).toBeInTheDocument();
     expect(screen.getByText('R$ 300,00')).toBeInTheDocument();
   });
 
-  it('hides the next payment block when there is no salary', () => {
+  it('asks for the salary in the next payment slot when there is none', () => {
     render(
       <FreeBalanceSection
         forecast={makeForecast({ nextPayment: null, confidence: 'low' })}
@@ -104,8 +105,12 @@ describe('FreeBalanceSection', () => {
       />
     );
 
-    expect(screen.queryByText('Próximo pagamento')).not.toBeInTheDocument();
-    expect(screen.getByText('Já comprometido depois')).toBeInTheDocument();
+    expect(screen.getByText('Próximo pagamento')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cadastrar salário' })).toHaveAttribute(
+      'href',
+      '/recurring-transactions'
+    );
+    expect(screen.getByText('Faturas depois de 03/12')).toBeInTheDocument();
   });
 
   it('links to the check-in and opens the overtime form without leaving the page', () => {
@@ -142,7 +147,7 @@ describe('FreeBalanceSection', () => {
     );
 
     expect(screen.getByText('R$ 850,00')).toHaveClass('text-foreground');
-    expect(screen.getByText('Já comprometido depois')).toHaveClass('text-muted-foreground');
+    expect(screen.getByText('Faturas depois de 03/12')).toHaveClass('text-muted-foreground');
 
     rerender(
       <FreeBalanceSection

@@ -26,6 +26,20 @@ export interface FreeBalanceSectionProps {
   compact?: boolean;
 }
 
+export interface FreeBalanceStatAction {
+  label: string;
+  href: string;
+}
+
+// Um número do rodapé do Saldo Livre. Sem valor, mostra a ação que falta para ter o número.
+export interface FreeBalanceStat {
+  key: string;
+  label: string;
+  value: string | null;
+  caption: string | null;
+  action: FreeBalanceStatAction | null;
+}
+
 export interface SectionProps {
   Icon?: LucideIcon;
   title: string;
