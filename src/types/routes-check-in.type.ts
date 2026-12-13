@@ -163,6 +163,7 @@ export interface FinalSummaryProps {
   balance: FreeBalanceChange;
   files: CheckInFile[];
   savingsChecks: SavingsCheck[];
+  openBillChecks: OpenBillCheck[];
   onRestart: () => void;
 }
 
@@ -177,6 +178,29 @@ export interface SavingsCheck {
 
 export interface CheckInSavingsProps {
   accounts: Account[];
+  values: Record<string, string>;
+  disabled: boolean;
+  onChange: (accountId: string, value: string) => void;
+}
+
+// Cartão no check-in, com a fatura que recebe uma compra feita hoje.
+export interface OpenBillCard {
+  accountId: string;
+  name: string;
+  dueDate: string;
+  amount: number | null;
+  informedAt: string | null;
+}
+
+export interface OpenBillCheck {
+  accountId: string;
+  name: string;
+  amount: number;
+  error: string | null;
+}
+
+export interface CheckInOpenBillsProps {
+  cards: OpenBillCard[];
   values: Record<string, string>;
   disabled: boolean;
   onChange: (accountId: string, value: string) => void;
@@ -278,6 +302,7 @@ export interface CheckInSummaryProps {
   before: number | null;
   importing: boolean;
   savings: Omit<CheckInSavingsProps, 'disabled'>;
+  openBills: Omit<CheckInOpenBillsProps, 'disabled'>;
   onConfirm: () => void;
   onBack: () => void;
 }

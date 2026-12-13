@@ -84,5 +84,19 @@ export type ForecastResponse = {
      * @type integer
      */
     committedAfter: number;
+    /**
+     * @type object
+     */
+    informedBills: {
+      /**
+       * @description Valor em centavos
+       * @type integer
+       */
+      amount: number;
+      /**
+       * @type string
+       */
+      informedAt: string;
+    } | null;
   };
 };

@@ -597,6 +597,13 @@ export interface CardBillPayment {
   createdAt: string;
 }
 
+export interface CardOpenBill {
+  dueDate: string;
+  /** Valor em centavos */
+  amount: number;
+  informedAt: string;
+}
+
 export type CardBillsBillsItemPaymentSource =
   (typeof CardBillsBillsItemPaymentSource)[keyof typeof CardBillsBillsItemPaymentSource];
 
@@ -622,6 +629,15 @@ export type CardBillsBillsItemLimit = {
   available: number;
 } | null;
 
+/**
+ * @nullable
+ */
+export type CardBillsBillsItemInformed = {
+  /** Valor em centavos */
+  amount: number;
+  informedAt: string;
+} | null;
+
 export type CardBillsBillsItemCategoriesItem = {
   categoryId: string;
   name: string;
@@ -640,6 +656,10 @@ export type CardBillsBillsItem = {
   /** @nullable */
   limit: CardBillsBillsItemLimit;
   total: number;
+  /** Valor em centavos */
+  projected: number;
+  /** @nullable */
+  informed: CardBillsBillsItemInformed;
   categories: CardBillsBillsItemCategoriesItem[];
 };
 
@@ -682,6 +702,15 @@ export type ForecastResponseFreeBalanceNextPayment = {
   total: number;
 } | null;
 
+/**
+ * @nullable
+ */
+export type ForecastResponseFreeBalanceInformedBills = {
+  /** Valor em centavos */
+  amount: number;
+  informedAt: string;
+} | null;
+
 export type ForecastResponseFreeBalance = {
   /** Valor em centavos */
   total: number;
@@ -692,6 +721,8 @@ export type ForecastResponseFreeBalance = {
   nextPayment: ForecastResponseFreeBalanceNextPayment;
   /** Valor em centavos */
   committedAfter: number;
+  /** @nullable */
+  informedBills: ForecastResponseFreeBalanceInformedBills;
 };
 
 export interface ForecastResponse {
@@ -722,6 +753,20 @@ export const AccountFreshness = {
   stale: 'stale',
   empty: 'empty',
 } as const;
+
+/**
+ * @nullable
+ */
+export type AccountOpenBill = {
+  dueDate: string;
+  /**
+   * Valor em centavos
+   * @nullable
+   */
+  amount: number | null;
+  /** @nullable */
+  informedAt: string | null;
+} | null;
 
 export interface Account {
   id: string;
@@ -766,6 +811,8 @@ export interface Account {
   /** @nullable */
   yieldThrough?: string | null;
   freshness?: AccountFreshness;
+  /** @nullable */
+  openBill?: AccountOpenBill;
   isDefault: boolean;
   isActive: boolean;
   createdAt: string;
@@ -2797,6 +2844,37 @@ export type DeleteAccountsId401 = {
 };
 
 export type DeleteAccountsId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutAccountsIdOpenBillBody = {
+  /**
+   * @minimum 0
+   * @maximum 999999999
+   */
+  amount: number;
+};
+
+export type PutAccountsIdOpenBill200 = {
+  data: CardOpenBill;
+  message?: string;
+};
+
+export type PutAccountsIdOpenBill400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutAccountsIdOpenBill401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutAccountsIdOpenBill404 = {
   success: false;
   error: string;
   details?: unknown;

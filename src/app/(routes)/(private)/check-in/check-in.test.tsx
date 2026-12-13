@@ -109,6 +109,7 @@ const previewMutate = vi.fn(({ data }: CheckInPreviewMutateArgs) => {
 });
 const confirmMutate = vi.fn();
 const readForecast = vi.fn();
+const openBillMutate = vi.fn();
 
 vi.mock('@/components/layout/header', () => ({
   Header: ({ title }: CheckInHeaderMockProps) => <h1>{title}</h1>,
@@ -116,6 +117,7 @@ vi.mock('@/components/layout/header', () => ({
 vi.mock('@/api/generated/hooks/accounts/accounts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useGetAccounts: () => ({ data: { data: accounts }, isLoading: false, isError: false }),
+  usePutAccountsIdOpenBill: () => ({ mutateAsync: openBillMutate }),
 }));
 vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -174,6 +176,8 @@ beforeEach(() => {
   previewMutate.mockClear();
   confirmMutate.mockReset();
   confirmMutate.mockResolvedValue(RESULT);
+  openBillMutate.mockReset();
+  openBillMutate.mockResolvedValue({ data: {} });
   readForecast.mockReset();
   readForecast.mockResolvedValue(forecastOf(10000));
 });
@@ -827,5 +831,169 @@ describe('CheckInPage', () => {
 
     await screen.findByText('Saldo Livre depois');
     expect(confirmMutate).toHaveBeenCalledTimes(1);
+  });
+
+  describe('fatura aberta', () => {
+    const NUBANK_CARD = '55555555-5555-5555-5555-555555555555';
+    const INTER_CARD = '66666666-6666-6666-6666-666666666666';
+    const C6_CARD = '77777777-7777-7777-7777-777777777777';
+    const DUE_DATE = '2027-01-02T03:00:00.000Z';
+    const INFORMED_AT = '2026-12-10T03:00:00.000Z';
+
+    const card = (
+      id: string,
+      name: string,
+      amount: number | null = null,
+      overrides: Partial<Account> = {}
+    ) =>
+      account({
+        id,
+        name,
+        type: 'credit_card',
+        isDefault: false,
+        openBill: { dueDate: DUE_DATE, amount, informedAt: amount === null ? null : INFORMED_AT },
+        ...overrides,
+      });
+
+    const openSummaryStep = async () => {
+      previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([CATEGORIZED]) }) };
+      upload('extrato.ofx');
+      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+      await screen.findByRole('button', { name: 'Confirmar check-in' });
+    };
+
+    const openBillField = (name: string) =>
+      within(screen.getByText(name).closest('li')!).getByLabelText(
+        'Quanto falta pagar da fatura aberta'
+      );
+
+    const typeOpenBill = (name: string, value: string) =>
+      fireEvent.change(openBillField(name), { target: { value } });
+
+    const confirmCheckIn = async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Confirmar check-in' }));
+      await screen.findByRole('heading', { name: 'Check-in concluído' });
+    };
+
+    it('mostra um campo por cartão ativo, com o vencimento e o valor já informado', async () => {
+      accounts = [
+        account({}),
+        card(NUBANK_CARD, 'Crédito Nubank'),
+        card(INTER_CARD, 'Crédito Inter', 50000),
+        card(C6_CARD, 'Crédito C6', 0),
+        card('inativo', 'Crédito Antigo', null, { isActive: false }),
+      ];
+      renderPage();
+
+      await openSummaryStep();
+
+      expect(screen.getByRole('heading', { name: 'Faturas abertas' })).toBeInTheDocument();
+      expect(screen.getAllByText('vence 02/01')).toHaveLength(3);
+      expect(screen.queryByText('Crédito Antigo')).not.toBeInTheDocument();
+      expect(openBillField('Crédito Nubank')).toHaveValue('');
+      expect(openBillField('Crédito Nubank')).toHaveAccessibleDescription(
+        /Crédito Nubank\s*vence 02\/01.*Compras desde o último fechamento\. Não some a fatura já fechada\./
+      );
+      expect(openBillField('Crédito Nubank')).not.toHaveAccessibleDescription(/informado/);
+      expect(openBillField('Crédito Inter')).toHaveAccessibleDescription(
+        /informado R\$\s500,00 em 10\/12/
+      );
+      expect(openBillField('Crédito C6')).toHaveAccessibleDescription(
+        /informado R\$\s0,00 em 10\/12/
+      );
+    });
+
+    it('sem cartão não mostra o bloco', async () => {
+      renderPage();
+
+      await openSummaryStep();
+
+      expect(screen.queryByRole('heading', { name: 'Faturas abertas' })).not.toBeInTheDocument();
+    });
+
+    it('grava depois da importação e antes de reler o Saldo Livre', async () => {
+      const order: string[] = [];
+      readForecast.mockImplementation(async () => {
+        order.push('forecast');
+        return forecastOf(10000);
+      });
+      confirmMutate.mockImplementation(async () => {
+        order.push('confirm');
+        return RESULT;
+      });
+      openBillMutate.mockImplementation(async () => {
+        order.push('open-bill');
+        return { data: {} };
+      });
+      accounts = [account({}), card(NUBANK_CARD, 'Crédito Nubank')];
+      const client = new QueryClient();
+      const invalidate = vi.spyOn(client, 'invalidateQueries');
+      renderPage(client);
+
+      await openSummaryStep();
+      typeOpenBill('Crédito Nubank', '80000');
+      expect(openBillField('Crédito Nubank')).toHaveValue('800,00');
+      await confirmCheckIn();
+
+      expect(openBillMutate).toHaveBeenCalledWith({ id: NUBANK_CARD, data: { amount: 80000 } });
+      expect(order).toEqual(['forecast', 'confirm', 'open-bill', 'forecast']);
+      expect(
+        screen.getByText(/Crédito Nubank: fatura aberta atualizada para R\$\s800,00/)
+      ).toBeInTheDocument();
+
+      // Invalidar só antes do PUT deixaria a fatura antiga em cache.
+      const savedAt = openBillMutate.mock.invocationCallOrder[0]!;
+      const invalidatedAfter = invalidate.mock.calls
+        .filter((_, index) => invalidate.mock.invocationCallOrder[index]! > savedAt)
+        .map(([filters]) => filters?.queryKey?.[0]);
+      expect(invalidatedAfter).toEqual(
+        expect.arrayContaining(['/overview/card-bills', '/overview/forecast', '/accounts/'])
+      );
+    });
+
+    it('campo vazio mantém o valor anterior e zero digitado é gravado', async () => {
+      accounts = [
+        account({}),
+        card(NUBANK_CARD, 'Crédito Nubank', 50000),
+        card(INTER_CARD, 'Crédito Inter'),
+      ];
+      renderPage();
+
+      await openSummaryStep();
+      typeOpenBill('Crédito Nubank', '5');
+      typeOpenBill('Crédito Nubank', '');
+      typeOpenBill('Crédito Inter', '000');
+      await confirmCheckIn();
+
+      expect(openBillMutate).toHaveBeenCalledTimes(1);
+      expect(openBillMutate).toHaveBeenCalledWith({ id: INTER_CARD, data: { amount: 0 } });
+    });
+
+    it('falha num cartão aparece no resumo sem desfazer a importação', async () => {
+      openBillMutate
+        .mockRejectedValueOnce({ data: { error: 'Só cartão tem fatura aberta' } })
+        .mockResolvedValue({ data: {} });
+      accounts = [
+        account({}),
+        card(NUBANK_CARD, 'Crédito Nubank'),
+        card(INTER_CARD, 'Crédito Inter'),
+      ];
+      renderPage();
+
+      await openSummaryStep();
+      typeOpenBill('Crédito Nubank', '80000');
+      typeOpenBill('Crédito Inter', '10000');
+      await confirmCheckIn();
+
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Crédito Nubank: Só cartão tem fatura aberta'
+      );
+      expect(
+        screen.getByText(/Crédito Inter: fatura aberta atualizada para R\$\s100,00/)
+      ).toBeInTheDocument();
+      expect(screen.getByText(/1 transação importada/)).toBeInTheDocument();
+      expect(confirmMutate).toHaveBeenCalledTimes(1);
+    });
   });
 });

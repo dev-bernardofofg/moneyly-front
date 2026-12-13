@@ -16,15 +16,16 @@ import { freeBalanceComposition } from './insights.helpers';
 const TITLE = 'Quanto ainda posso gastar';
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
-const Line = ({ label, value, sign }: BreakdownLineProps) => {
+const Line = ({ label, value, sign, note }: BreakdownLineProps) => {
   // Saldo realizado pode vir negativo: inverte o sinal em vez de exibir "+ -R$".
   const shownSign = value < 0 ? (sign === '+' ? '−' : '+') : sign;
   return (
-    <li className="flex items-center justify-between gap-3 py-2 text-sm">
+    <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm">
       <span className="text-muted-foreground">{label}</span>
       <span className={cn('font-medium tabular-nums', shownSign === '−' && 'text-expense-strong')}>
         {shownSign} {money(Math.abs(value))}
       </span>
+      {note && <span className="w-full text-xs text-muted-foreground">{note}</span>}
     </li>
   );
 };
@@ -100,8 +101,13 @@ export const FreeBalanceBreakdownSection = ({
   }
 
   const { freeBalance } = forecast;
-  const { components } = freeBalance;
+  const { components, informedBills } = freeBalance;
   const messages = buildFreeBalanceMessages(forecast);
+  let cardBillsNote = '';
+  if (informedBills) {
+    const informedOn = FN_UTILS_DATE.formatInBusinessTZ(informedBills.informedAt, 'dd/MM');
+    cardBillsNote = `inclui ${money(informedBills.amount)} informados em ${informedOn}`;
+  }
 
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-border bg-highlight p-6 md:p-7">
@@ -152,7 +158,12 @@ export const FreeBalanceBreakdownSection = ({
                 value={components.recurringExpense}
                 sign="−"
               />
-              <Line label="Faturas a pagar" value={components.cardBills} sign="−" />
+              <Line
+                label="Faturas a pagar"
+                value={components.cardBills}
+                sign="−"
+                note={cardBillsNote}
+              />
             </ul>
             <div className="mt-2 flex items-center justify-between border-t-2 border-border pt-3">
               <span className="font-semibold">Saldo Livre</span>

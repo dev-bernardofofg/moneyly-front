@@ -22,6 +22,8 @@ const DATA: CardBills = {
       payment: null,
       limit: { total: 500000, used: 120000, available: 380000 },
       total: 70000,
+      projected: 0,
+      informed: null,
       categories: [
         category('ride', 'Transporte', 40000),
         category('food', 'Alimentação', 20000),
@@ -40,6 +42,8 @@ const DATA: CardBills = {
       payment: { paidAt: '2026-10-09T12:00:00.000Z', source: 'import' },
       limit: null,
       total: 30000,
+      projected: 0,
+      informed: null,
       categories: [category('food', 'Alimentação', 30000)],
     },
   ],
@@ -53,7 +57,33 @@ const wrapper = ({ children }: CardBillsTestWrapperProps) => (
 
 afterEach(cleanup);
 
+const INFORMED_AT = '2026-12-13T03:00:00.000Z';
+
+const onlyBill = (overrides: Partial<CardBills['bills'][number]>): CardBills => ({
+  ...DATA,
+  bills: [{ ...DATA.bills[0]!, ...overrides }],
+});
+
+const INFORMED = onlyBill({
+  total: 100000,
+  informed: { amount: 100000, informedAt: INFORMED_AT },
+  categories: [category('food', 'Alimentação', 30000)],
+});
+
+const interCard = () => screen.getByText('Cartão Inter').closest('li')!;
+
 describe('card bills helpers', () => {
+  it('adds the amount without detail when the bill is above its categories', () => {
+    const bill = INFORMED.bills[0]!;
+    const segments = billSegments(bill, buildCategoryColors(INFORMED.bills));
+
+    expect(segments.map((s) => [s.name, s.amount])).toEqual([
+      ['Alimentação', 30000],
+      ['Sem detalhe', 70000],
+    ]);
+    expect(segments.at(-1)!.color).not.toBe('var(--series-other)');
+  });
+
   it('colors a category the same way in every card', () => {
     const colors = buildCategoryColors(DATA.bills);
     const inter = billSegments(DATA.bills[0]!, colors);
@@ -128,5 +158,36 @@ describe('CardBillsSection', () => {
     render(<CardBillsSection loading={false} error />, { wrapper });
 
     expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar as faturas');
+  });
+
+  it('shows the informed difference as an amount without detail', () => {
+    render(<CardBillsSection data={INFORMED} loading={false} error={false} />, { wrapper });
+
+    const card = within(interCard());
+    expect(card.getByText('Sem detalhe')).toBeInTheDocument();
+    expect(card.getByText('R$ 700,00')).toBeInTheDocument();
+    expect(card.getByRole('img')).toHaveAccessibleName(/Sem detalhe R\$\s700,00/);
+  });
+
+  it('keeps the known purchases when they exceed the informed amount', () => {
+    const data = onlyBill({ informed: { amount: 50000, informedAt: INFORMED_AT } });
+    render(<CardBillsSection data={data} loading={false} error={false} />, { wrapper });
+
+    expect(screen.queryByText('Sem detalhe')).not.toBeInTheDocument();
+  });
+
+  it('tells how much of the bill is made of projected installments', () => {
+    const data = onlyBill({ projected: 20000 });
+    render(<CardBillsSection data={data} loading={false} error={false} />, { wrapper });
+
+    expect(
+      within(interCard()).getByText('inclui R$ 200,00 em parcelas previstas')
+    ).toBeInTheDocument();
+  });
+
+  it('says nothing about installments when there are none', () => {
+    render(<CardBillsSection data={DATA} loading={false} error={false} />, { wrapper });
+
+    expect(screen.queryByText(/parcelas previstas/)).not.toBeInTheDocument();
   });
 });

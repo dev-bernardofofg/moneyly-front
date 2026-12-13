@@ -99,6 +99,11 @@ export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSec
                   {money(bill.total)}
                 </span>
               </div>
+              {bill.projected > 0 && (
+                <p className="text-xs text-muted-foreground">
+                  inclui {money(bill.projected)} em parcelas previstas
+                </p>
+              )}
               <BillPaymentStatus bill={bill} />
               {bill.limit && <CardLimit limit={bill.limit} />}
 

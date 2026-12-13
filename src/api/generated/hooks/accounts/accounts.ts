@@ -47,6 +47,11 @@ import type {
   PutAccountsId401,
   PutAccountsId404,
   PutAccountsIdBody,
+  PutAccountsIdOpenBill200,
+  PutAccountsIdOpenBill400,
+  PutAccountsIdOpenBill401,
+  PutAccountsIdOpenBill404,
+  PutAccountsIdOpenBillBody,
 } from '../moneylyAPI.schemas.ts';
 
 import { customInstance } from '../../../../lib/axios-instance.ts';
@@ -399,6 +404,93 @@ export const useDeleteAccountsId = <
   TContext
 > => {
   return useMutation(getDeleteAccountsIdMutationOptions(options), queryClient);
+};
+/**
+ * @summary Informar quanto falta pagar da fatura aberta do cartão
+ */
+export const putAccountsIdOpenBill = (
+  id: string,
+  putAccountsIdOpenBillBody?: PutAccountsIdOpenBillBody,
+  signal?: AbortSignal
+) => {
+  return customInstance<PutAccountsIdOpenBill200>({
+    url: `/accounts/${id}/open-bill`,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    data: putAccountsIdOpenBillBody,
+    signal,
+  });
+};
+
+export const getPutAccountsIdOpenBillMutationKey = () => ['putAccountsIdOpenBill'] as const;
+
+export const getPutAccountsIdOpenBillMutationOptions = <
+  TError = PutAccountsIdOpenBill400 | PutAccountsIdOpenBill401 | PutAccountsIdOpenBill404,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof putAccountsIdOpenBill>>,
+    TError,
+    PutAccountsIdOpenBillMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof putAccountsIdOpenBill>>,
+  TError,
+  PutAccountsIdOpenBillMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPutAccountsIdOpenBillMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof putAccountsIdOpenBill>>,
+    PutAccountsIdOpenBillMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return putAccountsIdOpenBill(id, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PutAccountsIdOpenBillMutationResult = NonNullable<
+  Awaited<ReturnType<typeof putAccountsIdOpenBill>>
+>;
+export type PutAccountsIdOpenBillMutationBody = PutAccountsIdOpenBillBody | undefined;
+export type PutAccountsIdOpenBillMutationError =
+  PutAccountsIdOpenBill400 | PutAccountsIdOpenBill401 | PutAccountsIdOpenBill404;
+export type PutAccountsIdOpenBillMutationVariables = {
+  id: string;
+  data?: PutAccountsIdOpenBillBody;
+};
+
+/** @summary Informar quanto falta pagar da fatura aberta do cartão */
+export const usePutAccountsIdOpenBill = <
+  TError = PutAccountsIdOpenBill400 | PutAccountsIdOpenBill401 | PutAccountsIdOpenBill404,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof putAccountsIdOpenBill>>,
+      TError,
+      PutAccountsIdOpenBillMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof putAccountsIdOpenBill>>,
+  TError,
+  PutAccountsIdOpenBillMutationVariables,
+  TContext
+> => {
+  return useMutation(getPutAccountsIdOpenBillMutationOptions(options), queryClient);
 };
 /**
  * @summary Marcar como paga a fatura do cartão que vence na data

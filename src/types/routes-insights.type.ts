@@ -27,6 +27,7 @@ export interface BreakdownLineProps {
   label: string;
   value: number;
   sign: '+' | '−';
+  note?: string;
 }
 
 export interface CompositionBarProps {
@@ -37,6 +38,7 @@ export interface ForecastOverrides {
   components?: Partial<ForecastResponse['freeBalance']['components']>;
   total?: number;
   confidence?: ForecastResponse['freeBalance']['confidence'];
+  informedBills?: ForecastResponse['freeBalance']['informedBills'];
 }
 
 export interface VersusAverageNote {

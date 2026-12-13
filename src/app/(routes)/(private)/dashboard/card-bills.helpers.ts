@@ -1,5 +1,6 @@
 import type { CardBills } from '@/api/generated/types/CardBills';
 import type { BillSegment } from '@/types/routes-dashboard.type';
+import { UNDETAILED_COLOR, UNDETAILED_LABEL } from './card-bills.constant';
 
 const SERIES = ['--series-1', '--series-2', '--series-3', '--series-4', '--series-5'];
 export const OTHER_COLOR = 'var(--series-other)';
@@ -29,7 +30,9 @@ export const billSegments = (
 ): BillSegment[] => {
   const segments: BillSegment[] = [];
   let other = 0;
+  let detailed = 0;
   for (const category of bill.categories) {
+    detailed += category.amount;
     const color = colors.get(category.categoryId);
     if (color) {
       segments.push({
@@ -44,6 +47,15 @@ export const billSegments = (
   }
   if (other > 0) {
     segments.push({ key: 'other', name: OTHER_LABEL, amount: other, color: OTHER_COLOR });
+  }
+  const undetailed = bill.total - detailed;
+  if (undetailed > 0) {
+    segments.push({
+      key: 'undetailed',
+      name: UNDETAILED_LABEL,
+      amount: undetailed,
+      color: UNDETAILED_COLOR,
+    });
   }
   return segments;
 };

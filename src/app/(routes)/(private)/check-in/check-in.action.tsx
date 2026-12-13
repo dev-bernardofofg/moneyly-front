@@ -14,6 +14,7 @@ import {
   getAccounts,
   getGetAccountsQueryKey,
   usePutAccountsId,
+  usePutAccountsIdOpenBill,
 } from '@/api/generated/hooks/accounts/accounts';
 import { savingsBalance } from '@/components/cards/savings-yield.helpers';
 import { useAccounts } from '@/hooks/use-accounts';
@@ -27,6 +28,7 @@ import type {
   CheckInFile,
   FreeBalanceChange,
   ImportRowState,
+  OpenBillCheck,
   SavingsCheck,
 } from '@/types/routes-check-in.type';
 import {
@@ -39,6 +41,7 @@ import {
   createCheckInFile,
   isSupportedFile,
   mergePreview,
+  openBillCards,
   sortCardsFirst,
 } from './check-in.helpers';
 import { toBase64Url } from './import-statement.helpers';
@@ -66,9 +69,12 @@ export const useCheckInAction = () => {
   const nextId = useRef(0);
   const [savingsValues, setSavingsValues] = useState<Record<string, string>>({});
   const [savingsChecks, setSavingsChecks] = useState<SavingsCheck[]>([]);
+  const [openBillValues, setOpenBillValues] = useState<Record<string, string>>({});
+  const [openBillChecks, setOpenBillChecks] = useState<OpenBillCheck[]>([]);
   const preview = usePostTransactionsImportPreview();
   const confirm = usePostTransactionsImport();
   const updateAccount = usePutAccountsId();
+  const updateOpenBill = usePutAccountsIdOpenBill();
 
   // Caixinha não tem extrato para enviar nem frescor para mostrar.
   const activeAccounts = accounts.filter(
@@ -77,6 +83,7 @@ export const useCheckInAction = () => {
   const savingsAccounts = accounts.filter(
     (account) => account.isActive && account.type === 'savings'
   );
+  const cards = openBillCards(activeAccounts);
   const busy = importing || files.some((file) => file.status === 'previewing');
   const finished =
     !importing &&
@@ -169,6 +176,36 @@ export const useCheckInAction = () => {
     queryClient.invalidateQueries({ queryKey: getGetAccountsQueryKey() });
   };
 
+  // Depois da importação: a fatura em PDF daquele vencimento apaga o valor informado.
+  const confirmOpenBills = async () => {
+    // Campo vazio mantém o valor anterior.
+    const filled = cards.flatMap((card) => {
+      const value = openBillValues[card.accountId];
+      return value ? [{ card, value }] : [];
+    });
+    if (filled.length === 0) return;
+
+    const checks: OpenBillCheck[] = [];
+    for (const { card, value } of filled) {
+      const { accountId, name } = card;
+      const amount = FN_UTILS_STRING.formatMoneyInputToCents(value);
+      const check: OpenBillCheck = { accountId, name, amount, error: null };
+      try {
+        await updateOpenBill.mutateAsync({ id: accountId, data: { amount } });
+      } catch (error) {
+        check.error = messageOf(error);
+      }
+      checks.push(check);
+    }
+
+    setOpenBillChecks(checks);
+    setOpenBillValues({});
+    // A invalidação da importação rodou antes da gravação.
+    [getGetOverviewCardBillsQueryKey(), ...freeBalanceQueryKeys()].forEach((queryKey) =>
+      queryClient.invalidateQueries({ queryKey })
+    );
+  };
+
   const confirmFiles = async (targets: CheckInFile[]) => {
     setImporting(true);
     try {
@@ -205,6 +242,7 @@ export const useCheckInAction = () => {
       if (confirmedAny) {
         invalidateImportedData();
         await confirmSavings();
+        await confirmOpenBills();
         const after = await readFreeBalance();
         setBalance({ before: beforeBalance, after });
       }
@@ -238,6 +276,13 @@ export const useCheckInAction = () => {
         setSavingsValues((current) => ({ ...current, [accountId]: value })),
     },
     savingsChecks,
+    openBills: {
+      cards,
+      values: openBillValues,
+      onChange: (accountId: string, value: string) =>
+        setOpenBillValues((current) => ({ ...current, [accountId]: value })),
+    },
+    openBillChecks,
     accountsLoading: isLoading,
     accountsError: isError,
     accountOptionsFor: (file: CheckInFile) => {
@@ -264,6 +309,8 @@ export const useCheckInAction = () => {
       setBefore(undefined);
       setSavingsValues({});
       setSavingsChecks([]);
+      setOpenBillValues({});
+      setOpenBillChecks([]);
     },
   };
 };

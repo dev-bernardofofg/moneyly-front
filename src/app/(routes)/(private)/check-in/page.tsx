@@ -24,6 +24,7 @@ import type {
 import { useCheckInAction } from './check-in.action';
 import {
   describeImportResult,
+  describeOpenBillCheck,
   describeSavingsCheck,
   summarizeFiles,
   summarizeImport,
@@ -71,7 +72,13 @@ const NoActiveAccount = () => (
 // Identidade estável: o React só chama este ref ao montar a tela final.
 const focusTitle = (title: HTMLHeadingElement | null) => title?.focus();
 
-const FinalSummary = ({ balance, files, savingsChecks, onRestart }: FinalSummaryProps) => (
+const FinalSummary = ({
+  balance,
+  files,
+  savingsChecks,
+  openBillChecks,
+  onRestart,
+}: FinalSummaryProps) => (
   <Section Icon={CircleCheck} title="Check-in concluído" titleRef={focusTitle}>
     <div className="space-y-4 py-2">
       <dl className="space-y-1 rounded-2xl bg-highlight p-4">
@@ -114,6 +121,20 @@ const FinalSummary = ({ balance, files, savingsChecks, onRestart }: FinalSummary
               className={cn(check.error ? 'text-expense-strong' : 'text-muted-foreground')}
             >
               {describeSavingsCheck(check)}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {openBillChecks.length > 0 && (
+        <ul className="space-y-1 text-sm" aria-label="Faturas abertas informadas">
+          {openBillChecks.map((check) => (
+            <li
+              key={check.accountId}
+              role={check.error ? 'alert' : undefined}
+              className={cn(check.error ? 'text-expense-strong' : 'text-muted-foreground')}
+            >
+              {describeOpenBillCheck(check)}
             </li>
           ))}
         </ul>
@@ -249,6 +270,8 @@ const CheckInPage = () => {
     activeAccounts,
     savings,
     savingsChecks,
+    openBills,
+    openBillChecks,
     accountsLoading,
     accountsError,
     accountOptionsFor,
@@ -310,6 +333,7 @@ const CheckInPage = () => {
         before={before === undefined ? null : before}
         importing={importing}
         savings={savings}
+        openBills={openBills}
         onConfirm={confirmAll}
         onBack={closeSummary}
       />
@@ -347,6 +371,7 @@ const CheckInPage = () => {
                 balance={balance}
                 files={files}
                 savingsChecks={savingsChecks}
+                openBillChecks={openBillChecks}
                 onRestart={restart}
               />
             </div>

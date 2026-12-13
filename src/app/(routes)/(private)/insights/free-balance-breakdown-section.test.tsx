@@ -10,6 +10,8 @@ const makeForecast = (overrides: ForecastOverrides = {}): ForecastResponse => {
   if (overrides.total != null) total = overrides.total;
   let confidence: ForecastResponse['freeBalance']['confidence'] = 'high';
   if (overrides.confidence != null) confidence = overrides.confidence;
+  let informedBills: ForecastResponse['freeBalance']['informedBills'] = null;
+  if (overrides.informedBills) informedBills = overrides.informedBills;
 
   return {
     freeBalance: {
@@ -25,6 +27,7 @@ const makeForecast = (overrides: ForecastOverrides = {}): ForecastResponse => {
       },
       nextPayment: null,
       committedAfter: 0,
+      informedBills,
     },
   };
 };
@@ -88,6 +91,22 @@ describe('FreeBalanceBreakdownSection', () => {
     );
     expect(screen.getByText('Faturas a pagar').nextSibling).toHaveTextContent('− R$ 350,00');
     expect(screen.getByText('Saldo Livre').nextSibling).toHaveTextContent('R$ 850,00');
+  });
+
+  it('tells how much of the card bills was informed and when', () => {
+    const forecast = makeForecast({
+      informedBills: { amount: 80000, informedAt: '2026-12-13T03:00:00.000Z' },
+    });
+    render(<FreeBalanceBreakdownSection forecast={forecast} loading={false} error={false} />);
+
+    expect(screen.getByText('inclui R$ 800,00 informados em 13/12')).toBeInTheDocument();
+    expect(screen.getByText('Faturas a pagar').nextSibling).toHaveTextContent('− R$ 350,00');
+  });
+
+  it('says nothing about informed bills when there are none', () => {
+    render(<FreeBalanceBreakdownSection forecast={makeForecast()} loading={false} error={false} />);
+
+    expect(screen.queryByText(/informados em/)).not.toBeInTheDocument();
   });
 
   it('shows a negative accounts balance as a subtraction', () => {

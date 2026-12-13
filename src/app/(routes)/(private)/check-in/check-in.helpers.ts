@@ -1,3 +1,4 @@
+import type { Account } from '@/api/generated/types/Account';
 import type {
   PostTransactionsImportBody,
   PostTransactionsImportBodyItemsItem,
@@ -16,6 +17,8 @@ import type {
   ImportPreviewItem,
   ImportRowState,
   ImportSummary,
+  OpenBillCard,
+  OpenBillCheck,
   SavingsCheck,
 } from '@/types/routes-check-in.type';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
@@ -400,4 +403,20 @@ export const describeSavingsCheck = ({ name, estimated, informed, error }: Savin
   if (difference === 0) return `${name}: igual à estimativa`;
   const direction = difference > 0 ? 'acima' : 'abaixo';
   return `${name}: ${money(Math.abs(difference))} ${direction} da estimativa`;
+};
+
+// openBill só vem preenchido em cartão.
+export const openBillCards = (accounts: Account[]) => {
+  const cards: OpenBillCard[] = [];
+  for (const { id, name, openBill } of accounts) {
+    if (!openBill) continue;
+    const { dueDate, amount, informedAt } = openBill;
+    cards.push({ accountId: id, name, dueDate, amount, informedAt });
+  }
+  return cards;
+};
+
+export const describeOpenBillCheck = ({ name, amount, error }: OpenBillCheck) => {
+  if (error) return `${name}: ${error}`;
+  return `${name}: fatura aberta atualizada para ${FN_UTILS_NUMBERS.formatCurrency(amount)}`;
 };
