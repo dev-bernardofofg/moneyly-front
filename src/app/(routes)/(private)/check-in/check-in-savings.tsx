@@ -27,8 +27,11 @@ export const CheckInSavings = ({ accounts, values, disabled, onChange }: CheckIn
               )}
             </div>
             <label htmlFor={inputId} className="block text-sm">
-              Saldo no banco hoje
+              Saldo bruto no banco hoje
             </label>
+            <p id={`${inputId}-hint`} className="text-[13px] text-muted-foreground">
+              Antes do imposto de renda. Não é o valor líquido
+            </p>
             <div className="relative rounded-[10px] border border-border bg-card pl-8 focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30">
               <span
                 aria-hidden
@@ -38,6 +41,7 @@ export const CheckInSavings = ({ accounts, values, disabled, onChange }: CheckIn
               </span>
               <Input
                 id={inputId}
+                aria-describedby={`${inputId}-hint`}
                 inputMode="numeric"
                 placeholder="0,00"
                 disabled={disabled}
