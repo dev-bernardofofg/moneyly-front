@@ -8,6 +8,7 @@ import {
   confirmableFiles,
   createCheckInFile,
   describeImportResult,
+  describeOpenBillCheck,
   describePreview,
   isException,
   mergePreview,
@@ -443,6 +444,21 @@ describe('descriptions', () => {
   it('says when there is nothing new', () => {
     expect(describePreview([importedItem])).toBe('Nada novo · 1 já importada');
     expect(describePreview([])).toBe('Nada novo');
+  });
+
+  it('says which bill got the informed amount', () => {
+    const check = {
+      accountId: 'card',
+      name: 'Nubank',
+      amount: 80000,
+      dueDate: '2027-01-02T03:00:00.000Z',
+      error: null,
+    };
+
+    expect(describeOpenBillCheck(check)).toMatch(
+      /^Nubank: fatura aberta que vence 02\/01 atualizada para R\$\s800,00$/
+    );
+    expect(describeOpenBillCheck({ ...check, error: 'Falhou' })).toBe('Nubank: Falhou');
   });
 
   it('describes what the import did', () => {

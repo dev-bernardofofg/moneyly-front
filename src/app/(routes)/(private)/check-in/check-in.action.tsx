@@ -187,11 +187,13 @@ export const useCheckInAction = () => {
 
     const checks: OpenBillCheck[] = [];
     for (const { card, value } of filled) {
-      const { accountId, name } = card;
+      const { accountId, name, dueDate } = card;
       const amount = FN_UTILS_STRING.formatMoneyInputToCents(value);
-      const check: OpenBillCheck = { accountId, name, amount, error: null };
+      const check: OpenBillCheck = { accountId, name, amount, dueDate, error: null };
       try {
-        await updateOpenBill.mutateAsync({ id: accountId, data: { amount } });
+        const { data } = await updateOpenBill.mutateAsync({ id: accountId, data: { amount } });
+        // Vale o vencimento em que o back gravou: a fatura pode ter fechado com a tela aberta.
+        check.dueDate = data.dueDate;
       } catch (error) {
         check.error = messageOf(error);
       }

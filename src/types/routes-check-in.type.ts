@@ -199,6 +199,7 @@ export interface OpenBillCard {
 export interface OpenBillCheck extends CheckInCheck {
   name: string;
   amount: number;
+  dueDate: string;
 }
 
 export interface CheckInOpenBillsProps {

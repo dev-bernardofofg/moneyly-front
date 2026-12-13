@@ -844,6 +844,15 @@ describe('CheckInPage', () => {
     const C6_CARD = '77777777-7777-7777-7777-777777777777';
     const DUE_DATE = '2027-01-02T03:00:00.000Z';
     const INFORMED_AT = '2026-12-10T03:00:00.000Z';
+    // Diferente do vencimento do GET: o resumo tem de mostrar o que o PUT gravou.
+    const SAVED_DUE_DATE = '2027-02-02T03:00:00.000Z';
+    const saved = {
+      data: { dueDate: SAVED_DUE_DATE, amount: 0, informedAt: INFORMED_AT },
+    };
+
+    beforeEach(() => {
+      openBillMutate.mockResolvedValue(saved);
+    });
 
     const card = (
       id: string,
@@ -929,7 +938,7 @@ describe('CheckInPage', () => {
       });
       openBillMutate.mockImplementation(async () => {
         order.push('open-bill');
-        return { data: {} };
+        return saved;
       });
       accounts = [account({}), card(NUBANK_CARD, 'Crédito Nubank')];
       const client = new QueryClient();
@@ -944,7 +953,9 @@ describe('CheckInPage', () => {
       expect(openBillMutate).toHaveBeenCalledWith({ id: NUBANK_CARD, data: { amount: 80000 } });
       expect(order).toEqual(['forecast', 'confirm', 'open-bill', 'forecast']);
       expect(
-        screen.getByText(/Crédito Nubank: fatura aberta atualizada para R\$\s800,00/)
+        screen.getByText(
+          /Crédito Nubank: fatura aberta que vence 02\/02 atualizada para R\$\s800,00/
+        )
       ).toBeInTheDocument();
 
       // Invalidar só antes do PUT deixaria a fatura antiga em cache.
@@ -978,7 +989,7 @@ describe('CheckInPage', () => {
     it('falha num cartão aparece no resumo sem desfazer a importação', async () => {
       openBillMutate
         .mockRejectedValueOnce({ data: { error: 'Só cartão tem fatura aberta' } })
-        .mockResolvedValue({ data: {} });
+        .mockResolvedValue(saved);
       accounts = [
         account({}),
         card(NUBANK_CARD, 'Crédito Nubank'),
@@ -995,7 +1006,9 @@ describe('CheckInPage', () => {
         'Crédito Nubank: Só cartão tem fatura aberta'
       );
       expect(
-        screen.getByText(/Crédito Inter: fatura aberta atualizada para R\$\s100,00/)
+        screen.getByText(
+          /Crédito Inter: fatura aberta que vence 02\/02 atualizada para R\$\s100,00/
+        )
       ).toBeInTheDocument();
       expect(screen.getByText(/1 transação importada/)).toBeInTheDocument();
       expect(confirmMutate).toHaveBeenCalledTimes(1);

@@ -21,6 +21,7 @@ import type {
   OpenBillCheck,
   SavingsCheck,
 } from '@/types/routes-check-in.type';
+import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { initialRowState, isUncategorized } from './import-statement.helpers';
 
@@ -416,7 +417,9 @@ export const openBillCards = (accounts: Account[]) => {
   return cards;
 };
 
-export const describeOpenBillCheck = ({ name, amount, error }: OpenBillCheck) => {
+export const describeOpenBillCheck = ({ name, amount, dueDate, error }: OpenBillCheck) => {
   if (error) return `${name}: ${error}`;
-  return `${name}: fatura aberta atualizada para ${FN_UTILS_NUMBERS.formatCurrency(amount)}`;
+  const due = FN_UTILS_DATE.formatInBusinessTZ(dueDate, 'dd/MM');
+  const money = FN_UTILS_NUMBERS.formatCurrency(amount);
+  return `${name}: fatura aberta que vence ${due} atualizada para ${money}`;
 };
