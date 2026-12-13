@@ -110,6 +110,7 @@ const previewMutate = vi.fn(({ data }: CheckInPreviewMutateArgs) => {
 const confirmMutate = vi.fn();
 const readForecast = vi.fn();
 const openBillMutate = vi.fn();
+const updateAccountMutate = vi.fn();
 
 vi.mock('@/components/layout/header', () => ({
   Header: ({ title }: CheckInHeaderMockProps) => <h1>{title}</h1>,
@@ -118,6 +119,8 @@ vi.mock('@/api/generated/hooks/accounts/accounts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useGetAccounts: () => ({ data: { data: accounts }, isLoading: false, isError: false }),
   usePutAccountsIdOpenBill: () => ({ mutateAsync: openBillMutate }),
+  usePutAccountsId: () => ({ mutateAsync: updateAccountMutate }),
+  getAccounts: async () => ({ data: accounts }),
 }));
 vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -178,6 +181,8 @@ beforeEach(() => {
   confirmMutate.mockResolvedValue(RESULT);
   openBillMutate.mockReset();
   openBillMutate.mockResolvedValue({ data: {} });
+  updateAccountMutate.mockReset();
+  updateAccountMutate.mockResolvedValue({ data: {} });
   readForecast.mockReset();
   readForecast.mockResolvedValue(forecastOf(10000));
 });
@@ -994,6 +999,53 @@ describe('CheckInPage', () => {
       ).toBeInTheDocument();
       expect(screen.getByText(/1 transação importada/)).toBeInTheDocument();
       expect(confirmMutate).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('caixinha', () => {
+    const RESERVE = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+    const TRIP = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+
+    const savings = (id: string, name: string, currentBalance: number) =>
+      account({ id, name, type: 'savings', isDefault: false, currentBalance });
+
+    const balanceField = (name: string) =>
+      within(screen.getByText(name).closest('li')!).getByLabelText('Saldo bruto no banco hoje');
+
+    it('grava o saldo digitado e lista a conferência, com a falha em destaque', async () => {
+      updateAccountMutate.mockRejectedValueOnce({ data: { error: 'Servidor indisponível' } });
+      accounts = [account({}), savings(RESERVE, 'Reserva', 100000), savings(TRIP, 'Viagem', 50000)];
+      previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([CATEGORIZED]) }) };
+      renderPage();
+
+      upload('extrato.ofx');
+      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+      const confirmButton = await screen.findByRole('button', { name: 'Confirmar check-in' });
+
+      expect(balanceField('Reserva')).toHaveAccessibleDescription(
+        'Antes do imposto de renda. Não é o valor líquido'
+      );
+      expect(balanceField('Reserva')).toHaveAttribute('inputmode', 'numeric');
+      expect(balanceField('Reserva')).toHaveAttribute('placeholder', '0,00');
+      fireEvent.change(balanceField('Reserva'), { target: { value: '120000' } });
+      fireEvent.change(balanceField('Viagem'), { target: { value: '50000' } });
+      expect(balanceField('Reserva')).toHaveValue('1.200,00');
+
+      fireEvent.click(confirmButton);
+      await screen.findByRole('heading', { name: 'Check-in concluído' });
+
+      expect(updateAccountMutate).toHaveBeenCalledWith({
+        id: RESERVE,
+        data: { openingBalance: 120000, openingBalanceDate: expect.any(String) },
+      });
+      const results = within(screen.getByRole('list', { name: 'Caixinhas conferidas' }));
+      expect(results.getByRole('alert')).toHaveTextContent('Reserva: Servidor indisponível');
+      expect(results.getByRole('alert')).toHaveClass('text-expense-strong');
+      expect(results.getByText('Viagem: igual à estimativa')).toHaveClass('text-muted-foreground');
+      expect(
+        screen.queryByRole('list', { name: 'Faturas abertas informadas' })
+      ).not.toBeInTheDocument();
     });
   });
 });

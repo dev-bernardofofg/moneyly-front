@@ -30,6 +30,7 @@ import {
   summarizeImport,
 } from './check-in.helpers';
 import { ExceptionsCard } from './check-in-exceptions';
+import { CheckInResultList } from './check-in-result-list';
 import { SentFilesCard } from './check-in-review';
 import { CheckInStepper } from './check-in-stepper';
 import { CheckInSummary } from './check-in-summary';
@@ -112,33 +113,17 @@ const FinalSummary = ({
         ))}
       </ul>
 
-      {savingsChecks.length > 0 && (
-        <ul className="space-y-1 text-sm" aria-label="Caixinhas conferidas">
-          {savingsChecks.map((check) => (
-            <li
-              key={check.accountId}
-              role={check.error ? 'alert' : undefined}
-              className={cn(check.error ? 'text-expense-strong' : 'text-muted-foreground')}
-            >
-              {describeSavingsCheck(check)}
-            </li>
-          ))}
-        </ul>
-      )}
+      <CheckInResultList
+        label="Caixinhas conferidas"
+        checks={savingsChecks}
+        describeCheck={describeSavingsCheck}
+      />
 
-      {openBillChecks.length > 0 && (
-        <ul className="space-y-1 text-sm" aria-label="Faturas abertas informadas">
-          {openBillChecks.map((check) => (
-            <li
-              key={check.accountId}
-              role={check.error ? 'alert' : undefined}
-              className={cn(check.error ? 'text-expense-strong' : 'text-muted-foreground')}
-            >
-              {describeOpenBillCheck(check)}
-            </li>
-          ))}
-        </ul>
-      )}
+      <CheckInResultList
+        label="Faturas abertas informadas"
+        checks={openBillChecks}
+        describeCheck={describeOpenBillCheck}
+      />
 
       <div className="flex flex-wrap gap-2">
         <Link href={ROUTES.DASHBOARD} className={buttonVariants({ variant: 'default' })}>

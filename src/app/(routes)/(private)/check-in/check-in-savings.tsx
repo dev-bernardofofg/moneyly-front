@@ -1,10 +1,9 @@
 'use client';
 
-import { maskMoney } from '@/components/forms/base-input.helpers';
 import { savingsBalance } from '@/components/cards/savings-yield.helpers';
-import { Input } from '@/components/ui/input';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { CheckInSavingsProps } from '@/types/routes-check-in.type';
+import { CheckInMoneyInput } from './check-in-money-input';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
@@ -32,24 +31,13 @@ export const CheckInSavings = ({ accounts, values, disabled, onChange }: CheckIn
             <p id={`${inputId}-hint`} className="text-[13px] text-muted-foreground">
               Antes do imposto de renda. Não é o valor líquido
             </p>
-            <div className="relative rounded-[10px] border border-border bg-card pl-8 focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30">
-              <span
-                aria-hidden
-                className="absolute left-3 top-1/2 -translate-y-1/2 font-medium text-muted-foreground"
-              >
-                R$
-              </span>
-              <Input
-                id={inputId}
-                aria-describedby={`${inputId}-hint`}
-                inputMode="numeric"
-                placeholder="0,00"
-                disabled={disabled}
-                value={values[account.id] || ''}
-                onChange={(event) => onChange(account.id, maskMoney(event.target.value))}
-                className="h-10 border-none bg-transparent shadow-none focus-visible:ring-0"
-              />
-            </div>
+            <CheckInMoneyInput
+              id={inputId}
+              describedBy={`${inputId}-hint`}
+              disabled={disabled}
+              value={values[account.id] || ''}
+              onChange={(value) => onChange(account.id, value)}
+            />
           </li>
         );
       })}

@@ -1,11 +1,10 @@
 'use client';
 
-import { maskMoney } from '@/components/forms/base-input.helpers';
-import { Input } from '@/components/ui/input';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { CheckInOpenBillsProps } from '@/types/routes-check-in.type';
 import { OPEN_BILL_HINT, OPEN_BILL_LABEL } from './check-in.constant';
+import { CheckInMoneyInput } from './check-in-money-input';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
@@ -38,24 +37,13 @@ export const CheckInOpenBills = ({ cards, values, disabled, onChange }: CheckInO
             <p id={`${inputId}-hint`} className="text-[13px] text-muted-foreground">
               {OPEN_BILL_HINT}
             </p>
-            <div className="relative rounded-[10px] border border-border bg-card pl-8 focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30">
-              <span
-                aria-hidden
-                className="absolute left-3 top-1/2 -translate-y-1/2 font-medium text-muted-foreground"
-              >
-                R$
-              </span>
-              <Input
-                id={inputId}
-                aria-describedby={describedBy}
-                inputMode="numeric"
-                placeholder="0,00"
-                disabled={disabled}
-                value={values[card.accountId] || ''}
-                onChange={(event) => onChange(card.accountId, maskMoney(event.target.value))}
-                className="h-10 border-none bg-transparent shadow-none focus-visible:ring-0"
-              />
-            </div>
+            <CheckInMoneyInput
+              id={inputId}
+              describedBy={describedBy}
+              disabled={disabled}
+              value={values[card.accountId] || ''}
+              onChange={(value) => onChange(card.accountId, value)}
+            />
             {informed && (
               <p
                 id={`${inputId}-informed`}

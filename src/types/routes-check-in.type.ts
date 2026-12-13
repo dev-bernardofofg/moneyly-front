@@ -167,13 +167,17 @@ export interface FinalSummaryProps {
   onRestart: () => void;
 }
 
-// Saldo da caixinha conferido no check-in. estimated é null sem saldo inicial anterior.
-export interface SavingsCheck {
+// Gravação feita depois da importação, listada no resumo final.
+export interface CheckInCheck {
   accountId: string;
+  error: string | null;
+}
+
+// Saldo da caixinha conferido no check-in. estimated é null sem saldo inicial anterior.
+export interface SavingsCheck extends CheckInCheck {
   name: string;
   estimated: number | null;
   informed: number;
-  error: string | null;
 }
 
 export interface CheckInSavingsProps {
@@ -192,11 +196,9 @@ export interface OpenBillCard {
   informedAt: string | null;
 }
 
-export interface OpenBillCheck {
-  accountId: string;
+export interface OpenBillCheck extends CheckInCheck {
   name: string;
   amount: number;
-  error: string | null;
 }
 
 export interface CheckInOpenBillsProps {
@@ -204,6 +206,20 @@ export interface CheckInOpenBillsProps {
   values: Record<string, string>;
   disabled: boolean;
   onChange: (accountId: string, value: string) => void;
+}
+
+export interface CheckInMoneyInputProps {
+  id: string;
+  describedBy: string;
+  value: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}
+
+export interface CheckInResultListProps<T extends CheckInCheck> {
+  label: string;
+  checks: T[];
+  describeCheck: (check: T) => string;
 }
 
 export interface FileDropZoneProps {
