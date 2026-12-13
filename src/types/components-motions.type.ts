@@ -11,15 +11,6 @@ export interface FadeProps {
   className?: string;
 }
 
-export interface FloatingElementsProps {
-  className?: string;
-  Icon?: LucideIcon;
-  size?: 'sm' | 'md' | 'lg';
-  animation?: 'float' | 'pulse' | 'bounce' | 'spin';
-  opacity?: 'subtle' | 'medium' | 'strong';
-  delay?: number;
-}
-
 export interface StaggeredFadeProps {
   children: ReactNode;
   className?: string;

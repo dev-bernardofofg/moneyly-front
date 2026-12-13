@@ -8,8 +8,8 @@ import { SignUpDefaultValues, SignUpSchema } from '@/app/(routes)/(public)/auth/
 import type { SignUpFormValues } from '@/types/routes-auth.type';
 import { Form } from '@/components/ui/form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Key, Mail, User } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { AuthDivider } from '../auth-divider';
 import { useAuthActions } from '../auth.actions';
 
 export const SignUpForm = () => {
@@ -33,7 +33,6 @@ export const SignUpForm = () => {
         <BaseInput
           control={form.control}
           name="name"
-          Icon={User}
           label="Nome"
           placeholder="Insira seu nome"
           autoFocus
@@ -41,21 +40,22 @@ export const SignUpForm = () => {
         <BaseInput
           control={form.control}
           name="email"
-          Icon={Mail}
-          label="Email"
-          placeholder="Insira seu email"
+          label="E-mail"
+          placeholder="voce@email.com"
         />
         <BaseInput
           control={form.control}
           name="password"
-          Icon={Key}
           label="Senha"
           placeholder="Insira sua senha"
           type="password"
+          description="Use pelo menos 8 caracteres."
         />
-        <BaseButton isLoading={signUpPending} className="w-full" type="submit">
+        <BaseButton isLoading={signUpPending} className="h-12 w-full rounded-xl" type="submit">
           Criar conta
         </BaseButton>
+
+        <AuthDivider />
 
         <GoogleAuthButton
           onSuccess={(idToken: string) => googleMutate({ data: { idToken } })}

@@ -7,9 +7,8 @@ import { SignInDefaultValues, SignInSchema } from '@/app/(routes)/(public)/auth/
 import type { SignInFormValues } from '@/types/routes-auth.type';
 import { Form } from '@/components/ui/form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Key, Mail } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { Separator } from '@/components/ui/separator';
+import { AuthDivider } from '../auth-divider';
 import { GoogleAuthButton } from '@/components/clickable/google-button';
 import { useAuthActions } from '../auth.actions';
 
@@ -34,24 +33,22 @@ export const SignInForm = () => {
         <BaseInput
           control={form.control}
           name="email"
-          Icon={Mail}
-          label="Email"
-          placeholder="Insira seu email"
+          label="E-mail"
+          placeholder="voce@email.com"
           autoFocus
         />
         <BaseInput
           control={form.control}
           name="password"
-          Icon={Key}
           label="Senha"
           placeholder="Insira sua senha"
           type="password"
         />
-        <BaseButton isLoading={signInPending} className="w-full" type="submit">
-          Logar
+        <BaseButton isLoading={signInPending} className="h-12 w-full rounded-xl" type="submit">
+          Entrar
         </BaseButton>
 
-        <Separator />
+        <AuthDivider />
 
         <GoogleAuthButton
           onSuccess={(idToken: string) => googleMutate({ data: { idToken } })}
