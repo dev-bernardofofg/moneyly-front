@@ -93,6 +93,7 @@ export const getGetUserMeQueryOptions = <
 export type GetUserMeQueryResult = NonNullable<Awaited<ReturnType<typeof getUserMe>>>;
 export type GetUserMeQueryError = GetUserMe400 | GetUserMe401;
 
+/** @summary Perfil do usuário autenticado */
 export function useGetUserMe<
   TData = Awaited<ReturnType<typeof getUserMe>>,
   TError = GetUserMe400 | GetUserMe401,
@@ -110,6 +111,7 @@ export function useGetUserMe<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Perfil do usuário autenticado */
 export function useGetUserMe<
   TData = Awaited<ReturnType<typeof getUserMe>>,
   TError = GetUserMe400 | GetUserMe401,
@@ -127,6 +129,7 @@ export function useGetUserMe<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Perfil do usuário autenticado */
 export function useGetUserMe<
   TData = Awaited<ReturnType<typeof getUserMe>>,
   TError = GetUserMe400 | GetUserMe401,
@@ -136,10 +139,7 @@ export function useGetUserMe<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Perfil do usuário autenticado
- */
-
+/** @summary Perfil do usuário autenticado */
 export function useGetUserMe<
   TData = Awaited<ReturnType<typeof getUserMe>>,
   TError = GetUserMe400 | GetUserMe401,
@@ -219,9 +219,7 @@ export type PutUserFinancialPeriodMutationError =
   PutUserFinancialPeriod400 | PutUserFinancialPeriod401;
 export type PutUserFinancialPeriodMutationVariables = { data?: PutUserFinancialPeriodBody };
 
-/**
- * @summary Atualizar período financeiro
- */
+/** @summary Atualizar período financeiro */
 export const usePutUserFinancialPeriod = <
   TError = PutUserFinancialPeriod400 | PutUserFinancialPeriod401,
   TContext = unknown,
@@ -304,9 +302,7 @@ export type PutUserIncomeAndPeriodMutationError =
   PutUserIncomeAndPeriod400 | PutUserIncomeAndPeriod401;
 export type PutUserIncomeAndPeriodMutationVariables = { data?: PutUserIncomeAndPeriodBody };
 
-/**
- * @summary Configuração inicial: período financeiro (encerra o firstAccess)
- */
+/** @summary Configuração inicial: período financeiro (encerra o firstAccess) */
 export const usePutUserIncomeAndPeriod = <
   TError = PutUserIncomeAndPeriod400 | PutUserIncomeAndPeriod401,
   TContext = unknown,
@@ -372,6 +368,7 @@ export type GetUserFinancialPeriodsQueryResult = NonNullable<
 export type GetUserFinancialPeriodsQueryError =
   GetUserFinancialPeriods400 | GetUserFinancialPeriods401;
 
+/** @summary Listar períodos financeiros */
 export function useGetUserFinancialPeriods<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriods>>,
   TError = GetUserFinancialPeriods400 | GetUserFinancialPeriods401,
@@ -391,6 +388,7 @@ export function useGetUserFinancialPeriods<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar períodos financeiros */
 export function useGetUserFinancialPeriods<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriods>>,
   TError = GetUserFinancialPeriods400 | GetUserFinancialPeriods401,
@@ -410,6 +408,7 @@ export function useGetUserFinancialPeriods<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar períodos financeiros */
 export function useGetUserFinancialPeriods<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriods>>,
   TError = GetUserFinancialPeriods400 | GetUserFinancialPeriods401,
@@ -421,10 +420,7 @@ export function useGetUserFinancialPeriods<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Listar períodos financeiros
- */
-
+/** @summary Listar períodos financeiros */
 export function useGetUserFinancialPeriods<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriods>>,
   TError = GetUserFinancialPeriods400 | GetUserFinancialPeriods401,
@@ -503,6 +499,7 @@ export type GetUserFinancialPeriodsPeriodIdQueryError =
   | GetUserFinancialPeriodsPeriodId401
   | GetUserFinancialPeriodsPeriodId404;
 
+/** @summary Buscar período por ID */
 export function useGetUserFinancialPeriodsPeriodId<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>,
   TError =
@@ -526,6 +523,7 @@ export function useGetUserFinancialPeriodsPeriodId<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Buscar período por ID */
 export function useGetUserFinancialPeriodsPeriodId<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>,
   TError =
@@ -549,6 +547,7 @@ export function useGetUserFinancialPeriodsPeriodId<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Buscar período por ID */
 export function useGetUserFinancialPeriodsPeriodId<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>,
   TError =
@@ -564,10 +563,7 @@ export function useGetUserFinancialPeriodsPeriodId<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Buscar período por ID
- */
-
+/** @summary Buscar período por ID */
 export function useGetUserFinancialPeriodsPeriodId<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>,
   TError =

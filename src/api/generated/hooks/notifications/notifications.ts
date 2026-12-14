@@ -102,6 +102,7 @@ export const getGetNotificationsQueryOptions = <
 export type GetNotificationsQueryResult = NonNullable<Awaited<ReturnType<typeof getNotifications>>>;
 export type GetNotificationsQueryError = GetNotifications400 | GetNotifications401;
 
+/** @summary Listar notificações (paginado) */
 export function useGetNotifications<
   TData = Awaited<ReturnType<typeof getNotifications>>,
   TError = GetNotifications400 | GetNotifications401,
@@ -120,6 +121,7 @@ export function useGetNotifications<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar notificações (paginado) */
 export function useGetNotifications<
   TData = Awaited<ReturnType<typeof getNotifications>>,
   TError = GetNotifications400 | GetNotifications401,
@@ -138,6 +140,7 @@ export function useGetNotifications<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar notificações (paginado) */
 export function useGetNotifications<
   TData = Awaited<ReturnType<typeof getNotifications>>,
   TError = GetNotifications400 | GetNotifications401,
@@ -148,10 +151,7 @@ export function useGetNotifications<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Listar notificações (paginado)
- */
-
+/** @summary Listar notificações (paginado) */
 export function useGetNotifications<
   TData = Awaited<ReturnType<typeof getNotifications>>,
   TError = GetNotifications400 | GetNotifications401,
@@ -224,9 +224,7 @@ export type PatchNotificationsReadAllMutationResult = NonNullable<
 export type PatchNotificationsReadAllMutationError =
   PatchNotificationsReadAll400 | PatchNotificationsReadAll401;
 
-/**
- * @summary Marcar todas como lidas
- */
+/** @summary Marcar todas como lidas */
 export const usePatchNotificationsReadAll = <
   TError = PatchNotificationsReadAll400 | PatchNotificationsReadAll401,
   TContext = unknown,
@@ -304,9 +302,7 @@ export type PatchNotificationsIdReadMutationError =
   PatchNotificationsIdRead400 | PatchNotificationsIdRead401 | PatchNotificationsIdRead404;
 export type PatchNotificationsIdReadMutationVariables = { id: string };
 
-/**
- * @summary Marcar notificação como lida
- */
+/** @summary Marcar notificação como lida */
 export const usePatchNotificationsIdRead = <
   TError = PatchNotificationsIdRead400 | PatchNotificationsIdRead401 | PatchNotificationsIdRead404,
   TContext = unknown,
@@ -389,9 +385,7 @@ export type PostNotificationsDevicesMutationError =
   PostNotificationsDevices400 | PostNotificationsDevices401;
 export type PostNotificationsDevicesMutationVariables = { data?: PostNotificationsDevicesBody };
 
-/**
- * @summary Registrar dispositivo para push (FCM)
- */
+/** @summary Registrar dispositivo para push (FCM) */
 export const usePostNotificationsDevices = <
   TError = PostNotificationsDevices400 | PostNotificationsDevices401,
   TContext = unknown,
@@ -475,9 +469,7 @@ export type DeleteNotificationsDevicesFidMutationError =
   | DeleteNotificationsDevicesFid404;
 export type DeleteNotificationsDevicesFidMutationVariables = { fid: string };
 
-/**
- * @summary Remover dispositivo do push (FCM)
- */
+/** @summary Remover dispositivo do push (FCM) */
 export const useDeleteNotificationsDevicesFid = <
   TError =
     | DeleteNotificationsDevicesFid400

@@ -9,7 +9,9 @@ import { cn } from '@/lib/utils';
 import { CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import { BillPaymentStatus } from './bill-payment-status';
-import { billSegments, buildCategoryColors } from './card-bills.helpers';
+import { LastPaidBill } from './last-paid-bill';
+import { CARD_BILLS_NEUTRAL_TITLE } from './card-bills.constant';
+import { billSegments, billsHeading, buildCategoryColors, describeDue } from './card-bills.helpers';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
@@ -42,7 +44,7 @@ const CardLimit = ({ limit }: CardLimitProps) => {
 export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSectionProps) => {
   if (loading) {
     return (
-      <Section Icon={CreditCard} title="Faturas do período">
+      <Section Icon={CreditCard} title={CARD_BILLS_NEUTRAL_TITLE}>
         <div className="space-y-3" aria-label="Carregando faturas">
           <Skeleton className="h-6 w-40" />
           <Skeleton className="h-10 w-full" />
@@ -53,15 +55,15 @@ export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSec
 
   if (error || !data) {
     return (
-      <Section Icon={CreditCard} title="Faturas do período">
-        <BlockError message="Não foi possível carregar as faturas do período." onRetry={onRetry} />
+      <Section Icon={CreditCard} title={CARD_BILLS_NEUTRAL_TITLE}>
+        <BlockError message="Não foi possível carregar as faturas." onRetry={onRetry} />
       </Section>
     );
   }
 
   if (data.bills.length === 0) {
     return (
-      <Section Icon={CreditCard} title="Faturas do período">
+      <Section Icon={CreditCard} title={CARD_BILLS_NEUTRAL_TITLE}>
         <p className="py-4 text-sm text-muted-foreground">
           Nenhum cartão cadastrado.{' '}
           <Link
@@ -77,10 +79,11 @@ export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSec
   }
 
   const colors = buildCategoryColors(data.bills);
+  const heading = billsHeading(data.mode);
 
   return (
-    <Section Icon={CreditCard} title="Faturas do período">
-      <p className="text-sm text-muted-foreground">Total que vence neste período</p>
+    <Section Icon={CreditCard} title={heading.title}>
+      <p className="text-sm text-muted-foreground">{heading.caption}</p>
       <p className="mb-4 text-2xl font-semibold tabular-nums text-expense-strong">
         {money(data.total)}
       </p>
@@ -92,9 +95,7 @@ export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSec
             <li key={bill.accountId} className="space-y-2">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="truncate font-medium">{bill.name}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  vence dia {bill.dueDay}
-                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">{describeDue(bill)}</span>
                 <span className="ml-auto shrink-0 font-semibold tabular-nums">
                   {money(bill.total)}
                 </span>
@@ -105,6 +106,13 @@ export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSec
                 </p>
               )}
               <BillPaymentStatus bill={bill} />
+              {bill.lastPaid && (
+                <LastPaidBill
+                  accountId={bill.accountId}
+                  name={bill.name}
+                  lastPaid={bill.lastPaid}
+                />
+              )}
               {bill.limit && <CardLimit limit={bill.limit} />}
 
               {segments.length === 0 ? (

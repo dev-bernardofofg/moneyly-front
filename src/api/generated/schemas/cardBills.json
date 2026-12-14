@@ -2,6 +2,7 @@
   "type": "object",
   "properties": {
     "periodId": { "type": "string", "format": "uuid" },
+    "mode": { "type": "string", "enum": ["open", "period"] },
     "total": { "type": "number" },
     "bills": {
       "type": "array",
@@ -21,6 +22,23 @@
               "source": { "type": "string", "enum": ["manual", "import"] }
             },
             "required": ["paidAt", "source"]
+          },
+          "lastPaid": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "dueDate": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+              "total": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+              "payment": {
+                "type": "object",
+                "properties": {
+                  "paidAt": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+                  "source": { "type": "string", "enum": ["manual", "import"] }
+                },
+                "required": ["paidAt", "source"]
+              }
+            },
+            "required": ["dueDate", "total", "payment"]
           },
           "limit": {
             "type": "object",
@@ -67,6 +85,7 @@
           "dueDay",
           "dueDate",
           "payment",
+          "lastPaid",
           "limit",
           "total",
           "projected",
@@ -76,6 +95,6 @@
       }
     }
   },
-  "required": ["periodId", "total", "bills"],
+  "required": ["periodId", "mode", "total", "bills"],
   "x-readme-ref-name": "CardBills"
 }

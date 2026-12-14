@@ -1,35 +1,17 @@
 'use client';
 
-import {
-  useDeleteAccountsIdBillPaymentDueDate,
-  usePostAccountsIdBillPayment,
-} from '@/api/generated/hooks/accounts/accounts';
-import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
-import { getGetOverviewCardBillsQueryKey } from '@/api/generated/hooks/overview/overview';
 import { BaseButton } from '@/components/clickable/base-button';
 import { Badge } from '@/components/ui/badge';
 import { FN_UTILS_DATE } from '@/lib/date';
-import { getErrorMessage } from '@/lib/errors';
-import type { CustomAxiosError } from '@/types/error.type';
 import type { BillPaymentStatusProps } from '@/types/routes-dashboard.type';
-import { useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { useBillPaymentAction } from './bill-payment.action';
+import { BILL_DAY_PATTERN } from './card-bills.constant';
 
 export const BillPaymentStatus = ({ bill }: BillPaymentStatusProps) => {
-  const queryClient = useQueryClient();
-  const mutation = {
-    onSuccess: () =>
-      [getGetOverviewCardBillsQueryKey(), ...freeBalanceQueryKeys()].forEach((queryKey) =>
-        queryClient.invalidateQueries({ queryKey })
-      ),
-    onError: (error: unknown) => toast.error(getErrorMessage(error as CustomAxiosError)),
-  };
-  const markPaid = usePostAccountsIdBillPayment({ mutation });
-  const unmarkPaid = useDeleteAccountsIdBillPaymentDueDate({ mutation });
+  const { markPaid, unmarkPaid, isPending } = useBillPaymentAction();
 
   if (!bill.dueDate) return null;
-  const dueDay = FN_UTILS_DATE.formatInBusinessTZ(bill.dueDate, 'yyyy-MM-dd');
-  const isPending = markPaid.isPending || unmarkPaid.isPending;
+  const dueDay = FN_UTILS_DATE.formatInBusinessTZ(bill.dueDate, BILL_DAY_PATTERN);
 
   if (bill.payment) {
     return (
@@ -41,7 +23,7 @@ export const BillPaymentStatus = ({ bill }: BillPaymentStatusProps) => {
           variant="ghost"
           size="sm"
           isLoading={isPending}
-          onClick={() => unmarkPaid.mutate({ id: bill.accountId, dueDate: dueDay })}
+          onClick={() => unmarkPaid(bill.accountId, dueDay)}
         >
           Desfazer
         </BaseButton>
@@ -57,7 +39,7 @@ export const BillPaymentStatus = ({ bill }: BillPaymentStatusProps) => {
           variant="outline"
           size="sm"
           isLoading={isPending}
-          onClick={() => markPaid.mutate({ id: bill.accountId, data: { dueDate: dueDay } })}
+          onClick={() => markPaid(bill.accountId, dueDay)}
         >
           Marcar como paga
         </BaseButton>

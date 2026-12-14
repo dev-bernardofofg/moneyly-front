@@ -90,6 +90,7 @@ export const getGetTransfersQueryOptions = <
 export type GetTransfersQueryResult = NonNullable<Awaited<ReturnType<typeof getTransfers>>>;
 export type GetTransfersQueryError = GetTransfers400 | GetTransfers401;
 
+/** @summary Listar transferências do período (padrão: período atual) */
 export function useGetTransfers<
   TData = Awaited<ReturnType<typeof getTransfers>>,
   TError = GetTransfers400 | GetTransfers401,
@@ -108,6 +109,7 @@ export function useGetTransfers<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar transferências do período (padrão: período atual) */
 export function useGetTransfers<
   TData = Awaited<ReturnType<typeof getTransfers>>,
   TError = GetTransfers400 | GetTransfers401,
@@ -126,6 +128,7 @@ export function useGetTransfers<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar transferências do período (padrão: período atual) */
 export function useGetTransfers<
   TData = Awaited<ReturnType<typeof getTransfers>>,
   TError = GetTransfers400 | GetTransfers401,
@@ -136,10 +139,7 @@ export function useGetTransfers<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Listar transferências do período (padrão: período atual)
- */
-
+/** @summary Listar transferências do período (padrão: período atual) */
 export function useGetTransfers<
   TData = Awaited<ReturnType<typeof getTransfers>>,
   TError = GetTransfers400 | GetTransfers401,
@@ -214,9 +214,7 @@ export type PostTransfersMutationBody = PostTransfersBody | undefined;
 export type PostTransfersMutationError = PostTransfers400 | PostTransfers401;
 export type PostTransfersMutationVariables = { data?: PostTransfersBody };
 
-/**
- * @summary Registrar transferência entre contas correntes
- */
+/** @summary Registrar transferência entre contas correntes */
 export const usePostTransfers = <TError = PostTransfers400 | PostTransfers401, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -291,9 +289,7 @@ export type DeleteTransfersIdMutationError =
   DeleteTransfersId400 | DeleteTransfersId401 | DeleteTransfersId404;
 export type DeleteTransfersIdMutationVariables = { id: string };
 
-/**
- * @summary Remover transferência
- */
+/** @summary Remover transferência */
 export const useDeleteTransfersId = <
   TError = DeleteTransfersId400 | DeleteTransfersId401 | DeleteTransfersId404,
   TContext = unknown,

@@ -89,9 +89,7 @@ export type PostAuthSignUpMutationBody = PostAuthSignUpBody | undefined;
 export type PostAuthSignUpMutationError = PostAuthSignUp400;
 export type PostAuthSignUpMutationVariables = { data?: PostAuthSignUpBody };
 
-/**
- * @summary Cadastro de usuário
- */
+/** @summary Cadastro de usuário */
 export const usePostAuthSignUp = <TError = PostAuthSignUp400, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -165,9 +163,7 @@ export type PostAuthSignInMutationBody = PostAuthSignInBody | undefined;
 export type PostAuthSignInMutationError = PostAuthSignIn400;
 export type PostAuthSignInMutationVariables = { data?: PostAuthSignInBody };
 
-/**
- * @summary Login
- */
+/** @summary Login */
 export const usePostAuthSignIn = <TError = PostAuthSignIn400, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -241,9 +237,7 @@ export type PostAuthGoogleMutationBody = PostAuthGoogleBody | undefined;
 export type PostAuthGoogleMutationError = PostAuthGoogle400;
 export type PostAuthGoogleMutationVariables = { data?: PostAuthGoogleBody };
 
-/**
- * @summary Login com Google
- */
+/** @summary Login com Google */
 export const usePostAuthGoogle = <TError = PostAuthGoogle400, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -322,9 +316,7 @@ export type PostAuthRefreshMutationBody = PostAuthRefreshBody | undefined;
 export type PostAuthRefreshMutationError = PostAuthRefresh400;
 export type PostAuthRefreshMutationVariables = { data?: PostAuthRefreshBody };
 
-/**
- * @summary Renovar access token
- */
+/** @summary Renovar access token */
 export const usePostAuthRefresh = <TError = PostAuthRefresh400, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -398,9 +390,7 @@ export type PostAuthLogoutMutationBody = PostAuthLogoutBody | undefined;
 export type PostAuthLogoutMutationError = PostAuthLogout400 | PostAuthLogout401;
 export type PostAuthLogoutMutationVariables = { data?: PostAuthLogoutBody };
 
-/**
- * @summary Logout (revoga refresh token)
- */
+/** @summary Logout (revoga refresh token) */
 export const usePostAuthLogout = <
   TError = PostAuthLogout400 | PostAuthLogout401,
   TContext = unknown,

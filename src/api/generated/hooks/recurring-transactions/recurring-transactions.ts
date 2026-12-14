@@ -135,9 +135,7 @@ export type PostRecurringTransactionsMutationError =
   PostRecurringTransactions400 | PostRecurringTransactions401;
 export type PostRecurringTransactionsMutationVariables = { data?: PostRecurringTransactionsBody };
 
-/**
- * @summary Criar transação recorrente
- */
+/** @summary Criar transação recorrente */
 export const usePostRecurringTransactions = <
   TError = PostRecurringTransactions400 | PostRecurringTransactions401,
   TContext = unknown,
@@ -210,6 +208,7 @@ export type GetRecurringTransactionsQueryResult = NonNullable<
 export type GetRecurringTransactionsQueryError =
   GetRecurringTransactions400 | GetRecurringTransactions401;
 
+/** @summary Listar recorrentes (paginado) */
 export function useGetRecurringTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactions>>,
   TError = GetRecurringTransactions400 | GetRecurringTransactions401,
@@ -230,6 +229,7 @@ export function useGetRecurringTransactions<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar recorrentes (paginado) */
 export function useGetRecurringTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactions>>,
   TError = GetRecurringTransactions400 | GetRecurringTransactions401,
@@ -250,6 +250,7 @@ export function useGetRecurringTransactions<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar recorrentes (paginado) */
 export function useGetRecurringTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactions>>,
   TError = GetRecurringTransactions400 | GetRecurringTransactions401,
@@ -262,10 +263,7 @@ export function useGetRecurringTransactions<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Listar recorrentes (paginado)
- */
-
+/** @summary Listar recorrentes (paginado) */
 export function useGetRecurringTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactions>>,
   TError = GetRecurringTransactions400 | GetRecurringTransactions401,
@@ -354,9 +352,7 @@ export type PutRecurringTransactionsIdMutationVariables = {
   data?: PutRecurringTransactionsIdBody;
 };
 
-/**
- * @summary Atualizar recorrente
- */
+/** @summary Atualizar recorrente */
 export const usePutRecurringTransactionsId = <
   TError =
     PutRecurringTransactionsId400 | PutRecurringTransactionsId401 | PutRecurringTransactionsId404,
@@ -441,9 +437,7 @@ export type DeleteRecurringTransactionsIdMutationError =
   | DeleteRecurringTransactionsId404;
 export type DeleteRecurringTransactionsIdMutationVariables = { id: string };
 
-/**
- * @summary Deletar recorrente
- */
+/** @summary Deletar recorrente */
 export const useDeleteRecurringTransactionsId = <
   TError =
     | DeleteRecurringTransactionsId400
@@ -530,6 +524,7 @@ export type GetRecurringTransactionsIdTransactionsQueryError =
   | GetRecurringTransactionsIdTransactions401
   | GetRecurringTransactionsIdTransactions404;
 
+/** @summary Histórico de execuções */
 export function useGetRecurringTransactionsIdTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
   TError =
@@ -557,6 +552,7 @@ export function useGetRecurringTransactionsIdTransactions<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Histórico de execuções */
 export function useGetRecurringTransactionsIdTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
   TError =
@@ -584,6 +580,7 @@ export function useGetRecurringTransactionsIdTransactions<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Histórico de execuções */
 export function useGetRecurringTransactionsIdTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
   TError =
@@ -603,10 +600,7 @@ export function useGetRecurringTransactionsIdTransactions<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Histórico de execuções
- */
-
+/** @summary Histórico de execuções */
 export function useGetRecurringTransactionsIdTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
   TError =
@@ -697,9 +691,7 @@ export type PatchRecurringTransactionsIdReactivateMutationError =
   | PatchRecurringTransactionsIdReactivate404;
 export type PatchRecurringTransactionsIdReactivateMutationVariables = { id: string };
 
-/**
- * @summary Reativar recorrente
- */
+/** @summary Reativar recorrente */
 export const usePatchRecurringTransactionsIdReactivate = <
   TError =
     | PatchRecurringTransactionsIdReactivate400
@@ -789,9 +781,7 @@ export type PatchRecurringTransactionsIdDeactivateMutationError =
   | PatchRecurringTransactionsIdDeactivate404;
 export type PatchRecurringTransactionsIdDeactivateMutationVariables = { id: string };
 
-/**
- * @summary Desativar recorrente
- */
+/** @summary Desativar recorrente */
 export const usePatchRecurringTransactionsIdDeactivate = <
   TError =
     | PatchRecurringTransactionsIdDeactivate400
@@ -885,9 +875,7 @@ export type PostRecurringTransactionsFromSubscriptionMutationVariables = {
   data?: PostRecurringTransactionsFromSubscriptionBody;
 };
 
-/**
- * @summary Converter assinatura detectada em recorrente (F10)
- */
+/** @summary Converter assinatura detectada em recorrente (F10) */
 export const usePostRecurringTransactionsFromSubscription = <
   TError =
     PostRecurringTransactionsFromSubscription400 | PostRecurringTransactionsFromSubscription401,

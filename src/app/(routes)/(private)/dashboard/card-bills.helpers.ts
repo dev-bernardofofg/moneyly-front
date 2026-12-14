@@ -1,6 +1,12 @@
 import type { CardBills } from '@/api/generated/types/CardBills';
-import type { BillSegment } from '@/types/routes-dashboard.type';
-import { UNDETAILED_COLOR, UNDETAILED_LABEL } from './card-bills.constant';
+import { FN_UTILS_DATE } from '@/lib/date';
+import type { BillSegment, DashboardBill } from '@/types/routes-dashboard.type';
+import {
+  CARD_BILLS_HEADING,
+  DUE_DATE_PATTERN,
+  UNDETAILED_COLOR,
+  UNDETAILED_LABEL,
+} from './card-bills.constant';
 
 const SERIES = ['--series-1', '--series-2', '--series-3', '--series-4', '--series-5'];
 export const OTHER_COLOR = 'var(--series-other)';
@@ -58,4 +64,15 @@ export const billSegments = (
     });
   }
   return segments;
+};
+
+// API antiga não manda `mode`: vale o texto de período, que é o que ela devolve.
+export const billsHeading = (mode: CardBills['mode'] | undefined) => {
+  if (mode === 'open') return CARD_BILLS_HEADING.open;
+  return CARD_BILLS_HEADING.period;
+};
+
+export const describeDue = (bill: DashboardBill): string => {
+  if (!bill.dueDate) return `vence dia ${bill.dueDay}`;
+  return `vence ${FN_UTILS_DATE.formatInBusinessTZ(bill.dueDate, DUE_DATE_PATTERN)}`;
 };

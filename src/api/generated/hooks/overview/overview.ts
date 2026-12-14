@@ -92,6 +92,7 @@ export type GetOverviewPeriodsQueryResult = NonNullable<
 >;
 export type GetOverviewPeriodsQueryError = GetOverviewPeriods400 | GetOverviewPeriods401;
 
+/** @summary Períodos financeiros disponíveis */
 export function useGetOverviewPeriods<
   TData = Awaited<ReturnType<typeof getOverviewPeriods>>,
   TError = GetOverviewPeriods400 | GetOverviewPeriods401,
@@ -109,6 +110,7 @@ export function useGetOverviewPeriods<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Períodos financeiros disponíveis */
 export function useGetOverviewPeriods<
   TData = Awaited<ReturnType<typeof getOverviewPeriods>>,
   TError = GetOverviewPeriods400 | GetOverviewPeriods401,
@@ -128,6 +130,7 @@ export function useGetOverviewPeriods<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Períodos financeiros disponíveis */
 export function useGetOverviewPeriods<
   TData = Awaited<ReturnType<typeof getOverviewPeriods>>,
   TError = GetOverviewPeriods400 | GetOverviewPeriods401,
@@ -137,10 +140,7 @@ export function useGetOverviewPeriods<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Períodos financeiros disponíveis
- */
-
+/** @summary Períodos financeiros disponíveis */
 export function useGetOverviewPeriods<
   TData = Awaited<ReturnType<typeof getOverviewPeriods>>,
   TError = GetOverviewPeriods400 | GetOverviewPeriods401,
@@ -205,6 +205,7 @@ export type GetOverviewDashboardQueryResult = NonNullable<
 >;
 export type GetOverviewDashboardQueryError = GetOverviewDashboard400 | GetOverviewDashboard401;
 
+/** @summary Dados do dashboard */
 export function useGetOverviewDashboard<
   TData = Awaited<ReturnType<typeof getOverviewDashboard>>,
   TError = GetOverviewDashboard400 | GetOverviewDashboard401,
@@ -225,6 +226,7 @@ export function useGetOverviewDashboard<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Dados do dashboard */
 export function useGetOverviewDashboard<
   TData = Awaited<ReturnType<typeof getOverviewDashboard>>,
   TError = GetOverviewDashboard400 | GetOverviewDashboard401,
@@ -245,6 +247,7 @@ export function useGetOverviewDashboard<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Dados do dashboard */
 export function useGetOverviewDashboard<
   TData = Awaited<ReturnType<typeof getOverviewDashboard>>,
   TError = GetOverviewDashboard400 | GetOverviewDashboard401,
@@ -257,10 +260,7 @@ export function useGetOverviewDashboard<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Dados do dashboard
- */
-
+/** @summary Dados do dashboard */
 export function useGetOverviewDashboard<
   TData = Awaited<ReturnType<typeof getOverviewDashboard>>,
   TError = GetOverviewDashboard400 | GetOverviewDashboard401,
@@ -328,6 +328,7 @@ export type GetOverviewInsightsQueryResult = NonNullable<
 >;
 export type GetOverviewInsightsQueryError = GetOverviewInsights400 | GetOverviewInsights401;
 
+/** @summary Gastos do período por categoria e comparados aos períodos anteriores */
 export function useGetOverviewInsights<
   TData = Awaited<ReturnType<typeof getOverviewInsights>>,
   TError = GetOverviewInsights400 | GetOverviewInsights401,
@@ -348,6 +349,7 @@ export function useGetOverviewInsights<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Gastos do período por categoria e comparados aos períodos anteriores */
 export function useGetOverviewInsights<
   TData = Awaited<ReturnType<typeof getOverviewInsights>>,
   TError = GetOverviewInsights400 | GetOverviewInsights401,
@@ -368,6 +370,7 @@ export function useGetOverviewInsights<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Gastos do período por categoria e comparados aos períodos anteriores */
 export function useGetOverviewInsights<
   TData = Awaited<ReturnType<typeof getOverviewInsights>>,
   TError = GetOverviewInsights400 | GetOverviewInsights401,
@@ -380,10 +383,7 @@ export function useGetOverviewInsights<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Gastos do período por categoria e comparados aos períodos anteriores
- */
-
+/** @summary Gastos do período por categoria e comparados aos períodos anteriores */
 export function useGetOverviewInsights<
   TData = Awaited<ReturnType<typeof getOverviewInsights>>,
   TError = GetOverviewInsights400 | GetOverviewInsights401,
@@ -445,6 +445,7 @@ export type GetOverviewForecastQueryResult = NonNullable<
 >;
 export type GetOverviewForecastQueryError = GetOverviewForecast400 | GetOverviewForecast401;
 
+/** @summary Saldo Livre calculado para hoje, até o próximo salário */
 export function useGetOverviewForecast<
   TData = Awaited<ReturnType<typeof getOverviewForecast>>,
   TError = GetOverviewForecast400 | GetOverviewForecast401,
@@ -464,6 +465,7 @@ export function useGetOverviewForecast<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Saldo Livre calculado para hoje, até o próximo salário */
 export function useGetOverviewForecast<
   TData = Awaited<ReturnType<typeof getOverviewForecast>>,
   TError = GetOverviewForecast400 | GetOverviewForecast401,
@@ -483,6 +485,7 @@ export function useGetOverviewForecast<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Saldo Livre calculado para hoje, até o próximo salário */
 export function useGetOverviewForecast<
   TData = Awaited<ReturnType<typeof getOverviewForecast>>,
   TError = GetOverviewForecast400 | GetOverviewForecast401,
@@ -494,10 +497,7 @@ export function useGetOverviewForecast<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Saldo Livre calculado para hoje, até o próximo salário
- */
-
+/** @summary Saldo Livre calculado para hoje, até o próximo salário */
 export function useGetOverviewForecast<
   TData = Awaited<ReturnType<typeof getOverviewForecast>>,
   TError = GetOverviewForecast400 | GetOverviewForecast401,
@@ -519,7 +519,7 @@ export function useGetOverviewForecast<
 }
 
 /**
- * @summary Faturas de cartão que vencem no período, por categoria
+ * @summary Faturas de cartão: as abertas no período atual, as do período nos demais
  */
 export const getOverviewCardBills = (params?: GetOverviewCardBillsParams, signal?: AbortSignal) => {
   return customInstance<GetOverviewCardBills200>({
@@ -564,6 +564,7 @@ export type GetOverviewCardBillsQueryResult = NonNullable<
 >;
 export type GetOverviewCardBillsQueryError = GetOverviewCardBills400 | GetOverviewCardBills401;
 
+/** @summary Faturas de cartão: as abertas no período atual, as do período nos demais */
 export function useGetOverviewCardBills<
   TData = Awaited<ReturnType<typeof getOverviewCardBills>>,
   TError = GetOverviewCardBills400 | GetOverviewCardBills401,
@@ -584,6 +585,7 @@ export function useGetOverviewCardBills<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Faturas de cartão: as abertas no período atual, as do período nos demais */
 export function useGetOverviewCardBills<
   TData = Awaited<ReturnType<typeof getOverviewCardBills>>,
   TError = GetOverviewCardBills400 | GetOverviewCardBills401,
@@ -604,6 +606,7 @@ export function useGetOverviewCardBills<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Faturas de cartão: as abertas no período atual, as do período nos demais */
 export function useGetOverviewCardBills<
   TData = Awaited<ReturnType<typeof getOverviewCardBills>>,
   TError = GetOverviewCardBills400 | GetOverviewCardBills401,
@@ -616,10 +619,7 @@ export function useGetOverviewCardBills<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Faturas de cartão que vencem no período, por categoria
- */
-
+/** @summary Faturas de cartão: as abertas no período atual, as do período nos demais */
 export function useGetOverviewCardBills<
   TData = Awaited<ReturnType<typeof getOverviewCardBills>>,
   TError = GetOverviewCardBills400 | GetOverviewCardBills401,

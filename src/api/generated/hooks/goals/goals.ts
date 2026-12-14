@@ -121,9 +121,7 @@ export type PostGoalsMutationBody = PostGoalsBody | undefined;
 export type PostGoalsMutationError = PostGoals400 | PostGoals401;
 export type PostGoalsMutationVariables = { data?: PostGoalsBody };
 
-/**
- * @summary Criar meta de poupança
- */
+/** @summary Criar meta de poupança */
 export const usePostGoals = <TError = PostGoals400 | PostGoals401, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -176,6 +174,7 @@ export const getGetGoalsQueryOptions = <
 export type GetGoalsQueryResult = NonNullable<Awaited<ReturnType<typeof getGoals>>>;
 export type GetGoalsQueryError = GetGoals400 | GetGoals401;
 
+/** @summary Listar metas */
 export function useGetGoals<
   TData = Awaited<ReturnType<typeof getGoals>>,
   TError = GetGoals400 | GetGoals401,
@@ -193,6 +192,7 @@ export function useGetGoals<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar metas */
 export function useGetGoals<
   TData = Awaited<ReturnType<typeof getGoals>>,
   TError = GetGoals400 | GetGoals401,
@@ -210,6 +210,7 @@ export function useGetGoals<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar metas */
 export function useGetGoals<
   TData = Awaited<ReturnType<typeof getGoals>>,
   TError = GetGoals400 | GetGoals401,
@@ -219,10 +220,7 @@ export function useGetGoals<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Listar metas
- */
-
+/** @summary Listar metas */
 export function useGetGoals<
   TData = Awaited<ReturnType<typeof getGoals>>,
   TError = GetGoals400 | GetGoals401,
@@ -282,6 +280,7 @@ export const getGetGoalsIdQueryOptions = <
 export type GetGoalsIdQueryResult = NonNullable<Awaited<ReturnType<typeof getGoalsId>>>;
 export type GetGoalsIdQueryError = GetGoalsId400 | GetGoalsId401 | GetGoalsId404;
 
+/** @summary Detalhe da meta */
 export function useGetGoalsId<
   TData = Awaited<ReturnType<typeof getGoalsId>>,
   TError = GetGoalsId400 | GetGoalsId401 | GetGoalsId404,
@@ -300,6 +299,7 @@ export function useGetGoalsId<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Detalhe da meta */
 export function useGetGoalsId<
   TData = Awaited<ReturnType<typeof getGoalsId>>,
   TError = GetGoalsId400 | GetGoalsId401 | GetGoalsId404,
@@ -318,6 +318,7 @@ export function useGetGoalsId<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Detalhe da meta */
 export function useGetGoalsId<
   TData = Awaited<ReturnType<typeof getGoalsId>>,
   TError = GetGoalsId400 | GetGoalsId401 | GetGoalsId404,
@@ -328,10 +329,7 @@ export function useGetGoalsId<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Detalhe da meta
- */
-
+/** @summary Detalhe da meta */
 export function useGetGoalsId<
   TData = Awaited<ReturnType<typeof getGoalsId>>,
   TError = GetGoalsId400 | GetGoalsId401 | GetGoalsId404,
@@ -406,9 +404,7 @@ export type PutGoalsIdMutationBody = PutGoalsIdBody | undefined;
 export type PutGoalsIdMutationError = PutGoalsId400 | PutGoalsId401 | PutGoalsId404;
 export type PutGoalsIdMutationVariables = { id: string; data?: PutGoalsIdBody };
 
-/**
- * @summary Atualizar meta
- */
+/** @summary Atualizar meta */
 export const usePutGoalsId = <
   TError = PutGoalsId400 | PutGoalsId401 | PutGoalsId404,
   TContext = unknown,
@@ -479,9 +475,7 @@ export type DeleteGoalsIdMutationResult = NonNullable<Awaited<ReturnType<typeof 
 export type DeleteGoalsIdMutationError = DeleteGoalsId400 | DeleteGoalsId401 | DeleteGoalsId404;
 export type DeleteGoalsIdMutationVariables = { id: string };
 
-/**
- * @summary Deletar meta
- */
+/** @summary Deletar meta */
 export const useDeleteGoalsId = <
   TError = DeleteGoalsId400 | DeleteGoalsId401 | DeleteGoalsId404,
   TContext = unknown,
@@ -565,9 +559,7 @@ export type PostGoalsIdAddAmountMutationError =
   PostGoalsIdAddAmount400 | PostGoalsIdAddAmount401 | PostGoalsIdAddAmount404;
 export type PostGoalsIdAddAmountMutationVariables = { id: string; data?: PostGoalsIdAddAmountBody };
 
-/**
- * @summary Adicionar valor à meta
- */
+/** @summary Adicionar valor à meta */
 export const usePostGoalsIdAddAmount = <
   TError = PostGoalsIdAddAmount400 | PostGoalsIdAddAmount401 | PostGoalsIdAddAmount404,
   TContext = unknown,

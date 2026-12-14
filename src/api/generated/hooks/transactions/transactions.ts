@@ -142,9 +142,7 @@ export type PostTransactionsCreateMutationError =
   PostTransactionsCreate400 | PostTransactionsCreate401;
 export type PostTransactionsCreateMutationVariables = { data?: PostTransactionsCreateBody };
 
-/**
- * @summary Criar transação
- */
+/** @summary Criar transação */
 export const usePostTransactionsCreate = <
   TError = PostTransactionsCreate400 | PostTransactionsCreate401,
   TContext = unknown,
@@ -208,6 +206,7 @@ export const getGetTransactionsQueryOptions = <
 export type GetTransactionsQueryResult = NonNullable<Awaited<ReturnType<typeof getTransactions>>>;
 export type GetTransactionsQueryError = GetTransactions400 | GetTransactions401;
 
+/** @summary Listar transações (paginado) */
 export function useGetTransactions<
   TData = Awaited<ReturnType<typeof getTransactions>>,
   TError = GetTransactions400 | GetTransactions401,
@@ -226,6 +225,7 @@ export function useGetTransactions<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar transações (paginado) */
 export function useGetTransactions<
   TData = Awaited<ReturnType<typeof getTransactions>>,
   TError = GetTransactions400 | GetTransactions401,
@@ -244,6 +244,7 @@ export function useGetTransactions<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar transações (paginado) */
 export function useGetTransactions<
   TData = Awaited<ReturnType<typeof getTransactions>>,
   TError = GetTransactions400 | GetTransactions401,
@@ -254,10 +255,7 @@ export function useGetTransactions<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Listar transações (paginado)
- */
-
+/** @summary Listar transações (paginado) */
 export function useGetTransactions<
   TData = Awaited<ReturnType<typeof getTransactions>>,
   TError = GetTransactions400 | GetTransactions401,
@@ -339,9 +337,7 @@ export type PutTransactionsIdMutationError =
   PutTransactionsId400 | PutTransactionsId401 | PutTransactionsId404;
 export type PutTransactionsIdMutationVariables = { id: string; data?: PutTransactionsIdBody };
 
-/**
- * @summary Atualizar transação
- */
+/** @summary Atualizar transação */
 export const usePutTransactionsId = <
   TError = PutTransactionsId400 | PutTransactionsId401 | PutTransactionsId404,
   TContext = unknown,
@@ -419,9 +415,7 @@ export type DeleteTransactionsIdMutationError =
   DeleteTransactionsId400 | DeleteTransactionsId401 | DeleteTransactionsId404;
 export type DeleteTransactionsIdMutationVariables = { id: string };
 
-/**
- * @summary Deletar transação
- */
+/** @summary Deletar transação */
 export const useDeleteTransactionsId = <
   TError = DeleteTransactionsId400 | DeleteTransactionsId401 | DeleteTransactionsId404,
   TContext = unknown,
@@ -486,6 +480,7 @@ export type GetTransactionsSummaryQueryResult = NonNullable<
 export type GetTransactionsSummaryQueryError =
   GetTransactionsSummary400 | GetTransactionsSummary401;
 
+/** @summary Resumo financeiro */
 export function useGetTransactionsSummary<
   TData = Awaited<ReturnType<typeof getTransactionsSummary>>,
   TError = GetTransactionsSummary400 | GetTransactionsSummary401,
@@ -505,6 +500,7 @@ export function useGetTransactionsSummary<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Resumo financeiro */
 export function useGetTransactionsSummary<
   TData = Awaited<ReturnType<typeof getTransactionsSummary>>,
   TError = GetTransactionsSummary400 | GetTransactionsSummary401,
@@ -524,6 +520,7 @@ export function useGetTransactionsSummary<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Resumo financeiro */
 export function useGetTransactionsSummary<
   TData = Awaited<ReturnType<typeof getTransactionsSummary>>,
   TError = GetTransactionsSummary400 | GetTransactionsSummary401,
@@ -535,10 +532,7 @@ export function useGetTransactionsSummary<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Resumo financeiro
- */
-
+/** @summary Resumo financeiro */
 export function useGetTransactionsSummary<
   TData = Awaited<ReturnType<typeof getTransactionsSummary>>,
   TError = GetTransactionsSummary400 | GetTransactionsSummary401,
@@ -603,6 +597,7 @@ export type GetTransactionsSummaryByMonthQueryResult = NonNullable<
 export type GetTransactionsSummaryByMonthQueryError =
   GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401;
 
+/** @summary Resumo agregado por mês */
 export function useGetTransactionsSummaryByMonth<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryByMonth>>,
   TError = GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401,
@@ -622,6 +617,7 @@ export function useGetTransactionsSummaryByMonth<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Resumo agregado por mês */
 export function useGetTransactionsSummaryByMonth<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryByMonth>>,
   TError = GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401,
@@ -641,6 +637,7 @@ export function useGetTransactionsSummaryByMonth<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Resumo agregado por mês */
 export function useGetTransactionsSummaryByMonth<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryByMonth>>,
   TError = GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401,
@@ -652,10 +649,7 @@ export function useGetTransactionsSummaryByMonth<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Resumo agregado por mês
- */
-
+/** @summary Resumo agregado por mês */
 export function useGetTransactionsSummaryByMonth<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryByMonth>>,
   TError = GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401,
@@ -720,6 +714,7 @@ export type GetTransactionsSummaryCurrentPeriodQueryResult = NonNullable<
 export type GetTransactionsSummaryCurrentPeriodQueryError =
   GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401;
 
+/** @summary Resumo do período atual */
 export function useGetTransactionsSummaryCurrentPeriod<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryCurrentPeriod>>,
   TError = GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401,
@@ -743,6 +738,7 @@ export function useGetTransactionsSummaryCurrentPeriod<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Resumo do período atual */
 export function useGetTransactionsSummaryCurrentPeriod<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryCurrentPeriod>>,
   TError = GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401,
@@ -766,6 +762,7 @@ export function useGetTransactionsSummaryCurrentPeriod<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Resumo do período atual */
 export function useGetTransactionsSummaryCurrentPeriod<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryCurrentPeriod>>,
   TError = GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401,
@@ -781,10 +778,7 @@ export function useGetTransactionsSummaryCurrentPeriod<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Resumo do período atual
- */
-
+/** @summary Resumo do período atual */
 export function useGetTransactionsSummaryCurrentPeriod<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryCurrentPeriod>>,
   TError = GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401,
@@ -853,6 +847,7 @@ export type GetTransactionsExportQueryResult = NonNullable<
 >;
 export type GetTransactionsExportQueryError = GetTransactionsExport400 | GetTransactionsExport401;
 
+/** @summary Exportar transações em CSV */
 export function useGetTransactionsExport<
   TData = Awaited<ReturnType<typeof getTransactionsExport>>,
   TError = GetTransactionsExport400 | GetTransactionsExport401,
@@ -873,6 +868,7 @@ export function useGetTransactionsExport<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Exportar transações em CSV */
 export function useGetTransactionsExport<
   TData = Awaited<ReturnType<typeof getTransactionsExport>>,
   TError = GetTransactionsExport400 | GetTransactionsExport401,
@@ -893,6 +889,7 @@ export function useGetTransactionsExport<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Exportar transações em CSV */
 export function useGetTransactionsExport<
   TData = Awaited<ReturnType<typeof getTransactionsExport>>,
   TError = GetTransactionsExport400 | GetTransactionsExport401,
@@ -905,10 +902,7 @@ export function useGetTransactionsExport<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Exportar transações em CSV
- */
-
+/** @summary Exportar transações em CSV */
 export function useGetTransactionsExport<
   TData = Awaited<ReturnType<typeof getTransactionsExport>>,
   TError = GetTransactionsExport400 | GetTransactionsExport401,
@@ -995,9 +989,7 @@ export type PostTransactionsImportPreviewMutationVariables = {
   data?: PostTransactionsImportPreviewBody;
 };
 
-/**
- * @summary Prévia de importação de extrato OFX
- */
+/** @summary Prévia de importação de extrato OFX */
 export const usePostTransactionsImportPreview = <
   TError = PostTransactionsImportPreview400 | PostTransactionsImportPreview401,
   TContext = unknown,
@@ -1080,9 +1072,7 @@ export type PostTransactionsImportMutationError =
   PostTransactionsImport400 | PostTransactionsImport401;
 export type PostTransactionsImportMutationVariables = { data?: PostTransactionsImportBody };
 
-/**
- * @summary Importar transações confirmadas do extrato
- */
+/** @summary Importar transações confirmadas do extrato */
 export const usePostTransactionsImport = <
   TError = PostTransactionsImport400 | PostTransactionsImport401,
   TContext = unknown,
@@ -1148,6 +1138,7 @@ export type GetTransactionsSubscriptionsQueryResult = NonNullable<
 export type GetTransactionsSubscriptionsQueryError =
   GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401;
 
+/** @summary Detectar assinaturas (heurística) */
 export function useGetTransactionsSubscriptions<
   TData = Awaited<ReturnType<typeof getTransactionsSubscriptions>>,
   TError = GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401,
@@ -1167,6 +1158,7 @@ export function useGetTransactionsSubscriptions<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Detectar assinaturas (heurística) */
 export function useGetTransactionsSubscriptions<
   TData = Awaited<ReturnType<typeof getTransactionsSubscriptions>>,
   TError = GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401,
@@ -1186,6 +1178,7 @@ export function useGetTransactionsSubscriptions<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Detectar assinaturas (heurística) */
 export function useGetTransactionsSubscriptions<
   TData = Awaited<ReturnType<typeof getTransactionsSubscriptions>>,
   TError = GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401,
@@ -1197,10 +1190,7 @@ export function useGetTransactionsSubscriptions<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Detectar assinaturas (heurística)
- */
-
+/** @summary Detectar assinaturas (heurística) */
 export function useGetTransactionsSubscriptions<
   TData = Awaited<ReturnType<typeof getTransactionsSubscriptions>>,
   TError = GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401,

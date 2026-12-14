@@ -11,6 +11,7 @@ const category = (id: string, name: string, amount: number) => ({ categoryId: id
 
 const DATA: CardBills = {
   periodId: '11111111-1111-1111-1111-111111111111',
+  mode: 'period',
   total: 100000,
   bills: [
     {
@@ -20,6 +21,7 @@ const DATA: CardBills = {
       dueDay: 5,
       dueDate: '2026-10-05T03:00:00.000Z',
       payment: null,
+      lastPaid: null,
       limit: { total: 500000, used: 120000, available: 380000 },
       total: 70000,
       projected: 0,
@@ -40,6 +42,7 @@ const DATA: CardBills = {
       dueDay: 10,
       dueDate: '2026-10-10T03:00:00.000Z',
       payment: { paidAt: '2026-10-09T12:00:00.000Z', source: 'import' },
+      lastPaid: null,
       limit: null,
       total: 30000,
       projected: 0,
@@ -113,7 +116,7 @@ describe('CardBillsSection', () => {
 
     expect(screen.getByText('R$ 1.000,00')).toBeInTheDocument();
     const inter = screen.getByText('Cartão Inter').closest('li')!;
-    expect(within(inter).getByText('vence dia 5')).toBeInTheDocument();
+    expect(within(inter).getByText('vence 05/10')).toBeInTheDocument();
     expect(within(inter).getByText('R$ 700,00')).toBeInTheDocument();
     expect(within(inter).getByText('Transporte')).toBeInTheDocument();
     expect(within(inter).getByText('R$ 400,00')).toBeInTheDocument();
@@ -189,5 +192,71 @@ describe('CardBillsSection', () => {
     render(<CardBillsSection data={DATA} loading={false} error={false} />, { wrapper });
 
     expect(screen.queryByText(/parcelas previstas/)).not.toBeInTheDocument();
+  });
+
+  it('names the section after the open bills on the current period', () => {
+    render(<CardBillsSection data={{ ...DATA, mode: 'open' }} loading={false} error={false} />, {
+      wrapper,
+    });
+
+    expect(screen.getByText('Faturas abertas')).toBeInTheDocument();
+    expect(screen.getByText('Total a pagar')).toBeInTheDocument();
+  });
+
+  it('keeps the period wording for a past period', () => {
+    render(<CardBillsSection data={DATA} loading={false} error={false} />, { wrapper });
+
+    expect(screen.getByText('Faturas do período')).toBeInTheDocument();
+    expect(screen.getByText('Total que vence neste período')).toBeInTheDocument();
+  });
+
+  it('shows the full due date of each bill', () => {
+    render(<CardBillsSection data={DATA} loading={false} error={false} />, { wrapper });
+
+    expect(screen.getByText('vence 05/10')).toBeInTheDocument();
+    expect(screen.getByText('vence 10/10')).toBeInTheDocument();
+  });
+
+  it('shows only the due day when the period has no due date for the card', () => {
+    render(<CardBillsSection data={onlyBill({ dueDate: null })} loading={false} error={false} />, {
+      wrapper,
+    });
+
+    expect(screen.getByText('vence dia 5')).toBeInTheDocument();
+  });
+
+  it('falls back to the period wording when the API sends neither mode nor lastPaid', () => {
+    const bills = DATA.bills.map(({ lastPaid: _lastPaid, ...bill }) => bill);
+    const legacy = { periodId: DATA.periodId, total: DATA.total, bills } as CardBills;
+    render(<CardBillsSection data={legacy} loading={false} error={false} />, { wrapper });
+
+    expect(screen.getByText('Faturas do período')).toBeInTheDocument();
+    expect(screen.getByText('Total que vence neste período')).toBeInTheDocument();
+    expect(screen.queryByText(/Última paga:/)).not.toBeInTheDocument();
+  });
+
+  it('uses a neutral title while there is no data', () => {
+    render(<CardBillsSection loading error={false} />, { wrapper });
+
+    expect(screen.getByText('Faturas')).toBeInTheDocument();
+  });
+
+  it('shows the last paid bill only on the card the API sends one for', () => {
+    const [first, second] = DATA.bills;
+    const lastPaid = {
+      dueDate: '2026-09-05T03:00:00.000Z',
+      total: 30000,
+      payment: { paidAt: '2026-09-04T12:00:00.000Z', source: 'manual' as const },
+    };
+    const data: CardBills = { ...DATA, mode: 'open', bills: [{ ...first!, lastPaid }, second!] };
+    render(<CardBillsSection data={data} loading={false} error={false} />, { wrapper });
+
+    expect(screen.getAllByText(/Última paga:/)).toHaveLength(1);
+    expect(within(interCard()).getByText(/Última paga: 05\/09/)).toBeInTheDocument();
+    expect(
+      within(interCard()).getByRole('button', {
+        name: 'Desfazer pagamento da fatura de 05/09 do Cartão Inter',
+      })
+    ).toBeInTheDocument();
   });
 });
