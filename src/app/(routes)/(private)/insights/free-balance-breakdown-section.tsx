@@ -116,9 +116,7 @@ export const FreeBalanceBreakdownSection = ({
 
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-border bg-highlight p-6 md:p-7">
-      <span className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
-        {TITLE}
-      </span>
+      <span className="text-[13px] font-medium text-muted-foreground">{TITLE}</span>
       <div className="space-y-5">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <p
@@ -174,7 +172,7 @@ export const FreeBalanceBreakdownSection = ({
               <span className="font-semibold">Saldo Livre</span>
               <span
                 className={cn(
-                  'font-bold tabular-nums',
+                  'font-semibold tabular-nums',
                   freeBalance.total < 0 ? 'text-expense-strong' : 'text-foreground'
                 )}
               >

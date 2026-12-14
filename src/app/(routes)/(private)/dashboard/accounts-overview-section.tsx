@@ -43,7 +43,7 @@ export const AccountsOverviewSection = ({ cardBills }: AccountsOverviewSectionPr
           <p className="text-sm text-muted-foreground">Saldo em contas</p>
           <p
             className={cn(
-              'mb-4 text-2xl font-bold tabular-nums',
+              'mb-4 text-2xl font-semibold tabular-nums',
               total < 0 ? 'text-expense-strong' : 'text-income-strong'
             )}
           >

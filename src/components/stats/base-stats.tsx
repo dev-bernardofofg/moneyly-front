@@ -21,17 +21,20 @@ const variantsStats = cva(
   }
 );
 
-const variantsText = cva('text-[22px] md:text-[28px] font-semibold tabular-nums leading-tight', {
-  variants: {
-    variant: {
-      default: 'text-income-strong',
-      secondary: 'text-info',
-      destructive: 'text-expense-strong',
-      neutral: 'text-foreground',
-      highlight: 'text-foreground',
+const variantsText = cva(
+  'text-lg sm:text-[22px] md:text-[28px] font-semibold tabular-nums leading-tight',
+  {
+    variants: {
+      variant: {
+        default: 'text-income-strong',
+        secondary: 'text-info',
+        destructive: 'text-expense-strong',
+        neutral: 'text-foreground',
+        highlight: 'text-foreground',
+      },
     },
-  },
-});
+  }
+);
 
 export const BaseStats = ({
   name,
@@ -65,12 +68,10 @@ export const BaseStats = ({
           : undefined
       }
     >
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 pb-0 pt-5">
-        <CardTitle className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
-          {name}
-        </CardTitle>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 px-4 pb-0 pt-4 sm:px-5 sm:pt-5">
+        <CardTitle className="text-[13px] font-medium text-muted-foreground">{name}</CardTitle>
       </CardHeader>
-      <CardContent className="px-5 pb-5 pt-2">
+      <CardContent className="px-4 pb-4 pt-2 sm:px-5 sm:pb-5">
         <div className={cn(variantsText({ variant }), 'flex min-h-8 items-center')}>
           <AnimatePresence mode="wait">
             {loading ? (

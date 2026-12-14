@@ -108,7 +108,7 @@ export const OvertimeTable = ({
       mobileCard={(item) => (
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{item.company.name}</p>
+            <p className="line-clamp-2 break-words font-medium leading-snug">{item.company.name}</p>
             {item.description && (
               <p className="truncate text-xs text-muted-foreground">{item.description}</p>
             )}

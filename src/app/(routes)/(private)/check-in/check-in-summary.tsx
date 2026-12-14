@@ -37,9 +37,7 @@ export const CheckInSummary = ({
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div className="space-y-4">
         <section className="rounded-2xl border border-border bg-card p-6">
-          <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
-            Resumo da importação
-          </p>
+          <p className="text-[13px] font-medium text-muted-foreground">Resumo da importação</p>
           <p className="mt-1 text-[28px] font-semibold">
             {summary.read} {summary.read === 1 ? 'lançamento lido' : 'lançamentos lidos'}
           </p>
@@ -114,9 +112,7 @@ export const CheckInSummary = ({
       </div>
 
       <section className="flex flex-col gap-4 rounded-2xl border border-border bg-highlight p-6 md:p-7">
-        <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
-          Saldo Livre hoje
-        </p>
+        <p className="text-[13px] font-medium text-muted-foreground">Saldo Livre hoje</p>
         <p className="text-4xl font-semibold leading-none tracking-[-0.02em] tabular-nums md:text-5xl">
           {before === null ? '—' : money(before)}
         </p>

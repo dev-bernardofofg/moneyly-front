@@ -13,7 +13,7 @@ import { CustomAxiosError } from '@/types/error.type';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Info, PencilIcon, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
+import { Info, PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionForm } from '@/forms/upsert-transaction.form';
@@ -67,17 +67,8 @@ export const TransactionTable = ({
         const isIncome = item.type === 'income';
         return (
           <div className="flex items-start gap-3">
-            <span
-              className={cn(
-                'flex size-9 shrink-0 items-center justify-center rounded-full',
-                isIncome ? 'bg-income/10 text-income-strong' : 'bg-expense/10 text-expense-strong'
-              )}
-              aria-hidden
-            >
-              {isIncome ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
-            </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{item.title}</p>
+              <p className="line-clamp-2 break-words font-medium leading-snug">{item.title}</p>
               <p className="truncate text-xs text-muted-foreground">
                 {item.category?.name || 'Nenhuma categoria'} · {accountNameOf(item.accountId)}
               </p>
@@ -88,7 +79,7 @@ export const TransactionTable = ({
             </div>
             <span
               className={cn(
-                'shrink-0 text-base font-semibold tabular-nums',
+                'shrink-0 text-[15px] font-semibold tabular-nums',
                 isIncome ? 'text-income-strong' : 'text-expense-strong'
               )}
             >

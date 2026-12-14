@@ -82,9 +82,7 @@ const AccountsPage = () => {
         {knownBalances.length > 0 && (
           <section className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl border border-border bg-highlight p-6 md:p-7 sm:col-span-2">
             <div>
-              <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
-                Saldo em contas
-              </p>
+              <p className="text-[13px] font-medium text-muted-foreground">Saldo em contas</p>
               <p
                 className={cn(
                   'mt-1 text-4xl font-semibold leading-none tabular-nums',

@@ -112,9 +112,9 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
                     type="button"
                     onClick={() => field.onChange('income')}
                     className={cn(
-                      'relative flex items-center justify-center gap-2 rounded-md text-sm font-semibold transition-all duration-300',
+                      'relative flex items-center justify-center gap-2 rounded-md text-sm font-semibold transition-colors duration-200',
                       field.value === 'income'
-                        ? 'bg-income text-income-foreground shadow-sm shadow-income/40'
+                        ? 'bg-income text-income-foreground'
                         : 'text-muted-foreground hover:text-foreground hover:bg-income/10'
                     )}
                   >
@@ -125,9 +125,9 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
                     type="button"
                     onClick={() => field.onChange('expense')}
                     className={cn(
-                      'relative flex items-center justify-center gap-2 rounded-md text-sm font-semibold transition-all duration-300',
+                      'relative flex items-center justify-center gap-2 rounded-md text-sm font-semibold transition-colors duration-200',
                       field.value === 'expense'
-                        ? 'bg-expense text-expense-foreground shadow-sm shadow-expense/40'
+                        ? 'bg-expense text-expense-foreground'
                         : 'text-muted-foreground hover:text-foreground hover:bg-expense/10'
                     )}
                   >

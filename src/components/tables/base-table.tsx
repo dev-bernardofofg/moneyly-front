@@ -7,6 +7,10 @@ import Link from 'next/link';
 
 import { Pagination } from '@/components/pagination/pagination';
 import { RowActionsMenu } from '@/components/tables/row-actions-menu';
+import {
+  TABLE_ROW_STAGGER_MAX,
+  TABLE_ROW_STAGGER_STEP,
+} from '@/components/tables/base-table.constant';
 import { EmptyState } from '@/components/states/empty-state';
 import { PaginationType } from '@/types/pagination.type';
 import {
@@ -44,8 +48,10 @@ export function BaseTable<T>({
     <div
       className={cn(
         'relative w-full self-start overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground',
-        hasPagination && 'mb-48 tablet:mb-24',
-        mobileCard && 'max-md:border-0 max-md:bg-transparent'
+        hasPagination && 'mb-20 tablet:mb-24',
+        // No celular cada item já é um cartão: o overflow e o raio do contêiner cortavam os cantos do primeiro e do último.
+        mobileCard &&
+          'max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent'
       )}
     >
       {title && (
@@ -72,14 +78,14 @@ export function BaseTable<T>({
       ) : (
         <AnimatePresence mode="wait">
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
             transition={{
-              duration: 0.4,
+              duration: 0.3,
               ease: [0.4, 0, 0.2, 1],
             }}
-            className="overflow-x-auto"
+            className={cn('overflow-x-auto', mobileCard && 'max-md:overflow-visible')}
           >
             {mobileCard && (
               <ul className="space-y-2 md:hidden">
@@ -135,10 +141,10 @@ export function BaseTable<T>({
                           layout
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, x: -16, scaleY: 0.8 }}
+                          exit={{ opacity: 0, x: -16 }}
                           transition={{
                             duration: 0.25,
-                            delay: index * 0.03,
+                            delay: Math.min(index, TABLE_ROW_STAGGER_MAX) * TABLE_ROW_STAGGER_STEP,
                             ease: [0.4, 0, 0.2, 1],
                           }}
                           onClick={() => onRowClick?.(item)}

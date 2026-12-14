@@ -92,7 +92,7 @@ const FinalSummary = ({
         {balance.after !== null && (
           <div className="flex items-baseline justify-between gap-3">
             <dt className="text-sm text-muted-foreground">Saldo Livre depois</dt>
-            <dd className="text-2xl font-bold tabular-nums">{money(balance.after)}</dd>
+            <dd className="text-2xl font-semibold tabular-nums">{money(balance.after)}</dd>
           </div>
         )}
       </dl>
@@ -220,9 +220,7 @@ const AccountsFreshness = ({ accounts }: AccountsFreshnessProps) => {
 
 const ContinueCard = ({ read, canContinue, onContinue }: ContinueCardProps) => (
   <section className="rounded-2xl border border-border bg-highlight p-6">
-    <p className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
-      Check-in
-    </p>
+    <p className="text-[13px] font-medium text-muted-foreground">Check-in</p>
     <p className="mt-2 text-[15px]">
       {read} {read === 1 ? 'lançamento lido' : 'lançamentos lidos'}. Nada é salvo até você
       confirmar.

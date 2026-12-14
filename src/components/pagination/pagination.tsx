@@ -114,6 +114,7 @@ export function Pagination({
         </DropdownMenu>
 
         <Button
+          variant={isLast ? 'ghost' : 'default'}
           className={PAGINATION_NAV_BUTTON_CLASS}
           onClick={() => goToPage(page + 1)}
           disabled={isLast}

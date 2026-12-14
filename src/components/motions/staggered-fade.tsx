@@ -19,10 +19,10 @@ const variants = {
   },
   page: {
     containerClass:
-      'overflow-y-auto min-h-0 p-4 pb-28 md:px-7 md:pt-6 tablet:pb-6 gap-4 grid grid-rows-[1fr]',
-    initial: { opacity: 0, y: 30 },
+      'overflow-y-auto min-h-0 p-4 pb-28 md:px-7 md:pt-6 tablet:pb-6 gap-4 grid grid-cols-[minmax(0,1fr)] grid-rows-[1fr]',
+    initial: { opacity: 0, y: 8 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.5, ease: 'easeOut' as const },
+    transition: { duration: 0.3, ease: 'easeOut' as const },
   },
   'slide-up': {
     containerClass: 'overflow-hidden',
@@ -47,7 +47,7 @@ const variants = {
 export const StaggeredFade = ({
   children,
   className = '',
-  staggerDelay = 0.2,
+  staggerDelay = 0.06,
   duration,
   initialDelay = 0.1,
   variant = 'default',
@@ -74,7 +74,8 @@ export const StaggeredFade = ({
             duration: finalDuration,
             delay: initialDelay + index * staggerDelay,
           }}
-          className={cn('size-full', itemClassNames?.[index])}
+          // min-w-0: sem ele, um texto longo (nowrap/truncate) alarga a coluna do grid e a página rola de lado no celular.
+          className={cn('size-full min-w-0', itemClassNames?.[index])}
         >
           {child}
         </motion.div>

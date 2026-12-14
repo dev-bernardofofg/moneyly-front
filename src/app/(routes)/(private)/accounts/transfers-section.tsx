@@ -77,7 +77,7 @@ export const TransfersSection = () => {
           {transfers.map((transfer) => (
             <li key={transfer.id} className="flex items-center gap-3 py-2 text-sm">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">
+                <p className="line-clamp-2 break-words font-medium">
                   {accountName(transfer.fromAccountId)} → {accountName(transfer.toAccountId)}
                 </p>
                 <p className="text-xs text-muted-foreground">

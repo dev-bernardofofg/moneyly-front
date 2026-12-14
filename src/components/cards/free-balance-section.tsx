@@ -70,9 +70,7 @@ export const FreeBalanceSection = ({
       <div className="flex flex-col gap-4 @3xl:grid @3xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @3xl:grid-rows-[auto_1fr] @3xl:gap-x-8">
         <div className="flex flex-col gap-4 @3xl:col-start-1 @3xl:row-start-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium uppercase tracking-[0.04em] text-muted-foreground">
-              Saldo Livre
-            </span>
+            <span className="text-[13px] font-medium text-muted-foreground">Saldo Livre</span>
             <span className="inline-flex h-6 items-center gap-1 rounded-full bg-card px-2.5 text-xs font-medium text-muted-foreground">
               <CircleGauge className="size-4" aria-hidden />
               Confiança {confidenceLabel[freeBalance.confidence]}
