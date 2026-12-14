@@ -11,7 +11,6 @@ import type { CustomAxiosError } from '@/types/error.type';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
-// `dueDate` no formato da API (BILL_DAY_PATTERN).
 export const useBillPaymentAction = () => {
   const queryClient = useQueryClient();
   const mutation = {

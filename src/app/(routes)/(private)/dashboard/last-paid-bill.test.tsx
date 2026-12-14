@@ -31,15 +31,17 @@ afterEach(() => {
 
 describe('LastPaidBill', () => {
   it('shows when the last bill was due and how much it was', () => {
-    render(<LastPaidBill accountId="inter" lastPaid={lastPaid} />, { wrapper });
+    render(<LastPaidBill accountId="inter" name="Cartão Inter" lastPaid={lastPaid} />, { wrapper });
 
     expect(screen.getByText(/Última paga: 05\/09 · R\$\s?300,00/)).toBeInTheDocument();
   });
 
   it('undoes the payment of that due date', () => {
-    render(<LastPaidBill accountId="inter" lastPaid={lastPaid} />, { wrapper });
+    render(<LastPaidBill accountId="inter" name="Cartão Inter" lastPaid={lastPaid} />, { wrapper });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Desfazer pagamento da fatura de 05/09' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Desfazer pagamento da fatura de 05/09 do Cartão Inter' })
+    );
 
     expect(unmarkMutate).toHaveBeenCalledWith({ id: 'inter', dueDate: '2026-09-05' });
   });

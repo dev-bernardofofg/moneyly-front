@@ -225,11 +225,14 @@ describe('CardBillsSection', () => {
     expect(screen.getByText('vence dia 5')).toBeInTheDocument();
   });
 
-  it('falls back to the period wording when the API sends no mode', () => {
-    const legacy = { periodId: DATA.periodId, total: DATA.total, bills: DATA.bills } as CardBills;
+  it('falls back to the period wording when the API sends neither mode nor lastPaid', () => {
+    const bills = DATA.bills.map(({ lastPaid: _lastPaid, ...bill }) => bill);
+    const legacy = { periodId: DATA.periodId, total: DATA.total, bills } as CardBills;
     render(<CardBillsSection data={legacy} loading={false} error={false} />, { wrapper });
 
     expect(screen.getByText('Faturas do período')).toBeInTheDocument();
+    expect(screen.getByText('Total que vence neste período')).toBeInTheDocument();
+    expect(screen.queryByText(/Última paga:/)).not.toBeInTheDocument();
   });
 
   it('uses a neutral title while there is no data', () => {
@@ -250,5 +253,10 @@ describe('CardBillsSection', () => {
 
     expect(screen.getAllByText(/Última paga:/)).toHaveLength(1);
     expect(within(interCard()).getByText(/Última paga: 05\/09/)).toBeInTheDocument();
+    expect(
+      within(interCard()).getByRole('button', {
+        name: 'Desfazer pagamento da fatura de 05/09 do Cartão Inter',
+      })
+    ).toBeInTheDocument();
   });
 });

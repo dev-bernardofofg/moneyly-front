@@ -107,7 +107,11 @@ export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSec
               )}
               <BillPaymentStatus bill={bill} />
               {bill.lastPaid && (
-                <LastPaidBill accountId={bill.accountId} lastPaid={bill.lastPaid} />
+                <LastPaidBill
+                  accountId={bill.accountId}
+                  name={bill.name}
+                  lastPaid={bill.lastPaid}
+                />
               )}
               {bill.limit && <CardLimit limit={bill.limit} />}
 

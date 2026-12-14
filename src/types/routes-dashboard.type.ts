@@ -52,6 +52,7 @@ export interface BillPaymentStatusProps {
 
 export interface LastPaidBillProps {
   accountId: string;
+  name: string;
   lastPaid: NonNullable<DashboardBill['lastPaid']>;
 }
 

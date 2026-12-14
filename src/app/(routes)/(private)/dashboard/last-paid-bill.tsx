@@ -8,7 +8,7 @@ import { useBillPaymentAction } from './bill-payment.action';
 import { BILL_DAY_PATTERN, DUE_DATE_PATTERN } from './card-bills.constant';
 
 // Fatura anterior à mostrada: sem esta linha, marcar como paga tiraria o "Desfazer" da tela.
-export const LastPaidBill = ({ accountId, lastPaid }: LastPaidBillProps) => {
+export const LastPaidBill = ({ accountId, name, lastPaid }: LastPaidBillProps) => {
   const { unmarkPaid, isPending } = useBillPaymentAction();
   const due = FN_UTILS_DATE.formatInBusinessTZ(lastPaid.dueDate, DUE_DATE_PATTERN);
 
@@ -21,7 +21,7 @@ export const LastPaidBill = ({ accountId, lastPaid }: LastPaidBillProps) => {
         variant="ghost"
         size="sm"
         isLoading={isPending}
-        aria-label={`Desfazer pagamento da fatura de ${due}`}
+        aria-label={`Desfazer pagamento da fatura de ${due} do ${name}`}
         onClick={() =>
           unmarkPaid(
             accountId,
