@@ -12,7 +12,9 @@ import { ChevronDown, ChevronUp, TrendingDown, TrendingUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { cn } from '@/lib/utils';
-import { Category } from '@/api/generated';
+import { Category, type RecurringTransaction } from '@/api/generated';
+import type { PutTransactionsIdBody } from '@/api/generated/hooks/moneylyAPI.schemas';
+import { useGetRecurringTransactions } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { useGetCategories } from '@/api/generated/hooks/categories/categories';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import {
@@ -25,9 +27,15 @@ import {
   UpsertTransactionDefaultValues,
   UpsertTransactionSchema,
 } from '@/schemas/transaction.schema';
-import type { UpsertTransactionFormProps } from '@/types/forms.type';
+import type { SalaryChoiceState, UpsertTransactionFormProps } from '@/types/forms.type';
 import type { UpsertTransactionFormValues } from '@/types/schemas.type';
-import { transactionToFormValues } from './upsert-transaction.form.helpers';
+import {
+  isSalaryTransaction,
+  pickSalaryRecurrence,
+  salaryLinkOf,
+  transactionToFormValues,
+} from './upsert-transaction.form.helpers';
+import { RECURRING_FOR_SALARY, SALARY_CHECKBOX_ID } from './upsert-transaction.form.constant';
 
 export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProps) => {
   const { form, onCreated, onUpdated, onError, DialogCloseHidden } =
@@ -51,6 +59,21 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
   const { data: categories, isLoading: isLoadingCategories } = useGetCategories();
   const { options: accountOptions, isLoading: isLoadingAccounts } = useAccounts();
 
+  // Só na edição: marcar o salário muda o período de uma entrada que já existe.
+  const { data: recurringData } = useGetRecurringTransactions(RECURRING_FOR_SALARY, {
+    query: { enabled: Boolean(transaction) },
+  });
+  let recurrences: RecurringTransaction[] = [];
+  if (recurringData?.data != null) recurrences = recurringData.data;
+  const salaryId = pickSalaryRecurrence(recurrences)?.id;
+  // Guardada com o id: o formulário é reaproveitado, e a escolha de uma transação não vale para
+  // a seguinte. Sem escolha, vale o que está gravado.
+  const [salaryChoice, setSalaryChoice] = useState<SalaryChoiceState | null>(null);
+  let isSalary = transaction ? isSalaryTransaction(transaction, salaryId) : false;
+  if (transaction && salaryChoice?.transactionId === transaction.id) isSalary = salaryChoice.value;
+  const canBeSalary =
+    Boolean(transaction) && salaryId !== undefined && form.watch('type') === 'income';
+
   const { mutate: createTransaction, isPending } = usePostTransactionsCreate({
     mutation: { onSuccess: onCreated, onError },
   });
@@ -73,7 +96,10 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
       date: data.date,
     };
     if (transaction) {
-      updateTransaction({ id: transaction.id, data: payload });
+      const update: PutTransactionsIdBody = payload;
+      const salaryLink = salaryLinkOf({ type: data.type, isSalary }, transaction, salaryId);
+      if (salaryLink !== undefined) update.recurringTransactionId = salaryLink;
+      updateTransaction({ id: transaction.id, data: update });
     } else {
       createTransaction({ data: payload });
     }
@@ -192,6 +218,29 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
             <div className="space-y-1">
               <BaseTextarea control={form.control} name="description" label="Descrição" />
               <BaseDatePicker control={form.control} name="date" label="Data" />
+            </div>
+          )}
+
+          {canBeSalary && (
+            <div className="flex items-start gap-3">
+              <input
+                id={SALARY_CHECKBOX_ID}
+                type="checkbox"
+                className="mt-1 size-4 shrink-0 accent-primary"
+                checked={isSalary}
+                aria-describedby={`${SALARY_CHECKBOX_ID}-hint`}
+                onChange={(event) =>
+                  setSalaryChoice({ transactionId: transaction!.id, value: event.target.checked })
+                }
+              />
+              <div>
+                <label htmlFor={SALARY_CHECKBOX_ID} className="block text-sm font-medium">
+                  É meu salário
+                </label>
+                <p id={`${SALARY_CHECKBOX_ID}-hint`} className="text-[13px] text-muted-foreground">
+                  Conta no período que ele paga, não no dia em que caiu
+                </p>
+              </div>
             </div>
           )}
 

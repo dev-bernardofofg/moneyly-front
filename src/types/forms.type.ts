@@ -40,3 +40,14 @@ export interface UpsertTransactionRecurringFormProps {
 export interface UpsertTransactionFormProps {
   transaction?: Transaction;
 }
+
+// Escolha do formulário sobre a entrada ser o salário.
+export interface SalaryChoice {
+  type: 'income' | 'expense';
+  isSalary: boolean;
+}
+
+export interface SalaryChoiceState {
+  transactionId: string;
+  value: boolean;
+}
