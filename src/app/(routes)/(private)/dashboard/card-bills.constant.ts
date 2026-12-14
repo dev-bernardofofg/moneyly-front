@@ -10,3 +10,5 @@ export const CARD_BILLS_HEADING = {
 // Sem dados ainda não se sabe o modo.
 export const CARD_BILLS_NEUTRAL_TITLE = 'Faturas';
 export const DUE_DATE_PATTERN = 'dd/MM';
+// Dia do vencimento como a API de pagamento de fatura espera.
+export const BILL_DAY_PATTERN = 'yyyy-MM-dd';

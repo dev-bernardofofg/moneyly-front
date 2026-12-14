@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import { BillPaymentStatus } from './bill-payment-status';
+import { LastPaidBill } from './last-paid-bill';
 import { CARD_BILLS_NEUTRAL_TITLE } from './card-bills.constant';
 import { billSegments, billsHeading, buildCategoryColors, describeDue } from './card-bills.helpers';
 
@@ -105,6 +106,9 @@ export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSec
                 </p>
               )}
               <BillPaymentStatus bill={bill} />
+              {bill.lastPaid && (
+                <LastPaidBill accountId={bill.accountId} lastPaid={bill.lastPaid} />
+              )}
               {bill.limit && <CardLimit limit={bill.limit} />}
 
               {segments.length === 0 ? (

@@ -50,6 +50,11 @@ export interface BillPaymentStatusProps {
   bill: DashboardBill;
 }
 
+export interface LastPaidBillProps {
+  accountId: string;
+  lastPaid: NonNullable<DashboardBill['lastPaid']>;
+}
+
 export interface CardBillsSectionProps {
   data?: CardBills;
   loading: boolean;

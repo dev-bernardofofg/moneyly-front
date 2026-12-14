@@ -237,4 +237,18 @@ describe('CardBillsSection', () => {
 
     expect(screen.getByText('Faturas')).toBeInTheDocument();
   });
+
+  it('shows the last paid bill only on the card the API sends one for', () => {
+    const [first, second] = DATA.bills;
+    const lastPaid = {
+      dueDate: '2026-09-05T03:00:00.000Z',
+      total: 30000,
+      payment: { paidAt: '2026-09-04T12:00:00.000Z', source: 'manual' as const },
+    };
+    const data: CardBills = { ...DATA, mode: 'open', bills: [{ ...first!, lastPaid }, second!] };
+    render(<CardBillsSection data={data} loading={false} error={false} />, { wrapper });
+
+    expect(screen.getAllByText(/Última paga:/)).toHaveLength(1);
+    expect(within(interCard()).getByText(/Última paga: 05\/09/)).toBeInTheDocument();
+  });
 });
