@@ -18,14 +18,16 @@ export const CheckInSavings = ({ accounts, values, disabled, onChange }: CheckIn
         return (
           <li key={account.id} className="mt-4 space-y-2 border-t border-border pt-4">
             <div className="flex items-baseline justify-between gap-3">
-              <p className="truncate text-[15px] font-medium">{account.name}</p>
+              <p id={`${inputId}-name`} className="truncate text-[15px] font-medium">
+                {account.name}
+              </p>
               {estimated != null && (
                 <p className="text-[13px] text-muted-foreground tabular-nums">
                   estimado {money(estimated)}
                 </p>
               )}
             </div>
-            <label htmlFor={inputId} className="block text-sm">
+            <label id={`${inputId}-label`} htmlFor={inputId} className="block text-sm">
               Saldo bruto no banco hoje
             </label>
             <p id={`${inputId}-hint`} className="text-[13px] text-muted-foreground">
@@ -33,6 +35,7 @@ export const CheckInSavings = ({ accounts, values, disabled, onChange }: CheckIn
             </p>
             <CheckInMoneyInput
               id={inputId}
+              labelledBy={`${inputId}-label ${inputId}-name`}
               describedBy={`${inputId}-hint`}
               disabled={disabled}
               value={values[account.id] || ''}

@@ -40,6 +40,8 @@ import {
   confirmableFiles,
   createCheckInFile,
   isSupportedFile,
+  keepFailedValues,
+  mergeChecks,
   mergePreview,
   openBillCards,
   sortCardsFirst,
@@ -171,8 +173,8 @@ export const useCheckInAction = () => {
       checks.push(check);
     }
 
-    setSavingsChecks(checks);
-    setSavingsValues({});
+    setSavingsChecks((current) => mergeChecks(current, checks));
+    setSavingsValues((current) => keepFailedValues(current, checks));
     queryClient.invalidateQueries({ queryKey: getGetAccountsQueryKey() });
   };
 
@@ -200,8 +202,8 @@ export const useCheckInAction = () => {
       checks.push(check);
     }
 
-    setOpenBillChecks(checks);
-    setOpenBillValues({});
+    setOpenBillChecks((current) => mergeChecks(current, checks));
+    setOpenBillValues((current) => keepFailedValues(current, checks));
     // A invalidação da importação rodou antes da gravação.
     [getGetOverviewCardBillsQueryKey(), ...freeBalanceQueryKeys()].forEach((queryKey) =>
       queryClient.invalidateQueries({ queryKey })

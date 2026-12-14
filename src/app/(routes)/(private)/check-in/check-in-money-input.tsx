@@ -6,6 +6,7 @@ import type { CheckInMoneyInputProps } from '@/types/routes-check-in.type';
 
 export const CheckInMoneyInput = ({
   id,
+  labelledBy,
   describedBy,
   value,
   disabled,
@@ -20,6 +21,7 @@ export const CheckInMoneyInput = ({
     </span>
     <Input
       id={id}
+      aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       inputMode="numeric"
       placeholder="0,00"

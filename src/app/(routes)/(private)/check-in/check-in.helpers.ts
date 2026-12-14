@@ -9,6 +9,7 @@ import type {
   AccountIdWithType,
   AccountWithType,
   CheckInAction,
+  CheckInCheck,
   CheckInFile,
   CheckInStage,
   CheckInStageInput,
@@ -422,4 +423,19 @@ export const describeOpenBillCheck = ({ name, amount, dueDate, error }: OpenBill
   const due = FN_UTILS_DATE.formatInBusinessTZ(dueDate, 'dd/MM');
   const money = FN_UTILS_NUMBERS.formatCurrency(amount);
   return `${name}: fatura aberta que vence ${due} atualizada para ${money}`;
+};
+
+// Resultado novo substitui só o da mesma conta: o de outra conta continua no resumo.
+export const mergeChecks = <T extends CheckInCheck>(current: T[], incoming: T[]) => {
+  const replaced = new Set(incoming.map(({ accountId }) => accountId));
+  return [...current.filter(({ accountId }) => !replaced.has(accountId)), ...incoming];
+};
+
+// Valor de quem gravou sai do campo; quem falhou continua digitado para nova tentativa.
+export const keepFailedValues = (values: Record<string, string>, checks: CheckInCheck[]) => {
+  const kept: Record<string, string> = { ...values };
+  for (const { accountId, error } of checks) {
+    if (error === null) delete kept[accountId];
+  }
+  return kept;
 };

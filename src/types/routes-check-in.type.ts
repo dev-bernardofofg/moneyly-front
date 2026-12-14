@@ -211,6 +211,7 @@ export interface CheckInOpenBillsProps {
 
 export interface CheckInMoneyInputProps {
   id: string;
+  labelledBy: string;
   describedBy: string;
   value: string;
   disabled: boolean;

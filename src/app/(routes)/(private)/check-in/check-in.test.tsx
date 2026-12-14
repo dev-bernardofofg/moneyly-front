@@ -878,9 +878,7 @@ describe('CheckInPage', () => {
     };
 
     const openBillField = (name: string) =>
-      within(screen.getByText(name).closest('li')!).getByLabelText(
-        'Quanto falta pagar da fatura aberta'
-      );
+      screen.getByRole('textbox', { name: `Quanto falta pagar da fatura aberta ${name}` });
 
     const typeOpenBill = (name: string, value: string) =>
       fireEvent.change(openBillField(name), { target: { value } });
@@ -1013,6 +1011,56 @@ describe('CheckInPage', () => {
       expect(screen.getByText(/1 transação importada/)).toBeInTheDocument();
       expect(confirmMutate).toHaveBeenCalledTimes(1);
     });
+
+    it('nova tentativa regrava só o cartão que falhou e mantém os resultados anteriores', async () => {
+      confirmMutate.mockRejectedValueOnce({ data: { error: 'Servidor indisponível' } });
+      openBillMutate
+        .mockRejectedValueOnce({ data: { error: 'Só cartão tem fatura aberta' } })
+        .mockResolvedValue(saved);
+      accounts = [
+        account({}),
+        card(NUBANK_CARD, 'Crédito Nubank'),
+        card(INTER_CARD, 'Crédito Inter'),
+      ];
+      previewByFile = {
+        'falha.ofx': async () => ({ data: previewOf([UNCATEGORIZED]) }),
+        'bom.ofx': async () => ({ data: previewOf([CATEGORIZED]) }),
+      };
+      renderPage();
+
+      upload('falha.ofx', 'bom.ofx');
+      await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+      await screen.findByRole('button', { name: 'Confirmar check-in' });
+      typeOpenBill('Crédito Nubank', '80000');
+      typeOpenBill('Crédito Inter', '10000');
+      fireEvent.click(screen.getByRole('button', { name: 'Confirmar check-in' }));
+      await waitFor(() => expect(openBillMutate).toHaveBeenCalledTimes(2));
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }));
+      await screen.findByRole('heading', { name: 'Check-in concluído' });
+
+      expect(openBillMutate).toHaveBeenCalledTimes(3);
+      expect(openBillMutate).toHaveBeenLastCalledWith({ id: NUBANK_CARD, data: { amount: 80000 } });
+      const results = within(screen.getByRole('list', { name: 'Faturas abertas informadas' }));
+      expect(results.getByText(/Crédito Nubank: fatura aberta .* R\$\s800,00/)).toBeInTheDocument();
+      expect(results.getByText(/Crédito Inter: fatura aberta .* R\$\s100,00/)).toBeInTheDocument();
+      expect(results.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('cada campo tem nome acessível próprio, sem mudar o texto visível', async () => {
+      accounts = [
+        account({}),
+        card(NUBANK_CARD, 'Crédito Nubank'),
+        card(INTER_CARD, 'Crédito Inter'),
+      ];
+      renderPage();
+
+      await openSummaryStep();
+
+      expect(openBillField('Crédito Nubank')).not.toBe(openBillField('Crédito Inter'));
+      expect(screen.getAllByText('Quanto falta pagar da fatura aberta')).toHaveLength(2);
+    });
   });
 
   describe('caixinha', () => {
@@ -1023,7 +1071,7 @@ describe('CheckInPage', () => {
       account({ id, name, type: 'savings', isDefault: false, currentBalance });
 
     const balanceField = (name: string) =>
-      within(screen.getByText(name).closest('li')!).getByLabelText('Saldo bruto no banco hoje');
+      screen.getByRole('textbox', { name: `Saldo bruto no banco hoje ${name}` });
 
     it('grava o saldo digitado e lista a conferência, com a falha em destaque', async () => {
       updateAccountMutate.mockRejectedValueOnce({ data: { error: 'Servidor indisponível' } });
@@ -1059,6 +1107,41 @@ describe('CheckInPage', () => {
       expect(
         screen.queryByRole('list', { name: 'Faturas abertas informadas' })
       ).not.toBeInTheDocument();
+    });
+
+    it('nova tentativa regrava só a caixinha que falhou e mantém os resultados anteriores', async () => {
+      confirmMutate.mockRejectedValueOnce({ data: { error: 'Servidor indisponível' } });
+      updateAccountMutate
+        .mockRejectedValueOnce({ data: { error: 'Servidor indisponível' } })
+        .mockResolvedValue({ data: {} });
+      accounts = [account({}), savings(RESERVE, 'Reserva', 100000), savings(TRIP, 'Viagem', 50000)];
+      previewByFile = {
+        'falha.ofx': async () => ({ data: previewOf([UNCATEGORIZED]) }),
+        'bom.ofx': async () => ({ data: previewOf([CATEGORIZED]) }),
+      };
+      renderPage();
+
+      upload('falha.ofx', 'bom.ofx');
+      await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+      await screen.findByRole('button', { name: 'Confirmar check-in' });
+      fireEvent.change(balanceField('Reserva'), { target: { value: '120000' } });
+      fireEvent.change(balanceField('Viagem'), { target: { value: '50000' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Confirmar check-in' }));
+      await waitFor(() => expect(updateAccountMutate).toHaveBeenCalledTimes(2));
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }));
+      await screen.findByRole('heading', { name: 'Check-in concluído' });
+
+      expect(updateAccountMutate).toHaveBeenCalledTimes(3);
+      expect(updateAccountMutate).toHaveBeenLastCalledWith({
+        id: RESERVE,
+        data: { openingBalance: 120000, openingBalanceDate: expect.any(String) },
+      });
+      const results = within(screen.getByRole('list', { name: 'Caixinhas conferidas' }));
+      expect(results.getByText(/Reserva:/)).toBeInTheDocument();
+      expect(results.getByText(/Viagem:/)).toBeInTheDocument();
+      expect(results.queryByRole('alert')).not.toBeInTheDocument();
     });
   });
 });
