@@ -31,7 +31,8 @@ const CardBillsPage = () => {
   return (
     <Fade>
       <Header title="Faturas" />
-      <div className="grid content-start gap-4 overflow-y-auto p-4 pb-28 md:px-7 md:pt-6 tablet:pb-6">
+      {/* grid-cols-1 = minmax(0, 1fr): sem ele a tabela larga estica a página em vez de rolar no card. */}
+      <div className="grid grid-cols-1 content-start gap-4 overflow-y-auto p-4 pb-28 md:px-7 md:pt-6 tablet:pb-6">
         {accountsLoading && <Skeleton className="h-10 w-64" aria-label="Carregando cartões" />}
         {accountsError && <BlockError message="Não foi possível carregar os cartões." />}
         {!accountsLoading && !accountsError && !hasCards && (

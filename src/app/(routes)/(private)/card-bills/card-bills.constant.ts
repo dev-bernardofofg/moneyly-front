@@ -10,17 +10,18 @@ export const STATUS_LABEL = {
   projected: 'prevista',
 } as const;
 
-// Fatura fechada em tom cheio; aberta ou prevista no tom claro da mesma cor.
+// Fatura fechada em tom cheio; aberta ou prevista num tom apagado da mesma cor, ainda com 3:1
+// de contraste contra o fundo do card nos dois temas.
 export const HISTORY_CHART_CONFIG = {
   installments: { label: 'Parcelado', colors: { light: ['#2a78d6'], dark: ['#3987e5'] } },
   other: { label: 'Demais compras', colors: { light: ['#eb6834'], dark: ['#d95926'] } },
   forecastInstallments: {
     label: 'Parcelado (em aberto ou previsto)',
-    colors: { light: ['#9cc3ee'], dark: ['#1f4d85'] },
+    colors: { light: ['#5b97d8'], dark: ['#3f6fad'] },
   },
   forecastOther: {
     label: 'Demais (em aberto)',
-    colors: { light: ['#f5b89e'], dark: ['#7a3216'] },
+    colors: { light: ['#c9805e'], dark: ['#a8502c'] },
   },
 } satisfies ChartConfig;
 
