@@ -1,16 +1,18 @@
 import type { CardBillHistory } from '@/api/generated/types/CardBillHistory';
+import type { CardBills } from '@/api/generated/types/CardBills';
 
 export type HistoryBill = CardBillHistory['bills'][number];
 
 export type HistoryInstallmentItem = CardBillHistory['installmentItems'][number];
 
-export interface HistoryChartRow {
+// `type`, não `interface`: o gráfico pede Record<string, unknown>, que interface não satisfaz.
+export type HistoryChartRow = {
   name: string;
   installments: number;
   other: number;
   forecastInstallments: number;
   forecastOther: number;
-}
+};
 
 export interface InstallmentCellView {
   text: string;
@@ -26,6 +28,8 @@ export interface InstallmentItemsTableProps {
   bills: HistoryBill[];
   items: HistoryInstallmentItem[];
 }
+
+export type OpenBillTotal = Pick<CardBills['bills'][number], 'accountId' | 'total'>;
 
 export interface CardOption {
   id: string;

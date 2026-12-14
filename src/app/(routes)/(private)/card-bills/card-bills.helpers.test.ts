@@ -1,6 +1,6 @@
 import type { HistoryBill, HistoryInstallmentItem } from '@/types/routes-card-bills.type';
 import { describe, expect, it } from 'vitest';
-import { cellOf, columnLabel, hasForecast, toChartRows } from './card-bills.helpers';
+import { cellOf, columnLabel, defaultCardId, toChartRows } from './card-bills.helpers';
 
 const bill = (overrides: Partial<HistoryBill>): HistoryBill => ({
   dueDate: '2026-12-07T03:00:00.000Z',
@@ -76,10 +76,30 @@ describe('cellOf', () => {
   });
 });
 
-describe('hasForecast', () => {
-  it('is true only when some installment is projected', () => {
-    expect(hasForecast([item])).toBe(true);
-    expect(hasForecast([{ ...item, installments: [item.installments[0]!] }])).toBe(false);
-    expect(hasForecast([])).toBe(false);
+describe('defaultCardId', () => {
+  const cards = [
+    { id: 'nubank', name: 'Nubank' },
+    { id: 'inter', name: 'Inter' },
+  ];
+
+  it('starts on the card with the largest open bill', () => {
+    const bills = [
+      { accountId: 'nubank', total: 19946 },
+      { accountId: 'inter', total: 233637 },
+    ];
+
+    expect(defaultCardId(cards, bills)).toBe('inter');
+  });
+
+  it('starts on the first card while the bills are not known', () => {
+    expect(defaultCardId(cards, undefined)).toBe('nubank');
+  });
+
+  it('ignores the bill of a card that is not listed', () => {
+    expect(defaultCardId(cards, [{ accountId: 'removed', total: 999999 }])).toBe('nubank');
+  });
+
+  it('has no card to start on when there is none', () => {
+    expect(defaultCardId([], undefined)).toBeUndefined();
   });
 });

@@ -259,4 +259,13 @@ describe('CardBillsSection', () => {
       })
     ).toBeInTheDocument();
   });
+
+  it('links to the history of the bills', () => {
+    render(<CardBillsSection data={DATA} loading={false} error={false} />, { wrapper });
+
+    expect(screen.getByRole('link', { name: 'Ver histórico' })).toHaveAttribute(
+      'href',
+      '/card-bills'
+    );
+  });
 });

@@ -27,7 +27,7 @@ describe('navegação', () => {
       'Cadastros',
     ]);
     expect(NAV_GROUPS.map((group) => group.items.map((item) => item.label))).toEqual([
-      ['Início', 'Gastos'],
+      ['Início', 'Gastos', 'Faturas'],
       ['Check-in', 'Transações', 'Recorrentes', 'Horas extras'],
       ['Contas e cartões', 'Categorias'],
     ]);
@@ -39,6 +39,7 @@ describe('navegação', () => {
     ]);
     expect(MORE_NAV_ITEMS.map((item) => item.label)).toEqual([
       'Gastos',
+      'Faturas',
       'Recorrentes',
       'Contas e cartões',
       'Categorias',

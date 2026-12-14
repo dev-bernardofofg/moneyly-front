@@ -25,3 +25,7 @@ export const HISTORY_CHART_CONFIG = {
 } satisfies ChartConfig;
 
 export const Y_AXIS_WIDTH = 96;
+
+export const CARD_SELECT_ID = 'card-bills-card';
+export const NO_FORECAST_HINT =
+  'Parcelas previstas aparecem depois de importar uma fatura em PDF deste cartão.';
