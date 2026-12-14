@@ -15,10 +15,14 @@ export const CheckInSalary = ({ rows, disabled, onChange }: CheckInSalaryProps) 
       Conta no período que ele paga, não no dia em que caiu
     </p>
     <ul>
-      {rows.map(({ fileId, item, checked }) => {
-        const inputId = `salary-${fileId}-${item.externalId}`;
+      {rows.map(({ fileId, item, checked }, index) => {
+        // Índice, não externalId: o de PDF tem espaços, e aria-describedby partiria o id em vários.
+        const inputId = `salary-${index}`;
         return (
-          <li key={inputId} className="mt-4 flex items-start gap-3 border-t border-border pt-4">
+          <li
+            key={`${fileId}:${item.externalId}`}
+            className="mt-4 flex items-start gap-3 border-t border-border pt-4"
+          >
             <input
               id={inputId}
               type="checkbox"

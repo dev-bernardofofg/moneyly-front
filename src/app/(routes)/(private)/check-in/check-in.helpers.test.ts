@@ -619,4 +619,38 @@ describe('salary rows', () => {
     expect(listSalaryRows([file])).toEqual([]);
     expect(buildImportPayload(file).items[0]!.recurringTransactionId).toBeUndefined();
   });
+
+  it('keeps the box as it was shown when a refreshed preview stops suggesting it', () => {
+    const file = previewed('a', [pix, extra]);
+
+    const merged = mergePreview(file, preview([{ ...pix, salarySuggested: false }, extra]));
+
+    expect(merged.rows['acc:pix']).toMatchObject({ salary: true });
+  });
+
+  it('marks one salary for an occurrence when two files bring a candidate', () => {
+    const smaller = income('inter:pix', 500000, true);
+    const add = (files: CheckInFile[], id: string, items: ImportPreviewItem[]) =>
+      checkInReducer([...files, createCheckInFile(id, new File([], `${id}.ofx`))], {
+        type: 'previewed',
+        id,
+        preview: preview(items),
+        content: 'conteudo',
+      });
+
+    const files = add(add([], 'inter', [smaller]), 'nubank', [pix]);
+
+    expect(
+      listSalaryRows(files).map(({ item: row, checked }) => [row.externalId, checked])
+    ).toEqual([
+      ['inter:pix', false],
+      ['acc:pix', true],
+    ]);
+  });
+
+  it('lists no salary of a file that was already imported', () => {
+    const done = { ...previewed('a', [pix]), status: 'done' as const };
+
+    expect(listSalaryRows([done])).toEqual([]);
+  });
 });
