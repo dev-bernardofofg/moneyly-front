@@ -1,6 +1,12 @@
 import type { HistoryBill, HistoryInstallmentItem } from '@/types/routes-card-bills.type';
 import { describe, expect, it } from 'vitest';
-import { cellOf, columnLabel, defaultCardId, toChartRows } from './card-bills.helpers';
+import {
+  billSituation,
+  cellOf,
+  columnLabel,
+  defaultCardId,
+  toChartRows,
+} from './card-bills.helpers';
 
 const bill = (overrides: Partial<HistoryBill>): HistoryBill => ({
   dueDate: '2026-12-07T03:00:00.000Z',
@@ -73,6 +79,42 @@ describe('cellOf', () => {
 
   it('returns nothing for a bill without an installment of the purchase', () => {
     expect(cellOf(item, '2027-02-07T03:00:00.000Z')).toBeNull();
+  });
+});
+
+describe('cellOf with several installments on one bill', () => {
+  it('lists every installment that was posted on the same bill', () => {
+    const anticipated: HistoryInstallmentItem = {
+      ...item,
+      installments: [
+        { number: 3, dueDate: '2026-12-07T03:00:00.000Z', projected: false },
+        { number: 4, dueDate: '2026-12-07T03:00:00.000Z', projected: false },
+        { number: 5, dueDate: '2026-12-07T03:00:00.000Z', projected: true },
+      ],
+    };
+
+    expect(cellOf(anticipated, '2026-12-07T03:00:00.000Z')).toEqual({
+      text: '3/5 · 4/5 · 5/5',
+      projected: false,
+    });
+  });
+});
+
+describe('billSituation', () => {
+  const payment = { paidAt: '2026-12-04T12:00:00.000Z', source: 'manual' as const };
+
+  it('tells a paid bill from a closed one still to be paid', () => {
+    expect(billSituation(bill({ payment }))).toBe('paid');
+    expect(billSituation(bill({}))).toBe('pending');
+  });
+
+  it('names the bill still receiving purchases and the ones after it', () => {
+    expect(billSituation(bill({ status: 'open' }))).toBe('current');
+    expect(billSituation(bill({ status: 'projected' }))).toBe('projected');
+  });
+
+  it('calls a bill paid ahead of its closing paid', () => {
+    expect(billSituation(bill({ status: 'open', payment }))).toBe('paid');
   });
 });
 

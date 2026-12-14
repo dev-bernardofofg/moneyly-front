@@ -1,6 +1,6 @@
 'use client';
 
-import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
+import { CARD_BILL_HISTORY_QUERY_KEY, freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import {
   useDeleteAccountsIdBillPaymentDueDate,
   usePostAccountsIdBillPayment,
@@ -15,9 +15,11 @@ export const useBillPaymentAction = () => {
   const queryClient = useQueryClient();
   const mutation = {
     onSuccess: () =>
-      [getGetOverviewCardBillsQueryKey(), ...freeBalanceQueryKeys()].forEach((queryKey) =>
-        queryClient.invalidateQueries({ queryKey })
-      ),
+      [
+        getGetOverviewCardBillsQueryKey(),
+        CARD_BILL_HISTORY_QUERY_KEY,
+        ...freeBalanceQueryKeys(),
+      ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey })),
     onError: (error: unknown) => toast.error(getErrorMessage(error as CustomAxiosError)),
   };
   const markMutation = usePostAccountsIdBillPayment({ mutation });

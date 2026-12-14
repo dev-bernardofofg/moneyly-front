@@ -14,6 +14,8 @@ export type HistoryChartRow = {
   forecastOther: number;
 };
 
+export type BillSituation = 'paid' | 'pending' | 'current' | 'projected';
+
 export interface InstallmentCellView {
   text: string;
   projected: boolean;

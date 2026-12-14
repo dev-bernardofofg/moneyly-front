@@ -8,7 +8,9 @@ const mocks = vi.hoisted(() => ({
   accounts: [] as { id: string; name: string; type: string; isActive: boolean }[],
   bills: [] as { accountId: string; total: number }[],
   historyParams: vi.fn(),
-  history: { bills: [], installmentItems: [] } as { bills: unknown[]; installmentItems: unknown[] },
+  history: { bills: [], installmentItems: [] } as
+    { bills: unknown[]; installmentItems: unknown[] } | undefined,
+  historyLoading: false,
 }));
 
 vi.mock('@/components/layout/header', () => ({
@@ -25,7 +27,12 @@ vi.mock('@/api/generated/hooks/overview/overview', async (importOriginal) => ({
   useGetOverviewCardBills: () => ({ data: { data: { bills: mocks.bills } } }),
   useGetOverviewCardBillsHistory: (params: { accountId: string }) => {
     mocks.historyParams(params);
-    return { data: { data: mocks.history }, isLoading: false, isError: false, refetch: vi.fn() };
+    return {
+      data: mocks.history ? { data: mocks.history } : undefined,
+      isLoading: mocks.historyLoading,
+      isError: false,
+      refetch: vi.fn(),
+    };
   },
 }));
 
@@ -38,6 +45,8 @@ const card = (id: string, name: string) => ({ id, name, type: 'credit_card', isA
 afterEach(() => {
   cleanup();
   mocks.historyParams.mockClear();
+  mocks.history = { bills: [], installmentItems: [] };
+  mocks.historyLoading = false;
 });
 
 describe('CardBillsPage', () => {
@@ -64,6 +73,17 @@ describe('CardBillsPage', () => {
         'Parcelas previstas aparecem depois de importar uma fatura em PDF deste cartão.'
       )
     ).toBeInTheDocument();
+  });
+
+  it('does not say the card has no installments while the history is loading', () => {
+    mocks.accounts = [card('inter', 'Crédito Inter')];
+    mocks.bills = [];
+    mocks.history = undefined;
+    mocks.historyLoading = true;
+    render(<CardBillsPage />, { wrapper });
+
+    expect(screen.getByLabelText('Carregando histórico')).toBeInTheDocument();
+    expect(screen.queryByText('Nenhuma compra parcelada neste cartão.')).not.toBeInTheDocument();
   });
 
   it('sends to the accounts page when there is no card', () => {

@@ -6,17 +6,17 @@ import type { BillHistoryChartProps } from '@/types/routes-card-bills.type';
 import {
   FORECAST_NOTE,
   HISTORY_CHART_CONFIG,
-  STATUS_LABEL,
+  SITUATION_LABEL,
   Y_AXIS_WIDTH,
 } from './card-bills.constant';
-import { columnLabel, toChartRows } from './card-bills.helpers';
+import { billSituation, columnLabel, toChartRows } from './card-bills.helpers';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
 export const BillHistoryChart = ({ bills, loading = false }: BillHistoryChartProps) => (
   <div className="space-y-2">
-    {/* O gráfico é só visual: os mesmos números estão na tabela logo abaixo, para leitor de tela. */}
-    <div className="h-64" aria-hidden>
+    {/* Os mesmos números estão na tabela logo abaixo, para leitor de tela. */}
+    <div className="h-64">
       <EvilBarChart
         data={toChartRows(bills)}
         chartConfig={HISTORY_CHART_CONFIG}
@@ -49,7 +49,7 @@ export const BillHistoryChart = ({ bills, loading = false }: BillHistoryChartPro
         {bills.map((bill) => (
           <tr key={bill.dueDate}>
             <th scope="row">{columnLabel(bill)}</th>
-            <td>{STATUS_LABEL[bill.status]}</td>
+            <td>{SITUATION_LABEL[billSituation(bill)]}</td>
             <td>{money(bill.total)}</td>
             <td>{money(bill.installments)}</td>
             <td>{money(bill.other)}</td>

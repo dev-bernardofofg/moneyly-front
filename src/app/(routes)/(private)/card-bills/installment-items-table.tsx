@@ -9,7 +9,8 @@ import {
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { InstallmentItemsTableProps } from '@/types/routes-card-bills.type';
-import { cellOf, columnLabel } from './card-bills.helpers';
+import { FORECAST_MARK, SITUATION_LABEL } from './card-bills.constant';
+import { billSituation, cellOf, columnLabel } from './card-bills.helpers';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
@@ -22,13 +23,16 @@ export const InstallmentItemsTable = ({ bills, items }: InstallmentItemsTablePro
 
   return (
     <div className="overflow-x-auto">
-      <Table>
+      <Table aria-label="Parcelas de cada compra por fatura">
         <TableHeader>
           <TableRow>
             <TableHead scope="col">Compra</TableHead>
             {bills.map((bill) => (
-              <TableHead key={bill.dueDate} scope="col" className="text-center">
-                {columnLabel(bill)}
+              <TableHead key={bill.dueDate} scope="col" className="h-auto py-2 text-center">
+                <span className="block">{columnLabel(bill)}</span>
+                <span className="block text-xs font-normal">
+                  {SITUATION_LABEL[billSituation(bill)]}
+                </span>
               </TableHead>
             ))}
           </TableRow>
@@ -52,8 +56,15 @@ export const InstallmentItemsTable = ({ bills, items }: InstallmentItemsTablePro
                       (!cell || cell.projected) && 'text-muted-foreground'
                     )}
                   >
-                    {cell ? cell.text : '—'}
-                    {cell?.projected && <span className="sr-only"> previsto</span>}
+                    {!cell && '—'}
+                    {cell && !cell.projected && cell.text}
+                    {/* Marca visível além do tom: cor não é a única pista. */}
+                    {cell?.projected && (
+                      <>
+                        <span>{`${cell.text}${FORECAST_MARK}`}</span>
+                        <span className="sr-only"> previsto</span>
+                      </>
+                    )}
                   </TableCell>
                 );
               })}

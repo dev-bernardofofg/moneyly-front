@@ -6,6 +6,7 @@ import { Fade } from '@/components/motions/fade';
 import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/lib/routes';
+import { cn } from '@/lib/utils';
 import { BarChart3, ListOrdered } from 'lucide-react';
 import Link from 'next/link';
 import { BillHistoryChart } from './bill-history-chart';
@@ -23,6 +24,7 @@ const CardBillsPage = () => {
     accountsError,
     history,
     historyLoading,
+    historyStale,
     historyError,
     retryHistory,
   } = useCardBillsAction();
@@ -56,21 +58,21 @@ const CardBillsPage = () => {
                 onRetry={retryHistory}
               />
             )}
-            {!historyError && (
-              <>
+            {!historyError && !history && historyLoading && (
+              <Skeleton className="h-64 w-full" aria-label="Carregando histórico" />
+            )}
+            {!historyError && history && (
+              <div className={cn('grid grid-cols-1 gap-4', historyStale && 'opacity-60')}>
                 <Section Icon={BarChart3} title="Histórico das faturas">
-                  <BillHistoryChart bills={history ? history.bills : []} loading={historyLoading} />
+                  <BillHistoryChart bills={history.bills} />
                 </Section>
                 <Section Icon={ListOrdered} title="Compras parceladas">
-                  <InstallmentItemsTable
-                    bills={history ? history.bills : []}
-                    items={history ? history.installmentItems : []}
-                  />
-                  {history && history.installmentItems.length === 0 && (
+                  <InstallmentItemsTable bills={history.bills} items={history.installmentItems} />
+                  {history.installmentItems.length === 0 && (
                     <p className="text-xs text-muted-foreground">{NO_FORECAST_HINT}</p>
                   )}
                 </Section>
-              </>
+              </div>
             )}
           </>
         )}

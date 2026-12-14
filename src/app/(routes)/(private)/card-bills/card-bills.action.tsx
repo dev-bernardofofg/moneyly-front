@@ -27,7 +27,13 @@ export const useCardBillsAction = () => {
   // Ao trocar de cartão, mantém o anterior na tela até chegar o novo (sem piscar skeleton).
   const history = useGetOverviewCardBillsHistory(
     { accountId },
-    { query: { enabled: accountId !== '', placeholderData: keepPreviousData } }
+    {
+      query: {
+        // Espera as faturas abertas: sem elas o cartão inicial trocaria depois da primeira busca.
+        enabled: accountId !== '' && !openBills.isLoading,
+        placeholderData: keepPreviousData,
+      },
+    }
   );
 
   return {
@@ -37,7 +43,9 @@ export const useCardBillsAction = () => {
     accountsLoading,
     accountsError,
     history: history.data?.data,
-    historyLoading: history.isLoading,
+    historyLoading: history.isLoading || openBills.isLoading === true,
+    // Trocando de cartão, o anterior fica na tela até o novo chegar.
+    historyStale: history.isPlaceholderData === true,
     historyError: history.isError,
     retryHistory: () => history.refetch(),
   };

@@ -1,5 +1,6 @@
 import { FN_UTILS_DATE } from '@/lib/date';
 import type {
+  BillSituation,
   CardOption,
   HistoryBill,
   HistoryChartRow,
@@ -8,7 +9,7 @@ import type {
   OpenBillTotal,
 } from '@/types/routes-card-bills.type';
 import { ptBR } from 'date-fns/locale';
-import { COLUMN_LABEL_PATTERN, FORECAST_MARK } from './card-bills.constant';
+import { CELL_SEPARATOR, COLUMN_LABEL_PATTERN, FORECAST_MARK } from './card-bills.constant';
 
 export const columnLabel = ({ dueDate, status }: Pick<HistoryBill, 'dueDate' | 'status'>) => {
   const label = FN_UTILS_DATE.formatInBusinessTZ(dueDate, COLUMN_LABEL_PATTERN, ptBR);
@@ -35,13 +36,27 @@ export const toChartRows = (bills: HistoryBill[]): HistoryChartRow[] =>
     return row;
   });
 
+// Antecipação lança várias parcelas da mesma compra numa fatura só: a célula lista todas.
 export const cellOf = (
   item: HistoryInstallmentItem,
   dueDate: string
 ): InstallmentCellView | null => {
-  const cell = item.installments.find((installment) => installment.dueDate === dueDate);
-  if (!cell) return null;
-  return { text: `${cell.number}/${item.count}`, projected: cell.projected };
+  const cells = item.installments.filter((installment) => installment.dueDate === dueDate);
+  if (cells.length === 0) return null;
+  return {
+    text: cells.map((cell) => `${cell.number}/${item.count}`).join(CELL_SEPARATOR),
+    projected: cells.every((cell) => cell.projected),
+  };
+};
+
+export const billSituation = ({
+  status,
+  payment,
+}: Pick<HistoryBill, 'status' | 'payment'>): BillSituation => {
+  if (payment) return 'paid';
+  if (status === 'closed') return 'pending';
+  if (status === 'open') return 'current';
+  return 'projected';
 };
 
 // Começa no cartão de maior fatura aberta; sem as faturas, no primeiro cartão.
