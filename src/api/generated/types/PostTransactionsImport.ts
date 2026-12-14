@@ -128,6 +128,10 @@ export type PostTransactionsImportMutationRequest = {
      * @type string | undefined, uuid
      */
     savingsAccountId?: string;
+    /**
+     * @type string | undefined, uuid
+     */
+    recurringTransactionId?: string;
   }[];
   /**
    * @minLength 1

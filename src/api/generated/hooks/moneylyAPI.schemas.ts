@@ -451,6 +451,16 @@ export const TransactionImportPreviewItemsItemSuggestionSource = {
   fallback: 'fallback',
 } as const;
 
+/**
+ * @nullable
+ */
+export type TransactionImportPreviewItemsItemSalaryOf = {
+  recurringTransactionId: string;
+  occurrenceDate: string;
+  periodStart: string;
+  periodEnd: string;
+} | null;
+
 export type TransactionImportPreviewItemsItem = {
   externalId: string;
   type: TransactionImportPreviewItemsItemType;
@@ -467,6 +477,9 @@ export type TransactionImportPreviewItemsItem = {
   /** @nullable */
   suggestedCategoryId: string | null;
   suggestionSource: TransactionImportPreviewItemsItemSuggestionSource;
+  /** @nullable */
+  salaryOf: TransactionImportPreviewItemsItemSalaryOf;
+  salarySuggested: boolean;
 };
 
 export interface TransactionImportPreview {
@@ -2340,6 +2353,8 @@ export type PutTransactionsIdBody = {
   /** @maxLength 500 */
   description?: string;
   date?: string;
+  /** @nullable */
+  recurringTransactionId?: string | null;
 };
 
 export type PutTransactionsId200 = {
@@ -2524,6 +2539,7 @@ export type PostTransactionsImportBodyItemsItem = {
   transferOf?: string;
   duplicateOf?: string;
   savingsAccountId?: string;
+  recurringTransactionId?: string;
 };
 
 export type PostTransactionsImportBodyBillPaymentsItemType =

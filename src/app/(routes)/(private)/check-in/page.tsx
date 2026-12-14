@@ -251,6 +251,7 @@ const CheckInPage = () => {
     finished,
     balance,
     activeAccounts,
+    salary,
     savings,
     savingsChecks,
     openBills,
@@ -315,6 +316,7 @@ const CheckInPage = () => {
         nameById={nameById}
         before={before === undefined ? null : before}
         importing={importing}
+        salary={salary}
         savings={savings}
         openBills={openBills}
         onConfirm={confirmAll}

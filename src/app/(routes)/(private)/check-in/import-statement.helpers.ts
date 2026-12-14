@@ -35,4 +35,6 @@ export const initialRowState = (item: ImportPreviewItem): ImportRowState => ({
         : item.status === 'possible_duplicate' && item.duplicateOf
           ? 'link'
           : 'create',
+  // API antiga não manda o campo: sem sugestão, nenhuma entrada é salário.
+  salary: item.salarySuggested === true,
 });

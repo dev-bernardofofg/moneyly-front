@@ -13,6 +13,7 @@ import {
   describeOpenBillCheck,
   describePreview,
   isException,
+  listSalaryRows,
   mergePreview,
   sortCardsFirst,
   summarizeFiles,
@@ -32,6 +33,8 @@ const item = (overrides: Partial<ImportPreviewItem>): ImportPreviewItem => ({
   status: 'new',
   duplicateOf: null,
   transferOf: null,
+  salaryOf: null,
+  salarySuggested: false,
   savingsAccountId: null,
   suggestedCategoryId: MERCADO,
   suggestionSource: 'rule',
@@ -113,7 +116,9 @@ describe('isException', () => {
   });
 
   it('ignores the row mode of a transfer', () => {
-    expect(isException(transferItem, { ...rowFor(transferItem), mode: 'create' })).toBe(false);
+    expect(
+      isException(transferItem, { ...rowFor(transferItem), mode: 'create', salary: false })
+    ).toBe(false);
   });
 });
 
@@ -482,13 +487,28 @@ describe('import statement helpers', () => {
 
   it('treats a fallback suggestion as uncategorized until the user changes it', () => {
     expect(
-      isUncategorized(uncategorizedItem, { selected: true, categoryId: OUTROS, mode: 'create' })
+      isUncategorized(uncategorizedItem, {
+        selected: true,
+        categoryId: OUTROS,
+        mode: 'create',
+        salary: false,
+      })
     ).toBe(true);
     expect(
-      isUncategorized(uncategorizedItem, { selected: true, categoryId: MERCADO, mode: 'create' })
+      isUncategorized(uncategorizedItem, {
+        selected: true,
+        categoryId: MERCADO,
+        mode: 'create',
+        salary: false,
+      })
     ).toBe(false);
     expect(
-      isUncategorized(categorizedItem, { selected: true, categoryId: MERCADO, mode: 'create' })
+      isUncategorized(categorizedItem, {
+        selected: true,
+        categoryId: MERCADO,
+        mode: 'create',
+        salary: false,
+      })
     ).toBe(false);
   });
 
@@ -530,5 +550,107 @@ describe('check-in checks', () => {
       a: '100',
       c: '300',
     });
+  });
+});
+
+describe('salary rows', () => {
+  const salaryOf = {
+    recurringTransactionId: '77777777-7777-7777-7777-777777777777',
+    occurrenceDate: '2026-12-06T03:00:00.000Z',
+    periodStart: '2026-12-05T03:00:00.000Z',
+    periodEnd: '2027-01-05T03:00:00.000Z',
+  };
+  const income = (externalId: string, amount: number, salarySuggested: boolean) =>
+    item({
+      externalId,
+      type: 'income',
+      amount,
+      title: 'Pix recebido',
+      suggestedCategoryId: MERCADO,
+      suggestionSource: 'history',
+      salaryOf,
+      salarySuggested,
+    });
+  const pix = income('acc:pix', 944000, true);
+  const extra = income('acc:extra', 61727, false);
+  const choose = (file: CheckInFile, externalId: string, salary: boolean) =>
+    checkInReducer([file], { type: 'salaryChosen', id: file.id, externalId, salary })[0]!;
+
+  it('starts with the suggested income marked as the salary', () => {
+    const file = previewed('a', [pix, extra]);
+
+    expect(
+      listSalaryRows([file]).map(({ item: row, checked }) => [row.externalId, checked])
+    ).toEqual([
+      ['acc:pix', true],
+      ['acc:extra', false],
+    ]);
+  });
+
+  it('sends the salary link only on the marked incomes', () => {
+    const file = previewed('a', [pix, extra]);
+    const links = (target: CheckInFile) =>
+      buildImportPayload(target).items.map((row) => row.recurringTransactionId);
+
+    expect(links(file)).toEqual([salaryOf.recurringTransactionId, undefined]);
+    expect(links(choose(file, 'acc:pix', false))).toEqual([undefined, undefined]);
+    expect(links(choose(file, 'acc:extra', true))).toEqual([
+      salaryOf.recurringTransactionId,
+      salaryOf.recurringTransactionId,
+    ]);
+  });
+
+  it('keeps what the user chose when the preview is read again', () => {
+    const file = choose(previewed('a', [pix, extra]), 'acc:pix', false);
+
+    const merged = mergePreview(file, preview([pix, extra]));
+
+    expect(merged.rows['acc:pix']).toMatchObject({ salary: false });
+  });
+
+  it('lists no salary row for a file without incomes near the salary', () => {
+    expect(listSalaryRows([previewed('a', [item({})])])).toEqual([]);
+  });
+
+  it('treats a preview from an older API as having no salary', () => {
+    const { salaryOf: _salaryOf, salarySuggested: _suggested, ...legacy } = pix;
+    const file = previewed('a', [legacy as ImportPreviewItem]);
+
+    expect(listSalaryRows([file])).toEqual([]);
+    expect(buildImportPayload(file).items[0]!.recurringTransactionId).toBeUndefined();
+  });
+
+  it('keeps the box as it was shown when a refreshed preview stops suggesting it', () => {
+    const file = previewed('a', [pix, extra]);
+
+    const merged = mergePreview(file, preview([{ ...pix, salarySuggested: false }, extra]));
+
+    expect(merged.rows['acc:pix']).toMatchObject({ salary: true });
+  });
+
+  it('marks one salary for an occurrence when two files bring a candidate', () => {
+    const smaller = income('inter:pix', 500000, true);
+    const add = (files: CheckInFile[], id: string, items: ImportPreviewItem[]) =>
+      checkInReducer([...files, createCheckInFile(id, new File([], `${id}.ofx`))], {
+        type: 'previewed',
+        id,
+        preview: preview(items),
+        content: 'conteudo',
+      });
+
+    const files = add(add([], 'inter', [smaller]), 'nubank', [pix]);
+
+    expect(
+      listSalaryRows(files).map(({ item: row, checked }) => [row.externalId, checked])
+    ).toEqual([
+      ['inter:pix', false],
+      ['acc:pix', true],
+    ]);
+  });
+
+  it('lists no salary of a file that was already imported', () => {
+    const done = { ...previewed('a', [pix]), status: 'done' as const };
+
+    expect(listSalaryRows([done])).toEqual([]);
   });
 });

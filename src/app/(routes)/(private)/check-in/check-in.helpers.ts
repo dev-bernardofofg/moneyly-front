@@ -20,6 +20,7 @@ import type {
   ImportSummary,
   OpenBillCard,
   OpenBillCheck,
+  SalaryRow,
   SavingsCheck,
 } from '@/types/routes-check-in.type';
 import { FN_UTILS_DATE } from '@/lib/date';
@@ -86,7 +87,41 @@ const mergeRow = (
     ...initial,
     categoryId: categoryChosen ? row.categoryId : initial.categoryId,
     mode: keepsMode ? row.mode : initial.mode,
+    // Vale o que estava na tela: a prévia refeita no meio da confirmação deixa de sugerir a linha
+    // quando outro arquivo acabou de gravar o salário. Sem ocorrência por perto, não há o que ligar.
+    salary: item.salaryOf ? row.salary : initial.salary,
   };
+};
+
+// Cada arquivo sugere o salário sem saber dos outros: dois extratos com entrada perto da mesma
+// ocorrência viriam os dois marcados. Fica a maior; o que o usuário marcou à mão não muda.
+const keepOneSuggestedSalary = (files: CheckInFile[]): CheckInFile[] => {
+  const largest = new Map<string, number>();
+  const keyOf = (item: ImportPreviewItem) =>
+    `${item.salaryOf!.recurringTransactionId}:${item.salaryOf!.occurrenceDate}`;
+  const suggested = (file: CheckInFile) =>
+    selectedItems(file).filter(
+      (item) => item.salaryOf && item.salarySuggested && file.rows[item.externalId]!.salary
+    );
+
+  for (const file of files) {
+    for (const item of suggested(file)) {
+      const current = largest.get(keyOf(item));
+      if (current === undefined || item.amount > current) largest.set(keyOf(item), item.amount);
+    }
+  }
+
+  const kept = new Set<string>();
+  return files.map((file) => {
+    const rows = { ...file.rows };
+    for (const item of suggested(file)) {
+      const key = keyOf(item);
+      const isLargest = item.amount === largest.get(key) && !kept.has(key);
+      if (isLargest) kept.add(key);
+      else rows[item.externalId] = { ...rows[item.externalId]!, salary: false };
+    }
+    return { ...file, rows };
+  });
 };
 
 // Roda durante a confirmação, sobre a prévia refeita depois de outro arquivo entrar no banco.
@@ -145,7 +180,9 @@ export const checkInReducer = (files: CheckInFile[], action: CheckInAction): Che
     case 'previewing':
       return update((file) => ({ ...file, status: 'previewing', error: null }));
     case 'previewed':
-      return update((file) => applyPreview(file, action.preview, action.content));
+      return keepOneSuggestedSalary(
+        update((file) => applyPreview(file, action.preview, action.content))
+      );
     case 'refreshed':
       return update((file) => mergePreview(file, action.preview));
     case 'previewFailed':
@@ -165,6 +202,14 @@ export const checkInReducer = (files: CheckInFile[], action: CheckInAction): Che
         rows: {
           ...file.rows,
           [action.externalId]: { ...file.rows[action.externalId]!, mode: action.mode },
+        },
+      }));
+    case 'salaryChosen':
+      return update((file) => ({
+        ...file,
+        rows: {
+          ...file.rows,
+          [action.externalId]: { ...file.rows[action.externalId]!, salary: action.salary },
         },
       }));
     case 'confirming':
@@ -327,6 +372,20 @@ export const accountsForFile = <T extends AccountWithType>(file: CheckInFile, ac
   return accounts.filter((account) => account.type !== 'savings');
 };
 
+// Entradas perto de uma ocorrência do salário, que o usuário pode marcar ou desmarcar.
+export const listSalaryRows = (files: CheckInFile[]): SalaryRow[] =>
+  includedFiles(files)
+    .filter((file) => file.status !== 'done')
+    .flatMap((file) =>
+      selectedItems(file)
+        .filter((item) => item.salaryOf && file.rows[item.externalId]!.mode === 'create')
+        .map((item) => ({
+          fileId: file.id,
+          item,
+          checked: file.rows[item.externalId]!.salary,
+        }))
+    );
+
 export const buildImportPayload = (file: CheckInFile): PostTransactionsImportBody => {
   const { accountId, accountKey, from, through, items, bill } = file.preview!;
 
@@ -346,7 +405,12 @@ export const buildImportPayload = (file: CheckInFile): PostTransactionsImportBod
       if (row.mode === 'transfer') payloadItem.transferOf = item.transferOf!.transactionId;
       else if (row.mode === 'savings') payloadItem.savingsAccountId = item.savingsAccountId!;
       else if (row.mode === 'link') payloadItem.duplicateOf = item.duplicateOf!;
-      else payloadItem.categoryId = row.categoryId;
+      else {
+        payloadItem.categoryId = row.categoryId;
+        if (row.salary && item.salaryOf) {
+          payloadItem.recurringTransactionId = item.salaryOf.recurringTransactionId;
+        }
+      }
       return payloadItem;
     }),
     // Pagamento de fatura não vira transação: marca a fatura e, na conta corrente, sai do saldo.

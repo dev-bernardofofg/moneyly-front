@@ -19,3 +19,5 @@ export const STAGE_HINT: Record<CheckInStage, string> = {
 // Textos provisórios: falta conferir como o Nubank e o Inter chamam esse número.
 export const OPEN_BILL_LABEL = 'Quanto falta pagar da fatura aberta';
 export const OPEN_BILL_HINT = 'Compras desde o último fechamento. Não some a fatura já fechada.';
+
+export const SALARY_DAY_PATTERN = 'dd/MM';
