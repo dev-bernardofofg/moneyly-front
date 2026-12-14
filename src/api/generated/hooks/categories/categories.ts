@@ -118,9 +118,7 @@ export type PostCategoriesCreateMutationBody = PostCategoriesCreateBody | undefi
 export type PostCategoriesCreateMutationError = PostCategoriesCreate400 | PostCategoriesCreate401;
 export type PostCategoriesCreateMutationVariables = { data?: PostCategoriesCreateBody };
 
-/**
- * @summary Criar categoria
- */
+/** @summary Criar categoria */
 export const usePostCategoriesCreate = <
   TError = PostCategoriesCreate400 | PostCategoriesCreate401,
   TContext = unknown,
@@ -179,6 +177,7 @@ export const getGetCategoriesQueryOptions = <
 export type GetCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof getCategories>>>;
 export type GetCategoriesQueryError = GetCategories400 | GetCategories401;
 
+/** @summary Listar categorias paginadas (params: page, limit) */
 export function useGetCategories<
   TData = Awaited<ReturnType<typeof getCategories>>,
   TError = GetCategories400 | GetCategories401,
@@ -197,6 +196,7 @@ export function useGetCategories<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar categorias paginadas (params: page, limit) */
 export function useGetCategories<
   TData = Awaited<ReturnType<typeof getCategories>>,
   TError = GetCategories400 | GetCategories401,
@@ -215,6 +215,7 @@ export function useGetCategories<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Listar categorias paginadas (params: page, limit) */
 export function useGetCategories<
   TData = Awaited<ReturnType<typeof getCategories>>,
   TError = GetCategories400 | GetCategories401,
@@ -225,10 +226,7 @@ export function useGetCategories<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Listar categorias paginadas (params: page, limit)
- */
-
+/** @summary Listar categorias paginadas (params: page, limit) */
 export function useGetCategories<
   TData = Awaited<ReturnType<typeof getCategories>>,
   TError = GetCategories400 | GetCategories401,
@@ -313,9 +311,7 @@ export type PutCategoriesUpdateIdMutationVariables = {
   data?: PutCategoriesUpdateIdBody;
 };
 
-/**
- * @summary Atualizar categoria
- */
+/** @summary Atualizar categoria */
 export const usePutCategoriesUpdateId = <
   TError = PutCategoriesUpdateId400 | PutCategoriesUpdateId401 | PutCategoriesUpdateId404,
   TContext = unknown,
@@ -393,9 +389,7 @@ export type DeleteCategoriesDeleteIdMutationError =
   DeleteCategoriesDeleteId400 | DeleteCategoriesDeleteId401 | DeleteCategoriesDeleteId404;
 export type DeleteCategoriesDeleteIdMutationVariables = { id: string };
 
-/**
- * @summary Deletar categoria
- */
+/** @summary Deletar categoria */
 export const useDeleteCategoriesDeleteId = <
   TError = DeleteCategoriesDeleteId400 | DeleteCategoriesDeleteId401 | DeleteCategoriesDeleteId404,
   TContext = unknown,

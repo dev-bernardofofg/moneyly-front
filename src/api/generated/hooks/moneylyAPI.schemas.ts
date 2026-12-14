@@ -604,6 +604,13 @@ export interface CardOpenBill {
   informedAt: string;
 }
 
+export type CardBillsMode = (typeof CardBillsMode)[keyof typeof CardBillsMode];
+
+export const CardBillsMode = {
+  open: 'open',
+  period: 'period',
+} as const;
+
 export type CardBillsBillsItemPaymentSource =
   (typeof CardBillsBillsItemPaymentSource)[keyof typeof CardBillsBillsItemPaymentSource];
 
@@ -618,6 +625,29 @@ export const CardBillsBillsItemPaymentSource = {
 export type CardBillsBillsItemPayment = {
   paidAt: string;
   source: CardBillsBillsItemPaymentSource;
+} | null;
+
+export type CardBillsBillsItemLastPaidPaymentSource =
+  (typeof CardBillsBillsItemLastPaidPaymentSource)[keyof typeof CardBillsBillsItemLastPaidPaymentSource];
+
+export const CardBillsBillsItemLastPaidPaymentSource = {
+  manual: 'manual',
+  import: 'import',
+} as const;
+
+export type CardBillsBillsItemLastPaidPayment = {
+  paidAt: string;
+  source: CardBillsBillsItemLastPaidPaymentSource;
+};
+
+/**
+ * @nullable
+ */
+export type CardBillsBillsItemLastPaid = {
+  dueDate: string;
+  /** Valor em centavos */
+  total: number;
+  payment: CardBillsBillsItemLastPaidPayment;
 } | null;
 
 /**
@@ -654,6 +684,8 @@ export type CardBillsBillsItem = {
   /** @nullable */
   payment: CardBillsBillsItemPayment;
   /** @nullable */
+  lastPaid: CardBillsBillsItemLastPaid;
+  /** @nullable */
   limit: CardBillsBillsItemLimit;
   total: number;
   /** Valor em centavos */
@@ -665,6 +697,7 @@ export type CardBillsBillsItem = {
 
 export interface CardBills {
   periodId: string;
+  mode: CardBillsMode;
   total: number;
   bills: CardBillsBillsItem[];
 }
@@ -887,17 +920,11 @@ export type GetHealth400 = {
 };
 
 export type GetNotificationsParams = {
-  /**
-   * @nullable
-   */
+  /** @nullable */
   unreadOnly?: boolean | null;
-  /**
-   * @exclusiveMinimum 0
-   */
+  /** @exclusiveMinimum 0 */
   page?: number;
-  /**
-   * @exclusiveMinimum 0
-   */
+  /** @exclusiveMinimum 0 */
   limit?: number;
 };
 
@@ -1156,14 +1183,10 @@ export type GetOvertimeParams = {
    * @maximum 12
    */
   month?: number;
-  /**
-   * @minimum 2000
-   */
+  /** @minimum 2000 */
   year?: number;
   companyId?: string;
-  /**
-   * @exclusiveMinimum 0
-   */
+  /** @exclusiveMinimum 0 */
   page?: number;
   /**
    * @maximum 100
@@ -1206,9 +1229,7 @@ export type GetOvertimeSummaryParams = {
    * @maximum 12
    */
   month: number;
-  /**
-   * @minimum 2000
-   */
+  /** @minimum 2000 */
   year: number;
 };
 
@@ -1235,9 +1256,7 @@ export type GetOvertimeExportParams = {
    * @maximum 12
    */
   month?: number;
-  /**
-   * @minimum 2000
-   */
+  /** @minimum 2000 */
   year?: number;
   companyId?: string;
 };
@@ -1580,13 +1599,9 @@ export type PostCategoriesCreate401 = {
 };
 
 export type GetCategoriesParams = {
-  /**
-   * @exclusiveMinimum 0
-   */
+  /** @exclusiveMinimum 0 */
   page?: number;
-  /**
-   * @exclusiveMinimum 0
-   */
+  /** @exclusiveMinimum 0 */
   limit?: number;
 };
 
@@ -1956,17 +1971,11 @@ export type PostRecurringTransactions401 = {
 };
 
 export type GetRecurringTransactionsParams = {
-  /**
-   * @nullable
-   */
+  /** @nullable */
   includeInactive?: boolean | null;
-  /**
-   * @exclusiveMinimum 0
-   */
+  /** @exclusiveMinimum 0 */
   page?: number;
-  /**
-   * @exclusiveMinimum 0
-   */
+  /** @exclusiveMinimum 0 */
   limit?: number;
 };
 
@@ -2201,13 +2210,9 @@ export type GetTransactionsParams = {
   periodId?: string;
   type?: GetTransactionsType;
   accountId?: string;
-  /**
-   * @exclusiveMinimum 0
-   */
+  /** @exclusiveMinimum 0 */
   page?: number;
-  /**
-   * @exclusiveMinimum 0
-   */
+  /** @exclusiveMinimum 0 */
   limit?: number;
 };
 

@@ -3,6 +3,13 @@
  * Do not edit manually.
  */
 
+export const cardBillsModeEnum = {
+  open: 'open',
+  period: 'period',
+} as const;
+
+export type CardBillsModeEnumKey = (typeof cardBillsModeEnum)[keyof typeof cardBillsModeEnum];
+
 export const paymentSourceEnum = {
   manual: 'manual',
   import: 'import',
@@ -15,6 +22,10 @@ export type CardBills = {
    * @type string, uuid
    */
   periodId: string;
+  /**
+   * @type string
+   */
+  mode: CardBillsModeEnumKey;
   /**
    * @type number
    */
@@ -55,6 +66,33 @@ export type CardBills = {
        * @type string
        */
       source: PaymentSourceEnumKey;
+    } | null;
+    /**
+     * @type object
+     */
+    lastPaid: {
+      /**
+       * @type string
+       */
+      dueDate: string;
+      /**
+       * @description Valor em centavos
+       * @type integer
+       */
+      total: number;
+      /**
+       * @type object
+       */
+      payment: {
+        /**
+         * @type string
+         */
+        paidAt: string;
+        /**
+         * @type string
+         */
+        source: PaymentSourceEnumKey;
+      };
     } | null;
     /**
      * @type object
