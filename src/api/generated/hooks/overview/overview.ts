@@ -22,6 +22,10 @@ import type {
   GetOverviewCardBills200,
   GetOverviewCardBills400,
   GetOverviewCardBills401,
+  GetOverviewCardBillsHistory200,
+  GetOverviewCardBillsHistory400,
+  GetOverviewCardBillsHistory401,
+  GetOverviewCardBillsHistoryParams,
   GetOverviewCardBillsParams,
   GetOverviewDashboard200,
   GetOverviewDashboard400,
@@ -633,6 +637,136 @@ export function useGetOverviewCardBills<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetOverviewCardBillsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Histórico mensal das faturas de um cartão e suas compras parceladas
+ */
+export const getOverviewCardBillsHistory = (
+  params: GetOverviewCardBillsHistoryParams,
+  signal?: AbortSignal
+) => {
+  return customInstance<GetOverviewCardBillsHistory200>({
+    url: `/overview/card-bills/history`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getGetOverviewCardBillsHistoryQueryKey = (
+  params?: GetOverviewCardBillsHistoryParams
+) => {
+  return [`/overview/card-bills/history`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetOverviewCardBillsHistoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
+  TError = GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401,
+>(
+  params: GetOverviewCardBillsHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewCardBillsHistory>>, TError, TData>
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetOverviewCardBillsHistoryQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getOverviewCardBillsHistory>>> = ({
+    signal,
+  }) => getOverviewCardBillsHistory(params, signal);
+
+  return { queryKey, queryFn, staleTime: 10000, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetOverviewCardBillsHistoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getOverviewCardBillsHistory>>
+>;
+export type GetOverviewCardBillsHistoryQueryError =
+  GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401;
+
+/** @summary Histórico mensal das faturas de um cartão e suas compras parceladas */
+export function useGetOverviewCardBillsHistory<
+  TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
+  TError = GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401,
+>(
+  params: GetOverviewCardBillsHistoryParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewCardBillsHistory>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getOverviewCardBillsHistory>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Histórico mensal das faturas de um cartão e suas compras parceladas */
+export function useGetOverviewCardBillsHistory<
+  TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
+  TError = GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401,
+>(
+  params: GetOverviewCardBillsHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewCardBillsHistory>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getOverviewCardBillsHistory>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Histórico mensal das faturas de um cartão e suas compras parceladas */
+export function useGetOverviewCardBillsHistory<
+  TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
+  TError = GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401,
+>(
+  params: GetOverviewCardBillsHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewCardBillsHistory>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Histórico mensal das faturas de um cartão e suas compras parceladas */
+export function useGetOverviewCardBillsHistory<
+  TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
+  TError = GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401,
+>(
+  params: GetOverviewCardBillsHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewCardBillsHistory>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetOverviewCardBillsHistoryQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

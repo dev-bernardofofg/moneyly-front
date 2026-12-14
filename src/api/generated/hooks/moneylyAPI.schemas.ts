@@ -702,6 +702,71 @@ export interface CardBills {
   bills: CardBillsBillsItem[];
 }
 
+export type CardBillHistoryBillsItemStatus =
+  (typeof CardBillHistoryBillsItemStatus)[keyof typeof CardBillHistoryBillsItemStatus];
+
+export const CardBillHistoryBillsItemStatus = {
+  closed: 'closed',
+  open: 'open',
+  projected: 'projected',
+} as const;
+
+export type CardBillHistoryBillsItemPaymentSource =
+  (typeof CardBillHistoryBillsItemPaymentSource)[keyof typeof CardBillHistoryBillsItemPaymentSource];
+
+export const CardBillHistoryBillsItemPaymentSource = {
+  manual: 'manual',
+  import: 'import',
+} as const;
+
+/**
+ * @nullable
+ */
+export type CardBillHistoryBillsItemPayment = {
+  paidAt: string;
+  source: CardBillHistoryBillsItemPaymentSource;
+} | null;
+
+export type CardBillHistoryBillsItem = {
+  dueDate: string;
+  status: CardBillHistoryBillsItemStatus;
+  /** Valor em centavos */
+  total: number;
+  /** Valor em centavos */
+  installments: number;
+  /** Valor em centavos */
+  other: number;
+  /**
+   * Valor em centavos
+   * @nullable
+   */
+  informed: number | null;
+  /** @nullable */
+  payment: CardBillHistoryBillsItemPayment;
+};
+
+export type CardBillHistoryInstallmentItemsItemInstallmentsItem = {
+  number: number;
+  dueDate: string;
+  projected: boolean;
+};
+
+export type CardBillHistoryInstallmentItemsItem = {
+  title: string;
+  /** Valor em centavos */
+  amount: number;
+  count: number;
+  /** Valor em centavos */
+  remaining: number;
+  installments: CardBillHistoryInstallmentItemsItemInstallmentsItem[];
+};
+
+export interface CardBillHistory {
+  accountId: string;
+  bills: CardBillHistoryBillsItem[];
+  installmentItems: CardBillHistoryInstallmentItemsItem[];
+}
+
 export type ForecastResponseFreeBalanceConfidence =
   (typeof ForecastResponseFreeBalanceConfidence)[keyof typeof ForecastResponseFreeBalanceConfidence];
 
@@ -2669,6 +2734,27 @@ export type GetOverviewCardBills400 = {
 };
 
 export type GetOverviewCardBills401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewCardBillsHistoryParams = {
+  accountId: string;
+};
+
+export type GetOverviewCardBillsHistory200 = {
+  data: CardBillHistory;
+  message?: string;
+};
+
+export type GetOverviewCardBillsHistory400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewCardBillsHistory401 = {
   success: false;
   error: string;
   details?: unknown;

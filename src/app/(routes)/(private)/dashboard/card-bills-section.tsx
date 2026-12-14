@@ -82,7 +82,18 @@ export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSec
   const heading = billsHeading(data.mode);
 
   return (
-    <Section Icon={CreditCard} title={heading.title}>
+    <Section
+      Icon={CreditCard}
+      title={heading.title}
+      action={
+        <Link
+          href={ROUTES.CARD_BILLS}
+          className="text-sm font-medium text-primary-strong underline-offset-2 hover:underline"
+        >
+          Ver histórico
+        </Link>
+      }
+    >
       <p className="text-sm text-muted-foreground">{heading.caption}</p>
       <p className="mb-4 text-2xl font-semibold tabular-nums text-expense-strong">
         {money(data.total)}

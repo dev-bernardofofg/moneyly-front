@@ -20,6 +20,7 @@ export function middleware(request: NextRequest) {
     '/overtime',
     '/profile',
     '/accounts',
+    '/card-bills',
   ];
   const isPrivateRoute = privateRoutes.some((route) => pathname.startsWith(route));
 
