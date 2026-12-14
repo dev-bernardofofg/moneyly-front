@@ -3,6 +3,11 @@ export type { AuthRefresh } from './types/AuthRefresh.ts';
 export type { AuthSession } from './types/AuthSession.ts';
 export type { Budget } from './types/Budget.ts';
 export type { BudgetProgress } from './types/BudgetProgress.ts';
+export type {
+  BillsStatusEnumKey,
+  CardBillHistory,
+  PaymentSourceEnum2Key,
+} from './types/CardBillHistory.ts';
 export type { CardBillPayment, CardBillPaymentSourceEnumKey } from './types/CardBillPayment.ts';
 export type { CardBills, CardBillsModeEnumKey, PaymentSourceEnumKey } from './types/CardBills.ts';
 export type { CardOpenBill } from './types/CardOpenBill.ts';
@@ -271,6 +276,16 @@ export type {
   GetOverviewCardBillsQueryParams,
   GetOverviewCardBillsQueryResponse,
 } from './types/GetOverviewCardBills.ts';
+export type {
+  GetOverviewCardBillsHistory200,
+  GetOverviewCardBillsHistory400,
+  GetOverviewCardBillsHistory400SuccessEnumKey,
+  GetOverviewCardBillsHistory401,
+  GetOverviewCardBillsHistory401SuccessEnumKey,
+  GetOverviewCardBillsHistoryQuery,
+  GetOverviewCardBillsHistoryQueryParams,
+  GetOverviewCardBillsHistoryQueryResponse,
+} from './types/GetOverviewCardBillsHistory.ts';
 export type {
   GetOverviewDashboard200,
   GetOverviewDashboard400,
@@ -861,6 +876,8 @@ export type { Transfer } from './types/Transfer.ts';
 export type { User } from './types/User.ts';
 export { accountFreshnessEnum } from './types/Account.ts';
 export { accountTypeEnum } from './types/Account.ts';
+export { billsStatusEnum } from './types/CardBillHistory.ts';
+export { paymentSourceEnum2 } from './types/CardBillHistory.ts';
 export { cardBillPaymentSourceEnum } from './types/CardBillPayment.ts';
 export { cardBillsModeEnum } from './types/CardBills.ts';
 export { paymentSourceEnum } from './types/CardBills.ts';
@@ -928,6 +945,8 @@ export { getOvertimeSummary400SuccessEnum } from './types/GetOvertimeSummary.ts'
 export { getOvertimeSummary401SuccessEnum } from './types/GetOvertimeSummary.ts';
 export { getOverviewCardBills400SuccessEnum } from './types/GetOverviewCardBills.ts';
 export { getOverviewCardBills401SuccessEnum } from './types/GetOverviewCardBills.ts';
+export { getOverviewCardBillsHistory400SuccessEnum } from './types/GetOverviewCardBillsHistory.ts';
+export { getOverviewCardBillsHistory401SuccessEnum } from './types/GetOverviewCardBillsHistory.ts';
 export { getOverviewDashboard400SuccessEnum } from './types/GetOverviewDashboard.ts';
 export { getOverviewDashboard401SuccessEnum } from './types/GetOverviewDashboard.ts';
 export { getOverviewForecast400SuccessEnum } from './types/GetOverviewForecast.ts';
