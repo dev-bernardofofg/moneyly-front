@@ -58,6 +58,8 @@ const item = (overrides: Partial<ImportPreviewItem>): ImportPreviewItem => ({
   savingsAccountId: null,
   suggestedCategoryId: MERCADO.id,
   suggestionSource: 'rule',
+  salaryOf: null,
+  salarySuggested: false,
   ...overrides,
 });
 

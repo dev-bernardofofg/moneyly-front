@@ -41,6 +41,7 @@ import {
   createCheckInFile,
   isSupportedFile,
   keepFailedValues,
+  listSalaryRows,
   mergeChecks,
   mergePreview,
   openBillCards,
@@ -273,6 +274,11 @@ export const useCheckInAction = () => {
     finished,
     balance,
     activeAccounts,
+    salary: {
+      rows: listSalaryRows(files),
+      onChange: (id: string, externalId: string, salary: boolean) =>
+        dispatch({ type: 'salaryChosen', id, externalId, salary }),
+    },
     savings: {
       accounts: savingsAccounts,
       values: savingsValues,

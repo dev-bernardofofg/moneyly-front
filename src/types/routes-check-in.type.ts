@@ -11,6 +11,8 @@ export interface ImportRowState {
   // create = nova transação; transfer = junta com a outra ponta; link = confirma o lançamento
   // que já está no app. Os dois últimos não levam categoria.
   mode: 'create' | 'transfer' | 'link' | 'savings';
+  // Entrada que conta como salário: vai para o período que ele paga, não o da própria data.
+  salary: boolean;
 }
 
 export type CheckInStatus =
@@ -73,6 +75,13 @@ export interface CheckInCategoryChosenAction {
   categoryId: string;
 }
 
+export interface CheckInSalaryChosenAction {
+  type: 'salaryChosen';
+  id: string;
+  externalId: string;
+  salary: boolean;
+}
+
 export interface CheckInModeChosenAction {
   type: 'modeChosen';
   id: string;
@@ -114,6 +123,7 @@ export type CheckInAction =
   | CheckInPreviewFailedAction
   | CheckInCategoryChosenAction
   | CheckInModeChosenAction
+  | CheckInSalaryChosenAction
   | CheckInConfirmingAction
   | CheckInConfirmedAction
   | CheckInConfirmFailedAction
@@ -314,11 +324,24 @@ export interface SentFilesCardProps {
   onRemove: (fileId: string) => void;
 }
 
+export interface SalaryRow {
+  fileId: string;
+  item: ImportPreviewItem;
+  checked: boolean;
+}
+
+export interface CheckInSalaryProps {
+  rows: SalaryRow[];
+  disabled: boolean;
+  onChange: (fileId: string, externalId: string, salary: boolean) => void;
+}
+
 export interface CheckInSummaryProps {
   files: CheckInFile[];
   nameById: Map<string, string>;
   before: number | null;
   importing: boolean;
+  salary: Omit<CheckInSalaryProps, 'disabled'>;
   savings: Omit<CheckInSavingsProps, 'disabled'>;
   openBills: Omit<CheckInOpenBillsProps, 'disabled'>;
   onConfirm: () => void;

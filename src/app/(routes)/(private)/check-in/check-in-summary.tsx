@@ -6,6 +6,7 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { CheckInSummaryProps } from '@/types/routes-check-in.type';
 import { includedFiles, summarizeImport } from './check-in.helpers';
 import { CheckInOpenBills } from './check-in-open-bills';
+import { CheckInSalary } from './check-in-salary';
 import { CheckInSavings } from './check-in-savings';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
@@ -21,6 +22,7 @@ export const CheckInSummary = ({
   nameById,
   before,
   importing,
+  salary,
   savings,
   openBills,
   onConfirm,
@@ -83,6 +85,8 @@ export const CheckInSummary = ({
             ))}
           </ul>
         </section>
+
+        {salary.rows.length > 0 && <CheckInSalary {...salary} disabled={importing} />}
 
         {savings.accounts.length > 0 && <CheckInSavings {...savings} disabled={importing} />}
 

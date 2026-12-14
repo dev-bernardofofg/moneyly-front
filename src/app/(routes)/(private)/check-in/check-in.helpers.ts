@@ -20,6 +20,7 @@ import type {
   ImportSummary,
   OpenBillCard,
   OpenBillCheck,
+  SalaryRow,
   SavingsCheck,
 } from '@/types/routes-check-in.type';
 import { FN_UTILS_DATE } from '@/lib/date';
@@ -82,10 +83,14 @@ const mergeRow = (
   // Fora de duplicada, o modo antigo pode apontar para uma ponta que já não existe.
   const keepsMode = item.status === 'possible_duplicate' && previous.status === item.status;
 
+  const salaryChosen = row.salary !== (previous.salarySuggested === true);
+
   return {
     ...initial,
     categoryId: categoryChosen ? row.categoryId : initial.categoryId,
     mode: keepsMode ? row.mode : initial.mode,
+    // Sem ocorrência por perto na prévia nova, a escolha antiga não tem para onde ir.
+    salary: salaryChosen && item.salaryOf ? row.salary : initial.salary,
   };
 };
 
@@ -165,6 +170,14 @@ export const checkInReducer = (files: CheckInFile[], action: CheckInAction): Che
         rows: {
           ...file.rows,
           [action.externalId]: { ...file.rows[action.externalId]!, mode: action.mode },
+        },
+      }));
+    case 'salaryChosen':
+      return update((file) => ({
+        ...file,
+        rows: {
+          ...file.rows,
+          [action.externalId]: { ...file.rows[action.externalId]!, salary: action.salary },
         },
       }));
     case 'confirming':
@@ -327,6 +340,18 @@ export const accountsForFile = <T extends AccountWithType>(file: CheckInFile, ac
   return accounts.filter((account) => account.type !== 'savings');
 };
 
+// Entradas perto de uma ocorrência do salário, que o usuário pode marcar ou desmarcar.
+export const listSalaryRows = (files: CheckInFile[]): SalaryRow[] =>
+  includedFiles(files).flatMap((file) =>
+    selectedItems(file)
+      .filter((item) => item.salaryOf && file.rows[item.externalId]!.mode === 'create')
+      .map((item) => ({
+        fileId: file.id,
+        item,
+        checked: file.rows[item.externalId]!.salary,
+      }))
+  );
+
 export const buildImportPayload = (file: CheckInFile): PostTransactionsImportBody => {
   const { accountId, accountKey, from, through, items, bill } = file.preview!;
 
@@ -346,7 +371,12 @@ export const buildImportPayload = (file: CheckInFile): PostTransactionsImportBod
       if (row.mode === 'transfer') payloadItem.transferOf = item.transferOf!.transactionId;
       else if (row.mode === 'savings') payloadItem.savingsAccountId = item.savingsAccountId!;
       else if (row.mode === 'link') payloadItem.duplicateOf = item.duplicateOf!;
-      else payloadItem.categoryId = row.categoryId;
+      else {
+        payloadItem.categoryId = row.categoryId;
+        if (row.salary && item.salaryOf) {
+          payloadItem.recurringTransactionId = item.salaryOf.recurringTransactionId;
+        }
+      }
       return payloadItem;
     }),
     // Pagamento de fatura não vira transação: marca a fatura e, na conta corrente, sai do saldo.
