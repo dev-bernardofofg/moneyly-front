@@ -45,6 +45,7 @@ import {
 import { ChartBackground, type BackgroundVariant } from '@/components/evilcharts/ui/background';
 import { RectRadius } from 'recharts/types/shape/Rectangle';
 import { motion } from 'motion/react';
+import { barXOf } from './bar-chart.helpers';
 
 // Constants
 const DEFAULT_BAR_RADIUS = 2;
@@ -364,6 +365,7 @@ export function EvilBarChart<
               dataKey,
               allDataKeys: Object.keys(chartConfig),
               groupBarGap: barGap ?? 4,
+              isStacked,
               barVariant,
               barRadius,
               filter,
@@ -625,6 +627,7 @@ type CustomBarProps = {
   dataKey: string;
   allDataKeys: string[];
   groupBarGap: number;
+  isStacked?: boolean;
   barVariant: BarVariant;
   barRadius: number;
   filter?: string;
@@ -649,6 +652,7 @@ const CustomBar = (props: CustomBarProps) => {
     dataKey,
     allDataKeys,
     groupBarGap,
+    isStacked,
     barVariant,
     barRadius,
     filter,
@@ -669,7 +673,15 @@ const CustomBar = (props: CustomBarProps) => {
   const siblingsAreZero = allDataKeys.filter((k) => k !== dataKey).every((k) => !payload?.[k]);
   const barIndex = allDataKeys.indexOf(dataKey);
   const N = allDataKeys.length;
-  const barX = siblingsAreZero && N > 1 ? x + (N / 2 - barIndex - 0.5) * (width + groupBarGap) : x;
+  const barX = barXOf({
+    x,
+    width,
+    groupBarGap,
+    barIndex,
+    count: N,
+    siblingsAreZero,
+    isStacked: Boolean(isStacked),
+  });
   const isStripped = barVariant === 'stripped';
 
   const getFill = () => {
