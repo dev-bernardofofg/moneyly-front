@@ -102,6 +102,24 @@ export type Account = {
    */
   freshness?: AccountFreshnessEnumKey;
   /**
+   * @type object
+   */
+  openBill?: {
+    /**
+     * @type string
+     */
+    dueDate: string;
+    /**
+     * @description Valor em centavos
+     * @type integer
+     */
+    amount: number | null;
+    /**
+     * @type string
+     */
+    informedAt: string | null;
+  } | null;
+  /**
    * @type boolean
    */
   isDefault: boolean;

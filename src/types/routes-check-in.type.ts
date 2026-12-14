@@ -163,16 +163,21 @@ export interface FinalSummaryProps {
   balance: FreeBalanceChange;
   files: CheckInFile[];
   savingsChecks: SavingsCheck[];
+  openBillChecks: OpenBillCheck[];
   onRestart: () => void;
 }
 
-// Saldo da caixinha conferido no check-in. estimated é null sem saldo inicial anterior.
-export interface SavingsCheck {
+// Gravação feita depois da importação, listada no resumo final.
+export interface CheckInCheck {
   accountId: string;
+  error: string | null;
+}
+
+// Saldo da caixinha conferido no check-in. estimated é null sem saldo inicial anterior.
+export interface SavingsCheck extends CheckInCheck {
   name: string;
   estimated: number | null;
   informed: number;
-  error: string | null;
 }
 
 export interface CheckInSavingsProps {
@@ -180,6 +185,43 @@ export interface CheckInSavingsProps {
   values: Record<string, string>;
   disabled: boolean;
   onChange: (accountId: string, value: string) => void;
+}
+
+// Cartão no check-in, com a fatura que recebe uma compra feita hoje.
+export interface OpenBillCard {
+  accountId: string;
+  name: string;
+  dueDate: string;
+  amount: number | null;
+  informedAt: string | null;
+}
+
+export interface OpenBillCheck extends CheckInCheck {
+  name: string;
+  amount: number;
+  dueDate: string;
+}
+
+export interface CheckInOpenBillsProps {
+  cards: OpenBillCard[];
+  values: Record<string, string>;
+  disabled: boolean;
+  onChange: (accountId: string, value: string) => void;
+}
+
+export interface CheckInMoneyInputProps {
+  id: string;
+  labelledBy: string;
+  describedBy: string;
+  value: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}
+
+export interface CheckInResultListProps<T extends CheckInCheck> {
+  label: string;
+  checks: T[];
+  describeCheck: (check: T) => string;
 }
 
 export interface FileDropZoneProps {
@@ -278,6 +320,7 @@ export interface CheckInSummaryProps {
   before: number | null;
   importing: boolean;
   savings: Omit<CheckInSavingsProps, 'disabled'>;
+  openBills: Omit<CheckInOpenBillsProps, 'disabled'>;
   onConfirm: () => void;
   onBack: () => void;
 }

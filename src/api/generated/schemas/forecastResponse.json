@@ -52,9 +52,26 @@
           "type": "integer",
           "description": "Valor em centavos",
           "example": 123450
+        },
+        "informedBills": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "amount": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+            "informedAt": { "type": "string", "example": "2026-05-17T00:00:00.000Z" }
+          },
+          "required": ["amount", "informedAt"]
         }
       },
-      "required": ["total", "until", "confidence", "components", "nextPayment", "committedAfter"]
+      "required": [
+        "total",
+        "until",
+        "confidence",
+        "components",
+        "nextPayment",
+        "committedAfter",
+        "informedBills"
+      ]
     }
   },
   "required": ["freeBalance"],

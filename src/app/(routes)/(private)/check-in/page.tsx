@@ -24,11 +24,13 @@ import type {
 import { useCheckInAction } from './check-in.action';
 import {
   describeImportResult,
+  describeOpenBillCheck,
   describeSavingsCheck,
   summarizeFiles,
   summarizeImport,
 } from './check-in.helpers';
 import { ExceptionsCard } from './check-in-exceptions';
+import { CheckInResultList } from './check-in-result-list';
 import { SentFilesCard } from './check-in-review';
 import { CheckInStepper } from './check-in-stepper';
 import { CheckInSummary } from './check-in-summary';
@@ -71,7 +73,13 @@ const NoActiveAccount = () => (
 // Identidade estável: o React só chama este ref ao montar a tela final.
 const focusTitle = (title: HTMLHeadingElement | null) => title?.focus();
 
-const FinalSummary = ({ balance, files, savingsChecks, onRestart }: FinalSummaryProps) => (
+const FinalSummary = ({
+  balance,
+  files,
+  savingsChecks,
+  openBillChecks,
+  onRestart,
+}: FinalSummaryProps) => (
   <Section Icon={CircleCheck} title="Check-in concluído" titleRef={focusTitle}>
     <div className="space-y-4 py-2">
       <dl className="space-y-1 rounded-2xl bg-highlight p-4">
@@ -105,19 +113,17 @@ const FinalSummary = ({ balance, files, savingsChecks, onRestart }: FinalSummary
         ))}
       </ul>
 
-      {savingsChecks.length > 0 && (
-        <ul className="space-y-1 text-sm" aria-label="Caixinhas conferidas">
-          {savingsChecks.map((check) => (
-            <li
-              key={check.accountId}
-              role={check.error ? 'alert' : undefined}
-              className={cn(check.error ? 'text-expense-strong' : 'text-muted-foreground')}
-            >
-              {describeSavingsCheck(check)}
-            </li>
-          ))}
-        </ul>
-      )}
+      <CheckInResultList
+        label="Caixinhas conferidas"
+        checks={savingsChecks}
+        describeCheck={describeSavingsCheck}
+      />
+
+      <CheckInResultList
+        label="Faturas abertas informadas"
+        checks={openBillChecks}
+        describeCheck={describeOpenBillCheck}
+      />
 
       <div className="flex flex-wrap gap-2">
         <Link href={ROUTES.DASHBOARD} className={buttonVariants({ variant: 'default' })}>
@@ -249,6 +255,8 @@ const CheckInPage = () => {
     activeAccounts,
     savings,
     savingsChecks,
+    openBills,
+    openBillChecks,
     accountsLoading,
     accountsError,
     accountOptionsFor,
@@ -310,6 +318,7 @@ const CheckInPage = () => {
         before={before === undefined ? null : before}
         importing={importing}
         savings={savings}
+        openBills={openBills}
         onConfirm={confirmAll}
         onBack={closeSummary}
       />
@@ -347,6 +356,7 @@ const CheckInPage = () => {
                 balance={balance}
                 files={files}
                 savingsChecks={savingsChecks}
+                openBillChecks={openBillChecks}
                 onRestart={restart}
               />
             </div>

@@ -30,6 +30,7 @@ const makeForecast = (
       total: 540000,
     },
     committedAfter: 30000,
+    informedBills: null,
     ...overrides,
   },
 });

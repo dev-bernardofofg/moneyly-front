@@ -2,12 +2,15 @@ import type { TransactionImportPreview } from '@/api/generated/types/Transaction
 import type { CheckInFile, ImportPreviewItem, ImportRowState } from '@/types/routes-check-in.type';
 import { describe, expect, it } from 'vitest';
 import {
+  keepFailedValues,
+  mergeChecks,
   accountsForFile,
   buildImportPayload,
   checkInReducer,
   confirmableFiles,
   createCheckInFile,
   describeImportResult,
+  describeOpenBillCheck,
   describePreview,
   isException,
   mergePreview,
@@ -445,6 +448,21 @@ describe('descriptions', () => {
     expect(describePreview([])).toBe('Nada novo');
   });
 
+  it('says which bill got the informed amount', () => {
+    const check = {
+      accountId: 'card',
+      name: 'Nubank',
+      amount: 80000,
+      dueDate: '2027-01-02T03:00:00.000Z',
+      error: null,
+    };
+
+    expect(describeOpenBillCheck(check)).toMatch(
+      /^Nubank: fatura aberta que vence 02\/01 atualizada para R\$\s800,00$/
+    );
+    expect(describeOpenBillCheck({ ...check, error: 'Falhou' })).toBe('Nubank: Falhou');
+  });
+
   it('describes what the import did', () => {
     expect(
       describeImportResult({ created: 2, skipped: 1, billsPaid: 1, transfers: 1, linked: 1 })
@@ -486,5 +504,31 @@ describe('import statement helpers', () => {
 
     expect(items.map((row) => initialRowState(row).selected)).toEqual([true, true, false, false]);
     expect(initialRowState(possibleDuplicate).mode).toBe('link');
+  });
+});
+
+describe('check-in checks', () => {
+  it('replaces only the result of the same account', () => {
+    const current = [
+      { accountId: 'a', error: 'falhou' },
+      { accountId: 'b', error: null },
+    ];
+
+    expect(mergeChecks(current, [{ accountId: 'a', error: null }])).toEqual([
+      { accountId: 'b', error: null },
+      { accountId: 'a', error: null },
+    ]);
+  });
+
+  it('keeps the typed value only for accounts whose save failed', () => {
+    const checks = [
+      { accountId: 'a', error: 'falhou' },
+      { accountId: 'b', error: null },
+    ];
+
+    expect(keepFailedValues({ a: '100', b: '200', c: '300' }, checks)).toEqual({
+      a: '100',
+      c: '300',
+    });
   });
 });

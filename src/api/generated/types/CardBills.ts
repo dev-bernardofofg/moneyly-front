@@ -78,6 +78,25 @@ export type CardBills = {
      */
     total: number;
     /**
+     * @description Valor em centavos
+     * @type integer
+     */
+    projected: number;
+    /**
+     * @type object
+     */
+    informed: {
+      /**
+       * @description Valor em centavos
+       * @type integer
+       */
+      amount: number;
+      /**
+       * @type string
+       */
+      informedAt: string;
+    } | null;
+    /**
      * @type array
      */
     categories: {

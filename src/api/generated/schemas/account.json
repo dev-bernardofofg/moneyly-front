@@ -47,6 +47,21 @@
     },
     "yieldThrough": { "type": "string", "nullable": true, "example": "2026-05-17T00:00:00.000Z" },
     "freshness": { "type": "string", "enum": ["fresh", "stale", "empty"] },
+    "openBill": {
+      "type": "object",
+      "nullable": true,
+      "properties": {
+        "dueDate": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+        "amount": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Valor em centavos",
+          "example": 123450
+        },
+        "informedAt": { "type": "string", "nullable": true, "example": "2026-05-17T00:00:00.000Z" }
+      },
+      "required": ["dueDate", "amount", "informedAt"]
+    },
     "isDefault": { "type": "boolean" },
     "isActive": { "type": "boolean" },
     "createdAt": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },

@@ -1,3 +1,4 @@
+import type { Account } from '@/api/generated/types/Account';
 import type {
   PostTransactionsImportBody,
   PostTransactionsImportBodyItemsItem,
@@ -8,6 +9,7 @@ import type {
   AccountIdWithType,
   AccountWithType,
   CheckInAction,
+  CheckInCheck,
   CheckInFile,
   CheckInStage,
   CheckInStageInput,
@@ -16,8 +18,11 @@ import type {
   ImportPreviewItem,
   ImportRowState,
   ImportSummary,
+  OpenBillCard,
+  OpenBillCheck,
   SavingsCheck,
 } from '@/types/routes-check-in.type';
+import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { initialRowState, isUncategorized } from './import-statement.helpers';
 
@@ -400,4 +405,37 @@ export const describeSavingsCheck = ({ name, estimated, informed, error }: Savin
   if (difference === 0) return `${name}: igual à estimativa`;
   const direction = difference > 0 ? 'acima' : 'abaixo';
   return `${name}: ${money(Math.abs(difference))} ${direction} da estimativa`;
+};
+
+// openBill só vem preenchido em cartão.
+export const openBillCards = (accounts: Account[]) => {
+  const cards: OpenBillCard[] = [];
+  for (const { id, name, openBill } of accounts) {
+    if (!openBill) continue;
+    const { dueDate, amount, informedAt } = openBill;
+    cards.push({ accountId: id, name, dueDate, amount, informedAt });
+  }
+  return cards;
+};
+
+export const describeOpenBillCheck = ({ name, amount, dueDate, error }: OpenBillCheck) => {
+  if (error) return `${name}: ${error}`;
+  const due = FN_UTILS_DATE.formatInBusinessTZ(dueDate, 'dd/MM');
+  const money = FN_UTILS_NUMBERS.formatCurrency(amount);
+  return `${name}: fatura aberta que vence ${due} atualizada para ${money}`;
+};
+
+// Resultado novo substitui só o da mesma conta: o de outra conta continua no resumo.
+export const mergeChecks = <T extends CheckInCheck>(current: T[], incoming: T[]) => {
+  const replaced = new Set(incoming.map(({ accountId }) => accountId));
+  return [...current.filter(({ accountId }) => !replaced.has(accountId)), ...incoming];
+};
+
+// Valor de quem gravou sai do campo; quem falhou continua digitado para nova tentativa.
+export const keepFailedValues = (values: Record<string, string>, checks: CheckInCheck[]) => {
+  const kept: Record<string, string> = { ...values };
+  for (const { accountId, error } of checks) {
+    if (error === null) delete kept[accountId];
+  }
+  return kept;
 };
