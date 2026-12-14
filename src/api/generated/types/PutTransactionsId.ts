@@ -134,6 +134,10 @@ export type PutTransactionsIdMutationRequest = {
    * @type string | undefined
    */
   date?: string;
+  /**
+   * @type string, uuid
+   */
+  recurringTransactionId?: string | null;
 };
 
 export type PutTransactionsIdMutationResponse = PutTransactionsId200;

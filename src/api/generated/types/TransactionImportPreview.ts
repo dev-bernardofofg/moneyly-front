@@ -133,5 +133,30 @@ export type TransactionImportPreview = {
      * @type string
      */
     suggestionSource: ItemsSuggestionSourceEnumKey;
+    /**
+     * @type object
+     */
+    salaryOf: {
+      /**
+       * @type string, uuid
+       */
+      recurringTransactionId: string;
+      /**
+       * @type string
+       */
+      occurrenceDate: string;
+      /**
+       * @type string
+       */
+      periodStart: string;
+      /**
+       * @type string
+       */
+      periodEnd: string;
+    } | null;
+    /**
+     * @type boolean
+     */
+    salarySuggested: boolean;
   }[];
 };

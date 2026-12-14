@@ -46,7 +46,19 @@
           },
           "savingsAccountId": { "type": "string", "nullable": true, "format": "uuid" },
           "suggestedCategoryId": { "type": "string", "nullable": true, "format": "uuid" },
-          "suggestionSource": { "type": "string", "enum": ["history", "rule", "fallback"] }
+          "suggestionSource": { "type": "string", "enum": ["history", "rule", "fallback"] },
+          "salaryOf": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "recurringTransactionId": { "type": "string", "format": "uuid" },
+              "occurrenceDate": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+              "periodStart": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+              "periodEnd": { "type": "string", "example": "2026-05-17T00:00:00.000Z" }
+            },
+            "required": ["recurringTransactionId", "occurrenceDate", "periodStart", "periodEnd"]
+          },
+          "salarySuggested": { "type": "boolean" }
         },
         "required": [
           "externalId",
@@ -59,7 +71,9 @@
           "transferOf",
           "savingsAccountId",
           "suggestedCategoryId",
-          "suggestionSource"
+          "suggestionSource",
+          "salaryOf",
+          "salarySuggested"
         ]
       }
     }
