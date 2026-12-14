@@ -93,6 +93,13 @@ describe('FreeBalanceBreakdownSection', () => {
     expect(screen.getByText('Saldo Livre').nextSibling).toHaveTextContent('R$ 850,00');
   });
 
+  it('keeps the value right-aligned when a long label wraps it to the next line', () => {
+    render(<FreeBalanceBreakdownSection forecast={makeForecast()} loading={false} error={false} />);
+
+    // jsdom não calcula layout: a garantia é a classe que empurra o valor para a direita.
+    expect(screen.getByText('Faturas a pagar').nextSibling).toHaveClass('ml-auto', 'text-right');
+  });
+
   it('tells how much of the card bills was informed and when', () => {
     const forecast = makeForecast({
       informedBills: { amount: 80000, informedAt: '2026-12-13T03:00:00.000Z' },

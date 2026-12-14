@@ -22,7 +22,12 @@ const Line = ({ label, value, sign, note }: BreakdownLineProps) => {
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm">
       <span className="text-muted-foreground">{label}</span>
-      <span className={cn('font-medium tabular-nums', shownSign === '−' && 'text-expense-strong')}>
+      <span
+        className={cn(
+          'ml-auto text-right font-medium tabular-nums',
+          shownSign === '−' && 'text-expense-strong'
+        )}
+      >
         {shownSign} {money(Math.abs(value))}
       </span>
       {note && <span className="w-full text-xs text-muted-foreground">{note}</span>}
