@@ -1,6 +1,8 @@
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import {
+  getGetOverviewCardBillsHistoryQueryKey,
   getGetOverviewCardBillsQueryKey,
+  getGetOverviewInsightsQueryKey,
   getOverviewForecast,
 } from '@/api/generated/hooks/overview/overview';
 import {
@@ -10,6 +12,7 @@ import {
   usePostTransactionsImportPreview,
 } from '@/api/generated/hooks/transactions/transactions';
 import { getGetTransfersQueryKey } from '@/api/generated/hooks/transfers/transfers';
+import { getGetUserFinancialPeriodsQueryKey } from '@/api/generated/hooks/user/user';
 import {
   getAccounts,
   getGetAccountsQueryKey,
@@ -127,7 +130,11 @@ export const useCheckInAction = () => {
       getGetTransactionsQueryKey(),
       getGetTransactionsSummaryQueryKey(),
       getGetOverviewCardBillsQueryKey(),
+      getGetOverviewCardBillsHistoryQueryKey(),
       getGetTransfersQueryKey(),
+      // Marcar o salário muda a transação de período: gastos e a lista de períodos também mudam.
+      getGetOverviewInsightsQueryKey(),
+      getGetUserFinancialPeriodsQueryKey(),
       ...freeBalanceQueryKeys(),
     ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
 
@@ -205,10 +212,12 @@ export const useCheckInAction = () => {
 
     setOpenBillChecks((current) => mergeChecks(current, checks));
     setOpenBillValues((current) => keepFailedValues(current, checks));
-    // A invalidação da importação rodou antes da gravação.
-    [getGetOverviewCardBillsQueryKey(), ...freeBalanceQueryKeys()].forEach((queryKey) =>
-      queryClient.invalidateQueries({ queryKey })
-    );
+    // A invalidação da importação rodou antes da gravação; o histórico usa o valor informado.
+    [
+      getGetOverviewCardBillsQueryKey(),
+      getGetOverviewCardBillsHistoryQueryKey(),
+      ...freeBalanceQueryKeys(),
+    ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
   };
 
   const confirmFiles = async (targets: CheckInFile[]) => {

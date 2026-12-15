@@ -454,6 +454,9 @@ describe('CheckInPage', () => {
         '/overview/dashboard',
         '/accounts/',
         '/transactions/',
+        '/overview/insights',
+        '/user/financial-periods',
+        '/overview/card-bills/history',
       ])
     );
   });
@@ -964,7 +967,12 @@ describe('CheckInPage', () => {
         .filter((_, index) => invalidate.mock.invocationCallOrder[index]! > savedAt)
         .map(([filters]) => filters?.queryKey?.[0]);
       expect(invalidatedAfter).toEqual(
-        expect.arrayContaining(['/overview/card-bills', '/overview/forecast', '/accounts/'])
+        expect.arrayContaining([
+          '/overview/card-bills',
+          '/overview/card-bills/history',
+          '/overview/forecast',
+          '/accounts/',
+        ])
       );
     });
 

@@ -1,11 +1,14 @@
 'use client';
 
-import { CARD_BILL_HISTORY_QUERY_KEY, freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
+import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import {
   useDeleteAccountsIdBillPaymentDueDate,
   usePostAccountsIdBillPayment,
 } from '@/api/generated/hooks/accounts/accounts';
-import { getGetOverviewCardBillsQueryKey } from '@/api/generated/hooks/overview/overview';
+import {
+  getGetOverviewCardBillsHistoryQueryKey,
+  getGetOverviewCardBillsQueryKey,
+} from '@/api/generated/hooks/overview/overview';
 import { getErrorMessage } from '@/lib/errors';
 import type { CustomAxiosError } from '@/types/error.type';
 import { useQueryClient } from '@tanstack/react-query';
@@ -17,7 +20,8 @@ export const useBillPaymentAction = () => {
     onSuccess: () =>
       [
         getGetOverviewCardBillsQueryKey(),
-        CARD_BILL_HISTORY_QUERY_KEY,
+        // Sem parâmetros é prefixo: vale para o histórico de qualquer cartão.
+        getGetOverviewCardBillsHistoryQueryKey(),
         ...freeBalanceQueryKeys(),
       ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey })),
     onError: (error: unknown) => toast.error(getErrorMessage(error as CustomAxiosError)),
