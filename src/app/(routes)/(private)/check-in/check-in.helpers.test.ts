@@ -117,7 +117,12 @@ describe('isException', () => {
 
   it('ignores the row mode of a transfer', () => {
     expect(
-      isException(transferItem, { ...rowFor(transferItem), mode: 'create', salary: false })
+      isException(transferItem, {
+        ...rowFor(transferItem),
+        mode: 'create',
+        salary: false,
+        salaryTouched: false,
+      })
     ).toBe(false);
   });
 });
@@ -492,6 +497,7 @@ describe('import statement helpers', () => {
         categoryId: OUTROS,
         mode: 'create',
         salary: false,
+        salaryTouched: false,
       })
     ).toBe(true);
     expect(
@@ -500,6 +506,7 @@ describe('import statement helpers', () => {
         categoryId: MERCADO,
         mode: 'create',
         salary: false,
+        salaryTouched: false,
       })
     ).toBe(false);
     expect(
@@ -508,6 +515,7 @@ describe('import statement helpers', () => {
         categoryId: MERCADO,
         mode: 'create',
         salary: false,
+        salaryTouched: false,
       })
     ).toBe(false);
   });
@@ -646,6 +654,58 @@ describe('salary rows', () => {
       ['inter:pix', false],
       ['acc:pix', true],
     ]);
+  });
+
+  describe('with two statements for the same occurrence', () => {
+    const smaller = income('inter:pix', 500000, true);
+    const add = (files: CheckInFile[], id: string, items: ImportPreviewItem[]) =>
+      checkInReducer([...files, createCheckInFile(id, new File([], `${id}.ofx`))], {
+        type: 'previewed',
+        id,
+        preview: preview(items),
+        content: 'conteudo',
+      });
+    const checkedOf = (files: CheckInFile[]) =>
+      listSalaryRows(files).map(({ item: row, checked }) => [row.externalId, checked]);
+
+    it('keeps a box the user ticked when another file is previewed later', () => {
+      let files = add(add([], 'inter', [smaller]), 'nubank', [pix]);
+      files = checkInReducer(files, {
+        type: 'salaryChosen',
+        id: 'inter',
+        externalId: 'inter:pix',
+        salary: true,
+      });
+
+      files = add(files, 'other', [item({ externalId: 'other:1' })]);
+
+      expect(checkedOf(files)).toEqual([
+        ['inter:pix', true],
+        ['acc:pix', true],
+      ]);
+    });
+
+    it('suggests the remaining candidate again when the file with the largest one is removed', () => {
+      const files = add(add([], 'inter', [smaller]), 'nubank', [pix]);
+
+      const remaining = checkInReducer(files, { type: 'removed', id: 'nubank' });
+
+      expect(checkedOf(remaining)).toEqual([['inter:pix', true]]);
+    });
+
+    it('does not retick a candidate the user unticked when a file is removed', () => {
+      let files = add(add([], 'inter', [smaller]), 'nubank', [pix]);
+      files = checkInReducer(files, {
+        type: 'salaryChosen',
+        id: 'inter',
+        externalId: 'inter:pix',
+        salary: false,
+      });
+
+      const remaining = checkInReducer(files, { type: 'removed', id: 'nubank' });
+
+      expect(checkedOf(remaining)).toEqual([['inter:pix', false]]);
+    });
   });
 
   it('lists no salary of a file that was already imported', () => {
