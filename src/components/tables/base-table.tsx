@@ -55,7 +55,7 @@ export function BaseTable<T>({
       )}
     >
       {title && (
-        <div className="flex items-center justify-between gap-2 px-6 py-4">
+        <div className="flex items-center justify-between gap-2 px-5 py-3">
           <div className="flex items-center gap-2">
             <Table2Icon className="size-4" />
             <h1 className="text-base font-medium">{title}</h1>

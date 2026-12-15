@@ -57,7 +57,7 @@ export const SetupChecklist = () => {
   return (
     <section
       aria-labelledby="setup-checklist-title"
-      className="rounded-2xl border border-border bg-card p-6"
+      className="rounded-2xl border border-border bg-card p-5"
     >
       <div className="mb-4 flex items-center gap-2">
         <ListChecks className="size-5 shrink-0 text-primary-strong" aria-hidden />

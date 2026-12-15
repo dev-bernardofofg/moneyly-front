@@ -19,7 +19,7 @@ const variants = {
   },
   page: {
     containerClass:
-      'overflow-y-auto min-h-0 p-4 pb-28 md:px-7 md:pt-6 tablet:pb-6 gap-4 grid grid-cols-[minmax(0,1fr)] grid-rows-[1fr]',
+      'overflow-y-auto min-h-0 p-3 pb-28 md:px-5 md:pt-4 tablet:pb-4 gap-3 grid grid-cols-[minmax(0,1fr)] grid-rows-[1fr]',
     initial: { opacity: 0, y: 8 },
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.3, ease: 'easeOut' as const },

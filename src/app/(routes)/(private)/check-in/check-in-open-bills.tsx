@@ -9,7 +9,7 @@ import { CheckInMoneyInput } from './check-in-money-input';
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
 export const CheckInOpenBills = ({ cards, values, disabled, onChange }: CheckInOpenBillsProps) => (
-  <section className="rounded-2xl border border-border bg-card p-6">
+  <section className="rounded-2xl border border-border bg-card p-5">
     <h2 className="text-[17px] font-semibold">Faturas abertas</h2>
     <p className="text-[13px] text-muted-foreground">Opcional. Confira no app do banco</p>
     <ul>

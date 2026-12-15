@@ -19,7 +19,7 @@ export const Section = ({
       <Card className={classNameContent}>
         <CardHeader
           className={cn(
-            'px-6 pb-0 pt-6',
+            'px-5 pb-0 pt-5',
             action && 'flex-row items-center justify-between space-y-0',
             classNameHeader
           )}
@@ -34,7 +34,7 @@ export const Section = ({
           {action}
         </CardHeader>
 
-        <CardContent className={cn('px-6 pb-6 pt-4', className)}>{children}</CardContent>
+        <CardContent className={cn('px-5 pb-5 pt-3', className)}>{children}</CardContent>
       </Card>
     </StaggeredFade>
   );

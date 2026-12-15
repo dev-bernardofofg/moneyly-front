@@ -82,7 +82,7 @@ export const InitialConfigDialog = ({
             <CardDescription>{step.description}</CardDescription>
           </CardHeader>
 
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3">
             {step.key === 'income' && <InitialConfigForm onSuccess={next} />}
             {step.key === 'recurring' && (
               <UpsertTransactionRecurringForm onSaved={markSaved('recurring')} />

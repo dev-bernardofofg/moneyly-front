@@ -98,7 +98,7 @@ export const BaseSidebar = () => {
 
   return (
     <Sidebar>
-      <div className={cn('flex h-full flex-col', rail ? 'items-center px-4 py-6' : 'px-4 py-6')}>
+      <div className={cn('flex h-full flex-col', rail ? 'items-center px-4 py-4' : 'px-4 py-4')}>
         <div className={cn(!rail && 'px-3')}>
           <Logo size={32} fullName={!rail} href animate={false} />
         </div>

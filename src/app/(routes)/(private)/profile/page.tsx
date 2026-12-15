@@ -23,10 +23,10 @@ export default function ProfilePage() {
 
       <StaggeredFade
         variant="page"
-        className="grid max-w-[760px] content-start gap-4 grid-rows-[auto_auto]"
+        className="grid max-w-[760px] content-start gap-3 grid-rows-[auto_auto]"
       >
         <Section Icon={User} title="Informações pessoais">
-          <StaggeredFade className="flex flex-col gap-4">
+          <StaggeredFade className="flex flex-col gap-3">
             <div className="flex items-center gap-4">
               <Avatar className="size-14">
                 <AvatarFallback className="bg-highlight text-xl font-semibold text-primary-strong">
@@ -47,7 +47,7 @@ export default function ProfilePage() {
                 )}
               </div>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div className="flex flex-col gap-1">
                 <Label className="text-[13px] font-medium text-muted-foreground">
                   Nome completo

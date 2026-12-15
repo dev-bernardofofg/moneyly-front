@@ -38,7 +38,7 @@ export const AccountPeriodSummary = ({ accountId, isCard }: AccountPeriodSummary
   }
 
   return (
-    <dl className="grid grid-cols-2 gap-4">
+    <dl className="grid grid-cols-2 gap-3">
       <div className="min-w-0">
         <dt className="text-[13px] text-muted-foreground">Entradas no período</dt>
         <dd className="mt-1 font-semibold tabular-nums text-income-strong">

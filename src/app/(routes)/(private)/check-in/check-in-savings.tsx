@@ -8,7 +8,7 @@ import { CheckInMoneyInput } from './check-in-money-input';
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
 export const CheckInSavings = ({ accounts, values, disabled, onChange }: CheckInSavingsProps) => (
-  <section className="rounded-2xl border border-border bg-card p-6">
+  <section className="rounded-2xl border border-border bg-card p-5">
     <h2 className="text-[17px] font-semibold">Caixinhas</h2>
     <p className="text-[13px] text-muted-foreground">Opcional. Confira com o app do banco</p>
     <ul>

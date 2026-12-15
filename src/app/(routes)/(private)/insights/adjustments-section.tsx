@@ -18,7 +18,7 @@ export const AdjustmentsSection = ({ categories }: AdjustmentsSectionProps) => {
 
   return (
     <Section Icon={Lightbulb} title="O que dá para ajustar">
-      <div className="space-y-5">
+      <div className="space-y-4">
         {rising.length > 0 && (
           <div className="space-y-2">
             <h3 className="text-sm font-semibold">Gastos que subiram</h3>

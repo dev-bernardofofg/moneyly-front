@@ -99,7 +99,7 @@ export const CardBillsSection = ({ data, loading, error, onRetry }: CardBillsSec
         {money(data.total)}
       </p>
 
-      <ul className="space-y-4">
+      <ul className="space-y-3">
         {data.bills.map((bill) => {
           const segments = billSegments(bill, colors);
           return (

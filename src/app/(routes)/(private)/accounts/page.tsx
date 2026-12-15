@@ -75,12 +75,12 @@ const AccountsPage = () => {
         ]}
       />
       {/* content-start: o Fade dá 1fr de altura; sem isso as linhas do grid esticam e os cards ficam gigantes. */}
-      <div className="grid grid-cols-1 content-start gap-4 overflow-y-auto p-4 pb-28 md:px-7 md:pt-6 tablet:pb-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 content-start gap-3 overflow-y-auto p-3 pb-28 md:px-5 md:pt-4 tablet:pb-4 sm:grid-cols-2">
         <div className="sm:col-span-2 tablet:hidden">
           <PeriodRow />
         </div>
         {knownBalances.length > 0 && (
-          <section className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl border border-border bg-highlight p-6 md:p-7 sm:col-span-2">
+          <section className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl border border-border bg-highlight p-5 md:p-6 sm:col-span-2">
             <div>
               <p className="text-[13px] font-medium text-muted-foreground">Saldo em contas</p>
               <p
@@ -147,7 +147,7 @@ const AccountsPage = () => {
           return (
             <article
               key={account.id}
-              className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6"
+              className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5"
             >
               <div className="flex items-start gap-3">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">

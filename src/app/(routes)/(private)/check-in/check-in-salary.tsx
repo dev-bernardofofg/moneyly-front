@@ -9,7 +9,7 @@ const money = FN_UTILS_NUMBERS.formatCurrency;
 const day = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, SALARY_DAY_PATTERN);
 
 export const CheckInSalary = ({ rows, disabled, onChange }: CheckInSalaryProps) => (
-  <section className="rounded-2xl border border-border bg-card p-6">
+  <section className="rounded-2xl border border-border bg-card p-5">
     <h2 className="text-[17px] font-semibold">Salário</h2>
     <p className="text-[13px] text-muted-foreground">
       Conta no período que ele paga, não no dia em que caiu

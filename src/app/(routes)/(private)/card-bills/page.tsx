@@ -34,7 +34,7 @@ const CardBillsPage = () => {
     <Fade>
       <Header title="Faturas" />
       {/* grid-cols-1 = minmax(0, 1fr): sem ele a tabela larga estica a página em vez de rolar no card. */}
-      <div className="grid grid-cols-1 content-start gap-4 overflow-y-auto p-4 pb-28 md:px-7 md:pt-6 tablet:pb-6">
+      <div className="grid grid-cols-1 content-start gap-3 overflow-y-auto p-3 pb-28 md:px-5 md:pt-4 tablet:pb-4">
         {accountsLoading && <Skeleton className="h-10 w-64" aria-label="Carregando cartões" />}
         {accountsError && <BlockError message="Não foi possível carregar os cartões." />}
         {!accountsLoading && !accountsError && !hasCards && (
@@ -62,7 +62,7 @@ const CardBillsPage = () => {
               <Skeleton className="h-64 w-full" aria-label="Carregando histórico" />
             )}
             {!historyError && history && (
-              <div className={cn('grid grid-cols-1 gap-4', historyStale && 'opacity-60')}>
+              <div className={cn('grid grid-cols-1 gap-3', historyStale && 'opacity-60')}>
                 <Section Icon={BarChart3} title="Histórico das faturas">
                   <BillHistoryChart bills={history.bills} />
                 </Section>

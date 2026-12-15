@@ -79,7 +79,7 @@ export const ProfileConfigFinanceForm = ({ defaultValues }: ProfileConfigFinance
 
   return (
     <Form {...form}>
-      <BaseForm onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <BaseForm onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <BaseSelect
             control={form.control}

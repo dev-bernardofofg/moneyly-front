@@ -86,7 +86,7 @@ export const SpendingByCategorySection = ({
       {top.length === 0 ? (
         <p className="py-5 text-sm text-muted-foreground">Nenhum gasto neste período.</p>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
             {money(insights.spending.expense)} em {insights.categories.length}{' '}
             {insights.categories.length === 1 ? 'categoria' : 'categorias'}
