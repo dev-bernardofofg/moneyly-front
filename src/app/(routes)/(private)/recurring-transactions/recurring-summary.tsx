@@ -13,7 +13,7 @@ export const RecurringSummary = ({ recurringTransactions, loading }: RecurringSu
   });
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4">
+    <div className="grid grid-cols-2 gap-3">
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
         <p className="text-[13px] font-medium text-muted-foreground">
           Entradas<span className="sm:hidden">/mês</span>

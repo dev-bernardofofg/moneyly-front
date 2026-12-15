@@ -24,10 +24,10 @@ export const Header = ({
 
   return (
     <>
-      <header className="h-14 min-w-0 overflow-x-auto scrollbar-hide tablet:h-[68px] border-b border-border bg-background">
+      <header className="h-14 min-w-0 overflow-x-auto scrollbar-hide border-b border-border bg-background">
         {/* Celular: colunas laterais iguais deixam a logo no centro exato. Desktop: a logo já está na
             barra lateral, então o header volta a ser título à esquerda e ações à direita. */}
-        <div className="grid h-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 tablet:flex tablet:justify-between tablet:px-7">
+        <div className="grid h-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3 tablet:flex tablet:justify-between tablet:px-5">
           <div className="flex min-w-0 items-center gap-4 tablet:w-full">
             {!compact && !isTablet && <SidebarTrigger />}
             {/* No celular o centro é da logo; o menu inferior já marca a tela atual. */}

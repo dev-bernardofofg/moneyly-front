@@ -22,7 +22,7 @@ export const BaseCard = ({
     <Card className={cn('grid grid-rows-[auto_1fr_auto] overflow-hidden', className)}>
       <CardHeader
         className={cn(
-          'px-6 pb-0 pt-6',
+          'px-5 pb-0 pt-5',
           headerAction && 'flex-row items-baseline justify-between space-y-0'
         )}
       >
@@ -33,10 +33,10 @@ export const BaseCard = ({
         {headerAction}
       </CardHeader>
 
-      <CardContent className={cn('overflow-y-auto px-6 pb-6 pt-4', contentClassName)}>
+      <CardContent className={cn('overflow-y-auto px-5 pb-5 pt-3', contentClassName)}>
         {children}
       </CardContent>
-      {footer && <CardFooter className="px-6 pb-6">{footer}</CardFooter>}
+      {footer && <CardFooter className="px-5 pb-5">{footer}</CardFooter>}
     </Card>
   );
 };

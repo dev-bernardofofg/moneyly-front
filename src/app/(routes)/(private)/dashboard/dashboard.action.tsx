@@ -6,27 +6,7 @@ import {
   useGetOverviewForecast,
 } from '@/api/generated/hooks/overview/overview';
 import type { RecentTransactionItem } from '@/api/generated';
-import type { DashboardChartSeries, StatConfig } from '@/types/routes-dashboard.type';
-import { TrendingDown, TrendingUp } from 'lucide-react';
-
-export const DASHBOARD_STATS_CONFIG: StatConfig[] = [
-  {
-    name: 'Entradas',
-    indicator: 'totalIncome',
-    icon: TrendingUp,
-    description: 'Entradas totais',
-    isMonetary: true,
-    variant: 'default',
-  },
-  {
-    name: 'Saídas',
-    indicator: 'totalExpense',
-    icon: TrendingDown,
-    description: 'Gastos totais',
-    isMonetary: true,
-    variant: 'destructive',
-  },
-];
+import type { DashboardChartSeries } from '@/types/routes-dashboard.type';
 
 export const useDashboardAction = () => {
   const { selectedPeriodId } = usePeriod();

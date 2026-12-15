@@ -12,16 +12,16 @@ com Google"; rodapé "Protegido por criptografia de ponta a ponta". Toast verde 
 
 ## /dashboard — Início
 
-Grade de duas colunas no desktop:
+Responde quanto sobra até o salário. Vermelho e verde só com significado; links de apoio em tom neutro.
 
-- **Esquerda:** `Saldo Livre` (herói, ver `03-components.md`).
-- **Direita:** dois cards de total (`Entradas` verde, `Saídas` vermelho) e, abaixo, o aviso inline
-  "Gastos 235% acima da média · Ver".
-- **Faixa dispensável** "Deixe o Moneyly completo — Informe o saldo inicial de 1 conta…" (checklist de onboarding).
-- **Faturas do período:** total que vence no período (vermelho), por cartão: nome, "vence dia N", badge
-  "Pendente", botão "Marcar como paga", barra de limite com segmentos por categoria (cores `--series-*`) e legenda.
-- **Suas contas:** saldo em contas (verde), uma linha por conta/cartão com saldo ou "Informar saldo".
-- **Transações recentes** com "Ver mais" e **gráfico mensal** (parte inferior; não capturada nesta passada).
+- **Topo:** `Saldo Livre` (dois terços) com prazo, valor por dia e frescor, que só cita conta atrasada. Ao lado, um card
+  com Entradas e Saídas e a comparação com a média embaixo de Saídas.
+- **Avisos em linha:** possíveis assinaturas e "Deixe o Moneyly completo" (dispensável).
+- **Faturas abertas / do período:** uma linha por fatura (data, cartão, valor), por vencimento. No período atual, a linha
+  "Salário dd/mm" separa as que já saíram do Saldo Livre das que ficam para depois. Ao abrir a linha: categorias,
+  parcelas previstas, limite, "Marcar como paga" e "Desfazer".
+- **Suas contas:** saldo, "Guardado, fora do Saldo Livre" e "Limite disponível" ("quase no fim" a partir de 90% usado).
+- **Transações recentes** com "Ver todas" e **Gastos por categoria** (cinco maiores e "Outras").
 
 Mobile: pilha única; totais lado a lado; FAB com ações.
 

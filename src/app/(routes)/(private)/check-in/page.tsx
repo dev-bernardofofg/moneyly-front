@@ -81,7 +81,7 @@ const FinalSummary = ({
   onRestart,
 }: FinalSummaryProps) => (
   <Section Icon={CircleCheck} title="Check-in concluído" titleRef={focusTitle}>
-    <div className="space-y-4 py-2">
+    <div className="space-y-3 py-2">
       <dl className="space-y-1 rounded-2xl bg-highlight p-4">
         {balance.before !== null && (
           <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -162,7 +162,7 @@ const FileDropZone = ({ busy, onFiles }: FileDropZoneProps) => {
     >
       <label
         htmlFor="check-in-files"
-        className="flex cursor-pointer flex-col items-center gap-2 p-9 text-center"
+        className="flex cursor-pointer flex-col items-center gap-2 p-7 text-center"
       >
         <Upload className="size-8 text-primary-strong" aria-hidden />
         <span className="text-xl font-semibold">
@@ -219,7 +219,7 @@ const AccountsFreshness = ({ accounts }: AccountsFreshnessProps) => {
 };
 
 const ContinueCard = ({ read, canContinue, onContinue }: ContinueCardProps) => (
-  <section className="rounded-2xl border border-border bg-highlight p-6">
+  <section className="rounded-2xl border border-border bg-highlight p-5">
     <p className="text-[13px] font-medium text-muted-foreground">Check-in</p>
     <p className="mt-2 text-[15px]">
       {read} {read === 1 ? 'lançamento lido' : 'lançamentos lidos'}. Nada é salvo até você
@@ -271,8 +271,8 @@ const CheckInPage = () => {
   } = useCheckInAction();
 
   let stepBody = (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-      <div className="space-y-4">
+    <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="space-y-3">
         <FileDropZone busy={busy} onFiles={addFiles} />
 
         {files.length > 0 && (
@@ -296,7 +296,7 @@ const CheckInPage = () => {
           </>
         )}
       </div>
-      <div className="space-y-4">
+      <div className="space-y-3">
         <AccountsFreshness accounts={activeAccounts} />
         {files.length > 0 && (
           <ContinueCard
@@ -326,7 +326,7 @@ const CheckInPage = () => {
   }
 
   const flow = (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <CheckInStepper stage={stage} />
       {stepBody}
     </div>
@@ -336,7 +336,7 @@ const CheckInPage = () => {
     <Fade>
       <Header title="Check-in" />
       <div className="min-h-0 overflow-y-auto">
-        <div className="w-full max-w-[1120px] space-y-4 p-4 pb-40 md:px-7 md:py-6">
+        <div className="w-full max-w-[1120px] space-y-3 p-3 pb-40 md:px-5 md:py-4">
           <p aria-live="polite" className="sr-only">
             {describeProgress(files, importing, finished, balance)}
           </p>
@@ -350,7 +350,7 @@ const CheckInPage = () => {
           ) : activeAccounts.length === 0 ? (
             <NoActiveAccount />
           ) : finished && balance ? (
-            <div className="space-y-5">
+            <div className="space-y-4">
               <CheckInStepper stage="done" />
               <FinalSummary
                 balance={balance}

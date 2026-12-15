@@ -31,8 +31,8 @@ const InsightsPage = () => {
       <Header title="Gastos" showPeriod />
       <StaggeredFade
         variant="page"
-        className="grid content-start gap-4 overflow-y-auto p-4 pb-28 md:px-7 md:pt-6 tablet:pb-6"
-        itemClassNames={['tablet:-mb-2']}
+        className="grid content-start gap-3 overflow-y-auto p-3 pb-28 md:px-5 md:pt-4 tablet:pb-4"
+        itemClassNames={['tablet:-mb-3']}
       >
         <PeriodRow />
         <FreeBalanceBreakdownSection

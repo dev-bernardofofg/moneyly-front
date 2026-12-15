@@ -88,8 +88,8 @@ const TransactionsPage = () => {
       />
       <StaggeredFade
         variant="page"
-        className="grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_auto_1fr] gap-4"
-        itemClassNames={['min-w-0 tablet:-mb-4', undefined, undefined, undefined]}
+        className="grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_auto_1fr] gap-3"
+        itemClassNames={['min-w-0 tablet:-mb-3', undefined, undefined, undefined]}
       >
         <div className="flex flex-wrap items-center gap-2">
           <div
@@ -102,7 +102,7 @@ const TransactionsPage = () => {
           </div>
         </div>
         <StaggeredFade
-          className="grid grid-cols-2 gap-4 md:grid-cols-3"
+          className="grid grid-cols-2 gap-3 md:grid-cols-3"
           itemClassNames={[undefined, undefined, 'col-span-2 md:col-span-1']}
         >
           {TRANSACTION_STATS_INTERATOR.map((stat) => {

@@ -220,7 +220,7 @@ export const SpendingHistorySection = ({
     ) : error || !insights ? (
       <BlockError message="Não foi possível carregar o histórico de gastos." onRetry={onRetry} />
     ) : (
-      <div className="space-y-5">
+      <div className="space-y-4">
         <Headline insights={insights} />
         <HistoryChart insights={insights} />
       </div>

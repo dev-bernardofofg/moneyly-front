@@ -79,7 +79,7 @@ const CompaniesManager = () => {
   });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <span className="text-sm text-muted-foreground">
           {companies.length} empresa{companies.length !== 1 ? 's' : ''} cadastrada
@@ -322,7 +322,7 @@ const OvertimePage = () => {
       <StaggeredFade
         variant="page"
         className="grid grid-rows-[auto_auto_1fr]"
-        itemClassNames={['tablet:-mb-2', undefined, undefined]}
+        itemClassNames={['tablet:-mb-3', undefined, undefined]}
       >
         <PeriodRow />
 

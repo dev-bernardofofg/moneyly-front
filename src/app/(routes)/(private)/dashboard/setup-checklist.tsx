@@ -3,7 +3,7 @@
 import { useGetRecurringTransactions } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import type { RecurringTransaction } from '@/api/generated/types/RecurringTransaction';
 import { useAccounts } from '@/hooks/use-accounts';
-import { ChevronRight, ListChecks, X } from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import { pendingSetupSteps } from './setup-checklist.helpers';
@@ -57,31 +57,30 @@ export const SetupChecklist = () => {
   return (
     <section
       aria-labelledby="setup-checklist-title"
-      className="rounded-2xl border border-border bg-card p-6"
+      className="rounded-2xl border border-border bg-card px-5 py-4"
     >
-      <div className="mb-4 flex items-center gap-2">
-        <ListChecks className="size-5 shrink-0 text-primary-strong" aria-hidden />
-        <h2 id="setup-checklist-title" className="flex-1 text-sm font-semibold">
+      <div className="flex items-center gap-2">
+        <h2 id="setup-checklist-title" className="flex-1 text-[15px] font-medium">
           Deixe o Moneyly completo
         </h2>
         <button
           type="button"
           onClick={dismiss}
-          className="rounded p-1 text-muted-foreground hover:bg-primary/20 hover:text-foreground"
+          className="-mr-1 rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label="Dispensar sugestões de configuração"
         >
           <X className="size-4" />
         </button>
       </div>
-      <ul className="space-y-1">
+      <ul className="mt-1">
         {steps.map((step) => (
           <li key={step.key}>
             <Link
               href={step.href}
-              className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm hover:bg-muted"
+              className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <span className="min-w-0 flex-1">{step.text}</span>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <ChevronRight className="size-4 shrink-0" aria-hidden />
             </Link>
           </li>
         ))}

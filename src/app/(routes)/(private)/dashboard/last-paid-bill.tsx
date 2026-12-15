@@ -13,13 +13,14 @@ export const LastPaidBill = ({ accountId, name, lastPaid }: LastPaidBillProps) =
   const due = FN_UTILS_DATE.formatInBusinessTZ(lastPaid.dueDate, DUE_DATE_PATTERN);
 
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
       <span>
         Última paga: {due} · {FN_UTILS_NUMBERS.formatCurrency(lastPaid.total)}
       </span>
       <BaseButton
-        variant="ghost"
+        variant="link"
         size="sm"
+        className="px-0 text-foreground underline"
         isLoading={isPending}
         aria-label={`Desfazer pagamento da fatura de ${due} do ${name}`}
         onClick={() =>

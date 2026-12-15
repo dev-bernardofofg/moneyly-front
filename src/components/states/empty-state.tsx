@@ -4,7 +4,7 @@ import type { EmptyStateProps } from '@/types/components-states.type';
 export const EmptyState = ({ Icon, title, description, className, children }: EmptyStateProps) => (
   <div
     className={cn(
-      'flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border px-6 py-10 text-center',
+      'flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border px-5 py-8 text-center',
       className
     )}
   >

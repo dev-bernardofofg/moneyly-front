@@ -1,69 +1,67 @@
 import type { CardBills } from '@/api/generated/types/CardBills';
 import { FN_UTILS_DATE } from '@/lib/date';
-import type { BillSegment, DashboardBill } from '@/types/routes-dashboard.type';
+import type {
+  BillItem,
+  BillsBySalary,
+  DashboardBill,
+  DashboardBillLimit,
+} from '@/types/routes-dashboard.type';
 import {
+  BILL_DAY_PATTERN,
   CARD_BILLS_HEADING,
   DUE_DATE_PATTERN,
-  UNDETAILED_COLOR,
+  LIMIT_ALERT_RATIO,
+  MAX_BILL_CATEGORIES,
+  OTHER_LABEL,
   UNDETAILED_LABEL,
 } from './card-bills.constant';
 
-const SERIES = ['--series-1', '--series-2', '--series-3', '--series-4', '--series-5'];
-export const OTHER_COLOR = 'var(--series-other)';
-export const OTHER_LABEL = 'Outras';
+export const billItems = (bill: DashboardBill): BillItem[] => {
+  const ranked = [...bill.categories].sort((a, b) => b.amount - a.amount);
+  const items: BillItem[] = ranked.slice(0, MAX_BILL_CATEGORIES).map((category) => ({
+    key: category.categoryId,
+    name: category.name,
+    amount: category.amount,
+  }));
 
-/**
- * Cor segue a categoria, não a posição no cartão: as 5 maiores no total de todos os cartões
- * ganham uma cor fixa (mesma cor em todos os cartões); o resto vira "Outras".
- */
-export const buildCategoryColors = (bills: CardBills['bills']): Map<string, string> => {
-  const totals = new Map<string, number>();
-  for (const bill of bills) {
-    for (const category of bill.categories) {
-      let total = 0;
-      const previous = totals.get(category.categoryId);
-      if (previous != null) total = previous;
-      totals.set(category.categoryId, total + category.amount);
-    }
-  }
-  const ranked = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, SERIES.length);
-  return new Map(ranked.map(([categoryId], index) => [categoryId, `var(${SERIES[index]})`]));
-};
+  const other = ranked
+    .slice(MAX_BILL_CATEGORIES)
+    .reduce((total, category) => total + category.amount, 0);
+  if (other > 0) items.push({ key: 'other', name: OTHER_LABEL, amount: other });
 
-export const billSegments = (
-  bill: CardBills['bills'][number],
-  colors: Map<string, string>
-): BillSegment[] => {
-  const segments: BillSegment[] = [];
-  let other = 0;
-  let detailed = 0;
-  for (const category of bill.categories) {
-    detailed += category.amount;
-    const color = colors.get(category.categoryId);
-    if (color) {
-      segments.push({
-        key: category.categoryId,
-        name: category.name,
-        amount: category.amount,
-        color,
-      });
-    } else {
-      other += category.amount;
-    }
-  }
-  if (other > 0) {
-    segments.push({ key: 'other', name: OTHER_LABEL, amount: other, color: OTHER_COLOR });
-  }
+  const detailed = ranked.reduce((total, category) => total + category.amount, 0);
   const undetailed = bill.total - detailed;
   if (undetailed > 0) {
-    segments.push({
-      key: 'undetailed',
-      name: UNDETAILED_LABEL,
-      amount: undetailed,
-      color: UNDETAILED_COLOR,
-    });
+    items.push({ key: 'undetailed', name: UNDETAILED_LABEL, amount: undetailed });
   }
-  return segments;
+  return items;
+};
+
+const businessDay = (value: string) => FN_UTILS_DATE.formatInBusinessTZ(value, BILL_DAY_PATTERN);
+
+// Sem vencimento no período, vai para o fim.
+const byDueDate = (a: DashboardBill, b: DashboardBill) => {
+  if (!a.dueDate && !b.dueDate) return a.dueDay - b.dueDay;
+  if (!a.dueDate) return 1;
+  if (!b.dueDate) return -1;
+  return businessDay(a.dueDate).localeCompare(businessDay(b.dueDate));
+};
+
+// Mesmo corte do Saldo Livre no back: quem vence no dia do salário já fica para depois dele.
+export const splitBillsBySalary = (
+  bills: DashboardBill[],
+  salaryDate: string | null
+): BillsBySalary => {
+  const sorted = [...bills].sort(byDueDate);
+  if (!salaryDate) return { before: sorted, after: [] };
+
+  const salaryDay = businessDay(salaryDate);
+  const isBefore = (bill: DashboardBill) =>
+    bill.dueDate != null && businessDay(bill.dueDate) < salaryDay;
+  return {
+    before: sorted.filter(isBefore),
+    after: sorted.filter((bill) => !isBefore(bill)),
+  };
 };
 
 // API antiga não manda `mode`: vale o texto de período, que é o que ela devolve.
@@ -73,6 +71,9 @@ export const billsHeading = (mode: CardBills['mode'] | undefined) => {
 };
 
 export const describeDue = (bill: DashboardBill): string => {
-  if (!bill.dueDate) return `vence dia ${bill.dueDay}`;
-  return `vence ${FN_UTILS_DATE.formatInBusinessTZ(bill.dueDate, DUE_DATE_PATTERN)}`;
+  if (!bill.dueDate) return `dia ${bill.dueDay}`;
+  return FN_UTILS_DATE.formatInBusinessTZ(bill.dueDate, DUE_DATE_PATTERN);
 };
+
+export const isLimitAlmostUsed = (limit: DashboardBillLimit): boolean =>
+  limit.used >= limit.total * LIMIT_ALERT_RATIO;

@@ -185,7 +185,7 @@ export const SentFilesCard = ({
   const read = files.filter((file) => file.preview !== null && file.status !== 'needsAccount');
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-6">
+    <section className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-semibold">Arquivos enviados</h2>
         <span className="text-[13px] text-muted-foreground">

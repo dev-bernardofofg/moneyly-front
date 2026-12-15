@@ -64,7 +64,7 @@ export function Pagination({
       aria-label="Paginação"
       className={cn(
         'fixed right-0 left-[var(--sidebar-offset,0px)] z-30 border-t border-border bg-card/84 backdrop-blur-[14px]',
-        'bottom-[68px] h-[72px] px-3 tablet:bottom-0 tablet:h-[76px] tablet:px-6',
+        'bottom-[68px] h-[72px] px-3 tablet:bottom-0 tablet:h-[76px] tablet:px-5',
         'shadow-[0_-12px_32px_rgba(0,0,0,0.25)]'
       )}
     >
