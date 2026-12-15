@@ -90,20 +90,22 @@ const mergeRow = (
     // Vale o que estava na tela: a prévia refeita no meio da confirmação deixa de sugerir a linha
     // quando outro arquivo acabou de gravar o salário. Sem ocorrência por perto, não há o que ligar.
     salary: item.salaryOf ? row.salary : initial.salary,
+    salaryTouched: item.salaryOf ? row.salaryTouched : initial.salaryTouched,
   };
 };
 
 // Cada arquivo sugere o salário sem saber dos outros: dois extratos com entrada perto da mesma
-// ocorrência viriam os dois marcados. Fica a maior; o que o usuário marcou à mão não muda.
+// ocorrência viriam os dois marcados. Entre as sugestões que o usuário não tocou fica a maior,
+// recalculada a cada mudança no lote; a caixa que ele mexeu à mão nunca muda.
 const keepOneSuggestedSalary = (files: CheckInFile[]): CheckInFile[] => {
-  const largest = new Map<string, number>();
   const keyOf = (item: ImportPreviewItem) =>
     `${item.salaryOf!.recurringTransactionId}:${item.salaryOf!.occurrenceDate}`;
   const suggested = (file: CheckInFile) =>
     selectedItems(file).filter(
-      (item) => item.salaryOf && item.salarySuggested && file.rows[item.externalId]!.salary
+      (item) => item.salaryOf && item.salarySuggested && !file.rows[item.externalId]!.salaryTouched
     );
 
+  const largest = new Map<string, number>();
   for (const file of files) {
     for (const item of suggested(file)) {
       const current = largest.get(keyOf(item));
@@ -118,7 +120,7 @@ const keepOneSuggestedSalary = (files: CheckInFile[]): CheckInFile[] => {
       const key = keyOf(item);
       const isLargest = item.amount === largest.get(key) && !kept.has(key);
       if (isLargest) kept.add(key);
-      else rows[item.externalId] = { ...rows[item.externalId]!, salary: false };
+      rows[item.externalId] = { ...rows[item.externalId]!, salary: isLargest };
     }
     return { ...file, rows };
   });
@@ -171,7 +173,9 @@ const applyCategory = (file: CheckInFile, title: string, categoryId: string): Ch
 export const checkInReducer = (files: CheckInFile[], action: CheckInAction): CheckInFile[] => {
   if (action.type === 'added') return [...files, ...action.files];
   if (action.type === 'reset') return [];
-  if (action.type === 'removed') return files.filter((file) => file.id !== action.id);
+  if (action.type === 'removed') {
+    return keepOneSuggestedSalary(files.filter((file) => file.id !== action.id));
+  }
 
   const update = (patch: (file: CheckInFile) => CheckInFile) =>
     files.map((file) => (file.id === action.id ? patch(file) : file));
@@ -209,7 +213,11 @@ export const checkInReducer = (files: CheckInFile[], action: CheckInAction): Che
         ...file,
         rows: {
           ...file.rows,
-          [action.externalId]: { ...file.rows[action.externalId]!, salary: action.salary },
+          [action.externalId]: {
+            ...file.rows[action.externalId]!,
+            salary: action.salary,
+            salaryTouched: true,
+          },
         },
       }));
     case 'confirming':

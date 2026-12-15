@@ -13,6 +13,8 @@ export interface ImportRowState {
   mode: 'create' | 'transfer' | 'link' | 'savings';
   // Entrada que conta como salário: vai para o período que ele paga, não o da própria data.
   salary: boolean;
+  // O usuário mexeu na caixa: a deduplicação entre arquivos não a altera mais.
+  salaryTouched: boolean;
 }
 
 export type CheckInStatus =
