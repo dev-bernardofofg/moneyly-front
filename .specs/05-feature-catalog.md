@@ -12,8 +12,8 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 ## Dashboard — `/dashboard`
 
-- `(routes)/(private)/dashboard/page.tsx` + `free-balance-section.tsx` + `freshness.helpers.ts` + `src/components/charts/monthly-history-chart.tsx` + `(stats)`.
-- Hooks `overview/overview.ts` (`useGetOverviewForecast`, `useGetOverviewDashboard`, `useGetOverviewCardBills`) + `accounts` + `transactions` (`summary-by-month`). Saldo Livre com frescor das contas, próximo pagamento, "Fazer check-in" e "Registrar horas" (dialog); stats, transações recentes, histórico mensal agregado (R1).
+- `(routes)/(private)/dashboard/page.tsx` + `cash-flow-section.tsx` + `card-bills-section.tsx` (`bill-row.tsx`, `salary-marker.tsx`) + `accounts-overview-section.tsx` + `category-ranking-section.tsx` + `src/components/cards/free-balance-section.tsx` e `account-freshness.helpers.ts`.
+- Hooks `overview/overview.ts` (`useGetOverviewForecast`, `useGetOverviewDashboard`, `useGetOverviewCardBills`) + `accounts` + `transactions` (`summary-by-month`). Saldo Livre com frescor das contas, "Fazer check-in" e "Registrar horas" (dialog); próximo pagamento na linha do salário das faturas; entradas e saídas, transações recentes e ranking de gastos por categoria.
 
 ## Check-in — `/check-in` (F21)
 
@@ -82,7 +82,7 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 - **F3 Assinaturas**: `insights/subscription-candidates.tsx` (`useGetTransactionsSubscriptions`), exibido em `insights/adjustments-section.tsx`, + CTA recorrente. Detalhe: `.specs/features/03-subscription-detector.md`.
 - **F4 Comparativo**: seção removida em 2026-10-26. Comparativo vs média vem de `useGetOverviewInsights` em `insights/spending-by-category-section.tsx` e `insights/adjustments-section.tsx`. Detalhe: `.specs/features/04-comparative-insights.md`.
 
-- **F5 Prévias dashboard**: `dashboard/page.tsx` mostra alertas de `previews.subscriptions`/`comparison` do `useGetOverviewDashboard`, clicáveis → `/insights`. Detalhe: `.specs/features/05-dashboard-previews.md`.
+- **F5 Prévias dashboard**: `dashboard/subscriptions-notice.tsx` e `cash-flow-section.tsx` mostram `previews.subscriptions`/`comparison` do `useGetOverviewDashboard`, clicáveis → `/insights`. Detalhe: `.specs/features/05-dashboard-previews.md`.
 
 ## F7 — Done
 
