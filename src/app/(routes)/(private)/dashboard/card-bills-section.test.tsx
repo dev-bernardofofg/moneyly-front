@@ -1,10 +1,10 @@
 import type { CardBills } from '@/api/generated/types/CardBills';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
 import { afterEach, describe, expect, it } from 'vitest';
-import { billSegments, buildCategoryColors } from './card-bills.helpers';
+import { billItems, splitBillsBySalary } from './card-bills.helpers';
 import { CardBillsSection } from './card-bills-section';
 
 const category = (id: string, name: string, amount: number) => ({ categoryId: id, name, amount });
@@ -60,6 +60,13 @@ const wrapper = ({ children }: CardBillsTestWrapperProps) => (
 
 afterEach(cleanup);
 
+const NEXT_PAYMENT = {
+  date: '2026-10-07T03:00:00.000Z',
+  salary: 500000,
+  overtime: 40000,
+  total: 540000,
+};
+
 const INFORMED_AT = '2026-12-13T03:00:00.000Z';
 
 const onlyBill = (overrides: Partial<CardBills['bills'][number]>): CardBills => ({
@@ -77,28 +84,17 @@ const interCard = () => screen.getByText('Cartão Inter').closest('li')!;
 
 describe('card bills helpers', () => {
   it('adds the amount without detail when the bill is above its categories', () => {
-    const bill = INFORMED.bills[0]!;
-    const segments = billSegments(bill, buildCategoryColors(INFORMED.bills));
-
-    expect(segments.map((s) => [s.name, s.amount])).toEqual([
+    expect(billItems(INFORMED.bills[0]!).map((item) => [item.name, item.amount])).toEqual([
       ['Alimentação', 30000],
       ['Sem detalhe', 70000],
     ]);
-    expect(segments.at(-1)!.color).not.toBe('var(--series-other)');
   });
 
-  it('colors a category the same way in every card', () => {
-    const colors = buildCategoryColors(DATA.bills);
-    const inter = billSegments(DATA.bills[0]!, colors);
-    const nubank = billSegments(DATA.bills[1]!, colors);
+  it('lists the biggest categories first and folds the rest into Outras', () => {
+    const bill = DATA.bills[0]!;
+    const items = billItems({ ...bill, categories: [...bill.categories].reverse() });
 
-    expect(nubank[0]!.color).toBe(inter.find((s) => s.key === 'food')!.color);
-  });
-
-  it('folds categories beyond the top five into Outras', () => {
-    const segments = billSegments(DATA.bills[0]!, buildCategoryColors(DATA.bills));
-
-    expect(segments.map((s) => s.name)).toEqual([
+    expect(items.map((item) => item.name)).toEqual([
       'Transporte',
       'Alimentação',
       'A',
@@ -106,7 +102,24 @@ describe('card bills helpers', () => {
       'C',
       'Outras',
     ]);
-    expect(segments.at(-1)).toMatchObject({ amount: 1000, color: 'var(--series-other)' });
+    expect(items.at(-1)!.amount).toBe(1000);
+  });
+
+  it('puts a bill due on the salary day after the salary, like the Saldo Livre', () => {
+    const [inter, nubank] = DATA.bills;
+    const { before, after } = splitBillsBySalary([nubank!, inter!], '2026-10-10T03:00:00.000Z');
+
+    expect(before.map((bill) => bill.name)).toEqual(['Cartão Inter']);
+    expect(after.map((bill) => bill.name)).toEqual(['Cartão Nubank']);
+  });
+
+  it('keeps every bill in due order when there is no salary', () => {
+    const [inter, nubank] = DATA.bills;
+    const undated = { ...inter!, name: 'Sem data', dueDate: null };
+    const { before, after } = splitBillsBySalary([undated, nubank!, inter!], null);
+
+    expect(before.map((bill) => bill.name)).toEqual(['Cartão Inter', 'Cartão Nubank', 'Sem data']);
+    expect(after).toEqual([]);
   });
 });
 
@@ -116,7 +129,7 @@ describe('CardBillsSection', () => {
 
     expect(screen.getByText('R$ 1.000,00')).toBeInTheDocument();
     const inter = screen.getByText('Cartão Inter').closest('li')!;
-    expect(within(inter).getByText('vence 05/10')).toBeInTheDocument();
+    expect(within(inter).getByText('05/10')).toBeInTheDocument();
     expect(within(inter).getByText('R$ 700,00')).toBeInTheDocument();
     expect(within(inter).getByText('Transporte')).toBeInTheDocument();
     expect(within(inter).getByText('R$ 400,00')).toBeInTheDocument();
@@ -126,7 +139,7 @@ describe('CardBillsSection', () => {
     render(<CardBillsSection data={DATA} loading={false} error={false} />, { wrapper });
 
     const inter = screen.getByText('Cartão Inter').closest('li')!;
-    expect(within(inter).getByText('Pendente')).toBeInTheDocument();
+    expect(within(inter).queryByText(/^Paga/)).not.toBeInTheDocument();
     expect(within(inter).getByRole('button', { name: 'Marcar como paga' })).toBeInTheDocument();
     const nubank = screen.getByText('Cartão Nubank').closest('li')!;
     expect(within(nubank).getByText('Paga (extrato)')).toBeInTheDocument();
@@ -136,13 +149,11 @@ describe('CardBillsSection', () => {
     render(<CardBillsSection data={DATA} loading={false} error={false} />, { wrapper });
 
     const inter = screen.getByText('Cartão Inter').closest('li')!;
-    expect(within(inter).getByRole('meter', { name: 'Limite usado' })).toHaveAttribute(
-      'aria-valuenow',
-      '120000'
-    );
-    expect(within(inter).getByText(/disponível de R\$ 5\.000,00/)).toBeInTheDocument();
+    expect(
+      within(inter).getByText(/Limite disponível: R\$\s3\.800,00 de R\$\s5\.000,00/)
+    ).toBeInTheDocument();
     const nubank = screen.getByText('Cartão Nubank').closest('li')!;
-    expect(within(nubank).queryByRole('meter')).not.toBeInTheDocument();
+    expect(within(nubank).queryByText(/Limite disponível/)).not.toBeInTheDocument();
   });
 
   it('invites to register a card when there is none', () => {
@@ -169,7 +180,6 @@ describe('CardBillsSection', () => {
     const card = within(interCard());
     expect(card.getByText('Sem detalhe')).toBeInTheDocument();
     expect(card.getByText('R$ 700,00')).toBeInTheDocument();
-    expect(card.getByRole('img')).toHaveAccessibleName(/Sem detalhe R\$\s700,00/);
   });
 
   it('keeps the known purchases when they exceed the informed amount', () => {
@@ -213,8 +223,8 @@ describe('CardBillsSection', () => {
   it('shows the full due date of each bill', () => {
     render(<CardBillsSection data={DATA} loading={false} error={false} />, { wrapper });
 
-    expect(screen.getByText('vence 05/10')).toBeInTheDocument();
-    expect(screen.getByText('vence 10/10')).toBeInTheDocument();
+    expect(screen.getByText('05/10')).toBeInTheDocument();
+    expect(screen.getByText('10/10')).toBeInTheDocument();
   });
 
   it('shows only the due day when the period has no due date for the card', () => {
@@ -222,7 +232,7 @@ describe('CardBillsSection', () => {
       wrapper,
     });
 
-    expect(screen.getByText('vence dia 5')).toBeInTheDocument();
+    expect(screen.getByText('dia 5')).toBeInTheDocument();
   });
 
   it('falls back to the period wording when the API sends neither mode nor lastPaid', () => {
@@ -258,6 +268,45 @@ describe('CardBillsSection', () => {
         name: 'Desfazer pagamento da fatura de 05/09 do Cartão Inter',
       })
     ).toBeInTheDocument();
+  });
+
+  it('keeps the detail of a bill closed until it is opened', () => {
+    render(<CardBillsSection data={DATA} loading={false} error={false} />, { wrapper });
+
+    const details = screen.getByText('Transporte').closest('details')!;
+    expect(details.open).toBe(false);
+    fireEvent.click(screen.getByText('Cartão Inter'));
+    expect(details.open).toBe(true);
+  });
+
+  it('marks the salary between the bills due before and after it', () => {
+    render(
+      <CardBillsSection
+        data={{ ...DATA, mode: 'open' }}
+        nextPayment={NEXT_PAYMENT}
+        loading={false}
+        error={false}
+      />,
+      { wrapper }
+    );
+
+    const rows = within(screen.getByRole('list', { name: 'Faturas por vencimento' }))
+      .getAllByRole('listitem')
+      .map((row) => row.textContent);
+    expect(rows.findIndex((row) => row!.includes('Cartão Inter'))).toBeLessThan(
+      rows.findIndex((row) => row!.includes('Salário + horas 07/10'))
+    );
+    expect(rows.at(-1)).toContain('Cartão Nubank');
+    expect(screen.getByText(/R\$\s5\.400,00/)).toBeInTheDocument();
+  });
+
+  it('does not mark the salary on a past period', () => {
+    render(
+      <CardBillsSection data={DATA} nextPayment={NEXT_PAYMENT} loading={false} error={false} />,
+      { wrapper }
+    );
+
+    expect(screen.queryByText(/Salário/)).not.toBeInTheDocument();
   });
 
   it('links to the history of the bills', () => {

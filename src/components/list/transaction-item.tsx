@@ -4,29 +4,19 @@ import { RecentTransactionItem } from '@/api/generated';
 
 export const TransactionItem = ({ amount, type, category, date }: RecentTransactionItem) => {
   const isIncome = type === 'income';
+  // A API manda dd/MM/yyyy; a lista é do período escolhido, então o ano não ajuda.
+  const [day, month] = date.split('/');
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg px-1 py-2 transition-colors hover:bg-muted/50">
-      <div className="flex min-w-0 items-center gap-3">
-        <div
-          aria-hidden
-          className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-muted text-sm font-semibold"
-        >
-          {category.charAt(0).toUpperCase()}
-        </div>
-        <div className="flex min-w-0 flex-col">
-          <p className="truncate text-[15px] font-medium text-foreground">{category}</p>
-          <p className="text-[13px] text-muted-foreground">{date}</p>
-        </div>
-      </div>
-      <p
-        className={cn(
-          'shrink-0 text-sm font-semibold tabular-nums',
-          isIncome ? 'text-income-strong' : 'text-expense-strong'
-        )}
-      >
-        {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(Math.abs(amount))}
-      </p>
-    </div>
+    <li className="flex items-baseline gap-3 py-2 text-[15px]">
+      <span className="w-12 shrink-0 text-sm tabular-nums text-muted-foreground">
+        {day}/{month}
+      </span>
+      <span className="min-w-0 flex-1 truncate">{category}</span>
+      <span className={cn('shrink-0 font-medium tabular-nums', isIncome && 'text-income-strong')}>
+        {isIncome && '+ '}
+        {FN_UTILS_NUMBERS.formatCurrency(Math.abs(amount))}
+      </span>
+    </li>
   );
 };

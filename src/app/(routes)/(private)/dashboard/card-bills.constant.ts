@@ -1,6 +1,10 @@
 // Parte da fatura que veio do valor informado, sem categoria.
 export const UNDETAILED_LABEL = 'Sem detalhe';
-export const UNDETAILED_COLOR = 'hsl(var(--muted-foreground))';
+export const OTHER_LABEL = 'Outras';
+export const MAX_BILL_CATEGORIES = 5;
+
+// A partir daqui a compra seguinte pode ser recusada: vale avisar.
+export const LIMIT_ALERT_RATIO = 0.9;
 
 export const CARD_BILLS_HEADING = {
   open: { title: 'Faturas abertas', caption: 'Total a pagar' },

@@ -48,5 +48,7 @@ export const describeFreshness = (accounts: Account[], today: Date): string => {
     ? `Dados até ${FN_UTILS_DATE.formatInBusinessTZ(oldest, 'dd/MM')}`
     : 'Nenhum dado importado ainda';
 
-  return [head, ...active.map((account) => describeAccount(account, today))].join(' · ');
+  // Só o que exige ação: conta em dia já está dita em "Dados até".
+  const behind = active.filter((account) => !account.dataThrough || account.freshness !== 'fresh');
+  return [head, ...behind.map((account) => describeAccount(account, today))].join(' · ');
 };

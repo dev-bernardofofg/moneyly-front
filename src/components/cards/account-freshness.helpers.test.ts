@@ -34,9 +34,9 @@ const nubankStale = makeAccount({
 });
 
 describe('describeFreshness', () => {
-  it('shows the oldest data date and the state of each account', () => {
+  it('names only the accounts that are behind', () => {
     expect(describeFreshness([inter, nubankStale], today)).toBe(
-      'Dados até 02/11 · Inter em dia · Nubank há 9 dias'
+      'Dados até 02/11 · Nubank há 9 dias'
     );
   });
 
@@ -53,15 +53,13 @@ describe('describeFreshness', () => {
   it('flags an account that never received a file', () => {
     const empty = makeAccount({ name: 'Nubank' });
 
-    expect(describeFreshness([inter, empty], today)).toBe(
-      'Dados até 10/11 · Inter em dia · Nubank sem dados'
-    );
+    expect(describeFreshness([inter, empty], today)).toBe('Dados até 10/11 · Nubank sem dados');
   });
 
   it('ignores inactive accounts', () => {
     const closed = makeAccount({ name: 'Antiga', isActive: false });
 
-    expect(describeFreshness([inter, closed], today)).toBe('Dados até 10/11 · Inter em dia');
+    expect(describeFreshness([inter, closed], today)).toBe('Dados até 10/11');
   });
 
   it('asks for the first import when no account has data', () => {

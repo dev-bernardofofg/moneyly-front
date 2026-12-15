@@ -70,13 +70,11 @@ describe('FreeBalanceSection', () => {
 
     expect(screen.getByText('R$ 850,00')).toBeInTheDocument();
     expect(screen.getByText(/até 03\/12/)).toBeInTheDocument();
-    expect(
-      screen.getByText('Dados até 02/11 · Inter em dia · Nubank há 9 dias')
-    ).toBeInTheDocument();
-    expect(screen.getByText('Confiança alta')).toBeInTheDocument();
+    expect(screen.getByText('Dados até 02/11 · Nubank há 9 dias')).toBeInTheDocument();
+    expect(screen.getByText(/confiança alta/)).toBeInTheDocument();
   });
 
-  it('shows the daily amount, the next payment and the bills due after it', () => {
+  it('shows the daily amount next to the days left and leaves the other numbers out', () => {
     render(
       <FreeBalanceSection
         forecast={makeForecast()}
@@ -87,15 +85,30 @@ describe('FreeBalanceSection', () => {
       />
     );
 
+    expect(screen.getByText(/faltam 22 dias · ≈ R\$\s38,64 por dia/)).toBeInTheDocument();
+    expect(screen.queryByText('Próximo pagamento')).not.toBeInTheDocument();
+    expect(screen.queryByText('Faturas depois de 03/12')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Cadastrar salário' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the three numbers on the onboarding', () => {
+    render(
+      <FreeBalanceSection
+        forecast={makeForecast()}
+        today={today}
+        loading={false}
+        error={false}
+        compact
+      />
+    );
+
     expect(screen.getByText('Por dia')).toBeInTheDocument();
     expect(screen.getByText('Próximo pagamento')).toBeInTheDocument();
-    expect(screen.getByText(/R\$ 5\.000,00/)).toBeInTheDocument();
-    expect(screen.getByText(/R\$ 400,00/)).toBeInTheDocument();
     expect(screen.getByText('Faturas depois de 03/12')).toBeInTheDocument();
     expect(screen.getByText('R$ 300,00')).toBeInTheDocument();
   });
 
-  it('asks for the salary in the next payment slot when there is none', () => {
+  it('asks for the salary when there is none', () => {
     render(
       <FreeBalanceSection
         forecast={makeForecast({ nextPayment: null, confidence: 'low' })}
@@ -106,12 +119,10 @@ describe('FreeBalanceSection', () => {
       />
     );
 
-    expect(screen.getByText('Próximo pagamento')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Cadastrar salário' })).toHaveAttribute(
       'href',
       '/recurring-transactions'
     );
-    expect(screen.getByText('Faturas depois de 03/12')).toBeInTheDocument();
   });
 
   it('links to the check-in and opens the overtime form without leaving the page', () => {
@@ -148,7 +159,7 @@ describe('FreeBalanceSection', () => {
     );
 
     expect(screen.getByText('R$ 850,00')).toHaveClass('text-foreground');
-    expect(screen.getByText('Faturas depois de 03/12')).toHaveClass('text-muted-foreground');
+    expect(screen.getByText(/confiança alta/)).toHaveClass('text-muted-foreground');
 
     rerender(
       <FreeBalanceSection
