@@ -217,7 +217,7 @@ describe('CardBillsSection', () => {
     render(<CardBillsSection data={DATA} loading={false} error={false} />, { wrapper });
 
     expect(screen.getByText('Faturas do período')).toBeInTheDocument();
-    expect(screen.getByText('Total que vence neste período')).toBeInTheDocument();
+    expect(screen.getByText('Total que fecha neste período')).toBeInTheDocument();
   });
 
   it('shows the full due date of each bill', () => {
@@ -241,7 +241,7 @@ describe('CardBillsSection', () => {
     render(<CardBillsSection data={legacy} loading={false} error={false} />, { wrapper });
 
     expect(screen.getByText('Faturas do período')).toBeInTheDocument();
-    expect(screen.getByText('Total que vence neste período')).toBeInTheDocument();
+    expect(screen.getByText('Total que fecha neste período')).toBeInTheDocument();
     expect(screen.queryByText(/Última paga:/)).not.toBeInTheDocument();
   });
 

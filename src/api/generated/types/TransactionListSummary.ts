@@ -20,4 +20,8 @@ export type TransactionListSummary = {
    * @type string
    */
   alert: string | null;
+  /**
+   * @type number
+   */
+  cardUnposted: number;
 };
