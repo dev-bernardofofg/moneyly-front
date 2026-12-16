@@ -13,6 +13,10 @@ export interface TransactionTableProps extends BaseTableOptions {
   isLoading: boolean;
 }
 
+export interface CardUnpostedLineProps {
+  amount: number;
+}
+
 export interface TransactionTypeFilterProps {
   value?: GetTransactionsQueryParamsTypeEnumKey;
   onChange: (value?: GetTransactionsQueryParamsTypeEnumKey) => void;

@@ -16,6 +16,7 @@ import { ExportCsvButton } from './export-csv-button';
 import { ExportCsvForm } from './export-csv-form';
 import { AccountFilter } from './account-filter';
 import { TransactionTypeFilter } from './transaction-type-filter';
+import { CardUnpostedLine } from './card-unposted-line';
 import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/lib/routes';
 import { Download, FileUp, Plus, Scale } from 'lucide-react';
@@ -40,6 +41,8 @@ const TransactionsPage = () => {
   if (transactions?.pagination?.total != null) total = transactions.pagination.total;
   let totalPages = 0;
   if (transactions?.pagination?.totalPages != null) totalPages = transactions.pagination.totalPages;
+  let cardUnposted = 0;
+  if (transactions?.summary?.cardUnposted != null) cardUnposted = transactions.summary.cardUnposted;
 
   return (
     <Fade>
@@ -152,18 +155,22 @@ const TransactionsPage = () => {
             Todos os períodos
           </BaseButton>
         </div>
-        <TransactionTable
-          isLoading={isLoading}
-          transactions={items}
-          tableOptions={{
-            pagination: {
-              ...paginationParams,
-              total,
-              totalPages,
-            },
-          }}
-          onPaginationChange={setPaginationParams}
-        />
+        {/* Um filho só: o grid tem 4 linhas fixas e a da tabela é a 1fr. */}
+        <div className="flex min-w-0 flex-col gap-3">
+          {!isLoading && cardUnposted > 0 && <CardUnpostedLine amount={cardUnposted} />}
+          <TransactionTable
+            isLoading={isLoading}
+            transactions={items}
+            tableOptions={{
+              pagination: {
+                ...paginationParams,
+                total,
+                totalPages,
+              },
+            }}
+            onPaginationChange={setPaginationParams}
+          />
+        </div>
       </StaggeredFade>
     </Fade>
   );

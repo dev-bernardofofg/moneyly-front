@@ -4,8 +4,9 @@
     "totalExpense": { "type": "number" },
     "totalIncome": { "type": "number" },
     "percentUsed": { "type": "number", "nullable": true },
-    "alert": { "type": "string", "nullable": true }
+    "alert": { "type": "string", "nullable": true },
+    "cardUnposted": { "type": "number" }
   },
-  "required": ["totalExpense", "totalIncome", "percentUsed", "alert"],
+  "required": ["totalExpense", "totalIncome", "percentUsed", "alert", "cardUnposted"],
   "x-readme-ref-name": "TransactionListSummary"
 }

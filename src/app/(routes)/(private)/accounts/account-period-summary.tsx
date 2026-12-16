@@ -26,10 +26,10 @@ export const AccountPeriodSummary = ({ accountId, isCard }: AccountPeriodSummary
   if (isLoading) return <Skeleton className="h-10 w-full" />;
 
   if (isCard) {
-    // No cartão o período da compra é o do vencimento: o total de despesas é a fatura que vence nele.
+    // No cartão o período da compra é o do fechamento: o total de despesas é a fatura que fecha nele.
     return (
       <div>
-        <p className="text-[13px] text-muted-foreground">Fatura que vence neste período</p>
+        <p className="text-[13px] text-muted-foreground">Fatura que fecha neste período</p>
         <p className="mt-1 font-semibold tabular-nums text-expense-strong">
           {FN_UTILS_NUMBERS.formatCurrency(totalExpense)}
         </p>

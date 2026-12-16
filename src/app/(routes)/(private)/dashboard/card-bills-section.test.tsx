@@ -86,7 +86,7 @@ describe('card bills helpers', () => {
   it('adds the amount without detail when the bill is above its categories', () => {
     expect(billItems(INFORMED.bills[0]!).map((item) => [item.name, item.amount])).toEqual([
       ['Alimentação', 30000],
-      ['Sem detalhe', 70000],
+      ['Não detalhado', 70000],
     ]);
   });
 
@@ -178,7 +178,7 @@ describe('CardBillsSection', () => {
     render(<CardBillsSection data={INFORMED} loading={false} error={false} />, { wrapper });
 
     const card = within(interCard());
-    expect(card.getByText('Sem detalhe')).toBeInTheDocument();
+    expect(card.getByText('Não detalhado')).toBeInTheDocument();
     expect(card.getByText('R$ 700,00')).toBeInTheDocument();
   });
 
@@ -186,7 +186,7 @@ describe('CardBillsSection', () => {
     const data = onlyBill({ informed: { amount: 50000, informedAt: INFORMED_AT } });
     render(<CardBillsSection data={data} loading={false} error={false} />, { wrapper });
 
-    expect(screen.queryByText('Sem detalhe')).not.toBeInTheDocument();
+    expect(screen.queryByText('Não detalhado')).not.toBeInTheDocument();
   });
 
   it('tells how much of the bill is made of projected installments', () => {
@@ -217,7 +217,7 @@ describe('CardBillsSection', () => {
     render(<CardBillsSection data={DATA} loading={false} error={false} />, { wrapper });
 
     expect(screen.getByText('Faturas do período')).toBeInTheDocument();
-    expect(screen.getByText('Total que vence neste período')).toBeInTheDocument();
+    expect(screen.getByText('Total que fecha neste período')).toBeInTheDocument();
   });
 
   it('shows the full due date of each bill', () => {
@@ -241,7 +241,7 @@ describe('CardBillsSection', () => {
     render(<CardBillsSection data={legacy} loading={false} error={false} />, { wrapper });
 
     expect(screen.getByText('Faturas do período')).toBeInTheDocument();
-    expect(screen.getByText('Total que vence neste período')).toBeInTheDocument();
+    expect(screen.getByText('Total que fecha neste período')).toBeInTheDocument();
     expect(screen.queryByText(/Última paga:/)).not.toBeInTheDocument();
   });
 

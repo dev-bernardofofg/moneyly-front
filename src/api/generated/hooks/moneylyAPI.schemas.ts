@@ -847,6 +847,7 @@ export interface TransactionListSummary {
   percentUsed: number | null;
   /** @nullable */
   alert: string | null;
+  cardUnposted: number;
 }
 
 export type AccountType = (typeof AccountType)[keyof typeof AccountType];
