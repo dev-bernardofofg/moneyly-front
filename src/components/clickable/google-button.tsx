@@ -1,47 +1,47 @@
 import { GoogleLogin } from '@react-oauth/google';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { BaseButton } from '@/components/clickable/base-button';
 import { GOOGLE_BUTTON_WIDTH } from '@/components/clickable/google-button.constant';
-import { GoogleIcon } from '@/components/elements/google-icon';
 import type { GoogleAuthButtonProps } from '@/types/components-clickable.type';
 
+// Botão oficial do Google, visível e sem sobreposição: o Google ignora cliques em iframe
+// invisível (opacity 0) ou disparados por código, e isso falha de forma intermitente por navegador.
 export function GoogleAuthButton({
   onSuccess,
   isLoading,
-  label = 'Continuar com Google',
+  text = 'continue_with',
 }: GoogleAuthButtonProps) {
-  return (
-    <div className="group relative w-full overflow-hidden rounded-xl ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
-      <BaseButton
-        type="button"
-        variant="outline"
-        className="pointer-events-none h-12 w-full gap-2 rounded-xl group-hover:bg-muted"
-        isLoading={isLoading}
-        aria-hidden
-        tabIndex={-1}
-      >
-        <GoogleIcon />
-        {label}
-      </BaseButton>
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(GOOGLE_BUTTON_WIDTH);
 
-      {/* O clique precisa cair no botão do Google: ele não aceita clique disparado por código */}
-      <div
-        className={cn(
-          'absolute inset-0 flex items-center justify-center opacity-0',
-          isLoading && 'pointer-events-none'
-        )}
-        inert={isLoading}
-      >
-        {/* O Google desenha 40px de altura; a escala cobre os 48px do botão visível */}
-        <div className="scale-y-120">
-          <GoogleLogin
-            width={GOOGLE_BUTTON_WIDTH}
-            onSuccess={({ credential }) => {
-              if (credential) onSuccess(credential);
-            }}
-          />
-        </div>
-      </div>
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      setWidth(Math.min(Math.floor(entry.contentRect.width), GOOGLE_BUTTON_WIDTH));
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className={cn('flex w-full justify-center', isLoading && 'pointer-events-none opacity-60')}
+      inert={isLoading}
+      aria-busy={isLoading}
+    >
+      <GoogleLogin
+        width={width}
+        theme="filled_black"
+        size="large"
+        shape="rectangular"
+        text={text}
+        onSuccess={({ credential }) => {
+          if (credential) onSuccess(credential);
+        }}
+      />
     </div>
   );
 }

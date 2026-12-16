@@ -74,7 +74,7 @@ export const SignUpForm = () => {
         <GoogleAuthButton
           onSuccess={(idToken: string) => googleMutate({ data: { idToken } })}
           isLoading={googlePending}
-          label="Cadastrar com Google"
+          text="signup_with"
         />
       </BaseForm>
     </Form>
