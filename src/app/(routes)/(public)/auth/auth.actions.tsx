@@ -11,9 +11,11 @@ import {
   getOverviewDashboard,
 } from '@/api/generated/hooks/overview/overview';
 import { CustomAxiosError } from '@/types/error.type';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { toast } from 'sonner';
+import { getSafeRedirect } from '@/lib/routes';
+import { AUTH_NEXT_PARAM } from './auth.constant';
 
 const prefetchDashboard = () => {
   queryClient.prefetchQuery({
@@ -25,7 +27,9 @@ const prefetchDashboard = () => {
 
 export const useAuthActions = <T extends FieldValues>(form: UseFormReturn<T>) => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { setAuth } = useAuth();
+  const redirectTo = getSafeRedirect(searchParams.get(AUTH_NEXT_PARAM));
 
   const { mutate: signInMutate, isPending: signInPending } = usePostAuthSignIn({
     mutation: {
@@ -35,7 +39,7 @@ export const useAuthActions = <T extends FieldValues>(form: UseFormReturn<T>) =>
         let message = 'Login realizado com sucesso';
         if (data.message != null) message = data.message;
         toast.success(message);
-        router.push('/dashboard');
+        router.push(redirectTo);
       },
       onError: (error: CustomAxiosError) => {
         toast.error(getErrorMessage(error));
@@ -50,7 +54,7 @@ export const useAuthActions = <T extends FieldValues>(form: UseFormReturn<T>) =>
         setAuth(data);
         prefetchDashboard();
         toast.success('Login com Google realizado com sucesso.');
-        router.push('/dashboard');
+        router.push(redirectTo);
       },
       onError: (error: CustomAxiosError) => {
         toast.error(getErrorMessage(error));
@@ -64,7 +68,7 @@ export const useAuthActions = <T extends FieldValues>(form: UseFormReturn<T>) =>
         setAuth(data);
         prefetchDashboard();
         toast.success('Conta criada com sucesso. Você será redirecionado..');
-        router.push('/dashboard');
+        router.push(redirectTo);
       },
       onError: (error: CustomAxiosError) => {
         toast.error(getErrorMessage(error));

@@ -22,7 +22,10 @@ export type BaseDatePickerProps<T extends FieldValues> = {
 
 export type BaseFormProps = ComponentPropsWithoutRef<'form'> & MotionProps;
 
-export interface IBaseInput<T extends FieldValues> {
+export interface IBaseInput<T extends FieldValues> extends Pick<
+  ComponentPropsWithoutRef<'input'>,
+  'autoComplete' | 'inputMode' | 'maxLength' | 'autoCapitalize' | 'spellCheck'
+> {
   control: Control<T>;
   name: Path<T>;
   label?: string;

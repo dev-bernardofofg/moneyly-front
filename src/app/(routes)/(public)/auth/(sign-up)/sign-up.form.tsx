@@ -11,6 +11,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { AuthDivider } from '../auth-divider';
 import { useAuthActions } from '../auth.actions';
+import {
+  AUTH_EMAIL_MAX_LENGTH,
+  AUTH_NAME_MAX_LENGTH,
+  AUTH_PASSWORD_MAX_LENGTH,
+} from '../auth.constant';
 
 export const SignUpForm = () => {
   const form = useForm({
@@ -35,6 +40,8 @@ export const SignUpForm = () => {
           name="name"
           label="Nome"
           placeholder="Insira seu nome"
+          autoComplete="name"
+          maxLength={AUTH_NAME_MAX_LENGTH}
           autoFocus
         />
         <BaseInput
@@ -42,6 +49,11 @@ export const SignUpForm = () => {
           name="email"
           label="E-mail"
           placeholder="voce@email.com"
+          inputMode="email"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={AUTH_EMAIL_MAX_LENGTH}
         />
         <BaseInput
           control={form.control}
@@ -49,6 +61,8 @@ export const SignUpForm = () => {
           label="Senha"
           placeholder="Insira sua senha"
           type="password"
+          autoComplete="new-password"
+          maxLength={AUTH_PASSWORD_MAX_LENGTH}
           description="Use pelo menos 8 caracteres."
         />
         <BaseButton isLoading={signUpPending} className="h-12 w-full rounded-xl" type="submit">
