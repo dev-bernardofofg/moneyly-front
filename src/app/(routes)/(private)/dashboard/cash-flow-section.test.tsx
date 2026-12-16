@@ -17,7 +17,7 @@ describe('CashFlowSection', () => {
     render(
       <CashFlowSection
         stats={STATS}
-        comparison={{ signal: 'up', deltaPct: 18.4, topHighlight: null }}
+        comparison={{ signal: 'up', deltaPct: 18.4 }}
         loading={false}
       />
     );
@@ -40,7 +40,7 @@ describe('CashFlowSection', () => {
     render(
       <CashFlowSection
         stats={STATS}
-        comparison={{ signal: 'down', deltaPct: -12, topHighlight: null }}
+        comparison={{ signal: 'down', deltaPct: -12 }}
         loading={false}
       />
     );
@@ -52,7 +52,7 @@ describe('CashFlowSection', () => {
     const { rerender } = render(
       <CashFlowSection
         stats={STATS}
-        comparison={{ signal: 'stable', deltaPct: 1, topHighlight: null }}
+        comparison={{ signal: 'stable', deltaPct: 1 }}
         loading={false}
       />
     );
@@ -61,7 +61,7 @@ describe('CashFlowSection', () => {
     rerender(
       <CashFlowSection
         stats={STATS}
-        comparison={{ signal: 'up', deltaPct: null, topHighlight: null }}
+        comparison={{ signal: 'up', deltaPct: null }}
         loading={false}
       />
     );
