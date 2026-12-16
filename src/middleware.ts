@@ -25,7 +25,9 @@ export function middleware(request: NextRequest) {
   const isPrivateRoute = privateRoutes.some((route) => pathname.startsWith(route));
 
   if (!token && isPrivateRoute) {
-    return NextResponse.redirect(new URL('/auth', request.url));
+    const authUrl = new URL('/auth', request.url);
+    authUrl.searchParams.set('next', `${pathname}${request.nextUrl.search}`);
+    return NextResponse.redirect(authUrl);
   }
 
   if (token && isPublicRoute) {

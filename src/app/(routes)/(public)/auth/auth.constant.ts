@@ -5,6 +5,9 @@ export const AUTH_EMAIL_MAX_LENGTH = 100;
 export const AUTH_PASSWORD_MIN_LENGTH = 8;
 export const AUTH_PASSWORD_MAX_LENGTH = 128;
 
+export const AUTH_TAB_PARAM = 'tab';
+export const AUTH_NEXT_PARAM = 'next';
+
 export const AUTH_TAB_COPY: Record<AuthTab, AuthTabCopy> = {
   login: { title: 'Entrar', subtitle: 'Use seu e-mail ou continue com o Google.' },
   register: { title: 'Criar conta', subtitle: 'Comece em um minuto. Sem cartão.' },
