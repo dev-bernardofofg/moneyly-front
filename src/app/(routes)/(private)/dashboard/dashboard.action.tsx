@@ -4,6 +4,7 @@ import {
   useGetOverviewCardBills,
   useGetOverviewDashboard,
   useGetOverviewForecast,
+  useGetOverviewInsights,
 } from '@/api/generated/hooks/overview/overview';
 import type { RecentTransactionItem } from '@/api/generated';
 import type { DashboardChartSeries } from '@/types/routes-dashboard.type';
@@ -28,11 +29,15 @@ export const useDashboardAction = () => {
     refetch: retryCardBills,
   } = useGetOverviewCardBills({ periodId: selectedPeriodId || undefined });
 
+  const { data: insightsData } = useGetOverviewInsights({
+    periodId: selectedPeriodId || undefined,
+  });
+
   const { accounts, isLoading: accountsLoading, isError: accountsError } = useAccounts();
   const forecast = forecastData?.data;
   const previews = overviewData?.data?.previews;
   const subs = previews?.subscriptions;
-  const cmp = previews?.comparison;
+  const cmp = insightsData?.data?.spending;
   let recentTransactions: RecentTransactionItem[] = [];
   if (overviewData?.data?.recentTransactions != null) {
     recentTransactions = overviewData.data.recentTransactions;

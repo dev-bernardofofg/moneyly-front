@@ -1,6 +1,7 @@
 import type { CardBills } from '@/api/generated/types/CardBills';
 import type { DashboardOverview } from '@/api/generated/types/DashboardOverview';
 import type { DashboardStats } from '@/api/generated/types/DashboardStats';
+import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import type { ReactNode } from 'react';
 
@@ -10,7 +11,8 @@ export type DashboardBillLimit = NonNullable<DashboardBill['limit']>;
 
 export type DashboardChartSeries = DashboardOverview['chart']['data'];
 
-export type DashboardComparison = DashboardOverview['previews']['comparison'];
+// A mesma comparação da tela Gastos: a das prévias do dashboard agrupa pela data da compra.
+export type DashboardComparison = Pick<FinancialInsights['spending'], 'signal' | 'deltaPct'>;
 
 export type DashboardSubscriptions = DashboardOverview['previews']['subscriptions'];
 
