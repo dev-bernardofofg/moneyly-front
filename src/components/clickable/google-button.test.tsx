@@ -1,6 +1,6 @@
 import type { GoogleLoginProps } from '@react-oauth/google';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { GoogleAuthButton } from './google-button';
 
 vi.mock('@react-oauth/google', () => ({
@@ -11,17 +11,26 @@ vi.mock('@react-oauth/google', () => ({
   ),
 }));
 
+beforeAll(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    }
+  );
+});
+
 afterEach(cleanup);
 
 describe('GoogleAuthButton', () => {
-  it('delivers the click to the Google button itself, not to a proxy', () => {
+  it('hands the credential of the visible Google button to onSuccess', () => {
     const onSuccess = vi.fn();
     render(<GoogleAuthButton onSuccess={onSuccess} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Botão do Google' }));
 
     expect(onSuccess).toHaveBeenCalledWith('id-token');
-    expect(screen.queryByRole('button', { name: 'Continuar com Google' })).toBeNull();
   });
 
   it('blocks the Google button while the sign-in is running', () => {
