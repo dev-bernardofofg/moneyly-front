@@ -3,7 +3,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { cn } from '@/lib/utils';
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
-import { Outfit } from 'next/font/google';
+import localFont from 'next/font/local';
 import { OfflineIndicator } from '@/components/elements/pwa/offline-indicator';
 import { ServiceWorkerRegister } from '@/components/elements/pwa/service-worker-register';
 import { Contexts } from '@/contexts';
@@ -11,9 +11,12 @@ import type { RootLayoutProps } from '@/types/app.type';
 
 import './globals.css';
 
-const OutfitFont = Outfit({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+// Fonte variável (400–700) hospedada aqui: next/font/google baixa no build e falha de forma intermitente no CI.
+// Só o subset latin, o mesmo que o app já usava; cobre todos os acentos do português.
+const OutfitFont = localFont({
+  src: './fonts/outfit-latin-variable.woff2',
+  weight: '100 900',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
