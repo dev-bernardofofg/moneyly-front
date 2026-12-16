@@ -76,7 +76,7 @@ function BaseInputInner<T extends FieldValues>(
               )}
               {/* FormControl no <input>: é ele que recebe o id do <label> e o aria-invalid. */}
               {isLoading ? (
-                <div className="w-full h-10 flex items-center justify-center bg-background rounded border border-border">
+                <div className="w-full h-11 flex items-center justify-center bg-background rounded border border-border">
                   <LoaderCircle className="animate-spin size-5 opacity-40" />
                 </div>
               ) : (
@@ -105,7 +105,7 @@ function BaseInputInner<T extends FieldValues>(
                       readOnly={readOnly}
                       autoFocus={autoFocus}
                       onChange={handleChange}
-                      className="h-10 w-full bg-transparent dark:bg-transparent border-none outline-hidden ring-0 focus:ring-0 focus-visible:ring-0 focus-within:ring-0 focus:border-none focus-within:border-none focus-visible:border-none active:border-none active:ring-0 active:outline-hidden focus:outline-hidden focus-visible:outline-hidden px-3 py-2 text-base placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 placeholder:text-sm"
+                      className="h-11 w-full bg-transparent dark:bg-transparent border-none outline-hidden ring-0 focus:ring-0 focus-visible:ring-0 focus-within:ring-0 focus:border-none focus-within:border-none focus-visible:border-none active:border-none active:ring-0 active:outline-hidden focus:outline-hidden focus-visible:outline-hidden px-3 py-2 text-base placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 placeholder:text-sm"
                       {...rest}
                     />
                   </FormControl>
@@ -118,8 +118,8 @@ function BaseInputInner<T extends FieldValues>(
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground group-focus-within:text-input-hover"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-0 top-0 flex h-full w-11 items-center justify-center text-muted-foreground hover:text-foreground group-focus-within:text-input-hover"
+                      aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                     >
                       {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                     </button>

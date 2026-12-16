@@ -14,4 +14,4 @@ export const AUTH_TAB_COPY: Record<AuthTab, AuthTabCopy> = {
 };
 
 export const AUTH_TAB_TRIGGER_CLASS =
-  'h-[38px] rounded-[9px] font-medium text-muted-foreground transition-colors data-[state=active]:bg-primary data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none';
+  'h-11 rounded-[9px] font-medium text-muted-foreground transition-colors data-[state=active]:bg-primary data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none';
