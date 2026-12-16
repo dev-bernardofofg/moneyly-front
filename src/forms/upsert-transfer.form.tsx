@@ -1,5 +1,6 @@
 'use client';
 
+import { DESCRIPTION_MAX_LENGTH } from '@/schemas/form-limits.constant';
 import { BaseDatePicker } from '@/components/forms/base-date-picker';
 import { BaseForm } from '@/components/forms/base-form';
 import { BaseInput } from '@/components/forms/base-input';
@@ -80,7 +81,12 @@ export const UpsertTransferForm = () => {
             />
           </div>
           <BaseDatePicker control={form.control} name="date" label="Data" disableFutureDates />
-          <BaseInput control={form.control} name="description" label="Descrição (opcional)" />
+          <BaseInput
+            control={form.control}
+            name="description"
+            label="Descrição (opcional)"
+            maxLength={DESCRIPTION_MAX_LENGTH}
+          />
           <p className="text-xs text-muted-foreground">
             Move o saldo entre as contas. Não conta como receita nem despesa.
           </p>

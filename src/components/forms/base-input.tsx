@@ -7,6 +7,7 @@ import React, { forwardRef, useRef, useState } from 'react';
 import { FieldValues } from 'react-hook-form';
 import type { IBaseInput, MoneyIconProps, WithDisplayName } from '@/types/components-forms.type';
 import { maskMoney } from './base-input.helpers';
+import { MONEY_INPUT_MAX_LENGTH } from '@/schemas/form-limits.constant';
 
 const MoneyIcon = ({ className }: MoneyIconProps) => (
   <span className={cn('font-medium text-muted-foreground', className)}>R$</span>
@@ -105,6 +106,9 @@ function BaseInputInner<T extends FieldValues>(
                       readOnly={readOnly}
                       autoFocus={autoFocus}
                       onChange={handleChange}
+                      // Antes do rest: quem usa o campo pode sobrescrever.
+                      inputMode={isMoney ? 'numeric' : undefined}
+                      maxLength={isMoney ? MONEY_INPUT_MAX_LENGTH : undefined}
                       className="h-11 w-full bg-transparent dark:bg-transparent border-none outline-hidden ring-0 focus:ring-0 focus-visible:ring-0 focus-within:ring-0 focus:border-none focus-within:border-none focus-visible:border-none active:border-none active:ring-0 active:outline-hidden focus:outline-hidden focus-visible:outline-hidden px-3 py-2 text-base placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 placeholder:text-sm"
                       {...rest}
                     />

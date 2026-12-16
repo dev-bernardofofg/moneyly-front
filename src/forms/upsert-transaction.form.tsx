@@ -1,4 +1,5 @@
 import { DialogFormFooter } from '@/components/forms/dialog-form-footer';
+import { DESCRIPTION_MAX_LENGTH, TITLE_MAX_LENGTH } from '@/schemas/form-limits.constant';
 import { BaseDatePicker } from '@/components/forms/base-date-picker';
 import { BaseForm } from '@/components/forms/base-form';
 import { BaseInput } from '@/components/forms/base-input';
@@ -177,7 +178,13 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
             placeholder="0,00"
             autoFocus
           />
-          <BaseInput control={form.control} name="title" label="Título" placeholder="Ex: Mercado" />
+          <BaseInput
+            control={form.control}
+            name="title"
+            label="Título"
+            placeholder="Ex: Mercado"
+            maxLength={TITLE_MAX_LENGTH}
+          />
           <BaseSelect
             control={form.control}
             name="category"
@@ -221,7 +228,12 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
 
           {showMore && (
             <div className="space-y-1">
-              <BaseTextarea control={form.control} name="description" label="Descrição" />
+              <BaseTextarea
+                control={form.control}
+                name="description"
+                label="Descrição"
+                maxLength={DESCRIPTION_MAX_LENGTH}
+              />
               <BaseDatePicker control={form.control} name="date" label="Data" />
             </div>
           )}

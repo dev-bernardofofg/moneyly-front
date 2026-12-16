@@ -1,12 +1,17 @@
 import { z } from 'zod';
 import type { AccountFormValues } from '@/types/schemas.type';
+import { ACCOUNT_NAME_MAX_LENGTH } from './form-limits.constant';
 
 // BaseSelect devolve o valor como string ("26"); optional() deixa undefined passar sem coerção.
 const dayOfMonth = z.coerce.number().int().min(1).max(31).optional();
 
 export const AccountSchema = z
   .object({
-    name: z.string().trim().min(1, 'Nome é obrigatório').max(60, 'Máximo de 60 caracteres'),
+    name: z
+      .string()
+      .trim()
+      .min(1, 'Nome é obrigatório')
+      .max(ACCOUNT_NAME_MAX_LENGTH, `Máximo de ${ACCOUNT_NAME_MAX_LENGTH} caracteres`),
     type: z.enum(['checking', 'credit_card', 'savings']),
     closingDay: dayOfMonth,
     dueDay: dayOfMonth,

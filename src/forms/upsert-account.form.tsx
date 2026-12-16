@@ -1,5 +1,6 @@
 'use client';
 
+import { ACCOUNT_NAME_MAX_LENGTH } from '@/schemas/form-limits.constant';
 import { BaseForm } from '@/components/forms/base-form';
 import { BaseDatePicker } from '@/components/forms/base-date-picker';
 import { BaseInput } from '@/components/forms/base-input';
@@ -166,6 +167,7 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
             label="Nome"
             control={form.control}
             placeholder={namePlaceholder}
+            maxLength={ACCOUNT_NAME_MAX_LENGTH}
             autoFocus
           />
           {isSavings && (

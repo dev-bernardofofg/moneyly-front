@@ -14,6 +14,7 @@ export function BaseTextarea<T extends FieldValues>({
   placeholder,
   description,
   minHeight = '100px',
+  maxLength,
 }: BaseTextareaProps<T>) {
   const methods = useFormContext<T>();
   const finalControl = control || methods.control;
@@ -40,7 +41,12 @@ export function BaseTextarea<T extends FieldValues>({
           )}
 
           <FormControl>
-            <Textarea {...field} style={{ minHeight }} placeholder={placeholder} />
+            <Textarea
+              {...field}
+              style={{ minHeight }}
+              placeholder={placeholder}
+              maxLength={maxLength}
+            />
           </FormControl>
 
           {description && <FormDescription>{description}</FormDescription>}

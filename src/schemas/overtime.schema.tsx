@@ -1,9 +1,14 @@
 import { addDays, format, parseISO } from 'date-fns';
 import { z } from 'zod';
 import { FN_UTILS_DATE } from '@/lib/date';
+import { COMPANY_NAME_MAX_LENGTH, DESCRIPTION_MAX_LENGTH } from './form-limits.constant';
 
 export const UpsertCompanySchema = z.object({
-  name: z.string().min(1, 'Nome é obrigatório'),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Nome é obrigatório')
+    .max(COMPANY_NAME_MAX_LENGTH, `Máximo de ${COMPANY_NAME_MAX_LENGTH} caracteres`),
   hourlyRate: z
     .string()
     .min(1, 'Valor hora é obrigatório')
@@ -39,7 +44,10 @@ export const UpsertOvertimeSchema = z
   .object({
     companyId: z.string().uuid('Empresa inválida'),
     categoryId: z.string().optional(),
-    description: z.string().max(500, 'Máximo 500 caracteres').optional(),
+    description: z
+      .string()
+      .max(DESCRIPTION_MAX_LENGTH, `Máximo de ${DESCRIPTION_MAX_LENGTH} caracteres`)
+      .optional(),
     date: z.string().min(1, 'Data é obrigatória'),
     start: z.string().regex(CLOCK, 'Início é obrigatório'),
     end: z.string().regex(CLOCK, 'Fim é obrigatório'),

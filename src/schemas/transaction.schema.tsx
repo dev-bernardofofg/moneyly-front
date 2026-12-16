@@ -1,8 +1,13 @@
 import { z } from 'zod';
 import { FN_UTILS_DATE } from '@/lib/date';
+import { DESCRIPTION_MAX_LENGTH, TITLE_MAX_LENGTH } from './form-limits.constant';
 
 export const UpsertTransactionSchema = z.object({
-  title: z.string().min(1, 'Título é obrigatório'),
+  title: z
+    .string()
+    .trim()
+    .min(1, 'Título é obrigatório')
+    .max(TITLE_MAX_LENGTH, `Máximo de ${TITLE_MAX_LENGTH} caracteres`),
   type: z.enum(['income', 'expense'], { message: 'Tipo inválido' }),
   amount: z
     .string()
@@ -14,7 +19,10 @@ export const UpsertTransactionSchema = z.object({
   category: z.string().min(1, 'Categoria é obrigatória'),
   // Vazio = conta padrão (o back resolve).
   accountId: z.string().optional(),
-  description: z.string().optional(),
+  description: z
+    .string()
+    .max(DESCRIPTION_MAX_LENGTH, `Máximo de ${DESCRIPTION_MAX_LENGTH} caracteres`)
+    .optional(),
   date: z.string().min(1, 'Data é obrigatória'),
 });
 
@@ -31,7 +39,11 @@ export const UpsertTransactionDefaultValues = {
 export const UpsertTransactionRecurringSchema = z
   .object({
     type: z.enum(['income', 'expense'], { message: 'Tipo inválido' }),
-    title: z.string().min(1, 'Título é obrigatório'),
+    title: z
+      .string()
+      .trim()
+      .min(1, 'Título é obrigatório')
+      .max(TITLE_MAX_LENGTH, `Máximo de ${TITLE_MAX_LENGTH} caracteres`),
     amount: z
       .string()
       .min(1, 'Valor é obrigatório')
@@ -45,7 +57,10 @@ export const UpsertTransactionRecurringSchema = z
     frequency: z.enum(['daily', 'weekly', 'monthly', 'yearly'], { message: 'Frequência inválida' }),
     dayOfWeek: z.string().optional(),
     dayOfMonth: z.string().optional(),
-    description: z.string().optional(),
+    description: z
+      .string()
+      .max(DESCRIPTION_MAX_LENGTH, `Máximo de ${DESCRIPTION_MAX_LENGTH} caracteres`)
+      .optional(),
     totalInstallments: z
       .string()
       .optional()

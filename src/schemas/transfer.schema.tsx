@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { FN_UTILS_DATE } from '@/lib/date';
+import { DESCRIPTION_MAX_LENGTH } from './form-limits.constant';
 
 export const TransferSchema = z
   .object({
@@ -10,7 +11,10 @@ export const TransferSchema = z
       .min(1, 'Valor é obrigatório')
       .refine((v) => Number(v.replace(/\D/g, '')) > 0, 'Valor deve ser maior que zero'),
     date: z.string().min(1, 'Data é obrigatória'),
-    description: z.string().optional(),
+    description: z
+      .string()
+      .max(DESCRIPTION_MAX_LENGTH, `Máximo de ${DESCRIPTION_MAX_LENGTH} caracteres`)
+      .optional(),
   })
   .refine((data) => data.fromAccountId !== data.toAccountId, {
     message: 'Escolha contas diferentes',

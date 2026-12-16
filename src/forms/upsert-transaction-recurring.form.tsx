@@ -1,5 +1,6 @@
 'use client';
 
+import { TITLE_MAX_LENGTH } from '@/schemas/form-limits.constant';
 import { BaseDatePicker } from '@/components/forms/base-date-picker';
 import { BaseForm } from '@/components/forms/base-form';
 import { BaseInput } from '@/components/forms/base-input';
@@ -160,6 +161,7 @@ export const UpsertTransactionRecurringForm = ({
             name="title"
             label="Título"
             placeholder="Ex: Pagamento de aluguel"
+            maxLength={TITLE_MAX_LENGTH}
             autoFocus
           />
           <div className="grid grid-cols-2 gap-2">
