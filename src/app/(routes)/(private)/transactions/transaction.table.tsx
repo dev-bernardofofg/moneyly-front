@@ -132,7 +132,10 @@ export const TransactionTable = ({
                   </Badge>
                 )}
                 <Tooltip>
-                  <TooltipTrigger>
+                  <TooltipTrigger
+                    aria-label="Ver descrição"
+                    className="inline-flex size-6 items-center justify-center"
+                  >
                     <Info className="size-4" />
                   </TooltipTrigger>
                   <TooltipContent>
