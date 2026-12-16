@@ -6,6 +6,7 @@ import type { GoogleAuthButtonProps } from '@/types/components-clickable.type';
 
 // Botão oficial do Google, visível e sem sobreposição: o Google ignora cliques em iframe
 // invisível (opacity 0) ou disparados por código, e isso falha de forma intermitente por navegador.
+// color-scheme light: com o da página em dark o iframe do Google ganha fundo branco e vaza nas laterais.
 export function GoogleAuthButton({
   onSuccess,
   isLoading,
@@ -28,7 +29,10 @@ export function GoogleAuthButton({
   return (
     <div
       ref={containerRef}
-      className={cn('flex w-full justify-center', isLoading && 'pointer-events-none opacity-60')}
+      className={cn(
+        'flex w-full justify-center [color-scheme:light]',
+        isLoading && 'pointer-events-none opacity-60'
+      )}
       inert={isLoading}
       aria-busy={isLoading}
     >

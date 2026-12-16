@@ -75,7 +75,8 @@ export const StaggeredFade = ({
             delay: initialDelay + index * staggerDelay,
           }}
           // min-w-0: sem ele, um texto longo (nowrap/truncate) alarga a coluna do grid e a página rola de lado no celular.
-          className={cn('size-full min-w-0', itemClassNames?.[index])}
+          // empty:hidden: filho que renderiza null deixa o wrapper vazio, mas ele ainda é item do grid e ganha gap.
+          className={cn('size-full min-w-0 empty:hidden', itemClassNames?.[index])}
         >
           {child}
         </motion.div>

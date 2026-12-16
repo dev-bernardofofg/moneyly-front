@@ -12,10 +12,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ptBR } from 'date-fns/locale';
 import { Settings, User } from 'lucide-react';
+import { useId } from 'react';
 import { useProfileAction } from './profile.action';
 
 export default function ProfilePage() {
   const { user, financeDefaultValues } = useProfileAction();
+  const nameId = useId();
+  const emailId = useId();
 
   return (
     <Fade>
@@ -49,14 +52,16 @@ export default function ProfilePage() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="flex flex-col gap-1">
-                <Label className="text-[13px] font-medium text-muted-foreground">
+                <Label htmlFor={nameId} className="text-[13px] font-medium text-muted-foreground">
                   Nome completo
                 </Label>
-                <Input placeholder="Nome completo" value={user?.name} readOnly />
+                <Input id={nameId} placeholder="Nome completo" value={user?.name} readOnly />
               </div>
               <div className="flex flex-col gap-1">
-                <Label className="text-[13px] font-medium text-muted-foreground">Email</Label>
-                <Input placeholder="Email" value={user?.email} readOnly />
+                <Label htmlFor={emailId} className="text-[13px] font-medium text-muted-foreground">
+                  Email
+                </Label>
+                <Input id={emailId} placeholder="Email" value={user?.email} readOnly />
               </div>
             </div>
           </StaggeredFade>

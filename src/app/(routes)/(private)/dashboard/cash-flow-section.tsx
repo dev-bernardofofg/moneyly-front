@@ -38,7 +38,7 @@ export const CashFlowSection = ({ stats, comparison, loading }: CashFlowSectionP
           <Link
             href={ROUTES.INSIGHTS}
             className={cn(
-              'mt-1 inline-block text-sm underline-offset-2 hover:underline',
+              'mt-1 inline-flex min-h-6 items-center text-sm underline-offset-2 hover:underline',
               versusAverage.isAbove ? 'text-expense-strong' : 'text-income-strong'
             )}
           >

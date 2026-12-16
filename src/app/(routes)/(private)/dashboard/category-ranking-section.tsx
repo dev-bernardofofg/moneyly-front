@@ -17,7 +17,7 @@ export const CategoryRankingSection = ({ series, loading }: CategoryRankingSecti
       action={
         <Link
           href={ROUTES.INSIGHTS}
-          className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          className="inline-flex min-h-6 items-center text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
         >
           Ver gastos
         </Link>

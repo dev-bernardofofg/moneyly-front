@@ -108,7 +108,7 @@ const DashboardPage = () => {
             action={
               <Link
                 href={ROUTES.TRANSACTIONS}
-                className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                className="inline-flex min-h-6 items-center text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
               >
                 Ver todas
               </Link>

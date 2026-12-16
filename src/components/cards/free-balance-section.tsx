@@ -165,7 +165,7 @@ export const FreeBalanceSection = ({
         {/* O detalhamento (contas, entradas, recorrentes, faturas) mora em /insights. */}
         <Link
           href={ROUTES.INSIGHTS}
-          className="w-full text-center text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline sm:ml-auto sm:w-auto"
+          className="inline-flex min-h-6 w-full items-center justify-center text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline sm:ml-auto sm:w-auto"
         >
           Ver como é calculado
         </Link>
