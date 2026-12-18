@@ -1,5 +1,6 @@
 'use client';
 
+import { COMPANY_NAME_MAX_LENGTH } from '@/schemas/form-limits.constant';
 import { BaseForm } from '@/components/forms/base-form';
 import { BaseInput } from '@/components/forms/base-input';
 import { DialogFormFooter } from '@/components/forms/dialog-form-footer';
@@ -69,6 +70,7 @@ export const UpsertCompanyForm = ({ company }: UpsertCompanyFormProps) => {
             name="name"
             label="Nome da empresa"
             placeholder="Ex: Acme Corp"
+            maxLength={COMPANY_NAME_MAX_LENGTH}
             autoFocus
           />
           <BaseInput

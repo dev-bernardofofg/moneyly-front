@@ -1,5 +1,6 @@
 'use client';
 
+import { DESCRIPTION_MAX_LENGTH } from '@/schemas/form-limits.constant';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 
 import { BaseForm } from '@/components/forms/base-form';
@@ -139,6 +140,7 @@ export const UpsertOvertimeForm = ({ overtimeRecord }: UpsertOvertimeFormProps) 
             name="description"
             label="Descrição (opcional)"
             placeholder="Ex: Sprint review extra"
+            maxLength={DESCRIPTION_MAX_LENGTH}
           />
           <BaseSelect
             control={form.control}

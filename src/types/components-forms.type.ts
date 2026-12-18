@@ -79,6 +79,7 @@ export type BaseTextareaProps<T extends FieldValues> = {
   placeholder?: string;
   description?: string;
   minHeight?: string;
+  maxLength?: number;
 };
 
 export interface DialogFormFooterProps {
