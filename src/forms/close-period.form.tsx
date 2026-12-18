@@ -66,6 +66,9 @@ export const ClosePeriodForm = ({ startDate }: ClosePeriodFormProps) => {
   }
 
   const years = calendarYears(today);
+  // Clicar no dia já escolhido desmarca, e o campo fica vazio.
+  let minExpected: Date | undefined;
+  if (lastDay) minExpected = parseISO(FN_UTILS_DATE.addDays(lastDay, 1));
 
   return (
     <>
@@ -86,7 +89,7 @@ export const ClosePeriodForm = ({ startDate }: ClosePeriodFormProps) => {
             control={form.control}
             name="expectedLastDay"
             label="Fim previsto do próximo período"
-            minDate={parseISO(FN_UTILS_DATE.addDays(lastDay, 1))}
+            minDate={minExpected}
             onValueChange={() => setIsExpectedPicked(true)}
             {...years}
           />

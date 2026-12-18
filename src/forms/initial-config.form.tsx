@@ -51,7 +51,8 @@ export const InitialConfigForm = ({ onSuccess }: InitialConfigFormProps) => {
     mutation: {
       onSuccess: async (response) => {
         toast.success('Configurações salvas com sucesso!');
-        await refreshUser();
+        // O período já foi criado: falhar ao reler o usuário não segura o primeiro acesso.
+        await refreshUser().catch(() => undefined);
         finish(response.data?.id);
       },
       onError: async (error) => {

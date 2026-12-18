@@ -7,7 +7,7 @@ export const usePeriodChange = () => {
   const { setSelectedPeriodId } = usePeriod();
 
   return async (periodId?: string) => {
-    // A lista vem antes da seleção: id fora da lista é descartado pelo usePeriods.
+    // A lista vem antes da seleção: id fora da lista cai no período atual.
     await queryClient.invalidateQueries({ queryKey: getGetUserFinancialPeriodsQueryKey() });
     if (periodId) setSelectedPeriodId(periodId);
     // Mudar o período troca o periodId de lançamentos de qualquer tela. A seleção já mudou, para

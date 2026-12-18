@@ -91,6 +91,16 @@ describe('ClosePeriodForm', () => {
     });
   });
 
+  it('asks for the last day again when the selected one is clicked off', async () => {
+    renderForm();
+
+    pickDay(/Último dia do período/, /, 17 de dezembro de 2026/);
+    submit();
+
+    expect(await screen.findByText('Informe o último dia')).toBeInTheDocument();
+    expect(closeMutate).not.toHaveBeenCalled();
+  });
+
   it('explains why a period that starts tomorrow cannot be closed yet', () => {
     renderForm('2026-12-18T03:00:00.000Z');
 

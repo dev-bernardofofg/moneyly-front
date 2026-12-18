@@ -29,7 +29,3 @@ export interface ClosePeriodDialogProps {
 export interface AdjustPeriodDialogProps extends ClosePeriodDialogProps {
   expectedEnd: string;
 }
-
-export interface ReopenPeriodDialogProps {
-  trigger: ReactNode;
-}

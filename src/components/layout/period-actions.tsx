@@ -5,7 +5,7 @@ import { AdjustPeriodDialog } from '@/components/dialogs/adjust-period-dialog';
 import { ClosePeriodDialog } from '@/components/dialogs/close-period-dialog';
 import { ReopenPeriodDialog } from '@/components/dialogs/reopen-period-dialog';
 import { useOpenPeriod } from '@/hooks/use-open-period';
-import { CalendarCheck, CalendarClock, Undo2 } from 'lucide-react';
+import { CalendarCheck, CalendarClock } from 'lucide-react';
 
 export const PeriodActions = () => {
   const period = useOpenPeriod();
@@ -42,19 +42,7 @@ export const PeriodActions = () => {
           </BaseButton>
         }
       />
-      <ReopenPeriodDialog
-        trigger={
-          <BaseButton
-            variant="ghost"
-            size="icon"
-            className="size-8"
-            aria-label="Desfazer último fechamento"
-            title="Desfazer último fechamento"
-          >
-            <Undo2 className="size-[18px] text-muted-foreground" aria-hidden />
-          </BaseButton>
-        }
-      />
+      <ReopenPeriodDialog />
     </div>
   );
 };

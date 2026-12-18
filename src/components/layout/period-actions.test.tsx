@@ -5,15 +5,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PeriodActions } from './period-actions';
 import { PeriodOverdueBanner } from './period-overdue-banner';
 
-const { reopenMutate, periods } = vi.hoisted(() => ({
+const { reopenMutate, periods, reopen } = vi.hoisted(() => ({
   reopenMutate: vi.fn(),
+  reopen: { isPending: false },
   periods: { data: [] as unknown[] },
 }));
 
 vi.mock('@/api/generated/hooks/user/user', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useGetUserFinancialPeriods: () => ({ data: { data: periods.data } }),
-  usePostUserFinancialPeriodsReopen: () => ({ isPending: false, mutate: reopenMutate }),
+  usePostUserFinancialPeriodsReopen: () => ({
+    isPending: reopen.isPending,
+    mutate: reopenMutate,
+  }),
 }));
 vi.mock('@/contexts/period-provider', () => ({
   usePeriod: () => ({ setSelectedPeriodId: vi.fn() }),
@@ -37,6 +41,7 @@ const renderWithQuery = (node: React.ReactNode) =>
 beforeEach(() => {
   periods.data = [open];
   reopenMutate.mockClear();
+  reopen.isPending = false;
 });
 
 afterEach(cleanup);
@@ -50,6 +55,15 @@ describe('PeriodActions', () => {
     expect(reopenMutate).not.toHaveBeenCalled();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar' }));
     expect(reopenMutate).toHaveBeenCalledTimes(1);
+  });
+
+  it('blocks a second undo while the first one runs', () => {
+    reopen.isPending = true;
+    renderWithQuery(<PeriodActions />);
+
+    const undo = screen.getByRole('button', { name: 'Desfazer último fechamento' });
+    expect(undo).toBeDisabled();
+    expect(undo).toHaveAttribute('aria-busy', 'true');
   });
 
   it('offers close and adjust, and renders nothing without an open period', () => {

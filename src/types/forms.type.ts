@@ -10,7 +10,6 @@ export interface ConfirmActionFormProps {
   isLoading?: boolean;
 
   variant?: 'default' | 'active';
-  /** Ícone do botão de confirmar quando lixeira/energia não descrevem a ação. */
   icon?: React.ReactNode;
 }
 

@@ -9,12 +9,15 @@ const { startMutate, updateUser, toastError, start, me } = vi.hoisted(() => ({
   updateUser: vi.fn(),
   toastError: vi.fn(),
   start: { error: null as unknown },
-  me: { firstAccess: false },
+  me: { firstAccess: false, fails: false },
 }));
 
 vi.mock('@/api/generated/hooks/user/user', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getUserMe: async () => ({ data: { id: 'u1', firstAccess: me.firstAccess } }),
+  getUserMe: async () => {
+    if (me.fails) throw new Error('offline');
+    return { data: { id: 'u1', firstAccess: me.firstAccess } };
+  },
   usePostUserFinancialPeriodsStart: (options: MutationMockOptions) => ({
     isPending: false,
     mutate: (variables: unknown) => {
@@ -59,6 +62,7 @@ beforeEach(() => {
   updateUser.mockClear();
   start.error = null;
   me.firstAccess = false;
+  me.fails = false;
   toastError.mockClear();
 });
 
@@ -86,6 +90,15 @@ describe('InitialConfigForm', () => {
       data: { startDate: '2026-12-05', expectedEnd: '2026-12-29' },
     });
     expect(updateUser).toHaveBeenCalledWith({ id: 'u1', firstAccess: false });
+  });
+
+  it('moves on when the period was created but the user could not be refreshed', async () => {
+    me.fails = true;
+    const { onSuccess } = renderForm();
+
+    fillAndSubmit();
+
+    await waitFor(() => expect(onSuccess).toHaveBeenCalled());
   });
 
   it('closes the form on a 409 when the first access is already finished', async () => {
