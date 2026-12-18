@@ -18,3 +18,11 @@ export const toPeriod = (fp: FinancialPeriodSummary): Period => {
     isCurrent,
   };
 };
+
+// Sem escolha, ou com um id que sumiu (desfazer um fechamento apaga período), vale o atual.
+export const effectivePeriodId = (periods: Period[], storedId: string | null): string | null => {
+  if (periods.length === 0 || periods.some((p) => p.id === storedId)) return storedId;
+  const current = periods.find((p) => p.isCurrent);
+  if (current != null) return current.id;
+  return periods[0].id;
+};

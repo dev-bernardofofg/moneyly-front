@@ -154,6 +154,9 @@ export type {
   SpendingSignalEnumKey,
 } from './FinancialInsights.ts';
 export type { FinancialPeriod } from './FinancialPeriod.ts';
+export type { FinancialPeriodClose } from './FinancialPeriodClose.ts';
+export type { FinancialPeriodListItem } from './FinancialPeriodListItem.ts';
+export type { FinancialPeriodState } from './FinancialPeriodState.ts';
 export type { FinancialPeriodSummary } from './FinancialPeriodSummary.ts';
 export type { FinancialPeriodUpdate } from './FinancialPeriodUpdate.ts';
 export type { ForecastResponse, FreeBalanceConfidenceEnumKey } from './ForecastResponse.ts';
@@ -502,6 +505,16 @@ export type {
   PatchRecurringTransactionsIdReactivatePathParams,
 } from './PatchRecurringTransactionsIdReactivate.ts';
 export type {
+  PatchUserFinancialPeriodsOpen200,
+  PatchUserFinancialPeriodsOpen400,
+  PatchUserFinancialPeriodsOpen400SuccessEnumKey,
+  PatchUserFinancialPeriodsOpen401,
+  PatchUserFinancialPeriodsOpen401SuccessEnumKey,
+  PatchUserFinancialPeriodsOpenMutation,
+  PatchUserFinancialPeriodsOpenMutationRequest,
+  PatchUserFinancialPeriodsOpenMutationResponse,
+} from './PatchUserFinancialPeriodsOpen.ts';
+export type {
   PostAccounts201,
   PostAccounts400,
   PostAccounts400SuccessEnumKey,
@@ -708,6 +721,35 @@ export type {
   PostTransfersMutationRequest,
   PostTransfersMutationResponse,
 } from './PostTransfers.ts';
+export type {
+  PostUserFinancialPeriodsClose200,
+  PostUserFinancialPeriodsClose400,
+  PostUserFinancialPeriodsClose400SuccessEnumKey,
+  PostUserFinancialPeriodsClose401,
+  PostUserFinancialPeriodsClose401SuccessEnumKey,
+  PostUserFinancialPeriodsCloseMutation,
+  PostUserFinancialPeriodsCloseMutationRequest,
+  PostUserFinancialPeriodsCloseMutationResponse,
+} from './PostUserFinancialPeriodsClose.ts';
+export type {
+  PostUserFinancialPeriodsReopen200,
+  PostUserFinancialPeriodsReopen400,
+  PostUserFinancialPeriodsReopen400SuccessEnumKey,
+  PostUserFinancialPeriodsReopen401,
+  PostUserFinancialPeriodsReopen401SuccessEnumKey,
+  PostUserFinancialPeriodsReopenMutation,
+  PostUserFinancialPeriodsReopenMutationResponse,
+} from './PostUserFinancialPeriodsReopen.ts';
+export type {
+  PostUserFinancialPeriodsStart200,
+  PostUserFinancialPeriodsStart400,
+  PostUserFinancialPeriodsStart400SuccessEnumKey,
+  PostUserFinancialPeriodsStart401,
+  PostUserFinancialPeriodsStart401SuccessEnumKey,
+  PostUserFinancialPeriodsStartMutation,
+  PostUserFinancialPeriodsStartMutationRequest,
+  PostUserFinancialPeriodsStartMutationResponse,
+} from './PostUserFinancialPeriodsStart.ts';
 export type {
   PutAccountsId200,
   PutAccountsId400,
@@ -998,6 +1040,8 @@ export { patchRecurringTransactionsIdDeactivate404SuccessEnum } from './PatchRec
 export { patchRecurringTransactionsIdReactivate400SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
 export { patchRecurringTransactionsIdReactivate401SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
 export { patchRecurringTransactionsIdReactivate404SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
+export { patchUserFinancialPeriodsOpen400SuccessEnum } from './PatchUserFinancialPeriodsOpen.ts';
+export { patchUserFinancialPeriodsOpen401SuccessEnum } from './PatchUserFinancialPeriodsOpen.ts';
 export { postAccounts400SuccessEnum } from './PostAccounts.ts';
 export { postAccounts401SuccessEnum } from './PostAccounts.ts';
 export { postAccountsMutationRequestTypeEnum } from './PostAccounts.ts';
@@ -1045,6 +1089,12 @@ export { postTransactionsImportPreview400SuccessEnum } from './PostTransactionsI
 export { postTransactionsImportPreview401SuccessEnum } from './PostTransactionsImportPreview.ts';
 export { postTransfers400SuccessEnum } from './PostTransfers.ts';
 export { postTransfers401SuccessEnum } from './PostTransfers.ts';
+export { postUserFinancialPeriodsClose400SuccessEnum } from './PostUserFinancialPeriodsClose.ts';
+export { postUserFinancialPeriodsClose401SuccessEnum } from './PostUserFinancialPeriodsClose.ts';
+export { postUserFinancialPeriodsReopen400SuccessEnum } from './PostUserFinancialPeriodsReopen.ts';
+export { postUserFinancialPeriodsReopen401SuccessEnum } from './PostUserFinancialPeriodsReopen.ts';
+export { postUserFinancialPeriodsStart400SuccessEnum } from './PostUserFinancialPeriodsStart.ts';
+export { postUserFinancialPeriodsStart401SuccessEnum } from './PostUserFinancialPeriodsStart.ts';
 export { putAccountsId400SuccessEnum } from './PutAccountsId.ts';
 export { putAccountsId401SuccessEnum } from './PutAccountsId.ts';
 export { putAccountsId404SuccessEnum } from './PutAccountsId.ts';

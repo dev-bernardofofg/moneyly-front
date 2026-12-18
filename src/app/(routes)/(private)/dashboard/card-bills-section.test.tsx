@@ -3,7 +3,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { billItems, splitBillsBySalary } from './card-bills.helpers';
 import { CardBillsSection } from './card-bills-section';
 
@@ -307,6 +307,21 @@ describe('CardBillsSection', () => {
     );
 
     expect(screen.queryByText(/Salário/)).not.toBeInTheDocument();
+  });
+
+  it('keeps both bills of a card when the period closes it twice', () => {
+    const consoleError = vi.spyOn(console, 'error');
+    const [inter] = DATA.bills;
+    const data: CardBills = {
+      ...DATA,
+      bills: [inter!, { ...inter!, dueDate: '2026-11-05T03:00:00.000Z' }],
+    };
+    render(<CardBillsSection data={data} loading={false} error={false} />, { wrapper });
+
+    expect(screen.getByText('05/10')).toBeInTheDocument();
+    expect(screen.getByText('05/11')).toBeInTheDocument();
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 
   it('links to the history of the bills', () => {

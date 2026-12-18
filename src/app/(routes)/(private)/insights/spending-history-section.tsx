@@ -191,7 +191,7 @@ const HistoryChart = ({ insights }: InsightsPanelProps) => {
             {history.map((item) => (
               <tr key={item.periodId} className={cn(item.isSelected && 'font-semibold')}>
                 <td className="py-1">
-                  {day(item.startDate)} a {day(item.endDate)}
+                  {day(item.startDate)} a {FN_UTILS_DATE.formatLastDay(item.endDate, 'dd/MM')}
                 </td>
                 <td className="py-1 text-right">{money(item.income)}</td>
                 <td className="py-1 text-right">{money(item.expense)}</td>

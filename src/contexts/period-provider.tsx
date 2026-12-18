@@ -1,5 +1,6 @@
 'use client';
 
+import { effectivePeriodId } from '@/hooks/use-periods.helpers';
 import { Period } from '@/types/period.type';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { PeriodContextType, PeriodProviderProps } from '@/types/contexts.type';
@@ -42,7 +43,7 @@ export const PeriodProvider = ({ children }: PeriodProviderProps) => {
   return (
     <PeriodContext.Provider
       value={{
-        selectedPeriodId,
+        selectedPeriodId: effectivePeriodId(periods, selectedPeriodId),
         setSelectedPeriodId,
         periods,
         setPeriods,

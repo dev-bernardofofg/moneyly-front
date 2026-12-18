@@ -198,6 +198,36 @@ export interface FinancialPeriodSummary {
   isCurrent?: boolean | null;
 }
 
+export type FinancialPeriodListItem = FinancialPeriodSummary & {
+  isOpen: boolean;
+  /**
+   * Data prevista de fim, exclusiva como endDate (último dia previsto = dia anterior)
+   * @nullable
+   */
+  expectedEnd: string | null;
+  /** Aberto com a data prevista já passada */
+  isOverdue: boolean;
+};
+
+export interface FinancialPeriodState {
+  id: string;
+  startDate: string;
+  endDate: string;
+  label: string;
+  isOpen: boolean;
+  /**
+   * Data prevista de fim, exclusiva como endDate (último dia previsto = dia anterior)
+   * @nullable
+   */
+  expectedEnd: string | null;
+  isOverdue: boolean;
+}
+
+export interface FinancialPeriodClose {
+  closed: FinancialPeriodState;
+  open: FinancialPeriodState;
+}
+
 export interface MonthlySummaryItem {
   month: string;
   label: string;
@@ -1946,7 +1976,7 @@ export type PutUserIncomeAndPeriod401 = {
 };
 
 export type GetUserFinancialPeriods200 = {
-  data: FinancialPeriodSummary[];
+  data: FinancialPeriodListItem[];
   message?: string;
 };
 
@@ -1957,6 +1987,93 @@ export type GetUserFinancialPeriods400 = {
 };
 
 export type GetUserFinancialPeriods401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsStartBody = {
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  startDate: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  expectedEnd: string;
+};
+
+export type PostUserFinancialPeriodsStart200 = {
+  data: FinancialPeriodState;
+  message?: string;
+};
+
+export type PostUserFinancialPeriodsStart400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsStart401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsCloseBody = {
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  lastDay: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  expectedEnd: string;
+};
+
+export type PostUserFinancialPeriodsClose200 = {
+  data: FinancialPeriodClose;
+  message?: string;
+};
+
+export type PostUserFinancialPeriodsClose400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsClose401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PatchUserFinancialPeriodsOpenBody = {
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  expectedEnd: string;
+};
+
+export type PatchUserFinancialPeriodsOpen200 = {
+  data: FinancialPeriodState;
+  message?: string;
+};
+
+export type PatchUserFinancialPeriodsOpen400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PatchUserFinancialPeriodsOpen401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsReopen200 = {
+  data: FinancialPeriodState;
+  message?: string;
+};
+
+export type PostUserFinancialPeriodsReopen400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsReopen401 = {
   success: false;
   error: string;
   details?: unknown;

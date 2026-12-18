@@ -5,18 +5,17 @@ import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { FN_UTILS_DATE } from '@/lib/date';
-import { ProfileConfigFinanceForm } from '@/app/(routes)/(private)/profile/profile-config-finance.form';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { FN_UTILS_STRING } from '@/lib/string';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ptBR } from 'date-fns/locale';
-import { Settings, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import { useId } from 'react';
-import { useProfileAction } from './profile.action';
+import { useAuth } from '@/contexts/auth-provider';
 
 export default function ProfilePage() {
-  const { user, financeDefaultValues } = useProfileAction();
+  const { user } = useAuth();
   const nameId = useId();
   const emailId = useId();
 
@@ -24,10 +23,7 @@ export default function ProfilePage() {
     <Fade>
       <Header title="Perfil" />
 
-      <StaggeredFade
-        variant="page"
-        className="grid max-w-[760px] content-start gap-3 grid-rows-[auto_auto]"
-      >
+      <StaggeredFade variant="page" className="grid max-w-[760px] content-start gap-3">
         <Section Icon={User} title="Informações pessoais">
           <StaggeredFade className="flex flex-col gap-3">
             <div className="flex items-center gap-4">
@@ -65,10 +61,6 @@ export default function ProfilePage() {
               </div>
             </div>
           </StaggeredFade>
-        </Section>
-
-        <Section Icon={Settings} title="Configurações financeiras">
-          {user && <ProfileConfigFinanceForm defaultValues={financeDefaultValues} />}
         </Section>
       </StaggeredFade>
     </Fade>

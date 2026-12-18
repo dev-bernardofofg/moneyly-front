@@ -43,3 +43,11 @@ export interface AccountLabelSource {
   name: string;
   type: string;
 }
+
+// Opções que os testes capturam dos hooks de mutação gerados.
+export interface MutationMockOptions {
+  mutation: {
+    onSuccess: (response: unknown) => void;
+    onError: (error: unknown) => void;
+  };
+}

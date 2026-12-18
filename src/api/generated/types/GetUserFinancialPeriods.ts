@@ -3,7 +3,7 @@
  * Do not edit manually.
  */
 
-import type { FinancialPeriodSummary } from './FinancialPeriodSummary.ts';
+import type { FinancialPeriodListItem } from './FinancialPeriodListItem.ts';
 
 /**
  * @description Sucesso
@@ -12,7 +12,7 @@ export type GetUserFinancialPeriods200 = {
   /**
    * @type array
    */
-  data: FinancialPeriodSummary[];
+  data: FinancialPeriodListItem[];
   /**
    * @type string | undefined
    */

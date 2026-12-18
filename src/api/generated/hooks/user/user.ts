@@ -32,6 +32,21 @@ import type {
   GetUserMe200,
   GetUserMe400,
   GetUserMe401,
+  PatchUserFinancialPeriodsOpen200,
+  PatchUserFinancialPeriodsOpen400,
+  PatchUserFinancialPeriodsOpen401,
+  PatchUserFinancialPeriodsOpenBody,
+  PostUserFinancialPeriodsClose200,
+  PostUserFinancialPeriodsClose400,
+  PostUserFinancialPeriodsClose401,
+  PostUserFinancialPeriodsCloseBody,
+  PostUserFinancialPeriodsReopen200,
+  PostUserFinancialPeriodsReopen400,
+  PostUserFinancialPeriodsReopen401,
+  PostUserFinancialPeriodsStart200,
+  PostUserFinancialPeriodsStart400,
+  PostUserFinancialPeriodsStart401,
+  PostUserFinancialPeriodsStartBody,
   PutUserFinancialPeriod200,
   PutUserFinancialPeriod400,
   PutUserFinancialPeriod401,
@@ -441,6 +456,343 @@ export function useGetUserFinancialPeriods<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+/**
+ * @summary Primeiro acesso: definir o início do período atual e a data prevista (exclusiva); 409 depois dele
+ */
+export const postUserFinancialPeriodsStart = (
+  postUserFinancialPeriodsStartBody?: PostUserFinancialPeriodsStartBody,
+  signal?: AbortSignal
+) => {
+  return customInstance<PostUserFinancialPeriodsStart200>({
+    url: `/user/financial-periods/start`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: postUserFinancialPeriodsStartBody,
+    signal,
+  });
+};
+
+export const getPostUserFinancialPeriodsStartMutationKey = () =>
+  ['postUserFinancialPeriodsStart'] as const;
+
+export const getPostUserFinancialPeriodsStartMutationOptions = <
+  TError = PostUserFinancialPeriodsStart400 | PostUserFinancialPeriodsStart401,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postUserFinancialPeriodsStart>>,
+    TError,
+    PostUserFinancialPeriodsStartMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postUserFinancialPeriodsStart>>,
+  TError,
+  PostUserFinancialPeriodsStartMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostUserFinancialPeriodsStartMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postUserFinancialPeriodsStart>>,
+    PostUserFinancialPeriodsStartMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return postUserFinancialPeriodsStart(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostUserFinancialPeriodsStartMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postUserFinancialPeriodsStart>>
+>;
+export type PostUserFinancialPeriodsStartMutationBody =
+  PostUserFinancialPeriodsStartBody | undefined;
+export type PostUserFinancialPeriodsStartMutationError =
+  PostUserFinancialPeriodsStart400 | PostUserFinancialPeriodsStart401;
+export type PostUserFinancialPeriodsStartMutationVariables = {
+  data?: PostUserFinancialPeriodsStartBody;
+};
+
+/** @summary Primeiro acesso: definir o início do período atual e a data prevista (exclusiva); 409 depois dele */
+export const usePostUserFinancialPeriodsStart = <
+  TError = PostUserFinancialPeriodsStart400 | PostUserFinancialPeriodsStart401,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postUserFinancialPeriodsStart>>,
+      TError,
+      PostUserFinancialPeriodsStartMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof postUserFinancialPeriodsStart>>,
+  TError,
+  PostUserFinancialPeriodsStartMutationVariables,
+  TContext
+> => {
+  return useMutation(getPostUserFinancialPeriodsStartMutationOptions(options), queryClient);
+};
+/**
+ * @summary Fechar o período aberto no último dia e abrir o seguinte com a data prevista (exclusiva)
+ */
+export const postUserFinancialPeriodsClose = (
+  postUserFinancialPeriodsCloseBody?: PostUserFinancialPeriodsCloseBody,
+  signal?: AbortSignal
+) => {
+  return customInstance<PostUserFinancialPeriodsClose200>({
+    url: `/user/financial-periods/close`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: postUserFinancialPeriodsCloseBody,
+    signal,
+  });
+};
+
+export const getPostUserFinancialPeriodsCloseMutationKey = () =>
+  ['postUserFinancialPeriodsClose'] as const;
+
+export const getPostUserFinancialPeriodsCloseMutationOptions = <
+  TError = PostUserFinancialPeriodsClose400 | PostUserFinancialPeriodsClose401,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postUserFinancialPeriodsClose>>,
+    TError,
+    PostUserFinancialPeriodsCloseMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postUserFinancialPeriodsClose>>,
+  TError,
+  PostUserFinancialPeriodsCloseMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostUserFinancialPeriodsCloseMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postUserFinancialPeriodsClose>>,
+    PostUserFinancialPeriodsCloseMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return postUserFinancialPeriodsClose(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostUserFinancialPeriodsCloseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postUserFinancialPeriodsClose>>
+>;
+export type PostUserFinancialPeriodsCloseMutationBody =
+  PostUserFinancialPeriodsCloseBody | undefined;
+export type PostUserFinancialPeriodsCloseMutationError =
+  PostUserFinancialPeriodsClose400 | PostUserFinancialPeriodsClose401;
+export type PostUserFinancialPeriodsCloseMutationVariables = {
+  data?: PostUserFinancialPeriodsCloseBody;
+};
+
+/** @summary Fechar o período aberto no último dia e abrir o seguinte com a data prevista (exclusiva) */
+export const usePostUserFinancialPeriodsClose = <
+  TError = PostUserFinancialPeriodsClose400 | PostUserFinancialPeriodsClose401,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postUserFinancialPeriodsClose>>,
+      TError,
+      PostUserFinancialPeriodsCloseMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof postUserFinancialPeriodsClose>>,
+  TError,
+  PostUserFinancialPeriodsCloseMutationVariables,
+  TContext
+> => {
+  return useMutation(getPostUserFinancialPeriodsCloseMutationOptions(options), queryClient);
+};
+/**
+ * @summary Ajustar a data prevista (exclusiva) do período aberto
+ */
+export const patchUserFinancialPeriodsOpen = (
+  patchUserFinancialPeriodsOpenBody?: PatchUserFinancialPeriodsOpenBody,
+  signal?: AbortSignal
+) => {
+  return customInstance<PatchUserFinancialPeriodsOpen200>({
+    url: `/user/financial-periods/open`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: patchUserFinancialPeriodsOpenBody,
+    signal,
+  });
+};
+
+export const getPatchUserFinancialPeriodsOpenMutationKey = () =>
+  ['patchUserFinancialPeriodsOpen'] as const;
+
+export const getPatchUserFinancialPeriodsOpenMutationOptions = <
+  TError = PatchUserFinancialPeriodsOpen400 | PatchUserFinancialPeriodsOpen401,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof patchUserFinancialPeriodsOpen>>,
+    TError,
+    PatchUserFinancialPeriodsOpenMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof patchUserFinancialPeriodsOpen>>,
+  TError,
+  PatchUserFinancialPeriodsOpenMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPatchUserFinancialPeriodsOpenMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof patchUserFinancialPeriodsOpen>>,
+    PatchUserFinancialPeriodsOpenMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return patchUserFinancialPeriodsOpen(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PatchUserFinancialPeriodsOpenMutationResult = NonNullable<
+  Awaited<ReturnType<typeof patchUserFinancialPeriodsOpen>>
+>;
+export type PatchUserFinancialPeriodsOpenMutationBody =
+  PatchUserFinancialPeriodsOpenBody | undefined;
+export type PatchUserFinancialPeriodsOpenMutationError =
+  PatchUserFinancialPeriodsOpen400 | PatchUserFinancialPeriodsOpen401;
+export type PatchUserFinancialPeriodsOpenMutationVariables = {
+  data?: PatchUserFinancialPeriodsOpenBody;
+};
+
+/** @summary Ajustar a data prevista (exclusiva) do período aberto */
+export const usePatchUserFinancialPeriodsOpen = <
+  TError = PatchUserFinancialPeriodsOpen400 | PatchUserFinancialPeriodsOpen401,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof patchUserFinancialPeriodsOpen>>,
+      TError,
+      PatchUserFinancialPeriodsOpenMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof patchUserFinancialPeriodsOpen>>,
+  TError,
+  PatchUserFinancialPeriodsOpenMutationVariables,
+  TContext
+> => {
+  return useMutation(getPatchUserFinancialPeriodsOpenMutationOptions(options), queryClient);
+};
+/**
+ * @summary Desfazer o último fechamento
+ */
+export const postUserFinancialPeriodsReopen = (signal?: AbortSignal) => {
+  return customInstance<PostUserFinancialPeriodsReopen200>({
+    url: `/user/financial-periods/reopen`,
+    method: 'POST',
+    signal,
+  });
+};
+
+export const getPostUserFinancialPeriodsReopenMutationKey = () =>
+  ['postUserFinancialPeriodsReopen'] as const;
+
+export const getPostUserFinancialPeriodsReopenMutationOptions = <
+  TError = PostUserFinancialPeriodsReopen400 | PostUserFinancialPeriodsReopen401,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postUserFinancialPeriodsReopen>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postUserFinancialPeriodsReopen>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getPostUserFinancialPeriodsReopenMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postUserFinancialPeriodsReopen>>,
+    void
+  > = () => {
+    return postUserFinancialPeriodsReopen();
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostUserFinancialPeriodsReopenMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postUserFinancialPeriodsReopen>>
+>;
+
+export type PostUserFinancialPeriodsReopenMutationError =
+  PostUserFinancialPeriodsReopen400 | PostUserFinancialPeriodsReopen401;
+
+/** @summary Desfazer o último fechamento */
+export const usePostUserFinancialPeriodsReopen = <
+  TError = PostUserFinancialPeriodsReopen400 | PostUserFinancialPeriodsReopen401,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postUserFinancialPeriodsReopen>>,
+      TError,
+      void,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof postUserFinancialPeriodsReopen>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getPostUserFinancialPeriodsReopenMutationOptions(options), queryClient);
+};
 /**
  * @summary Buscar período por ID
  */

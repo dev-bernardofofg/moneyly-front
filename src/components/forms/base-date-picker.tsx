@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { BaseButton } from '@/components/clickable/base-button';
+import { datePickerName, pickedDayLabel } from './base-date-picker.helpers';
 import type { BaseDatePickerProps } from '@/types/components-forms.type';
 
 export function BaseDatePicker<T extends FieldValues>({
@@ -37,6 +38,7 @@ export function BaseDatePicker<T extends FieldValues>({
   isDateAvailable,
   isDateDisabled,
   isDisabled = false,
+  onValueChange,
 }: BaseDatePickerProps<T>) {
   const methods = useFormContext<T>();
   const finalControl = control || methods.control;
@@ -91,15 +93,10 @@ export function BaseDatePicker<T extends FieldValues>({
                     !field.value && 'text-muted-foreground'
                   )}
                   disabled={isDisabled && !isDateDisabled}
+                  aria-label={datePickerName(field.value, fieldState.error?.message || label)}
                 >
                   <CalendarIcon className="mr-2 size-4" />
-                  {field.value ? (
-                    format(parseISO(field.value), "dd 'de' MMMM 'de' yyyy", {
-                      locale: ptBR,
-                    })
-                  ) : (
-                    <span>{placeholder}</span>
-                  )}
+                  {field.value ? pickedDayLabel(field.value) : <span>{placeholder}</span>}
                 </BaseButton>
               </FormControl>
             </PopoverTrigger>
@@ -130,10 +127,22 @@ export function BaseDatePicker<T extends FieldValues>({
                 </div>
 
                 <div className="flex gap-1">
-                  <Button variant="outline" className="h-7 w-7 p-0" onClick={handlePreviousMonth}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-7 w-7 p-0"
+                    aria-label="Mês anterior"
+                    onClick={handlePreviousMonth}
+                  >
                     <ChevronLeft className="size-4" />
                   </Button>
-                  <Button variant="outline" className="h-7 w-7 p-0" onClick={handleNextMonth}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-7 w-7 p-0"
+                    aria-label="Próximo mês"
+                    onClick={handleNextMonth}
+                  >
                     <ChevronRight className="size-4" />
                   </Button>
                 </div>
@@ -147,6 +156,7 @@ export function BaseDatePicker<T extends FieldValues>({
                 onSelect={(date) => {
                   if (date) {
                     field.onChange(format(date, 'yyyy-MM-dd'));
+                    onValueChange?.(format(date, 'yyyy-MM-dd'));
                     setCalendarDate(date);
                   } else {
                     field.onChange('');

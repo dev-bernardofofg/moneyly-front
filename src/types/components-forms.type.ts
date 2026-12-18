@@ -18,6 +18,7 @@ export type BaseDatePickerProps<T extends FieldValues> = {
   isDateAvailable?: (date: Date) => boolean;
   isDateDisabled?: string;
   isDisabled?: boolean;
+  onValueChange?: (value: string) => void;
 };
 
 export type BaseFormProps = ComponentPropsWithoutRef<'form'> & MotionProps;

@@ -10,6 +10,16 @@ export interface ConfirmActionFormProps {
   isLoading?: boolean;
 
   variant?: 'default' | 'active';
+  icon?: React.ReactNode;
+}
+
+export interface ClosePeriodFormProps {
+  startDate: string;
+}
+
+export interface AdjustPeriodFormProps {
+  startDate: string;
+  expectedEnd: string;
 }
 
 export interface InitialConfigFormProps {

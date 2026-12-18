@@ -18,15 +18,6 @@ export const usePeriods = () => {
   }, [periodsData, setPeriods]);
 
   useEffect(() => {
-    if (!selectedPeriodId && periods.length > 0) {
-      const current = periods.find((p) => p.isCurrent);
-      let initial = periods[0];
-      if (current != null) initial = current;
-      setSelectedPeriodId(initial.id);
-    }
-  }, [selectedPeriodId, periods, setSelectedPeriodId]);
-
-  useEffect(() => {
     setLoading(periodsLoading);
   }, [periodsLoading, setLoading]);
 

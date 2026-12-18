@@ -8,7 +8,7 @@ import { CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import { BillRow } from './bill-row';
 import { CARD_BILLS_NEUTRAL_TITLE } from './card-bills.constant';
-import { billsHeading, splitBillsBySalary } from './card-bills.helpers';
+import { billKey, billsHeading, splitBillsBySalary } from './card-bills.helpers';
 import { SalaryMarker } from './salary-marker';
 
 export const CardBillsSection = ({
@@ -79,11 +79,11 @@ export const CardBillsSection = ({
 
       <ul aria-label="Faturas por vencimento">
         {before.map((bill) => (
-          <BillRow key={bill.accountId} bill={bill} />
+          <BillRow key={billKey(bill)} bill={bill} />
         ))}
         {salary && <SalaryMarker nextPayment={salary} />}
         {after.map((bill) => (
-          <BillRow key={bill.accountId} bill={bill} />
+          <BillRow key={billKey(bill)} bill={bill} />
         ))}
       </ul>
     </Section>

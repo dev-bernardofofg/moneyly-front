@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "startDate": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+    "endDate": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+    "label": { "type": "string" },
+    "isOpen": { "type": "boolean" },
+    "expectedEnd": {
+      "type": "string",
+      "nullable": true,
+      "description": "Data prevista de fim, exclusiva como endDate (último dia previsto = dia anterior)",
+      "example": "2026-05-17T00:00:00.000Z"
+    },
+    "isOverdue": { "type": "boolean" }
+  },
+  "required": ["id", "startDate", "endDate", "label", "isOpen", "expectedEnd", "isOverdue"],
+  "x-readme-ref-name": "FinancialPeriodState"
+}

@@ -37,6 +37,9 @@ export const billItems = (bill: DashboardBill): BillItem[] => {
   return items;
 };
 
+// Um período longo tem duas faturas do mesmo cartão.
+export const billKey = (bill: DashboardBill): string => `${bill.accountId}:${bill.dueDate}`;
+
 const businessDay = (value: string) => FN_UTILS_DATE.formatInBusinessTZ(value, BILL_DAY_PATTERN);
 
 // Sem vencimento no período, vai para o fim.
