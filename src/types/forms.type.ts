@@ -10,6 +10,17 @@ export interface ConfirmActionFormProps {
   isLoading?: boolean;
 
   variant?: 'default' | 'active';
+  /** Ícone do botão de confirmar quando lixeira/energia não descrevem a ação. */
+  icon?: React.ReactNode;
+}
+
+export interface ClosePeriodFormProps {
+  startDate: string;
+}
+
+export interface AdjustPeriodFormProps {
+  startDate: string;
+  expectedEnd: string;
 }
 
 export interface InitialConfigFormProps {

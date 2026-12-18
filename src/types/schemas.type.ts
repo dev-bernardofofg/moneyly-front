@@ -1,7 +1,8 @@
 import type { z } from 'zod';
 import type { AccountSchema } from '@/schemas/account.schema';
 import type { CreateCategorySchema } from '@/schemas/category.schema';
-import type { InitialConfigSchema } from '@/schemas/initial-config.schema';
+import type { buildInitialConfigSchema } from '@/schemas/initial-config.schema';
+import type { buildAdjustPeriodSchema, buildClosePeriodSchema } from '@/schemas/period.schema';
 import type { UpsertCompanySchema, UpsertOvertimeSchema } from '@/schemas/overtime.schema';
 import type {
   UpsertTransactionSchema,
@@ -13,7 +14,11 @@ export type AccountFormValues = z.infer<typeof AccountSchema>;
 
 export type CreateCategoryFormValues = z.infer<typeof CreateCategorySchema>;
 
-export type InitialConfigFormValues = z.infer<typeof InitialConfigSchema>;
+export type InitialConfigFormValues = z.infer<ReturnType<typeof buildInitialConfigSchema>>;
+
+export type ClosePeriodFormValues = z.infer<ReturnType<typeof buildClosePeriodSchema>>;
+
+export type AdjustPeriodFormValues = z.infer<ReturnType<typeof buildAdjustPeriodSchema>>;
 
 export type UpsertCompanyFormValues = z.infer<typeof UpsertCompanySchema>;
 

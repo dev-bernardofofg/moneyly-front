@@ -43,7 +43,7 @@ const makeInsights = (
   period: {
     id: 'p2',
     startDate: '2026-10-05T03:00:00.000Z',
-    endDate: '2026-11-05T02:59:59.000Z',
+    endDate: '2026-11-05T03:00:00.000Z',
     label: 'Outubro - Novembro 2026',
     isOpen: true,
   },
@@ -63,7 +63,7 @@ const makeInsights = (
       periodId: 'p1',
       label: 'Setembro - Outubro 2026',
       startDate: '2026-09-05T03:00:00.000Z',
-      endDate: '2026-10-05T02:59:59.000Z',
+      endDate: '2026-10-05T03:00:00.000Z',
       income: 500000,
       expense: 120000,
       projectedExpense: 120000,
@@ -73,7 +73,7 @@ const makeInsights = (
       periodId: 'p2',
       label: 'Outubro - Novembro 2026',
       startDate: '2026-10-05T03:00:00.000Z',
-      endDate: '2026-11-05T02:59:59.000Z',
+      endDate: '2026-11-05T03:00:00.000Z',
       income: 500000,
       expense: 160000,
       projectedExpense: 190000,
@@ -170,6 +170,9 @@ describe('SpendingHistorySection', () => {
 
     const rows = within(screen.getByRole('table')).getAllByRole('row');
     expect(rows).toHaveLength(3);
+    // o fim da API é exclusivo: a tela mostra o último dia do período
+    expect(rows[1]).toHaveTextContent('05/09 a 04/10');
+    expect(rows[2]).toHaveTextContent('05/10 a 04/11');
     expect(rows[2]).toHaveTextContent('R$ 1.900,00');
   });
 });

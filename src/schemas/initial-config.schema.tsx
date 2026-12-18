@@ -1,17 +1,20 @@
 import { z } from 'zod';
 
-export const InitialConfigSchema = z.object({
-  financialDayStart: z.coerce
-    .number()
-    .min(1, 'Dia de início deve ser entre 1 e 31')
-    .max(31, 'Dia de início deve ser entre 1 e 31'),
-  financialDayEnd: z.coerce
-    .number()
-    .min(1, 'Dia de fim deve ser entre 1 e 31')
-    .max(31, 'Dia de fim deve ser entre 1 e 31'),
-});
+export const buildInitialConfigSchema = (today: string) =>
+  z
+    .object({
+      startDate: z
+        .string()
+        .min(1, 'Informe o início do período')
+        .refine((day) => day <= today, 'O início não pode ser depois de hoje'),
+      expectedLastDay: z.string().min(1, 'Informe o fim previsto'),
+    })
+    .refine((data) => data.expectedLastDay >= data.startDate, {
+      message: 'O fim previsto não pode ser antes do início',
+      path: ['expectedLastDay'],
+    });
 
 export const InitialConfigDefaultValues = {
-  financialDayStart: 1,
-  financialDayEnd: 1,
+  startDate: '',
+  expectedLastDay: '',
 };

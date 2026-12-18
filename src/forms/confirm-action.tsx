@@ -11,7 +11,12 @@ export const ConfirmActionForm = ({
   trigger,
   variant = 'default',
   isLoading,
+  icon,
 }: ConfirmActionFormProps) => {
+  let confirmIcon = <TrashIcon className="size-4" />;
+  if (variant === 'active') confirmIcon = <PowerIcon className="size-4" />;
+  if (icon) confirmIcon = <>{icon}</>;
+
   const [open, setOpen] = useState(false);
 
   const handleClose = () => {
@@ -42,11 +47,7 @@ export const ConfirmActionForm = ({
           onClick={handleConfirm}
           isLoading={isLoading}
         >
-          {variant === 'active' ? (
-            <PowerIcon className="size-4" />
-          ) : (
-            <TrashIcon className="size-4" />
-          )}
+          {confirmIcon}
           Confirmar
         </BaseButton>
       </div>

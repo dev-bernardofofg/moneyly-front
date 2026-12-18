@@ -23,3 +23,9 @@ export interface PeriodsResponse {
 export interface PeriodParams {
   periodId?: string;
 }
+
+// Limites em yyyy-MM-dd (dia de São Paulo).
+export interface PeriodBounds {
+  startDay: string;
+  today: string;
+}

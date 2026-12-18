@@ -1,0 +1,33 @@
+{
+  "allOf": [
+    {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "startDate": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+        "endDate": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+        "label": { "type": "string" },
+        "transactionCount": { "type": "integer" },
+        "isStored": { "type": "boolean" },
+        "isCurrent": { "type": "boolean", "nullable": true }
+      },
+      "required": ["id", "startDate", "endDate", "label", "transactionCount"],
+      "x-readme-ref-name": "FinancialPeriodSummary"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "isOpen": { "type": "boolean" },
+        "expectedEnd": {
+          "type": "string",
+          "nullable": true,
+          "description": "Data prevista de fim, exclusiva como endDate (último dia previsto = dia anterior)",
+          "example": "2026-05-17T00:00:00.000Z"
+        },
+        "isOverdue": { "type": "boolean", "description": "Aberto com a data prevista já passada" }
+      },
+      "required": ["isOpen", "expectedEnd", "isOverdue"]
+    }
+  ],
+  "x-readme-ref-name": "FinancialPeriodListItem"
+}

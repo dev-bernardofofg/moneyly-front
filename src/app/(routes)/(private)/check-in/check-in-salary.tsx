@@ -39,7 +39,7 @@ export const CheckInSalary = ({ rows, disabled, onChange }: CheckInSalaryProps) 
               {checked && item.salaryOf && (
                 <p id={`${inputId}-period`} className="text-[13px] text-muted-foreground">
                   conta no período de {day(item.salaryOf.periodStart)} a{' '}
-                  {day(item.salaryOf.periodEnd)}
+                  {FN_UTILS_DATE.formatLastDay(item.salaryOf.periodEnd, SALARY_DAY_PATTERN)}
                 </p>
               )}
             </div>

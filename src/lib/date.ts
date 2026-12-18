@@ -1,10 +1,32 @@
-import { format, Locale } from 'date-fns';
+import { addDays, addMonths, format, Locale, parseISO } from 'date-fns';
 import { formatInTimeZone, fromZonedTime, toZonedTime } from 'date-fns-tz';
 
 export const BUSINESS_TZ = 'America/Sao_Paulo';
+const DAY_PATTERN = 'yyyy-MM-dd';
+
+const businessDay = (value: string): string => formatInTimeZone(value, BUSINESS_TZ, DAY_PATTERN);
+
+// Aritmética sobre yyyy-MM-dd: parseISO lê o dia no fuso local e o format devolve no mesmo fuso.
+const shiftDays = (day: string, amount: number): string =>
+  format(addDays(parseISO(day), amount), DAY_PATTERN);
 
 export const FN_UTILS_DATE = {
-  today: (): string => formatInTimeZone(new Date(), BUSINESS_TZ, 'yyyy-MM-dd'),
+  today: (): string => formatInTimeZone(new Date(), BUSINESS_TZ, DAY_PATTERN),
+
+  businessDay,
+
+  addDays: shiftDays,
+
+  addMonths: (day: string, amount: number): string =>
+    format(addMonths(parseISO(day), amount), DAY_PATTERN),
+
+  // Os campos *End da API são exclusivos: o último dia do período é o anterior.
+  lastDayOf: (exclusiveEnd: string): string => shiftDays(businessDay(exclusiveEnd), -1),
+
+  formatDay: (day: string, pattern: string): string => format(parseISO(day), pattern),
+
+  formatLastDay: (exclusiveEnd: string, pattern: string): string =>
+    format(parseISO(shiftDays(businessDay(exclusiveEnd), -1)), pattern),
 
   endOfBusinessDayISO: (value: string): string => {
     const dayOnly = value.includes('T') ? value.split('T')[0] : value;

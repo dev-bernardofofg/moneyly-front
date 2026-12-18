@@ -46,7 +46,7 @@ describe('CheckInSalary', () => {
   it('tells in which period a marked income counts', () => {
     render(<CheckInSalary rows={rows} disabled={false} onChange={vi.fn()} />);
 
-    expect(screen.getAllByText('conta no período de 05/12 a 05/01')).toHaveLength(1);
+    expect(screen.getAllByText('conta no período de 05/12 a 04/01')).toHaveLength(1);
   });
 
   it('reports the income the user marks or unmarks', () => {

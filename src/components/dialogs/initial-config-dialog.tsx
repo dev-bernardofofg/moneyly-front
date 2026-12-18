@@ -15,8 +15,8 @@ import type { InitialConfigDialogProps, OptionalStepKey } from '@/types/componen
 const STEPS = [
   {
     key: 'income',
-    title: 'Renda e ciclo de pagamento',
-    description: 'Quanto você recebe e em que dias seu período financeiro começa e termina.',
+    title: 'Período atual',
+    description: 'Quando seu período atual começou e quando você espera que ele termine.',
   },
   {
     key: 'recurring',

@@ -1,103 +1,119 @@
 'use client';
 
+import { BaseButton } from '@/components/clickable/base-button';
+import { BaseDatePicker } from '@/components/forms/base-date-picker';
 import { BaseForm } from '@/components/forms/base-form';
-import { BaseSelect } from '@/components/forms/base-select';
 import { useAuth } from '@/contexts/auth-provider';
 import { getErrorMessage } from '@/lib/errors';
-import { InitialConfigDefaultValues, InitialConfigSchema } from '@/schemas/initial-config.schema';
-import { Button } from '@/components/ui/button';
+import { FN_UTILS_DATE } from '@/lib/date';
+import {
+  buildInitialConfigSchema,
+  InitialConfigDefaultValues,
+} from '@/schemas/initial-config.schema';
 import { Form } from '@/components/ui/form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
+import { parseISO } from 'date-fns';
 import { Calendar, Info } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
-import {
-  getGetUserMeQueryKey,
-  getUserMe,
-  usePutUserIncomeAndPeriod,
-  getGetUserFinancialPeriodsQueryKey,
-} from '@/api/generated/hooks/user/user';
+import { getUserMe, usePostUserFinancialPeriodsStart } from '@/api/generated/hooks/user/user';
+import { usePeriodChange } from '@/hooks/use-period-change';
+import type { CustomAxiosError } from '@/types/error.type';
 import type { InitialConfigFormProps } from '@/types/forms.type';
 import type { InitialConfigFormValues } from '@/types/schemas.type';
+import { START_PERIOD_CONFLICT_STATUS } from './period.form.constant';
+import { calendarYears } from './period.form.helpers';
 
 export const InitialConfigForm = ({ onSuccess }: InitialConfigFormProps) => {
   const { updateUser } = useAuth();
-  const queryClient = useQueryClient();
+  const refreshPeriods = usePeriodChange();
+  const [today] = useState(() => FN_UTILS_DATE.today());
 
   const form = useForm<InitialConfigFormValues>({
-    resolver: zodResolver(InitialConfigSchema),
+    resolver: zodResolver(buildInitialConfigSchema(today)),
     defaultValues: InitialConfigDefaultValues,
   });
+  const startDate = useWatch({ control: form.control, name: 'startDate' });
 
-  const { mutate: updateIncomeAndPeriod, isPending } = usePutUserIncomeAndPeriod({
+  const refreshUser = async () => {
+    const response = await getUserMe();
+    if (response.data) updateUser(response.data);
+    return response.data;
+  };
+
+  const finish = (periodId?: string) => {
+    void refreshPeriods(periodId);
+    onSuccess();
+  };
+
+  const { mutate: startPeriod, isPending } = usePostUserFinancialPeriodsStart({
     mutation: {
-      onSuccess: async () => {
+      onSuccess: async (response) => {
         toast.success('Configurações salvas com sucesso!');
-
-        const response = await getUserMe();
-        const userData = response.data;
-        if (userData) {
-          updateUser(userData);
-        }
-
-        queryClient.invalidateQueries({ queryKey: getGetUserMeQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getGetUserFinancialPeriodsQueryKey() });
-
-        onSuccess();
+        await refreshUser();
+        finish(response.data?.id);
       },
-      onError: (error) => {
-        const errorMessage = getErrorMessage(error as any);
-        toast.error(errorMessage || 'Erro ao salvar configurações');
+      onError: async (error) => {
+        const apiError = error as unknown as CustomAxiosError;
+        // O 409 também é "o período mudou": só segue se o primeiro acesso acabou mesmo.
+        if (apiError.status === START_PERIOD_CONFLICT_STATUS) {
+          const user = await refreshUser().catch(() => undefined);
+          if (user?.firstAccess === false) return finish();
+        }
+        toast.error(getErrorMessage(apiError));
       },
     },
   });
 
-  const handleSubmit = (data: InitialConfigFormValues) => {
-    updateIncomeAndPeriod({
+  const handleSubmit = (data: InitialConfigFormValues) =>
+    startPeriod({
       data: {
-        financialDayStart: data.financialDayStart,
-        financialDayEnd: data.financialDayEnd,
+        startDate: data.startDate,
+        expectedEnd: FN_UTILS_DATE.addDays(data.expectedLastDay, 1),
       },
     });
-  };
 
-  const days = Array.from({ length: 31 }, (_, i) => i + 1);
+  const years = calendarYears(today);
+  let minExpected: Date | undefined;
+  if (startDate) minExpected = parseISO(startDate);
 
   return (
     <Form {...form}>
       <BaseForm onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
         <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <Calendar className="size-4 text-info" />
+            <Calendar className="size-4 text-info" aria-hidden />
             <h3 className="text-base font-semibold text-foreground">Período Financeiro</h3>
           </div>
 
           <div className="bg-info/5 border border-info/20 rounded-lg p-4">
             <div className="flex items-start gap-2">
-              <Info className="size-4 text-info mt-0.5 flex-shrink-0" />
+              <Info className="size-4 text-info mt-0.5 flex-shrink-0" aria-hidden />
               <div className="text-sm text-info">
                 <p className="font-medium mb-1">Como funciona o período financeiro?</p>
                 <p className="text-info/80">
-                  Defina em qual dia do mês seu período financeiro começa e termina. Pode cruzar
-                  meses (ex: do dia 5 ao dia 4 do próximo mês).
+                  Você fecha o período quando quiser, por exemplo no dia em que o salário cai. A
+                  data prevista é só uma estimativa e pode ser ajustada depois.
                 </p>
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <BaseSelect
+            <BaseDatePicker
               control={form.control}
-              label="Dia de início"
-              name="financialDayStart"
-              options={days.map((day) => ({ label: day.toString(), value: day }))}
+              name="startDate"
+              label="Início do período atual"
+              maxDate={parseISO(today)}
+              {...years}
             />
-            <BaseSelect
+            <BaseDatePicker
               control={form.control}
-              label="Dia de fim"
-              name="financialDayEnd"
-              options={days.map((day) => ({ label: day.toString(), value: day }))}
+              name="expectedLastDay"
+              label="Fim previsto"
+              minDate={minExpected}
+              {...years}
             />
           </div>
 
@@ -109,41 +125,16 @@ export const InitialConfigForm = ({ onSuccess }: InitialConfigFormProps) => {
               importado confirma o valor sem duplicar.
             </p>
           </div>
-
-          <div className="bg-muted border border-border rounded-lg p-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-income rounded-full"></div>
-                <span className="text-muted-foreground">Dia 1 ao 31: Período mensal completo</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-info rounded-full"></div>
-                <span className="text-muted-foreground">
-                  Dia 5 ao 4: Cruza meses (5 jan - 4 fev)
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                <span className="text-muted-foreground">Dia 15 ao 14: Meio do mês</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                <span className="text-muted-foreground">Dia 10 ao 9: Início do mês</span>
-              </div>
-            </div>
-          </div>
         </div>
 
-        <Button type="submit" className="w-full" disabled={isPending}>
-          {isPending ? (
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
-              <span>Salvando...</span>
-            </div>
-          ) : (
-            'Salvar configurações'
-          )}
-        </Button>
+        <BaseButton
+          type="submit"
+          className="w-full"
+          isLoading={isPending}
+          loadingText="Salvando..."
+        >
+          Salvar configurações
+        </BaseButton>
       </BaseForm>
     </Form>
   );
