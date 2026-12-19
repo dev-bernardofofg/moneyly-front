@@ -1,3 +1,9 @@
+---
+tipo: feature
+status: concluida
+lado: front
+---
+
 # Tarefa: registrar device para push (FCM) no Moneyly
 
 O backend já envia push, mas o log está: `[push] skip — nenhum device registrado para o usuário`. O front precisa registrar o dispositivo. Sem esse POST, push in-app nunca chega.
@@ -57,13 +63,13 @@ Resposta 200:
 
 Todos os valores são **string**:
 
-| campo            | exemplo                         | obrigatório                         |
-| ---------------- | ------------------------------- | ----------------------------------- |
-| `title`          | `Conta a vencer: Netflix`       | sim                                 |
-| `body`           | `Netflix de R$ 55,90 vence...`  | sim                                 |
-| `url`            | `/` ou rota do app              | sim (default `/`)                   |
-| `notificationId` | uuid                            | não                                 |
-| `type`           | `budget_alert` \| `bill_reminder` \| `goal_milestone` | não |
+| campo            | exemplo                                               | obrigatório       |
+| ---------------- | ----------------------------------------------------- | ----------------- |
+| `title`          | `Conta a vencer: Netflix`                             | sim               |
+| `body`           | `Netflix de R$ 55,90 vence...`                        | sim               |
+| `url`            | `/` ou rota do app                                    | sim (default `/`) |
+| `notificationId` | uuid                                                  | não               |
+| `type`           | `budget_alert` \| `bill_reminder` \| `goal_milestone` | não               |
 
 Ao clicar na notificação, navegar para `payload.data.url`.
 
@@ -85,7 +91,7 @@ Ao clicar na notificação, navegar para `payload.data.url`.
 ## Exemplo de registro (SDK atual)
 
 ```ts
-import { getMessaging, onRegistered, register } from "firebase/messaging";
+import { getMessaging, onRegistered, register } from 'firebase/messaging';
 
 const messaging = getMessaging(app);
 
@@ -103,17 +109,17 @@ Não usar `getToken()` / não enviar FCM registration token. O Admin SDK do back
 ## Exemplo de SW (background)
 
 ```js
-importScripts("https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js");
-importScripts("https://www.gstatic.com/firebasejs/11.0.0/firebase-messaging-compat.js");
+importScripts('https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/11.0.0/firebase-messaging-compat.js');
 
-firebase.initializeApp({ /* mesma config do app web */ });
+firebase.initializeApp({/* mesma config do app web */});
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
   const { title, body, url } = payload.data ?? {};
-  self.registration.showNotification(title ?? "Moneyly", {
-    body: body ?? "",
-    data: { url: url ?? "/" },
+  self.registration.showNotification(title ?? 'Moneyly', {
+    body: body ?? '',
+    data: { url: url ?? '/' },
   });
 });
 ```

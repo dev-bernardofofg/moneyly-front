@@ -6,8 +6,8 @@ Exemplo de referência: módulo **transactions** (`(routes)/(private)/transactio
 ## 0. Antes
 
 - Ler `02-conventions.md`. Se mexe em rota/fluxo, ler/atualizar `03-ui-model.md`.
-- Conferir status/contrato da feature no back: `../../moneyly-back/.specs/features/<n>-<slug>.md` e handoff `front-handoff-*.md` se existir. Front só avança se Back = Done. Breaking ⚠️ → não mergear até alinhar.
-- Spec de UI da feature: `moneyly-front/.specs/features/<n>-<slug>.md` (criar se não existir).
+- Conferir status/contrato da feature no back: `../../moneyly-back/specs/features/<n>-<slug>.md` e handoff `front-handoff-*.md` se existir. Front só avança se Back = Done. Breaking ⚠️ → não mergear até alinhar.
+- Spec de UI da feature: `moneyly-front/specs/features/<n>-<slug>.md` (criar se não existir).
 
 ## 1. Obter contrato atualizado
 

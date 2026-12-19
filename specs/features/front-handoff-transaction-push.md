@@ -1,3 +1,9 @@
+---
+tipo: feature
+status: concluida
+lado: front
+---
+
 # Handoff front — push de transação criada
 
 Escopo fechado: só **comunicação do push** quando uma entrada ou saída é criada.
@@ -14,10 +20,10 @@ Falha de push **não** quebra a criação da transação.
 
 ## Tipos novos
 
-| `type`                | Quando                         |
-| --------------------- | ------------------------------ |
-| `transaction_income`  | Entrada criada                 |
-| `transaction_expense` | Saída criada                   |
+| `type`                | Quando         |
+| --------------------- | -------------- |
+| `transaction_income`  | Entrada criada |
+| `transaction_expense` | Saída criada   |
 
 Union completa do `Notification.type` (OpenAPI já regenerado):
 
@@ -58,16 +64,16 @@ Entrada usa `icon: /icons/income.png` e `url` no mesmo formato.
 
 Todos os valores são **string**. Campos que o front precisa ler agora:
 
-| campo            | uso no front                                      |
-| ---------------- | ------------------------------------------------- |
-| `title`          | título da notificação                             |
-| `body`           | corpo                                             |
-| `type`           | distinguir entrada/saída na UI                    |
-| `url`            | rota do clique (`/transactions?id=<id>`)          |
-| `relatedId`      | id da transação                                   |
-| `notificationId` | id da notificação in-app (opcional)               |
+| campo            | uso no front                                        |
+| ---------------- | --------------------------------------------------- |
+| `title`          | título da notificação                               |
+| `body`           | corpo                                               |
+| `type`           | distinguir entrada/saída na UI                      |
+| `url`            | rota do clique (`/transactions?id=<id>`)            |
+| `relatedId`      | id da transação                                     |
+| `notificationId` | id da notificação in-app (opcional)                 |
 | `icon`           | ícone (`/icons/income.png` ou `/icons/expense.png`) |
-| `badge`          | `/icons/badge.png`                                |
+| `badge`          | `/icons/badge.png`                                  |
 
 `image` **não** vem neste escopo.
 

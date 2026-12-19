@@ -1,6 +1,12 @@
+---
+tipo: feature
+status: concluida
+lado: front
+---
+
 # F7 (Front) — Registro de Horas Extras (Overtime)
 
-**Status:** Done. Espelha `moneyly-back/.specs/features/06-overtime.md`.
+**Status:** Done. Espelha `moneyly-back/specs/features/06-overtime.md`.
 
 ---
 

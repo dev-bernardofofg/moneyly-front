@@ -16,12 +16,12 @@ Mantida manualmente. Atualizar sempre que padrão, rota ou consumo de contrato m
 
 ## Specs compartilhados (Front ↔ Back)
 
-Não existe raiz `moneyly/` com `.specs/` compartilhado — o contrato vive no repo irmão
-`moneyly-back` (referências antigas a `../../.specs/*` eram aspiracionais e foram removidas).
+Não existe raiz `moneyly/` com `specs/` compartilhado — o contrato vive no repo irmão
+`moneyly-back` (referências antigas a `../../specs/*` eram aspiracionais e foram removidas).
 
 - Fonte de verdade do contrato: `moneyly-back/openapi.json` (gitignored — gerar com `pnpm openapi:gen` no back).
-- Invariantes de domínio: `../../moneyly-back/.specs/03-domain-model.md`.
-- Handoffs back→front (o que mudou no contrato + o que o front constrói): `../../moneyly-back/.specs/front-handoff-*.md`.
+- Invariantes de domínio: `../../moneyly-back/specs/03-domain-model.md`.
+- Handoffs back→front (o que mudou no contrato + o que o front constrói): `../../moneyly-back/specs/front-handoff-*.md`.
 - Front **não** escreve tipo de API à mão — gera via Kubb (tipos) + Orval (hooks React Query): `pnpm generate-hooks`. ⚠️ Gotcha de versão do orval — ver "Geração do contrato" em `01-architecture.md`.
 
 ## Como usar (para o assistente)
@@ -36,4 +36,4 @@ Não existe raiz `moneyly/` com `.specs/` compartilhado — o contrato vive no r
 Mudou padrão de código/forms → atualizar `02`.
 Mudou rota/provider/mapeamento → atualizar `03`.
 Nova tela → atualizar `05` e seguir `04`.
-Mudou contrato → regenerar hooks (fluxo em `01-architecture.md`) + conferir handoff em `moneyly-back/.specs/`.
+Mudou contrato → regenerar hooks (fluxo em `01-architecture.md`) + conferir handoff em `moneyly-back/specs/`.

@@ -1,3 +1,9 @@
+---
+tipo: feature
+status: concluida
+lado: front
+---
+
 # F5 (Front↔Back) — Prévias no Dashboard
 
 **Status:** Done. **Tipo:** UX/perf.

@@ -1,6 +1,12 @@
+---
+tipo: feature
+status: concluida
+lado: front
+---
+
 # F2 (Front) — Alertas de Orçamento
 
-**Status:** Done (UI). Espelha `moneyly-back/.specs/features/02-budget-alerts.md`.
+**Status:** Done (UI). Espelha `moneyly-back/specs/features/02-budget-alerts.md`.
 Contrato: `GET /notifications?unreadOnly&page&limit` (paginado), `PATCH /notifications/:id/read`, `PATCH /notifications/read-all`.
 
 ## UI

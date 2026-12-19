@@ -1,6 +1,12 @@
+---
+tipo: feature
+status: concluida
+lado: front
+---
+
 # F3 (Front) — Detector de Assinaturas
 
-**Status:** Done. Espelha `moneyly-back/.specs/features/03-subscription-detector.md`.
+**Status:** Done. Espelha `moneyly-back/specs/features/03-subscription-detector.md`.
 Contrato: `GET /transactions/subscriptions` → `SubscriptionCandidate[]`.
 
 ## UI

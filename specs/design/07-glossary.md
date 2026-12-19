@@ -1,7 +1,7 @@
 # 07 — Glossário de termos
 
 Termos como aparecem na interface (pt-BR) e o conceito por trás. Invariantes de domínio ficam em
-`../../../.specs/02-shared-domain.md` (raiz do workspace). Regra de escrita proposta: **sentence case**, um termo por
+`../../../specs/02-shared-domain.md` (raiz do workspace). Regra de escrita proposta: **sentence case**, um termo por
 conceito.
 
 | Termo na UI                          | Conceito                                                                                      | Observação                                                              |

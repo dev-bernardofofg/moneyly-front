@@ -1,6 +1,12 @@
+---
+tipo: feature
+status: concluida
+lado: front
+---
+
 # F8 (Front) — Lembrete de Contas a Vencer
 
-**Status:** Done. Espelha `moneyly-back/.specs/features/07-bill-reminders.md` (handoff: `moneyly-back/.specs/front-handoff-f8-f10.md`).
+**Status:** Done. Espelha `moneyly-back/specs/features/07-bill-reminders.md` (handoff: `moneyly-back/specs/front-handoff-f8-f10.md`).
 Contrato: nenhum endpoint novo — `GET /notifications` passa a retornar `type: "bill_reminder"`.
 
 ## O que o front faz

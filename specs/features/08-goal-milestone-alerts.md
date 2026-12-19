@@ -1,6 +1,12 @@
+---
+tipo: feature
+status: concluida
+lado: front
+---
+
 # F9 (Front) — Alertas de Milestone de Meta
 
-**Status:** Done (render + invalidation + toast de celebração). Espelha `moneyly-back/.specs/features/08-goal-milestone-alerts.md` (handoff: `front-handoff-f8-f10.md`).
+**Status:** Done (render + invalidation + toast de celebração). Espelha `moneyly-back/specs/features/08-goal-milestone-alerts.md` (handoff: `front-handoff-f8-f10.md`).
 Contrato: nenhum endpoint novo — `POST /goals/:id/add-amount` gera a notificação `goal_milestone` **na mesma request** (síncrono).
 
 ## Comportamento do back (relevante pro front)

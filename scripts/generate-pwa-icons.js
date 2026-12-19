@@ -1,5 +1,5 @@
 /**
- * Generates every raster icon asset from the Moneyly mark (M "sobra", ver .specs/design/10-style-guide.md, seção 5).
+ * Generates every raster icon asset from the Moneyly mark (M "sobra", ver specs/design/10-style-guide.md, seção 5).
  * Single source of truth: the SVG below mirrors public/logo-moneyly.svg
  * (lime #C6F432 square, black M, radius 17.2%, glyph ~54% of the icon).
  *

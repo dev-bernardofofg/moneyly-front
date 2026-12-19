@@ -1,6 +1,6 @@
 # 03 — Modelo de UI
 
-Como o domínio do back vira tela. Fonte de tipos: `src/api/generated`. Invariantes: `../../moneyly-back/.specs/03-domain-model.md`.
+Como o domínio do back vira tela. Fonte de tipos: `src/api/generated`. Invariantes: `../../moneyly-back/specs/03-domain-model.md`.
 
 > **Âncora:** sincronizado em commit `6a6edc3`. Releia `src/app/(routes)` / `src/contexts` se HEAD divergiu.
 
@@ -48,5 +48,5 @@ histórico de recorrentes foram removidos no F21. Orçamentos e metas continuam 
 ## Lacunas conhecidas (corrigir ao tocar)
 
 - **Timezone:** ✅ resolvido (commit pós-`153b8aa`) — `src/lib/date.ts` `FN_UTILS_DATE` (BUSINESS_TZ=America/Sao_Paulo): `today()`, `endOfBusinessDayISO()`, `formatInBusinessTZ()`, `toBusinessZoned()`. `formatEndDayDate` agora delega (deprecado). Usar `FN_UTILS_DATE` em toda data de negócio nova; não usar `new Date().toISOString()` cru.
-- **Dinheiro:** valores trafegam em centavos (`.specs/02-shared-domain.md` na raiz do workspace). Formatar só na borda, com `FN_UTILS_NUMBERS.formatCurrency(cents)`; não usar o valor formatado como caminho de cálculo ou soma.
+- **Dinheiro:** valores trafegam em centavos (`specs/02-shared-domain.md` na raiz do workspace). Formatar só na borda, com `FN_UTILS_NUMBERS.formatCurrency(cents)`; não usar o valor formatado como caminho de cálculo ou soma.
 - **Tipos de form vs API:** `src/schemas` são à mão (form), legítimos; mas o que vai pra API deve casar com o tipo gerado — não derivar tipo de API do schema de form.

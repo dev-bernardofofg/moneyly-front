@@ -1,6 +1,12 @@
+---
+tipo: feature
+status: concluida
+lado: front
+---
+
 # F1 / F21 (Front) — Saldo Livre e check-in
 
-**Status:** Done. Espelha `moneyly-back/.specs/features/01-cash-flow-forecast.md`.
+**Status:** Done. Espelha `moneyly-back/specs/features/01-cash-flow-forecast.md`.
 Contrato: `GET /overview/forecast` → `ForecastResponse` (`{ freeBalance }`, sempre para hoje, sem
 `periodId`). `GET /overview/planner` foi removido.
 
@@ -74,7 +80,7 @@ Vitest + Testing Library: `free-balance-section`, `free-balance-breakdown-sectio
 ## Contas e cartões (F12)
 
 - `/accounts`: CRUD de contas e cartões (`upsert-account.form.tsx`); cartão pede fechamento e
-  vencimento. Spec do contrato: `moneyly-back/.specs/features/12-accounts-and-cards.md`.
+  vencimento. Spec do contrato: `moneyly-back/specs/features/12-accounts-and-cards.md`.
 - Transação tem seletor de conta (vazio = conta padrão); `/transactions` filtra por conta e
   mostra a coluna Conta (`useAccounts` em `src/hooks/use-accounts.ts`).
 - Compra no cartão aparece no período do vencimento da fatura: o front só exibe, o back calcula.

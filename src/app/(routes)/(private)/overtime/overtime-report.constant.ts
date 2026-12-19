@@ -1,4 +1,4 @@
-// Cores do redesign (D11, .specs/design/09) em hex: o PDF não lê CSS. É papel, então fica claro;
+// Cores do redesign (D11, specs/design/09) em hex: o PDF não lê CSS. É papel, então fica claro;
 // o lima só aparece como filete, quadrado do logo e fundo (nunca como texto: 1,28:1 sobre branco).
 export const INK = '#0B0B0B';
 export const MUTED = '#5E5E52';
