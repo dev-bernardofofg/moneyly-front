@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { currentMonthYear, shiftMonth } from './overtime-month-navigator.helpers';
 
 describe('shiftMonth', () => {
@@ -21,10 +21,13 @@ describe('shiftMonth', () => {
 });
 
 describe('currentMonthYear', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('reads the month in São Paulo, not in UTC', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2027-01-01T01:00:00Z'));
     expect(currentMonthYear()).toEqual({ month: 12, year: 2026 });
-    vi.useRealTimers();
   });
 });

@@ -75,13 +75,16 @@ describe('useOvertimeAction', () => {
     expect(mocks.listParams).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 }));
   });
 
-  it('keeps the chosen month when the real month turns', () => {
-    const { result } = renderHook(() => useOvertimeAction(), { wrapper: wrapper('') });
-    act(() => result.current.setMonthYear({ month: 12, year: 2026 }));
+  it('keeps the initial month when the real month turns', () => {
+    const { result, rerender } = renderHook(() => useOvertimeAction(), { wrapper: wrapper('') });
+    expect(result.current.monthYear).toEqual({ month: 12, year: 2026 });
 
     vi.setSystemTime(new Date('2027-01-01T12:00:00Z'));
-    act(() => result.current.setPaginationParams({ page: 2 }));
+    rerender();
 
     expect(result.current.monthYear).toEqual({ month: 12, year: 2026 });
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ month: 12, year: 2026 })
+    );
   });
 });

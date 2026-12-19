@@ -311,11 +311,7 @@ const OvertimePage = () => {
           },
         ]}
       />
-      <StaggeredFade
-        variant="page"
-        className="grid grid-rows-[auto_auto_1fr]"
-        itemClassNames={['tablet:-mb-3', undefined, undefined]}
-      >
+      <StaggeredFade variant="page" className="grid grid-rows-[auto_auto_1fr]">
         <OvertimeMonthNavigator monthYear={monthYear} onChange={setMonthYear} />
 
         <StaggeredFade className="grid grid-cols-2 gap-2">
