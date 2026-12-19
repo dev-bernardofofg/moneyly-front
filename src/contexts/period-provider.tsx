@@ -1,5 +1,6 @@
 'use client';
 
+import { PERIOD_STORAGE_KEY } from '@/contexts/period.constant';
 import { effectivePeriodId } from '@/hooks/use-periods.helpers';
 import { Period } from '@/types/period.type';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
@@ -7,13 +8,11 @@ import type { PeriodContextType, PeriodProviderProps } from '@/types/contexts.ty
 
 const PeriodContext = createContext<PeriodContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'moneyly_selected_period';
-
 export const PeriodProvider = ({ children }: PeriodProviderProps) => {
   const [selectedPeriodId, setSelectedPeriodIdState] = useState<string | null>(null);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(PERIOD_STORAGE_KEY);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (stored) setSelectedPeriodIdState(stored);
   }, []);
@@ -24,14 +23,14 @@ export const PeriodProvider = ({ children }: PeriodProviderProps) => {
   const setSelectedPeriodId = useCallback((periodId: string) => {
     setSelectedPeriodIdState(periodId);
     if (typeof window !== 'undefined') {
-      localStorage.setItem(STORAGE_KEY, periodId);
+      localStorage.setItem(PERIOD_STORAGE_KEY, periodId);
     }
   }, []);
 
   // Sincronizar entre abas
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
+      if (e.key === PERIOD_STORAGE_KEY && e.newValue) {
         setSelectedPeriodIdState(e.newValue);
       }
     };
