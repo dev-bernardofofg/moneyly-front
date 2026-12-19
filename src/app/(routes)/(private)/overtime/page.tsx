@@ -11,7 +11,6 @@ const fmtHours = (n: number) => {
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseStats } from '@/components/stats/base-stats';
-import { PeriodRow } from '@/components/layout/period-row';
 import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
@@ -59,6 +58,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { OvertimeTable } from './overtime.table';
+import { OvertimeMonthNavigator } from './overtime-month-navigator';
 import { useOvertimeAction } from './overtime.action';
 
 const CompaniesManager = () => {
@@ -165,13 +165,10 @@ const OvertimePage = () => {
     paginationParams,
     setPaginationParams,
     monthYear,
+    setMonthYear,
   } = useOvertimeAction(companyFilter === 'all' ? undefined : companyFilter);
 
   const handleExportCsv = async () => {
-    if (!monthYear) {
-      toast.error('Selecione um período');
-      return;
-    }
     try {
       const csv = await getOvertimeExport({
         month: monthYear.month,
@@ -194,10 +191,6 @@ const OvertimePage = () => {
   };
 
   const handleExportPdf = async () => {
-    if (!monthYear) {
-      toast.error('Selecione um período');
-      return;
-    }
     setIsExportingPdf(true);
     try {
       await exportOvertimePdf({
@@ -243,7 +236,6 @@ const OvertimePage = () => {
     <Fade>
       <Header
         title="Horas extras"
-        showPeriod
         actions={[
           <DropdownMenu key="export">
             <DropdownMenuTrigger asChild>
@@ -290,11 +282,11 @@ const OvertimePage = () => {
             icon: Download,
             label: 'Exportar CSV',
             dialogTitle: 'Exportar CSV',
-            dialogDescription: 'Exportar horas extras do período atual',
+            dialogDescription: 'Exportar horas extras do mês selecionado',
             children: (
               <div className="flex flex-col gap-3 pt-2">
                 <p className="text-sm text-muted-foreground">
-                  Exporta os registros do período atual em formato CSV.
+                  Exporta os registros do mês selecionado em formato CSV.
                 </p>
                 <BaseButton onClick={handleExportCsv}>
                   <Download className="size-4" />
@@ -324,7 +316,7 @@ const OvertimePage = () => {
         className="grid grid-rows-[auto_auto_1fr]"
         itemClassNames={['tablet:-mb-3', undefined, undefined]}
       >
-        <PeriodRow />
+        <OvertimeMonthNavigator monthYear={monthYear} onChange={setMonthYear} />
 
         <StaggeredFade className="grid grid-cols-2 gap-2">
           <BaseStats
