@@ -18,7 +18,7 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 ## Check-in — `/check-in` (F21)
 
 - `check-in/page.tsx` + `check-in.action.tsx` (reducer e importação) + `check-in.helpers.ts` + `check-in-review.tsx` + `import-category-picker.tsx` + `import-statement.helpers.ts`.
-- Hooks `transactions/transactions.ts` (`usePostTransactionsImportPreview`, `usePostTransactionsImport`) + `accounts`. Vários `.ofx`/`.pdf` de uma vez; a prévia é uma chamada por arquivo e o `accountKey` resolve a conta. Conta nova é perguntada uma vez. Só linha sem categoria identificada e `possible_duplicate` pedem revisão. Arquivo inválido falha sozinho; falha ao confirmar mantém a revisão. Tela final mostra o Saldo Livre antes e depois. Detalhe: `.specs/features/01-cash-flow-forecast.md`.
+- Hooks `transactions/transactions.ts` (`usePostTransactionsImportPreview`, `usePostTransactionsImport`) + `accounts`. Vários `.ofx`/`.pdf` de uma vez; a prévia é uma chamada por arquivo e o `accountKey` resolve a conta. Conta nova é perguntada uma vez. Só linha sem categoria identificada e `possible_duplicate` pedem revisão. Arquivo inválido falha sozinho; falha ao confirmar mantém a revisão. Tela final mostra o Saldo Livre antes e depois. Detalhe: `specs/features/01-cash-flow-forecast.md`.
 
 ## Transactions — `/transactions`
 
@@ -46,7 +46,7 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 ## Overtime — `/overtime`
 
 - `page.tsx` + `overtime.table.tsx`; forms `src/forms/upsert-overtime.form.tsx`, `upsert-company.form.tsx`; schema `src/schemas/overtime.schema.tsx`; `src/components/forms/base-shift-picker.tsx`.
-- Hooks `overtime/overtime.ts` (list paginado por `month`/`year` civil, summary, CRUD) + `companies/companies.ts` (CRUD). Filtra por **mês civil** derivado do `startDate` do período selecionado, não por `periodId`. Horas extras não geram transação; as horas do mês M vão com o salário M+1 (`nextPayment.overtime`). Detalhe: `.specs/features/06-overtime.md`.
+- Hooks `overtime/overtime.ts` (list paginado por `month`/`year` civil, summary, CRUD) + `companies/companies.ts` (CRUD). Filtra por **mês civil** derivado do `startDate` do período selecionado, não por `periodId`. Horas extras não geram transação; as horas do mês M vão com o salário M+1 (`nextPayment.overtime`). Detalhe: `specs/features/06-overtime.md`.
 
 ## Profile — `/profile`
 
@@ -76,25 +76,25 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 ## F1 / F2 — Done
 
-- **F1 Saldo Livre**: seção no dashboard e detalhamento em `/insights` ("Gastos") via `useGetOverviewForecast` (`ForecastResponse`, `{ freeBalance }` sempre para hoje). Refeito no F21. Detalhe: `.specs/features/01-cash-flow-forecast.md`.
-- **F2 Alertas**: desde o F21 o back não roda mais o job de alertas de orçamento. `notification-bell.tsx` no Header global (`useGetNotifications` + patch read/read-all). ⚠️ migration back `0004` não aplicada → runtime erra até `db:push`. Detalhe: `.specs/features/02-budget-alerts.md`.
+- **F1 Saldo Livre**: seção no dashboard e detalhamento em `/insights` ("Gastos") via `useGetOverviewForecast` (`ForecastResponse`, `{ freeBalance }` sempre para hoje). Refeito no F21. Detalhe: `specs/features/01-cash-flow-forecast.md`.
+- **F2 Alertas**: desde o F21 o back não roda mais o job de alertas de orçamento. `notification-bell.tsx` no Header global (`useGetNotifications` + patch read/read-all). ⚠️ migration back `0004` não aplicada → runtime erra até `db:push`. Detalhe: `specs/features/02-budget-alerts.md`.
 
-- **F3 Assinaturas**: `insights/subscription-candidates.tsx` (`useGetTransactionsSubscriptions`), exibido em `insights/adjustments-section.tsx`, + CTA recorrente. Detalhe: `.specs/features/03-subscription-detector.md`.
-- **F4 Comparativo**: seção removida em 2026-10-26. Comparativo vs média vem de `useGetOverviewInsights` em `insights/spending-by-category-section.tsx` e `insights/adjustments-section.tsx`. Detalhe: `.specs/features/04-comparative-insights.md`.
+- **F3 Assinaturas**: `insights/subscription-candidates.tsx` (`useGetTransactionsSubscriptions`), exibido em `insights/adjustments-section.tsx`, + CTA recorrente. Detalhe: `specs/features/03-subscription-detector.md`.
+- **F4 Comparativo**: seção removida em 2026-10-26. Comparativo vs média vem de `useGetOverviewInsights` em `insights/spending-by-category-section.tsx` e `insights/adjustments-section.tsx`. Detalhe: `specs/features/04-comparative-insights.md`.
 
-- **F5 Prévias dashboard**: `dashboard/subscriptions-notice.tsx` e `cash-flow-section.tsx` mostram `previews.subscriptions`/`comparison` do `useGetOverviewDashboard`, clicáveis → `/insights`. Detalhe: `.specs/features/05-dashboard-previews.md`.
+- **F5 Prévias dashboard**: `dashboard/subscriptions-notice.tsx` e `cash-flow-section.tsx` mostram `previews.subscriptions`/`comparison` do `useGetOverviewDashboard`, clicáveis → `/insights`. Detalhe: `specs/features/05-dashboard-previews.md`.
 
 ## F7 — Done
 
-- **F7 Overtime**: rota `/overtime` (ver seção acima). Detalhe: `.specs/features/06-overtime.md`.
+- **F7 Overtime**: rota `/overtime` (ver seção acima). Detalhe: `specs/features/06-overtime.md`.
 
-## F8 / F9 / F10 — Done (handoff `moneyly-back/.specs/front-handoff-f8-f10.md`)
+## F8 / F9 / F10 — Done (handoff `moneyly-back/specs/front-handoff-f8-f10.md`)
 
 Regen de tipos no commit `5620216` (`Notification.type` virou union com `bill_reminder`/`goal_milestone`; endpoint `from-subscription`).
 
-- **F8 Lembrete de contas**: só render — `notification-bell.tsx` diferencia `bill_reminder` pelo `type` (`CalendarClock`/warn). Detalhe: `.specs/features/07-bill-reminders.md`.
-- **F9 Milestone de meta**: render `goal_milestone` (`PartyPopper`/income) + `add-value-to-goal.form.tsx` invalida notifications pós add-amount (notificação é síncrona no back). Detalhe: `.specs/features/08-goal-milestone-alerts.md`.
-- **F10 Converter assinatura**: botão em `insights/subscription-candidates.tsx` → `usePostRecurringTransactionsFromSubscription`; toast com `nextExecution`; 409/400 via `getErrorMessage`; invalida recorrentes+assinaturas. Detalhe: `.specs/features/09-subscription-to-recurring.md`.
+- **F8 Lembrete de contas**: só render — `notification-bell.tsx` diferencia `bill_reminder` pelo `type` (`CalendarClock`/warn). Detalhe: `specs/features/07-bill-reminders.md`.
+- **F9 Milestone de meta**: render `goal_milestone` (`PartyPopper`/income) + `add-value-to-goal.form.tsx` invalida notifications pós add-amount (notificação é síncrona no back). Detalhe: `specs/features/08-goal-milestone-alerts.md`.
+- **F10 Converter assinatura**: botão em `insights/subscription-candidates.tsx` → `usePostRecurringTransactionsFromSubscription`; toast com `nextExecution`; 409/400 via `getErrorMessage`; invalida recorrentes+assinaturas. Detalhe: `specs/features/09-subscription-to-recurring.md`.
 
 ## Não implementado / parcial
 

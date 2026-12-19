@@ -1,6 +1,6 @@
 /**
  * Generates the push-notification assets referenced by the backend payload
- * (`icon` / `badge` — ver .specs/features/front-handoff-transaction-push.md).
+ * (`icon` / `badge` — ver specs/features/front-handoff-transaction-push.md).
  *
  * - public/icons/income.png   192px, full-bleed --income  + TrendingUp
  * - public/icons/expense.png  192px, full-bleed --expense + TrendingDown

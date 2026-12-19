@@ -1,6 +1,12 @@
+---
+tipo: feature
+status: concluida
+lado: front
+---
+
 # F10 (Front) — Converter Assinatura Detectada em Recorrente
 
-**Status:** Done (fluxo principal). Espelha `moneyly-back/.specs/features/09-subscription-to-recurring.md` (handoff: `front-handoff-f8-f10.md`).
+**Status:** Done (fluxo principal). Espelha `moneyly-back/specs/features/09-subscription-to-recurring.md` (handoff: `front-handoff-f8-f10.md`).
 Contrato: `POST /recurring-transactions/from-subscription` → `201` com a recorrente criada.
 
 ## UI
