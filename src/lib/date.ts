@@ -28,6 +28,9 @@ export const FN_UTILS_DATE = {
   formatLastDay: (exclusiveEnd: string, pattern: string): string =>
     format(parseISO(shiftDays(businessDay(exclusiveEnd), -1)), pattern),
 
+  startOfBusinessDayISO: (day: string): string =>
+    fromZonedTime(`${day}T00:00:00`, BUSINESS_TZ).toISOString(),
+
   endOfBusinessDayISO: (value: string): string => {
     const dayOnly = value.includes('T') ? value.split('T')[0] : value;
     return fromZonedTime(`${dayOnly}T23:59:59.999`, BUSINESS_TZ).toISOString();
