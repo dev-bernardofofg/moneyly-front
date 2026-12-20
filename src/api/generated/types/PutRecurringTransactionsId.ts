@@ -141,6 +141,7 @@ export type PutRecurringTransactionsIdMutationRequest = {
   description?: string;
   /**
    * @minLength 1
+   * @maxLength 420
    * @type integer | undefined
    */
   totalInstallments?: number;
