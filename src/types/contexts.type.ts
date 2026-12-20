@@ -8,7 +8,7 @@ export interface AuthContextProps {
   token: string | null;
   setAuth: (response: AuthSuccessResponse) => void;
   updateUser: (userData: User) => void;
-  signOut: () => void;
+  signOut: () => Promise<void>;
 }
 
 export interface PeriodContextType {

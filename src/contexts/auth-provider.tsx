@@ -1,9 +1,10 @@
 'use client';
 
+import { postAuthLogout } from '@/api/generated/hooks/auth/auth';
 import { deleteNotificationsDevicesFid } from '@/api/generated/hooks/notifications/notifications';
+import { PERIOD_STORAGE_KEY } from '@/contexts/period.constant';
 import { deleteCookie, getCookie, setCookie } from '@/lib/cookies';
 import { PUSH_FID_STORAGE_KEY } from '@/lib/firebase';
-import { useRouter } from 'next/navigation';
 import { createContext, useContext, useState } from 'react';
 import { User } from '@/api/generated';
 import type { AuthSuccessResponse, AuthContextProps } from '@/types/contexts.type';
@@ -25,7 +26,6 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     if (typeof window === 'undefined') return null;
     return getCookie('auth_token') || null;
   });
-  const router = useRouter();
 
   const setAuth = ({ data }: AuthSuccessResponse) => {
     setUser(data.user);
@@ -42,21 +42,24 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     localStorage.setItem('auth_user', JSON.stringify(userData));
   };
 
-  const signOut = () => {
-    // Desregistra o push antes de limpar o cookie: sem isso o device seguiria
-    // recebendo notificações do usuário que acabou de sair.
+  const signOut = async () => {
+    // Espera as chamadas antes de apagar os cookies: sem o token elas dão 401 e o
+    // interceptor de refresh recria a sessão de quem acabou de sair.
+    const refreshToken = getCookie('refresh_token');
     const pushFid = localStorage.getItem(PUSH_FID_STORAGE_KEY);
-    if (pushFid) {
-      void deleteNotificationsDevicesFid(pushFid).catch(() => {});
-      localStorage.removeItem(PUSH_FID_STORAGE_KEY);
-    }
+    const requests: Promise<unknown>[] = [];
+    if (refreshToken) requests.push(postAuthLogout({ refreshToken }));
+    if (pushFid) requests.push(deleteNotificationsDevicesFid(pushFid));
+    await Promise.allSettled(requests);
 
-    setUser(null);
-    setToken(null);
+    deleteCookie('auth_token');
+    deleteCookie('refresh_token');
     localStorage.removeItem('auth_user');
     localStorage.removeItem('auth_token');
-    deleteCookie('auth_token');
-    router.push('/auth');
+    localStorage.removeItem(PUSH_FID_STORAGE_KEY);
+    localStorage.removeItem(PERIOD_STORAGE_KEY);
+    // Recarga completa: zera o cache de queries e o período em memória.
+    window.location.assign('/auth');
   };
 
   return (
