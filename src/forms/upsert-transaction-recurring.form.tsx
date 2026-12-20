@@ -141,9 +141,11 @@ export const UpsertTransactionRecurringForm = ({
         data: {
           ...sharedPayload,
           type: data.type,
-          // Back canoniza dia-semântica (meia-noite SP) — manda o dia puro.
+          // Back exige ISO completo e reduz ao dia de SP: meia-noite UTC cairia no dia anterior.
           startDate:
-            data.startDate && data.startDate > FN_UTILS_DATE.today() ? data.startDate : undefined,
+            data.startDate && data.startDate > FN_UTILS_DATE.today()
+              ? FN_UTILS_DATE.startOfBusinessDayISO(data.startDate)
+              : undefined,
         },
       });
     }
