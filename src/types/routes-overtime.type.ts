@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
 import type { BaseTableOptions } from '@/types/components-tables.type';
 
@@ -41,4 +42,26 @@ export interface OvertimeTableProps extends BaseTableOptions {
   isLoading: boolean;
   /** Total do mês inteiro (todas as páginas), não só das linhas visíveis. */
   totals?: OvertimeTotals | null;
+}
+
+export interface MonthYear {
+  month: number;
+  year: number;
+}
+
+export interface OvertimeMonthNavigatorProps {
+  monthYear: MonthYear;
+  onChange: (next: MonthYear) => void;
+}
+
+export interface HeaderMockProps {
+  title: string;
+  showPeriod?: boolean;
+  actions: ReactNode[];
+  fabActions: { label: string; children: ReactNode }[];
+}
+
+export interface MenuMockProps {
+  children?: ReactNode;
+  onSelect?: () => void;
 }

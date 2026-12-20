@@ -1,0 +1,127 @@
+import { SidebarProvider } from '@/components/ui/sidebar';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import type { HeaderMockProps, MenuMockProps } from '@/types/routes-overtime.type';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import OvertimePage from './page';
+
+const mocks = vi.hoisted(() => ({
+  exportCsv: vi.fn(),
+  exportPdf: vi.fn(),
+  header: vi.fn(),
+  listParams: vi.fn(),
+}));
+
+vi.mock('@/components/layout/header', () => ({
+  Header: (props: HeaderMockProps) => {
+    mocks.header(props);
+    return (
+      <div>
+        <h1>{props.title}</h1>
+        {props.actions}
+        {props.fabActions.map((action) => (
+          <div key={action.label}>{action.children}</div>
+        ))}
+      </div>
+    );
+  },
+}));
+vi.mock('@/components/layout/period-row', () => ({
+  PeriodRow: () => <div data-testid="period-row" />,
+}));
+vi.mock('@/components/ui/dropdown-menu', () => ({
+  DropdownMenu: ({ children }: MenuMockProps) => <div>{children}</div>,
+  DropdownMenuTrigger: () => null,
+  DropdownMenuContent: ({ children }: MenuMockProps) => <div>{children}</div>,
+  DropdownMenuItem: ({ children, onSelect }: MenuMockProps) => (
+    <button onClick={onSelect}>{children}</button>
+  ),
+}));
+vi.mock('@/components/portals/base-dialog', () => ({ BaseDialog: () => null }));
+vi.mock('@/forms/upsert-company.form', () => ({ UpsertCompanyForm: () => null }));
+vi.mock('@/forms/upsert-overtime.form', () => ({ UpsertOvertimeForm: () => null }));
+vi.mock('@/forms/confirm-action', () => ({ ConfirmActionForm: () => null }));
+vi.mock('@/contexts', () => ({ queryClient: { invalidateQueries: vi.fn() } }));
+vi.mock('@/contexts/auth-provider', () => ({ useAuth: () => ({ user: { name: 'Bernardo' } }) }));
+vi.mock('./overtime.table', () => ({ OvertimeTable: () => null }));
+vi.mock('./overtime-report.export', () => ({ exportOvertimePdf: mocks.exportPdf }));
+vi.mock('@/api/generated/hooks/companies/companies', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useGetCompanies: () => ({ data: { data: [] }, isLoading: false }),
+  useDeleteCompaniesId: () => ({ mutate: vi.fn() }),
+}));
+vi.mock('@/api/generated/hooks/overtime/overtime', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getOvertimeExport: mocks.exportCsv,
+  useGetOvertime: (params: object) => {
+    mocks.listParams(params);
+    return { data: undefined, isLoading: false, isFetching: false };
+  },
+  useGetOvertimeSummary: () => ({ data: undefined, isLoading: false }),
+}));
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-18T15:00:00Z'));
+  mocks.exportCsv.mockResolvedValue('csv');
+  mocks.exportPdf.mockResolvedValue(undefined);
+  URL.createObjectURL = vi.fn(() => 'blob:x');
+  URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  Object.values(mocks).forEach((mock) => mock.mockReset());
+});
+
+const renderPage = () =>
+  render(
+    <NuqsTestingAdapter>
+      <SidebarProvider>
+        <TooltipProvider>
+          <OvertimePage />
+        </TooltipProvider>
+      </SidebarProvider>
+    </NuqsTestingAdapter>
+  );
+
+describe('OvertimePage month', () => {
+  it('has no period selector nor overdue warning, only the month navigator', () => {
+    renderPage();
+
+    expect(screen.queryByTestId('period-row')).not.toBeInTheDocument();
+    expect(mocks.header.mock.calls[0][0].showPeriod).toBeFalsy();
+    expect(screen.getByText('Dezembro de 2026')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeInTheDocument();
+  });
+
+  it('exports the CSV of the month shown, not the current one', async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }));
+
+    fireEvent.click(screen.getAllByRole('button', { name: /^Exportar$/ })[0]);
+
+    await waitFor(() =>
+      expect(mocks.exportCsv).toHaveBeenCalledWith(
+        expect.objectContaining({ month: 11, year: 2026 })
+      )
+    );
+  });
+
+  it('exports the PDF of the month shown, not the current one', async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }));
+
+    fireEvent.click(screen.getByRole('button', { name: /PDF/ }));
+
+    await waitFor(() =>
+      expect(mocks.exportPdf).toHaveBeenCalledWith(
+        expect.objectContaining({ month: 1, year: 2027 })
+      )
+    );
+  });
+});
