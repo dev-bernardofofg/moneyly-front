@@ -11,7 +11,11 @@ export const FN_UTILS_STRING = {
   },
 
   // Campo de dinheiro guarda o texto da máscara ("1.234,56"); a API trabalha em centavos.
-  formatMoneyInputToCents: (value: string) => Number(value.replace(/\D/g, '') || 0),
+  formatMoneyInputToCents: (value: string, allowNegative = false) => {
+    const cents = Number(value.replace(/\D/g, '') || 0);
+    if (allowNegative && value.includes('-') && cents > 0) return -cents;
+    return cents;
+  },
 
   formatCentsToMoneyInput: (cents: number | null | undefined): string => {
     if (cents === undefined || cents === null || !Number.isFinite(cents)) return '';
