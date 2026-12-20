@@ -2144,7 +2144,10 @@ export type PostRecurringTransactionsBody = {
   dayOfWeek?: number;
   /** @maxLength 500 */
   description?: string;
-  /** @minimum 1 */
+  /**
+   * @minimum 1
+   * @maximum 420
+   */
   totalInstallments?: number;
   startDate?: string;
 };
@@ -2236,7 +2239,10 @@ export type PutRecurringTransactionsIdBody = {
   dayOfWeek?: number;
   /** @maxLength 500 */
   description?: string;
-  /** @minimum 1 */
+  /**
+   * @minimum 1
+   * @maximum 420
+   */
   totalInstallments?: number;
   startDate?: string;
   isActive?: boolean;
