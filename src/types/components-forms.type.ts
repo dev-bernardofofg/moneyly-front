@@ -40,6 +40,7 @@ export interface IBaseInput<T extends FieldValues> extends Pick<
   rightElement?: ReactNode;
   isLoading?: boolean;
   autoFocus?: boolean;
+  allowNegative?: boolean;
   onValueChange?: (value: string) => void;
 }
 

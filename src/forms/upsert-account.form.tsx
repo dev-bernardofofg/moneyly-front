@@ -95,7 +95,7 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
     const limitCents = creditLimit ? FN_UTILS_STRING.formatMoneyInputToCents(creditLimit) : 0;
     const opening = openingBalanceDate
       ? {
-          openingBalance: FN_UTILS_STRING.formatMoneyInputToCents(openingBalance || '0'),
+          openingBalance: FN_UTILS_STRING.formatMoneyInputToCents(openingBalance || '0', true),
           openingBalanceDate,
         }
       : undefined;
@@ -221,6 +221,7 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
                   type="money"
                   placeholder="0,00"
                   control={form.control}
+                  allowNegative
                   onValueChange={suggestBalanceDate}
                 />
                 <BaseDatePicker

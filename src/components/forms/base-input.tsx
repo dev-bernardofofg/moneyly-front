@@ -7,7 +7,10 @@ import React, { forwardRef, useRef, useState } from 'react';
 import { FieldValues } from 'react-hook-form';
 import type { IBaseInput, MoneyIconProps, WithDisplayName } from '@/types/components-forms.type';
 import { maskMoney } from './base-input.helpers';
-import { MONEY_INPUT_MAX_LENGTH } from '@/schemas/form-limits.constant';
+import {
+  MONEY_INPUT_MAX_LENGTH,
+  SIGNED_MONEY_INPUT_MAX_LENGTH,
+} from '@/schemas/form-limits.constant';
 
 const MoneyIcon = ({ className }: MoneyIconProps) => (
   <span className={cn('font-medium text-muted-foreground', className)}>R$</span>
@@ -28,6 +31,7 @@ function BaseInputInner<T extends FieldValues>(
     rightElement,
     isLoading,
     autoFocus,
+    allowNegative = false,
     onValueChange,
     ...rest
   }: IBaseInput<T>,
@@ -38,6 +42,8 @@ function BaseInputInner<T extends FieldValues>(
   const isPassword = type === 'password';
   const isMoney = type === 'money';
   const inputType = isPassword && showPassword ? 'text' : isMoney ? 'text' : type;
+  let moneyMaxLength = MONEY_INPUT_MAX_LENGTH;
+  if (allowNegative) moneyMaxLength = SIGNED_MONEY_INPUT_MAX_LENGTH;
 
   const displayIcon = Icon || (isMoney ? MoneyIcon : undefined);
 
@@ -48,7 +54,7 @@ function BaseInputInner<T extends FieldValues>(
       render={({ field, fieldState }) => {
         const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
           if (isMoney) {
-            const maskedValue = maskMoney(e.target.value);
+            const maskedValue = maskMoney(e.target.value, allowNegative);
             field.onChange(maskedValue);
             onValueChange?.(maskedValue);
           } else {
@@ -100,15 +106,20 @@ function BaseInputInner<T extends FieldValues>(
                       tabIndex={0}
                       placeholder={placeholder}
                       {...field}
-                      value={isMoney && field?.value ? maskMoney(field.value) : field?.value || ''}
+                      value={
+                        isMoney && field?.value
+                          ? maskMoney(field.value, allowNegative)
+                          : field?.value || ''
+                      }
                       ref={mergeRefs(ref, field.ref, inputRef)}
                       type={inputType}
                       readOnly={readOnly}
                       autoFocus={autoFocus}
                       onChange={handleChange}
                       // Antes do rest: quem usa o campo pode sobrescrever.
-                      inputMode={isMoney ? 'numeric' : undefined}
-                      maxLength={isMoney ? MONEY_INPUT_MAX_LENGTH : undefined}
+                      // Teclado numérico do iOS não tem "-": campo com sinal usa o teclado padrão.
+                      inputMode={isMoney && !allowNegative ? 'numeric' : undefined}
+                      maxLength={isMoney ? moneyMaxLength : undefined}
                       className="h-11 w-full bg-transparent dark:bg-transparent border-none outline-hidden ring-0 focus:ring-0 focus-visible:ring-0 focus-within:ring-0 focus:border-none focus-within:border-none focus-visible:border-none active:border-none active:ring-0 active:outline-hidden focus:outline-hidden focus-visible:outline-hidden px-3 py-2 text-base placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 placeholder:text-sm"
                       {...rest}
                     />
