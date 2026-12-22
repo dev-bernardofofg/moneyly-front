@@ -3,8 +3,8 @@
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
-import type { ExceptionsCardProps } from '@/types/routes-check-in.type';
-import { accountIdOf, listExceptions } from './check-in.helpers';
+import type { ExceptionsCardProps, ImportRowState } from '@/types/routes-check-in.type';
+import { accountIdOf, describeSalaryPeriod, listExceptions } from './check-in.helpers';
 import { ImportCategoryPicker } from './import-category-picker';
 
 export const ExceptionsCard = ({
@@ -13,6 +13,7 @@ export const ExceptionsCard = ({
   disabled,
   onChooseCategory,
   onChooseMode,
+  onChooseSalary,
 }: ExceptionsCardProps) => {
   const exceptions = listExceptions(files);
 
@@ -32,9 +33,28 @@ export const ExceptionsCard = ({
 
       {exceptions.length > 0 && (
         <ul aria-label="Exceções">
-          {exceptions.map(({ file, item, row }) => {
+          {exceptions.map(({ file, item, row }, index) => {
             const isDuplicate = item.status === 'possible_duplicate';
+            const isTransfer = item.status === 'transfer';
             const accountName = nameById.get(accountIdOf(file));
+            let otherAccountName: string | undefined;
+            if (item.transferOf) otherAccountName = nameById.get(item.transferOf.accountId);
+            let reason = 'Sem categoria definida. Se não escolher, fica em Outros.';
+            if (isDuplicate) reason = 'Parece um lançamento que já está no app.';
+            if (isTransfer) {
+              reason = 'Parece uma transferência entre suas contas.';
+              if (otherAccountName) reason = `Parece uma transferência com ${otherAccountName}.`;
+            }
+            let matchMode: ImportRowState['mode'] | null = null;
+            let matchLabel = '';
+            if (isDuplicate) {
+              matchMode = 'link';
+              matchLabel = 'Vincular ao lançamento';
+            }
+            if (isTransfer) {
+              matchMode = 'transfer';
+              matchLabel = 'Registrar como transferência';
+            }
             return (
               <li
                 key={`${file.id}-${item.externalId}`}
@@ -47,11 +67,7 @@ export const ExceptionsCard = ({
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    {isDuplicate
-                      ? 'Parece um lançamento que já está no app.'
-                      : 'Sem categoria definida. Se não escolher, fica em Outros.'}
-                  </p>
+                  <p className="text-xs text-muted-foreground">{reason}</p>
                 </div>
                 <p
                   className={cn(
@@ -63,17 +79,17 @@ export const ExceptionsCard = ({
                   {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
                 </p>
                 <div className="w-full space-y-2 sm:w-auto sm:min-w-[11rem]">
-                  {isDuplicate && (
+                  {matchMode && (
                     <fieldset className="space-y-1 text-sm" disabled={disabled}>
                       <legend className="sr-only">Como tratar {item.title}</legend>
                       <label className="flex items-center gap-2">
                         <input
                           type="radio"
                           name={`${file.id}-${item.externalId}`}
-                          checked={row.mode === 'link'}
-                          onChange={() => onChooseMode(file.id, item.externalId, 'link')}
+                          checked={row.mode === matchMode}
+                          onChange={() => onChooseMode(file.id, item.externalId, matchMode)}
                         />
-                        Vincular ao lançamento
+                        {matchLabel}
                       </label>
                       <label className="flex items-center gap-2">
                         <input
@@ -93,6 +109,33 @@ export const ExceptionsCard = ({
                       disabled={disabled}
                       onChange={(categoryId) => onChooseCategory(file.id, item.title, categoryId)}
                     />
+                  )}
+                  {/* Transferência recusada vira entrada comum, e ela pode ser o salário. */}
+                  {isTransfer && row.mode === 'create' && item.salaryOf && (
+                    <div className="text-sm">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          className="size-4 shrink-0 accent-primary"
+                          checked={row.salary}
+                          disabled={disabled}
+                          aria-describedby={row.salary ? `exception-salary-${index}` : undefined}
+                          onChange={(event) =>
+                            onChooseSalary(file.id, item.externalId, event.target.checked)
+                          }
+                        />
+                        Conta como salário
+                        <span className="sr-only">: {item.title}</span>
+                      </label>
+                      {row.salary && (
+                        <p
+                          id={`exception-salary-${index}`}
+                          className="text-xs text-muted-foreground"
+                        >
+                          {describeSalaryPeriod(item.salaryOf)}
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
               </li>

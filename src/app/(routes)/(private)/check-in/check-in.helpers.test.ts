@@ -102,28 +102,20 @@ const previewed = (id: string, items: ImportPreviewItem[], overrides = {}) =>
 
 const rowFor = (target: ImportPreviewItem): ImportRowState => initialRowState(target);
 
+const chooseTransfer = (file: CheckInFile, externalId: string) =>
+  checkInReducer([file], { type: 'modeChosen', id: file.id, externalId, mode: 'transfer' })[0]!;
+
 describe('isException', () => {
-  it('flags uncategorized rows and possible duplicates', () => {
+  it('flags uncategorized rows, possible duplicates and suggested transfers', () => {
+    expect(isException(transferItem, rowFor(transferItem))).toBe(true);
     expect(isException(uncategorizedItem, rowFor(uncategorizedItem))).toBe(true);
     expect(isException(possibleDuplicate, rowFor(possibleDuplicate))).toBe(true);
   });
 
-  it('leaves categorized rows, transfers, bill payments and imported rows out', () => {
+  it('leaves categorized rows, bill payments and imported rows out', () => {
     expect(isException(categorizedItem, rowFor(categorizedItem))).toBe(false);
-    expect(isException(transferItem, rowFor(transferItem))).toBe(false);
     expect(isException(billPayment, rowFor(billPayment))).toBe(false);
     expect(isException(importedItem, rowFor(importedItem))).toBe(false);
-  });
-
-  it('ignores the row mode of a transfer', () => {
-    expect(
-      isException(transferItem, {
-        ...rowFor(transferItem),
-        mode: 'create',
-        salary: false,
-        salaryTouched: false,
-      })
-    ).toBe(false);
   });
 });
 
@@ -266,7 +258,7 @@ describe('mergePreview', () => {
     expect(buildImportPayload(merged).items).toEqual([]);
   });
 
-  it('turns a row into a transfer and takes it out of review', () => {
+  it('sends a row that became a transfer back to review', () => {
     const file = previewed('a', [uncategorizedItem]);
     const transfer = {
       ...uncategorizedItem,
@@ -276,12 +268,34 @@ describe('mergePreview', () => {
 
     const merged = mergePreview(file, preview([transfer]));
 
-    expect(merged.rows[transfer.externalId]).toMatchObject({ mode: 'transfer', selected: true });
-    expect(merged.exceptionIds).toEqual([]);
+    expect(merged.rows[transfer.externalId]).toMatchObject({ mode: 'create', selected: true });
+    expect(merged.exceptionIds).toEqual([transfer.externalId]);
+    expect(merged.status).toBe('review');
+    expect(buildImportPayload(merged).items[0]).not.toHaveProperty('transferOf');
+  });
+
+  it('keeps the transfer chosen by the user while the other side is the same', () => {
+    const chosen = chooseTransfer(previewed('a', [transferItem]), transferItem.externalId);
+
+    const merged = mergePreview(chosen, preview([transferItem]));
+
     expect(merged.status).toBe('confirming');
     expect(buildImportPayload(merged).items[0]).toMatchObject({
       transferOf: transferItem.transferOf!.transactionId,
     });
+  });
+
+  it('asks again when the other side of a chosen transfer changes', () => {
+    const chosen = chooseTransfer(previewed('a', [transferItem]), transferItem.externalId);
+    const moved = {
+      ...transferItem,
+      transferOf: { ...transferItem.transferOf!, transactionId: 'outra' },
+    };
+
+    const merged = mergePreview(chosen, preview([moved]));
+
+    expect(merged.rows[moved.externalId]!.mode).toBe('create');
+    expect(merged.status).toBe('review');
   });
 
   it('never sends a transfer that is gone', () => {
@@ -396,13 +410,10 @@ describe('confirmableFiles', () => {
 
 describe('buildImportPayload', () => {
   it('sends rows by mode, bill payments, coverage and the due date', () => {
-    const file = previewed('a', [
-      categorizedItem,
-      possibleDuplicate,
-      transferItem,
-      billPayment,
-      importedItem,
-    ]);
+    const file = chooseTransfer(
+      previewed('a', [categorizedItem, possibleDuplicate, transferItem, billPayment, importedItem]),
+      transferItem.externalId
+    );
     const dueDate = '2026-11-10T03:00:00.000Z';
 
     const payload = buildImportPayload({
@@ -520,11 +531,11 @@ describe('import statement helpers', () => {
     ).toBe(false);
   });
 
-  it('selects a matched transfer as a transfer, without category', () => {
+  it('includes a matched transfer without choosing the transfer for the user', () => {
     const row = initialRowState(transferItem);
 
-    expect(row).toMatchObject({ selected: true, mode: 'transfer' });
-    expect(isUncategorized(transferItem, row)).toBe(false);
+    expect(row).toMatchObject({ selected: true, mode: 'create' });
+    expect(isException(transferItem, row)).toBe(true);
   });
 
   it('selects new rows and rows already in the app, never imported or bill payments', () => {

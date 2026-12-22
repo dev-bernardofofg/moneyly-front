@@ -61,3 +61,8 @@ export interface SalaryChoiceState {
   transactionId: string;
   value: boolean;
 }
+
+// Opções que o mock de uma mutation recebe nos testes de formulário.
+export interface IMutationMockOptions {
+  mutation: Record<'onSuccess', () => void>;
+}

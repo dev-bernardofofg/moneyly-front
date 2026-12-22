@@ -24,17 +24,17 @@ export const isUncategorized = (item: ImportPreviewItem, row: ImportRowState) =>
 
 // Já importada nunca entra; pagamento de fatura (não é renda) começa desmarcado. Linha que já
 // está no app vem marcada para confirmar, não para duplicar.
+// Transferência sugerida nunca vem escolhida: o par é só valor e data, e aceitar apaga o
+// lançamento da outra conta.
 export const initialRowState = (item: ImportPreviewItem): ImportRowState => ({
   selected: ['new', 'transfer', 'possible_duplicate', 'savings'].includes(item.status),
   categoryId: suggestedCategoryOf(item),
   mode:
-    item.status === 'transfer'
-      ? 'transfer'
-      : item.status === 'savings'
-        ? 'savings'
-        : item.status === 'possible_duplicate' && item.duplicateOf
-          ? 'link'
-          : 'create',
+    item.status === 'savings'
+      ? 'savings'
+      : item.status === 'possible_duplicate' && item.duplicateOf
+        ? 'link'
+        : 'create',
   // API antiga não manda o campo: sem sugestão, nenhuma entrada é salário.
   salary: item.salarySuggested === true,
   salaryTouched: false,

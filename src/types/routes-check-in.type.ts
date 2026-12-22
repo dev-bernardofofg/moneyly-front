@@ -5,6 +5,8 @@ import type { TransactionImportResult } from '@/api/generated/types/TransactionI
 
 export type ImportPreviewItem = TransactionImportPreview['items'][number];
 
+export type ImportSalaryOccurrence = NonNullable<ImportPreviewItem['salaryOf']>;
+
 export interface ImportRowState {
   selected: boolean;
   categoryId: string;
@@ -314,6 +316,7 @@ export interface ExceptionsCardProps {
   disabled: boolean;
   onChooseCategory: (fileId: string, title: string, categoryId: string) => void;
   onChooseMode: (fileId: string, externalId: string, mode: ImportRowState['mode']) => void;
+  onChooseSalary: (fileId: string, externalId: string, salary: boolean) => void;
 }
 
 export interface SentFilesCardProps {
