@@ -694,12 +694,34 @@ describe('CheckInPage', () => {
       await waitFor(() => expect(fileCard('nubank.ofx').getByText('Pronto')).toBeInTheDocument());
       await startImport();
 
+      const choice = await screen.findByRole('radio', { name: 'Registrar como transferência' });
+      expect(choice).not.toBeChecked();
+      expect(confirmMutate).toHaveBeenCalledTimes(1);
+      fireEvent.click(choice);
+      await startImport();
+
       await screen.findByText('Saldo Livre depois');
       const refreshed = previewMutate.mock.calls[2]![0].data;
       expect(refreshed).toEqual({ file: contentOf('nubank.ofx'), accountId: NUBANK });
       const [row] = confirmMutate.mock.calls[1]![0].data.items;
       expect(row).toMatchObject({ transferOf: OTHER_SIDE.transactionId });
       expect(row).not.toHaveProperty('categoryId');
+    });
+
+    it('transferência sugerida entra como lançamento comum se o usuário não escolher', async () => {
+      const row = asTransfer(item({ externalId: 'acc:8', title: 'Conta de luz' }));
+      previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([row]) }) };
+      renderPage();
+
+      upload('extrato.ofx');
+      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument());
+      expect(screen.getByRole('radio', { name: 'Criar novo lançamento' })).toBeChecked();
+      await startImport();
+
+      await screen.findByText('Saldo Livre depois');
+      const [sent] = confirmMutate.mock.calls[0]![0].data.items;
+      expect(sent).toMatchObject({ categoryId: MERCADO.id });
+      expect(sent).not.toHaveProperty('transferOf');
     });
 
     it('o primeiro arquivo do lote não repete a prévia', async () => {
@@ -726,7 +748,8 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('extrato.ofx');
-      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('radio', { name: 'Registrar como transferência' }));
       await startImport();
 
       fireEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }));
