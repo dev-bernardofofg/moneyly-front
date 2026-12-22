@@ -17,6 +17,7 @@ import type {
   ImportException,
   ImportPreviewItem,
   ImportRowState,
+  ImportSalaryOccurrence,
   ImportSummary,
   OpenBillCard,
   OpenBillCheck,
@@ -25,6 +26,7 @@ import type {
 } from '@/types/routes-check-in.type';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
+import { SALARY_DAY_PATTERN } from './check-in.constant';
 import { initialRowState, isUncategorized } from './import-statement.helpers';
 
 export const accountIdOf = (file: CheckInFile) => {
@@ -391,6 +393,12 @@ export const accountsForFile = <T extends AccountWithType>(file: CheckInFile, ac
   const required = file.preview?.requiredAccountType;
   if (required) return accounts.filter((account) => account.type === required);
   return accounts.filter((account) => account.type !== 'savings');
+};
+
+export const describeSalaryPeriod = ({ periodStart, periodEnd }: ImportSalaryOccurrence) => {
+  const start = FN_UTILS_DATE.formatInBusinessTZ(periodStart, SALARY_DAY_PATTERN);
+  const end = FN_UTILS_DATE.formatLastDay(periodEnd, SALARY_DAY_PATTERN);
+  return `conta no período de ${start} a ${end}`;
 };
 
 // Entradas perto de uma ocorrência do salário, que o usuário pode marcar ou desmarcar.

@@ -4,7 +4,7 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { ExceptionsCardProps, ImportRowState } from '@/types/routes-check-in.type';
-import { accountIdOf, listExceptions } from './check-in.helpers';
+import { accountIdOf, describeSalaryPeriod, listExceptions } from './check-in.helpers';
 import { ImportCategoryPicker } from './import-category-picker';
 
 export const ExceptionsCard = ({
@@ -13,6 +13,7 @@ export const ExceptionsCard = ({
   disabled,
   onChooseCategory,
   onChooseMode,
+  onChooseSalary,
 }: ExceptionsCardProps) => {
   const exceptions = listExceptions(files);
 
@@ -32,7 +33,7 @@ export const ExceptionsCard = ({
 
       {exceptions.length > 0 && (
         <ul aria-label="Exceções">
-          {exceptions.map(({ file, item, row }) => {
+          {exceptions.map(({ file, item, row }, index) => {
             const isDuplicate = item.status === 'possible_duplicate';
             const isTransfer = item.status === 'transfer';
             const accountName = nameById.get(accountIdOf(file));
@@ -108,6 +109,33 @@ export const ExceptionsCard = ({
                       disabled={disabled}
                       onChange={(categoryId) => onChooseCategory(file.id, item.title, categoryId)}
                     />
+                  )}
+                  {/* Transferência recusada vira entrada comum, e ela pode ser o salário. */}
+                  {isTransfer && row.mode === 'create' && item.salaryOf && (
+                    <div className="text-sm">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          className="size-4 shrink-0 accent-primary"
+                          checked={row.salary}
+                          disabled={disabled}
+                          aria-describedby={row.salary ? `exception-salary-${index}` : undefined}
+                          onChange={(event) =>
+                            onChooseSalary(file.id, item.externalId, event.target.checked)
+                          }
+                        />
+                        Conta como salário
+                        <span className="sr-only">: {item.title}</span>
+                      </label>
+                      {row.salary && (
+                        <p
+                          id={`exception-salary-${index}`}
+                          className="text-xs text-muted-foreground"
+                        >
+                          {describeSalaryPeriod(item.salaryOf)}
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
               </li>

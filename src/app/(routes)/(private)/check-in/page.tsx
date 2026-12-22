@@ -292,6 +292,7 @@ const CheckInPage = () => {
               disabled={busy}
               onChooseCategory={chooseCategory}
               onChooseMode={chooseMode}
+              onChooseSalary={salary.onChange}
             />
           </>
         )}
