@@ -11,7 +11,12 @@ import type { DashboardChartSeries } from '@/types/routes-dashboard.type';
 
 export const useDashboardAction = () => {
   const { selectedPeriodId } = usePeriod();
-  const { data: overviewData, isPending: isPostingOverview } = useGetOverviewDashboard({
+  const {
+    data: overviewData,
+    isPending: isPostingOverview,
+    isLoadingError: overviewError,
+    refetch: retryOverview,
+  } = useGetOverviewDashboard({
     periodId: selectedPeriodId || undefined,
   });
 
@@ -59,6 +64,7 @@ export const useDashboardAction = () => {
     },
     loading: {
       isPostingOverview,
+      overviewError,
       forecastLoading,
       forecastError,
       accountsLoading,
@@ -67,6 +73,7 @@ export const useDashboardAction = () => {
       cardBillsError,
     },
     retry: {
+      overview: () => retryOverview(),
       forecast: () => retryForecast(),
       cardBills: () => retryCardBills(),
     },

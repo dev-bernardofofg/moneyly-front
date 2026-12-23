@@ -57,6 +57,7 @@ import { reportFileName } from './overtime-report.helpers';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ConfirmActionForm } from '@/forms/confirm-action';
+import { BlockError } from '@/components/states/block-error';
 import { OvertimeTable } from './overtime.table';
 import { OvertimeMonthNavigator } from './overtime-month-navigator';
 import { useOvertimeAction } from './overtime.action';
@@ -161,6 +162,8 @@ const OvertimePage = () => {
     records,
     summary,
     isLoading,
+    hasError,
+    retry,
     pagination,
     paginationParams,
     setPaginationParams,
@@ -325,6 +328,7 @@ const OvertimePage = () => {
             variant="neutral"
             description={shiftsLabel}
             loading={isLoading}
+            unavailable={hasError}
           />
           <BaseStats
             name="Valor total"
@@ -332,6 +336,7 @@ const OvertimePage = () => {
             Icon={Briefcase}
             isMonetary
             loading={isLoading}
+            unavailable={hasError}
           />
         </StaggeredFade>
 
@@ -371,19 +376,23 @@ const OvertimePage = () => {
               </Select>
             </div>
           )}
-          <OvertimeTable
-            records={records}
-            isLoading={isLoading}
-            totals={tableTotals}
-            tableOptions={{
-              pagination: {
-                ...paginationParams,
-                total,
-                totalPages,
-              },
-            }}
-            onPaginationChange={setPaginationParams}
-          />
+          {hasError ? (
+            <BlockError message="Não foi possível carregar as horas extras." onRetry={retry} />
+          ) : (
+            <OvertimeTable
+              records={records}
+              isLoading={isLoading}
+              totals={tableTotals}
+              tableOptions={{
+                pagination: {
+                  ...paginationParams,
+                  total,
+                  totalPages,
+                },
+              }}
+              onPaginationChange={setPaginationParams}
+            />
+          )}
         </div>
       </StaggeredFade>
     </Fade>

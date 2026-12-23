@@ -43,6 +43,7 @@ export const BaseStats = ({
   isMonetary = false,
   variant = 'default',
   loading = false,
+  unavailable = false,
   children,
   onClick,
   clickable = false,
@@ -96,7 +97,16 @@ export const BaseStats = ({
                   ease: 'easeOut',
                 }}
               >
-                {isMonetary ? FN_UTILS_NUMBERS.formatCurrency(Number(value)) : value}
+                {unavailable ? (
+                  <>
+                    <span aria-hidden>—</span>
+                    <span className="sr-only">indisponível</span>
+                  </>
+                ) : isMonetary ? (
+                  FN_UTILS_NUMBERS.formatCurrency(Number(value))
+                ) : (
+                  value
+                )}
               </motion.span>
             )}
           </AnimatePresence>

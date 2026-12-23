@@ -8,6 +8,7 @@ import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
 import type { RecurringTransaction } from '@/api/generated';
 import { RefreshCcw } from 'lucide-react';
+import { BlockError } from '@/components/states/block-error';
 import { RecurringSummary } from './recurring-summary';
 import { RecurringTransactionTable } from './recurring-transaction.table';
 import { useRecurringTransactionsAction } from './recurring-transaction.action';
@@ -18,6 +19,9 @@ const RecurringTransactionsPage = () => {
     activeData,
     activeLoading,
     isLoading,
+    hasError,
+    activeError,
+    retry,
     paginationParams,
     setPaginationParams,
   } = useRecurringTransactionsAction();
@@ -63,19 +67,27 @@ const RecurringTransactionsPage = () => {
         className="grid grid-rows-[auto_auto] content-start"
         itemClassNames={['min-w-0', undefined]}
       >
-        <RecurringSummary recurringTransactions={activeItems} loading={activeLoading} />
-        <RecurringTransactionTable
-          isLoading={isLoading}
-          recurringTransactions={items}
-          tableOptions={{
-            pagination: {
-              ...paginationParams,
-              total,
-              totalPages,
-            },
-          }}
-          onPaginationChange={setPaginationParams}
+        <RecurringSummary
+          recurringTransactions={activeItems}
+          loading={activeLoading}
+          unavailable={activeError}
         />
+        {hasError || activeError ? (
+          <BlockError message="Não foi possível carregar as recorrentes." onRetry={retry} />
+        ) : (
+          <RecurringTransactionTable
+            isLoading={isLoading}
+            recurringTransactions={items}
+            tableOptions={{
+              pagination: {
+                ...paginationParams,
+                total,
+                totalPages,
+              },
+            }}
+            onPaginationChange={setPaginationParams}
+          />
+        )}
       </StaggeredFade>
     </Fade>
   );

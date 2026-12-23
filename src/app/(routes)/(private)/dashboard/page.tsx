@@ -9,6 +9,7 @@ import { TransactionItem } from '@/components/list/transaction-item';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { BaseDialog } from '@/components/portals/base-dialog';
+import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TransactionTabs } from '@/forms/transaction.tabs';
 import { ROUTES } from '@/lib/routes';
@@ -30,6 +31,7 @@ const DashboardPage = () => {
   const { forecast, accounts, subs, cmp, recentTransactions, chartSeries, stats, cardBills } = data;
   const {
     isPostingOverview,
+    overviewError,
     forecastLoading,
     forecastError,
     accountsLoading,
@@ -120,6 +122,11 @@ const DashboardPage = () => {
                 <Skeleton className="h-6 w-full" />
                 <Skeleton className="h-6 w-full" />
               </div>
+            ) : overviewError ? (
+              <BlockError
+                message="Não foi possível carregar as transações."
+                onRetry={retry.overview}
+              />
             ) : recentTransactions.length === 0 ? (
               <p className="py-4 text-sm text-muted-foreground">Nenhuma transação neste período.</p>
             ) : (
@@ -130,7 +137,12 @@ const DashboardPage = () => {
               </ul>
             )}
           </Section>
-          <CategoryRankingSection series={chartSeries} loading={isPostingOverview} />
+          <CategoryRankingSection
+            series={chartSeries}
+            loading={isPostingOverview}
+            error={overviewError}
+            onRetry={retry.overview}
+          />
         </div>
       </StaggeredFade>
     </Fade>

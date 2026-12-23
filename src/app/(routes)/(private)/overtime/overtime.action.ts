@@ -32,6 +32,8 @@ export const useOvertimeAction = () => {
     data: overtimeData,
     isLoading: isLoadingRecords,
     isFetching: isFetchingRecords,
+    isLoadingError: recordsError,
+    refetch: refetchRecords,
   } = useGetOvertime(
     {
       month: monthYear.month,
@@ -43,7 +45,12 @@ export const useOvertimeAction = () => {
     { query: { placeholderData: keepPreviousData } }
   );
 
-  const { data: summaryData, isLoading: isLoadingSummary } = useGetOvertimeSummary({
+  const {
+    data: summaryData,
+    isLoading: isLoadingSummary,
+    isLoadingError: summaryError,
+    refetch: refetchSummary,
+  } = useGetOvertimeSummary({
     month: monthYear.month,
     year: monthYear.year,
   });
@@ -58,6 +65,11 @@ export const useOvertimeAction = () => {
     pagination: overtimeData?.pagination,
     summary,
     isLoading: isLoadingRecords || isFetchingRecords || isLoadingSummary,
+    hasError: recordsError || summaryError,
+    retry: () => {
+      if (recordsError) refetchRecords();
+      if (summaryError) refetchSummary();
+    },
     paginationParams,
     setPaginationParams,
     monthYear,

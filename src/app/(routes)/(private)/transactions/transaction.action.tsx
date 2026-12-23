@@ -54,7 +54,7 @@ export const useTransactionsAction = () => {
   let periodId: string | undefined;
   if (!allPeriods && selectedPeriodId != null) periodId = selectedPeriodId;
 
-  const { data, isLoading, isFetching } = useGetTransactions(
+  const { data, isLoading, isFetching, isLoadingError, refetch } = useGetTransactions(
     {
       page: paginationParams.page,
       limit: paginationParams.limit,
@@ -68,6 +68,9 @@ export const useTransactionsAction = () => {
   return {
     data,
     isLoading: isLoading || isFetching,
+    // Só sem dado: um refetch que falha mantém a lista que já está na tela.
+    hasError: isLoadingError,
+    retry: () => refetch(),
     paginationParams,
     setPaginationParams,
     typeFilter,
