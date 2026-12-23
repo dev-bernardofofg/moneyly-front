@@ -156,7 +156,7 @@ describe('CheckInPage file size', () => {
       target: { files: [file] },
     });
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('no máximo 5 MB');
+    expect(await screen.findByRole('alert')).toHaveTextContent('no máximo 3 MB');
     expect(mocks.preview).not.toHaveBeenCalled();
   });
 });
