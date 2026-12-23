@@ -2,18 +2,13 @@
 
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 
-const fmtHours = (n: number) => {
-  const h = Math.floor(n);
-  const min = Math.round((n - h) * 60);
-  return min > 0 ? `${h}h ${min}min` : `${h}h`;
-};
-
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseStats } from '@/components/stats/base-stats';
 import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
+import { formatHoursLong } from './overtime-report.helpers';
 import { UpsertCompanyForm } from '@/forms/upsert-company.form';
 import { UpsertOvertimeForm } from '@/forms/upsert-overtime.form';
 import { useGetCompanies } from '@/api/generated/hooks/companies/companies';
@@ -323,7 +318,7 @@ const OvertimePage = () => {
         <StaggeredFade className="grid grid-cols-2 gap-2">
           <BaseStats
             name="Total de horas"
-            value={summary ? fmtHours(summary.totalHours) : '0h'}
+            value={summary ? formatHoursLong(summary.totalHours) : '0h'}
             Icon={Clock}
             variant="neutral"
             description={shiftsLabel}
@@ -347,7 +342,7 @@ const OvertimePage = () => {
               <div key={item.companyId} className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">{item.companyName}</span>
                 <div className="flex items-center gap-3">
-                  <span className="text-muted-foreground">{fmtHours(item.hours)}</span>
+                  <span className="text-muted-foreground">{formatHoursLong(item.hours)}</span>
                   <span className="font-medium">
                     {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
                   </span>

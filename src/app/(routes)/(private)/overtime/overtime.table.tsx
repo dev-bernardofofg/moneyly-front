@@ -26,13 +26,6 @@ const formatTime = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, 'HH:mm
 const formatDateShort = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, 'dd/MM');
 const formatDate = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, 'dd/MM/yyyy');
 
-const formatHours = (hours: string) => {
-  const n = parseFloat(hours);
-  const h = Math.floor(n);
-  const min = Math.round((n - h) * 60);
-  return min > 0 ? `${h}h ${min}min` : `${h}h`;
-};
-
 export const OvertimeTable = ({
   records,
   isLoading,
@@ -117,7 +110,7 @@ export const OvertimeTable = ({
               <span>
                 {formatTime(item.startTime)} → {formatTime(item.endTime)}
               </span>
-              <span>{formatHours(item.hoursWorked)}</span>
+              <span>{formatHoursLong(parseFloat(item.hoursWorked))}</span>
             </p>
           </div>
           <span className="shrink-0 text-[15px] font-semibold tabular-nums">
@@ -161,7 +154,7 @@ export const OvertimeTable = ({
           accessorKey: 'hoursWorked',
           cell: (_, item) => (
             <span className="text-[15px] text-muted-foreground">
-              {formatHours(item.hoursWorked)}
+              {formatHoursLong(parseFloat(item.hoursWorked))}
             </span>
           ),
         },
