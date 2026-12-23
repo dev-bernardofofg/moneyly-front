@@ -42,7 +42,7 @@ const TYPE_FILES = ['src/**/*.interface.ts', 'src/**/types/**', 'src/**/*.d.ts']
 const GENERATED = ['src/components/ui/**', 'src/routeTree.gen.ts'];
 
 const eslintConfig = [
-  { ignores: ['node_modules/**', '.next/**', 'dist/**', 'src/components/ui/**', 'src/components/evilcharts/**', 'src/api/generated/**'] },
+  { ignores: ['node_modules/**', '.next/**', 'next-env.d.ts', 'dist/**', 'src/components/ui/**', 'src/components/evilcharts/**', 'src/api/generated/**'] },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
   {
     rules: {

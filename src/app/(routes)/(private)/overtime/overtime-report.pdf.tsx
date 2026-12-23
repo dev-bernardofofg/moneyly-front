@@ -8,9 +8,7 @@ import {
   reportPeriodLabel,
 } from './overtime-report.helpers';
 import {
-  FONT_BOLD,
   FONT_FAMILY,
-  FONT_REGULAR,
   FONT_SEMIBOLD,
   INK,
   LINE,
