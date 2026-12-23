@@ -4,6 +4,7 @@ import {
   isSalaryTransaction,
   pickSalaryRecurrence,
   salaryLinkOf,
+  transactionToFormValues,
 } from './upsert-transaction.form.helpers';
 
 const SALARY = '77777777-7777-7777-7777-777777777777';
@@ -96,5 +97,23 @@ describe('salaryLinkOf', () => {
 
   it('does nothing without a salary recurrence', () => {
     expect(salaryLinkOf(income, transaction(), undefined)).toBeUndefined();
+  });
+});
+
+describe('transactionToFormValues', () => {
+  it('fills the form with the money mask and the São Paulo day', () => {
+    expect(transactionToFormValues(transaction({ date: '2026-12-05T02:00:00.000Z' }))).toEqual({
+      title: 'Pix recebido',
+      type: 'income',
+      amount: '9.440,00',
+      category: 'c1',
+      accountId: 'a1',
+      description: '',
+      date: '2026-12-04',
+    });
+  });
+
+  it('leaves category empty when the transaction has none', () => {
+    expect(transactionToFormValues(transaction({ category: undefined })).category).toBe('');
   });
 });
