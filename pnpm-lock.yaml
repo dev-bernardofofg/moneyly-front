@@ -44,9 +44,6 @@ importers:
       '@radix-ui/react-tooltip':
         specifier: ^1.5.1
         version: 1.5.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@react-input/number-format':
-        specifier: ^2.0.3
-        version: 2.0.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-oauth/google':
         specifier: ^0.13.5
         version: 0.13.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -104,18 +101,12 @@ importers:
       react-hook-form:
         specifier: ^7.93.0
         version: 7.93.0(@types/react@19.3.4)(react@19.3.1)
-      react-number-format:
-        specifier: ^5.4.4
-        version: 5.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       recharts:
         specifier: ^3.11.3
         version: 3.11.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
       sonner:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      swiper:
-        specifier: ^11.2.10
-        version: 11.2.10
       tailwind-merge:
         specifier: ^3.7.3
         version: 3.7.3
@@ -141,9 +132,6 @@ importers:
       '@kubb/plugin-ts':
         specifier: ^4.39.3
         version: 4.39.3(@kubb/react-fabric@0.16.1)
-      '@kubb/plugin-zod':
-        specifier: ^4.39.3
-        version: 4.39.3(@kubb/fabric-core@0.16.1)
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
@@ -1201,10 +1189,6 @@ packages:
     peerDependencies:
       '@kubb/react-fabric': 0.16.1
 
-  '@kubb/plugin-zod@4.39.3':
-    resolution: {integrity: sha512-+3Fz0AUE9FQUOJod8azGvW5xLIGiHio+HZQoyZvJ+zXTQEvS1ZMkFucwhDZwrFTXi5vRGlQHKbDsHAyq/rrMNw==}
-    engines: {node: '>=20'}
-
   '@kubb/react-fabric@0.16.1':
     resolution: {integrity: sha512-UXSNOS2Bjr1B6uZPUW1nJeaXBecYf28WJMB26XQrwmDBm4ueFeKcZRJz2+CstTbSONyfXoxZMD7knKr6jo0fBQ==}
     engines: {node: '>=20'}
@@ -1957,26 +1941,6 @@ packages:
       react:
         optional: true
       react-dom:
-        optional: true
-
-  '@react-input/core@2.0.2':
-    resolution: {integrity: sha512-xLLBueYFbant9308uv3cIJQz5NYSixeGspjP3Nt6jogRHTcHYMRmlVFUuSzQiP8Z8/5BdnPkudRSsN0/AJ1fbw==}
-    peerDependencies:
-      '@types/react': '>=16.8'
-      react: '>=16.8 || ^19.0.0-rc'
-      react-dom: '>=16.8 || ^19.0.0-rc'
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
-
-  '@react-input/number-format@2.0.3':
-    resolution: {integrity: sha512-rgvp32USB+g+ZuQv+TJJHmM+2Te+hn88uMBKvLbY965gUMfYS6hONTcw0UzwUnm5IRWyEkiTyZQmd/1648fw8w==}
-    peerDependencies:
-      '@types/react': '>=16.8'
-      react: '>=16.8 || ^19.0.0-rc'
-      react-dom: '>=16.8 || ^19.0.0-rc'
-    peerDependenciesMeta:
-      '@types/react':
         optional: true
 
   '@react-oauth/google@0.13.5':
@@ -4570,12 +4534,6 @@ packages:
   react-is@17.0.2:
     resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
 
-  react-number-format@5.4.5:
-    resolution: {integrity: sha512-y8O2yHHj3w0aE9XO8d2BCcUOOdQTRSVq+WIuMlLVucAm5XNjJAy+BoOJiuQMldVYVOKTMyvVNfnbl2Oqp+YxGw==}
-    peerDependencies:
-      react: ^0.14 || ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-      react-dom: ^0.14 || ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-
   react-redux@9.3.1:
     resolution: {integrity: sha512-vxMLT0lalUjbZPkoTepWyKAZbjIIFssNx/CEL9lTfwQBU6XpkGSmCNdcCIrkOBUgB68uftZMnbXVb6DwGnhRKQ==}
     peerDependencies:
@@ -4926,10 +4884,6 @@ packages:
   swagger2openapi@7.0.8:
     resolution: {integrity: sha512-upi/0ZGkYgEcLeGieoz8gT74oWHA0E7JivX7aN9mAf+Tc7BQoRBvnIGHoPDw+f9TXTW4s6kGYCZJtauP6OYp7g==}
     hasBin: true
-
-  swiper@11.2.10:
-    resolution: {integrity: sha512-RMeVUUjTQH+6N3ckimK93oxz6Sn5la4aDlgPzB+rBrG/smPdCTicXyhxa+woIpopz+jewEloiEE3lKo1h9w2YQ==}
-    engines: {node: '>= 4.7.0'}
 
   tagged-tag@1.0.0:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
@@ -6337,20 +6291,6 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
-  '@kubb/plugin-zod@4.39.3(@kubb/fabric-core@0.16.1)':
-    dependencies:
-      '@kubb/core': 4.39.3(@kubb/fabric-core@0.16.1)(@kubb/react-fabric@0.16.1)
-      '@kubb/oas': 4.39.3(@kubb/fabric-core@0.16.1)(@kubb/react-fabric@0.16.1)
-      '@kubb/plugin-oas': 4.39.3(@kubb/fabric-core@0.16.1)(@kubb/react-fabric@0.16.1)
-      '@kubb/plugin-ts': 4.39.3(@kubb/react-fabric@0.16.1)
-      '@kubb/react-fabric': 0.16.1
-      remeda: 2.52.0
-    transitivePeerDependencies:
-      - '@kubb/fabric-core'
-      - bufferutil
-      - encoding
-      - utf-8-validate
-
   '@kubb/react-fabric@0.16.1':
     dependencies:
       '@kubb/fabric-core': 0.16.1
@@ -7021,21 +6961,6 @@ snapshots:
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  '@react-input/core@2.0.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-    optionalDependencies:
-      '@types/react': 19.3.4
-
-  '@react-input/number-format@2.0.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@react-input/core': 2.0.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-    optionalDependencies:
-      '@types/react': 19.3.4
 
   '@react-oauth/google@0.13.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -9842,11 +9767,6 @@ snapshots:
 
   react-is@17.0.2: {}
 
-  react-number-format@5.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    dependencies:
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-
   react-redux@9.3.1(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1):
     dependencies:
       '@types/use-sync-external-store': 0.0.6
@@ -10272,8 +10192,6 @@ snapshots:
       yargs: 17.7.3
     transitivePeerDependencies:
       - encoding
-
-  swiper@11.2.10: {}
 
   tagged-tag@1.0.0: {}
 
