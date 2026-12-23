@@ -1,6 +1,6 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 import { extractApiErrorMessage } from '@/lib/errors';
-import { getCookie, setCookie } from '@/lib/cookies';
+import { getCookie, setSessionCookie } from '@/lib/cookies';
 import { endExpiredSession } from '@/lib/session';
 import type { FailedQueueItem, RefreshResponse, RetriableRequestConfig } from '@/types/lib.type';
 
@@ -137,7 +137,7 @@ api.interceptors.response.use(
       }
 
       // Atualiza o token no cookie
-      setCookie('auth_token', newAccessToken);
+      setSessionCookie('auth_token', newAccessToken);
 
       // Atualiza o header da requisição original
       if (originalRequest.headers) {

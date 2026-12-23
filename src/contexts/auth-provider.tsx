@@ -3,7 +3,7 @@
 import { postAuthLogout } from '@/api/generated/hooks/auth/auth';
 import { deleteNotificationsDevicesFid } from '@/api/generated/hooks/notifications/notifications';
 import { PERIOD_STORAGE_KEY } from '@/contexts/period.constant';
-import { deleteCookie, getCookie, setCookie } from '@/lib/cookies';
+import { deleteSessionCookie, getCookie, setSessionCookie } from '@/lib/cookies';
 import { PUSH_FID_STORAGE_KEY } from '@/lib/firebase';
 import { createContext, useContext, useState } from 'react';
 import { User } from '@/api/generated';
@@ -31,9 +31,9 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     setUser(data.user);
     setToken(data.accessToken);
     localStorage.setItem('auth_user', JSON.stringify(data.user));
-    setCookie('auth_token', data.accessToken);
+    setSessionCookie('auth_token', data.accessToken);
     if (data.refreshToken) {
-      setCookie('refresh_token', data.refreshToken);
+      setSessionCookie('refresh_token', data.refreshToken);
     }
   };
 
@@ -52,8 +52,8 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     if (pushFid) requests.push(deleteNotificationsDevicesFid(pushFid));
     await Promise.allSettled(requests);
 
-    deleteCookie('auth_token');
-    deleteCookie('refresh_token');
+    deleteSessionCookie('auth_token');
+    deleteSessionCookie('refresh_token');
     localStorage.removeItem('auth_user');
     localStorage.removeItem('auth_token');
     localStorage.removeItem(PUSH_FID_STORAGE_KEY);
