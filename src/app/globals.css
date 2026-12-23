@@ -144,7 +144,8 @@
     --destructive-foreground: 0 0% 4%;
 
     --border: 60 21% 89%;
-    --input: 60 21% 89%;
+    /* Borda de campo: 3:1 contra fundo, card e popover (WCAG 1.4.11). Divisores seguem em --border. */
+    --input: 60 4% 52%;
     --ring: 77 100% 21%;
 
     /* Budget state scale — design system §02 */
@@ -214,7 +215,7 @@
     --destructive-foreground: 0 0% 4%;
 
     --border: 60 11% 15%;
-    --input: 60 11% 18%;
+    --input: 60 4% 40%;
     --ring: 74 90% 58%;
 
     /* Budget state scale — identical across themes (design system §02) */

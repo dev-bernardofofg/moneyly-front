@@ -83,13 +83,13 @@ function BaseInputInner<T extends FieldValues>(
               )}
               {/* FormControl no <input>: é ele que recebe o id do <label> e o aria-invalid. */}
               {isLoading ? (
-                <div className="w-full h-11 flex items-center justify-center bg-background rounded border border-border">
+                <div className="w-full h-11 flex items-center justify-center bg-background rounded border border-input">
                   <LoaderCircle className="animate-spin size-5 opacity-40" />
                 </div>
               ) : (
                 <motion.div
                   className={cn(
-                    'relative group rounded-[10px] border focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30 focus-within:outline-hidden  bg-card border-border text-muted-foreground',
+                    'relative group rounded-[10px] border focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30 focus-within:outline-hidden  bg-card border-input text-muted-foreground',
                     displayIcon && 'pl-8',
                     (isPassword || readOnly) && 'pr-10',
                     rightElement && 'pr-24',

@@ -58,7 +58,7 @@ export const BaseSelect = <T extends FieldValues>({
 
           {/* FormControl no trigger: é o elemento focável que o <label> nomeia. */}
           {isLoading ? (
-            <div className="relative w-full rounded-[10px] border border-border bg-card overflow-hidden">
+            <div className="relative w-full rounded-[10px] border border-input bg-card overflow-hidden">
               <div className="h-10 px-3 flex items-center justify-between">
                 {/* shimmer de texto */}
                 <div className="h-3.5 w-2/5 rounded-sm bg-muted animate-pulse" />
