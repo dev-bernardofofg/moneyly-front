@@ -1,4 +1,4 @@
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -42,11 +42,11 @@ afterEach(() => {
 
 describe('useOvertimeAction', () => {
   it('starts on the current month and sends it to the list and the summary', () => {
-    const { result } = renderHook(() => useOvertimeAction('company-1'), { wrapper: wrapper('') });
+    const { result } = renderHook(() => useOvertimeAction(), { wrapper: wrapper('') });
 
     expect(result.current.monthYear).toEqual({ month: 12, year: 2026 });
     expect(mocks.listParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ month: 12, year: 2026, companyId: 'company-1' })
+      expect.objectContaining({ month: 12, year: 2026, companyId: undefined })
     );
     expect(mocks.summaryParams).toHaveBeenLastCalledWith({ month: 12, year: 2026 });
   });
@@ -73,6 +73,31 @@ describe('useOvertimeAction', () => {
 
     expect(result.current.paginationParams.page).toBe(1);
     expect(mocks.listParams).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 }));
+  });
+
+  it('sends the chosen company to the list and goes back to page 1', async () => {
+    const { result } = renderHook(() => useOvertimeAction(), {
+      wrapper: wrapper('?page=3&limit=10'),
+    });
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(3));
+
+    act(() => result.current.setCompanyFilter('company-1'));
+
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(1));
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1, companyId: 'company-1' })
+    );
+  });
+
+  it('asks for every company when the filter goes back to all', () => {
+    const { result } = renderHook(() => useOvertimeAction(), { wrapper: wrapper('') });
+    act(() => result.current.setCompanyFilter('company-1'));
+
+    act(() => result.current.setCompanyFilter('all'));
+
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ companyId: undefined })
+    );
   });
 
   it('keeps the initial month when the real month turns', () => {

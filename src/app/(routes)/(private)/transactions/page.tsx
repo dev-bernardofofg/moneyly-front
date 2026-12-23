@@ -17,6 +17,7 @@ import { ExportCsvForm } from './export-csv-form';
 import { AccountFilter } from './account-filter';
 import { TransactionTypeFilter } from './transaction-type-filter';
 import { CardUnpostedLine } from './card-unposted-line';
+import { BlockError } from '@/components/states/block-error';
 import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/lib/routes';
 import { Download, FileUp, Plus, Scale } from 'lucide-react';
@@ -26,6 +27,8 @@ const TransactionsPage = () => {
   const {
     data: transactions,
     isLoading,
+    hasError,
+    retry,
     paginationParams,
     setPaginationParams,
     typeFilter,
@@ -123,6 +126,7 @@ const TransactionsPage = () => {
                 isMonetary={stat.isMonetary}
                 variant={stat.variant}
                 loading={isLoading}
+                unavailable={hasError}
               />
             );
           })}
@@ -136,6 +140,7 @@ const TransactionsPage = () => {
             isMonetary
             variant="highlight"
             loading={isLoading}
+            unavailable={hasError}
           />
         </StaggeredFade>
         <div className="flex flex-wrap items-center gap-3">
@@ -150,26 +155,32 @@ const TransactionsPage = () => {
             type="button"
             variant={allPeriods ? 'default' : 'outline'}
             aria-pressed={allPeriods}
-            onClick={() => setAllPeriods((current) => !current)}
+            onClick={() => setAllPeriods(!allPeriods)}
           >
             Todos os períodos
           </BaseButton>
         </div>
         {/* Um filho só: o grid tem 4 linhas fixas e a da tabela é a 1fr. */}
         <div className="flex min-w-0 flex-col gap-3">
-          {!isLoading && cardUnposted > 0 && <CardUnpostedLine amount={cardUnposted} />}
-          <TransactionTable
-            isLoading={isLoading}
-            transactions={items}
-            tableOptions={{
-              pagination: {
-                ...paginationParams,
-                total,
-                totalPages,
-              },
-            }}
-            onPaginationChange={setPaginationParams}
-          />
+          {!isLoading && !hasError && cardUnposted > 0 && (
+            <CardUnpostedLine amount={cardUnposted} />
+          )}
+          {hasError ? (
+            <BlockError message="Não foi possível carregar as transações." onRetry={retry} />
+          ) : (
+            <TransactionTable
+              isLoading={isLoading}
+              transactions={items}
+              tableOptions={{
+                pagination: {
+                  ...paginationParams,
+                  total,
+                  totalPages,
+                },
+              }}
+              onPaginationChange={setPaginationParams}
+            />
+          )}
         </div>
       </StaggeredFade>
     </Fade>

@@ -3,7 +3,11 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { RecurringSummaryProps } from '@/types/routes-recurring-transactions.type';
 import { monthlyEquivalent } from './recurring-transaction.utils';
 
-export const RecurringSummary = ({ recurringTransactions, loading }: RecurringSummaryProps) => {
+export const RecurringSummary = ({
+  recurringTransactions,
+  loading,
+  unavailable = false,
+}: RecurringSummaryProps) => {
   let income = 0;
   let expense = 0;
   recurringTransactions.forEach((item) => {
@@ -23,7 +27,7 @@ export const RecurringSummary = ({ recurringTransactions, loading }: RecurringSu
           <Skeleton className="mt-2 h-7 w-32" />
         ) : (
           <p className="mt-1 truncate text-lg font-semibold tabular-nums text-income-strong sm:text-[28px]">
-            {FN_UTILS_NUMBERS.formatCurrency(income)}
+            {unavailable ? '—' : FN_UTILS_NUMBERS.formatCurrency(income)}
           </p>
         )}
       </section>
@@ -36,7 +40,7 @@ export const RecurringSummary = ({ recurringTransactions, loading }: RecurringSu
           <Skeleton className="mt-2 h-7 w-32" />
         ) : (
           <p className="mt-1 truncate text-lg font-semibold tabular-nums text-expense-strong sm:text-[28px]">
-            {FN_UTILS_NUMBERS.formatCurrency(expense)}
+            {unavailable ? '—' : FN_UTILS_NUMBERS.formatCurrency(expense)}
           </p>
         )}
       </section>

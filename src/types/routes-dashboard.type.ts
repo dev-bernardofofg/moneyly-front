@@ -58,6 +58,8 @@ export interface RankedCategory {
 export interface CategoryRankingSectionProps {
   series: DashboardChartSeries;
   loading: boolean;
+  error?: boolean;
+  onRetry?: () => void;
 }
 
 export interface SubscriptionsNoticeProps {

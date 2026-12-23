@@ -1,11 +1,14 @@
 import { usePeriod } from '@/contexts/period-provider';
 import { useGetUserFinancialPeriods } from '@/api/generated/hooks/user/user';
 import { useEffect } from 'react';
+import { usePagination } from './use-pagination';
 import { toPeriod } from './use-periods.helpers';
 
 export const usePeriods = () => {
   const { selectedPeriodId, setSelectedPeriodId, periods, setPeriods, loading, setLoading } =
     usePeriod();
+
+  const { setPaginationParams } = usePagination();
 
   const { data: periodsData, isLoading: periodsLoading } = useGetUserFinancialPeriods();
 
@@ -23,6 +26,8 @@ export const usePeriods = () => {
 
   const handlePeriodSelect = (periodId: string) => {
     setSelectedPeriodId(periodId);
+    // Só na escolha do usuário: o id também muda na hidratação, e isso não pode apagar ?page=.
+    setPaginationParams({ page: 1 });
   };
 
   return {

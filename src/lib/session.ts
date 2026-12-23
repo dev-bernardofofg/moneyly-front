@@ -1,5 +1,5 @@
 import { unregister } from 'firebase/messaging';
-import { deleteCookie } from '@/lib/cookies';
+import { deleteSessionCookie } from '@/lib/cookies';
 import { getMessagingClient, PUSH_FID_STORAGE_KEY } from '@/lib/firebase';
 import { PUSH_UNREGISTER_TIMEOUT_MS } from '@/lib/session.constant';
 
@@ -24,8 +24,8 @@ const waitAtMost = (task: Promise<void>, ms: number): Promise<void> =>
   });
 
 export const endExpiredSession = async (): Promise<void> => {
-  deleteCookie('auth_token');
-  deleteCookie('refresh_token');
+  deleteSessionCookie('auth_token');
+  deleteSessionCookie('refresh_token');
   localStorage.removeItem('auth_user');
 
   // Sem token não dá para avisar o back; ao menos o aparelho para de receber o push.

@@ -24,6 +24,7 @@ export function CategoryExpenseChart({ data, categories, isLoading }: CategoryEx
       data={chartData}
       chartConfig={chartConfig}
       xDataKey="category"
+      ariaLabel="Gasto por categoria"
       barVariant="default"
       hideLegend
       isLoading={isLoading}

@@ -94,6 +94,14 @@ describe.each([
     expect(contrast(hsl(block, 'primary-strong'), sidebar)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('the field border passes 3:1 (WCAG 1.4.11) on background, card and popover', () => {
+    const input = hsl(block, 'input');
+
+    for (const surface of [background, card, hsl(block, 'popover')]) {
+      expect(contrast(input, surface)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('o anel de foco passa 3:1 sobre card e fundo', () => {
     const ring = hsl(block, 'ring');
 

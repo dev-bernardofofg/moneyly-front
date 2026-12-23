@@ -21,10 +21,10 @@ export const BillHistoryChart = ({ bills, loading = false }: BillHistoryChartPro
         data={toChartRows(bills)}
         chartConfig={HISTORY_CHART_CONFIG}
         xDataKey="name"
+        ariaLabel="Total de cada fatura, parcelado e demais compras"
         stackType="stacked"
         legendAlign="left"
         legendVariant="circle"
-        showHoverBounds
         isLoading={loading}
         tooltipValueFormatter={(value) => money(Number(value))}
         yAxisProps={{

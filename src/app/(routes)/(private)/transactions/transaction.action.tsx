@@ -30,17 +30,31 @@ export const TRANSACTION_STATS_INTERATOR = [
 export const useTransactionsAction = () => {
   const { selectedPeriodId } = usePeriod();
   const { paginationParams, setPaginationParams } = usePagination();
-  const [typeFilter, setTypeFilter] = useState<GetTransactionsQueryParamsTypeEnumKey | undefined>(
-    undefined
-  );
-  const [accountFilter, setAccountFilter] = useState<string | undefined>(undefined);
+  const [typeFilter, setTypeFilterState] = useState<
+    GetTransactionsQueryParamsTypeEnumKey | undefined
+  >(undefined);
+  const [accountFilter, setAccountFilterState] = useState<string | undefined>(undefined);
   // Local à tela: o período global continua valendo para dashboard e gastos.
-  const [allPeriods, setAllPeriods] = useState(false);
+  const [allPeriods, setAllPeriodsState] = useState(false);
+
+  // Resultado menor que a página pedida volta vazio, então todo filtro recomeça na página 1.
+  const setTypeFilter = (next: GetTransactionsQueryParamsTypeEnumKey | undefined) => {
+    setTypeFilterState(next);
+    setPaginationParams({ page: 1 });
+  };
+  const setAccountFilter = (next: string | undefined) => {
+    setAccountFilterState(next);
+    setPaginationParams({ page: 1 });
+  };
+  const setAllPeriods = (next: boolean) => {
+    setAllPeriodsState(next);
+    setPaginationParams({ page: 1 });
+  };
 
   let periodId: string | undefined;
   if (!allPeriods && selectedPeriodId != null) periodId = selectedPeriodId;
 
-  const { data, isLoading, isFetching } = useGetTransactions(
+  const { data, isLoading, isFetching, isLoadingError, refetch } = useGetTransactions(
     {
       page: paginationParams.page,
       limit: paginationParams.limit,
@@ -54,6 +68,9 @@ export const useTransactionsAction = () => {
   return {
     data,
     isLoading: isLoading || isFetching,
+    // Só sem dado: um refetch que falha mantém a lista que já está na tela.
+    hasError: isLoadingError,
+    retry: () => refetch(),
     paginationParams,
     setPaginationParams,
     typeFilter,

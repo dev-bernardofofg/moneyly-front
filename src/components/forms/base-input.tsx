@@ -1,4 +1,11 @@
-import { FormControl, FormDescription, FormField, FormItem, FormLabel } from '@/components/ui/form';
+import {
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { cn, mergeRefs } from '@/lib/utils';
 import { motion } from 'framer-motion';
@@ -74,22 +81,18 @@ function BaseInputInner<T extends FieldValues>(
                   <FormLabel className={cn(fieldState.error && showError && 'text-destructive')}>
                     {label}
                   </FormLabel>
-                  {fieldState.error && showError && (
-                    <span className="text-xs font-medium text-destructive">
-                      {fieldState.error.message}
-                    </span>
-                  )}
+                  {showError && <FormMessage className="text-xs" />}
                 </div>
               )}
               {/* FormControl no <input>: é ele que recebe o id do <label> e o aria-invalid. */}
               {isLoading ? (
-                <div className="w-full h-11 flex items-center justify-center bg-background rounded border border-border">
+                <div className="w-full h-11 flex items-center justify-center bg-background rounded border border-input">
                   <LoaderCircle className="animate-spin size-5 opacity-40" />
                 </div>
               ) : (
                 <motion.div
                   className={cn(
-                    'relative group rounded-[10px] border focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30 focus-within:outline-hidden  bg-card border-border text-muted-foreground',
+                    'relative group rounded-[10px] border focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30 focus-within:outline-hidden  bg-card border-input text-muted-foreground',
                     displayIcon && 'pl-8',
                     (isPassword || readOnly) && 'pr-10',
                     rightElement && 'pr-24',

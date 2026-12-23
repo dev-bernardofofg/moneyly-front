@@ -1,4 +1,5 @@
 import { Section } from '@/components/cards/section';
+import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ROUTES } from '@/lib/routes';
@@ -8,7 +9,12 @@ import Link from 'next/link';
 import { CATEGORY_RANKING_TITLE } from './category-ranking.constant';
 import { rankExpenses } from './category-ranking.helpers';
 
-export const CategoryRankingSection = ({ series, loading }: CategoryRankingSectionProps) => {
+export const CategoryRankingSection = ({
+  series,
+  loading,
+  error = false,
+  onRetry,
+}: CategoryRankingSectionProps) => {
   const ranking = rankExpenses(series);
 
   return (
@@ -29,6 +35,8 @@ export const CategoryRankingSection = ({ series, loading }: CategoryRankingSecti
           <Skeleton className="h-8 w-full" />
           <Skeleton className="h-8 w-full" />
         </div>
+      ) : error ? (
+        <BlockError message="Não foi possível carregar os gastos." onRetry={onRetry} />
       ) : ranking.length === 0 ? (
         <p className="py-4 text-sm text-muted-foreground">Nenhum gasto neste período.</p>
       ) : (

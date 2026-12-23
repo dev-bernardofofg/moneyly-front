@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { CalendarIcon, Moon } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { FieldValues, useController } from 'react-hook-form';
 import type { BaseShiftPickerProps, ClockPickerProps } from '@/types/components-forms.type';
 
@@ -85,6 +85,7 @@ export function BaseShiftPicker<T extends FieldValues>({
   label = 'Turno',
 }: BaseShiftPickerProps<T>) {
   const isMobile = useIsMobile();
+  const errorId = useId();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const date = useController({ control, name: dateName });
@@ -121,6 +122,8 @@ export function BaseShiftPicker<T extends FieldValues>({
   const trigger = (
     <BaseButton
       variant="input"
+      aria-invalid={error != null}
+      aria-describedby={error?.message != null ? errorId : undefined}
       className={cn(
         'w-full justify-start text-left font-normal bg-card',
         !summary && 'text-muted-foreground'
@@ -202,13 +205,17 @@ export function BaseShiftPicker<T extends FieldValues>({
     </div>
   );
 
-  let heading = label;
-  if (error?.message != null) heading = error.message;
-
   return (
     <div className="relative flex w-full flex-col gap-2">
       {/* Três campos do form num controle só: rótulo/erro manual em vez de FormLabel (exige um FormField). */}
-      <span className={cn('text-sm font-medium', error && 'text-destructive')}>{heading}</span>
+      <div className="flex items-center justify-between gap-2">
+        <span className={cn('text-sm font-medium', error && 'text-destructive')}>{label}</span>
+        {error?.message != null && (
+          <span id={errorId} role="alert" className="text-xs font-medium text-destructive">
+            {error.message}
+          </span>
+        )}
+      </div>
       {isMobile ? (
         <Sheet open={open} onOpenChange={openPicker}>
           <SheetTrigger asChild>{trigger}</SheetTrigger>

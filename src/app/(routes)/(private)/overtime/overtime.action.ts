@@ -7,10 +7,12 @@ import { usePagination } from '@/hooks/use-pagination';
 import type { MonthYear } from '@/types/routes-overtime.type';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
+import { ALL_COMPANIES } from './overtime-filter.constant';
 import { currentMonthYear } from './overtime-month-navigator.helpers';
 
-export const useOvertimeAction = (companyId?: string) => {
+export const useOvertimeAction = () => {
   const [monthYear, setMonthYearState] = useState<MonthYear>(currentMonthYear);
+  const [companyFilter, setCompanyFilterState] = useState(ALL_COMPANIES);
   const { paginationParams, setPaginationParams } = usePagination();
 
   const setMonthYear = (next: MonthYear) => {
@@ -18,22 +20,37 @@ export const useOvertimeAction = (companyId?: string) => {
     setPaginationParams({ page: 1 });
   };
 
+  const setCompanyFilter = (next: string) => {
+    setCompanyFilterState(next);
+    setPaginationParams({ page: 1 });
+  };
+
+  let companyId: string | undefined;
+  if (companyFilter !== ALL_COMPANIES) companyId = companyFilter;
+
   const {
     data: overtimeData,
     isLoading: isLoadingRecords,
     isFetching: isFetchingRecords,
+    isLoadingError: recordsError,
+    refetch: refetchRecords,
   } = useGetOvertime(
     {
       month: monthYear.month,
       year: monthYear.year,
-      companyId: companyId || undefined,
+      companyId,
       page: paginationParams.page,
       limit: paginationParams.limit,
     },
     { query: { placeholderData: keepPreviousData } }
   );
 
-  const { data: summaryData, isLoading: isLoadingSummary } = useGetOvertimeSummary({
+  const {
+    data: summaryData,
+    isLoading: isLoadingSummary,
+    isLoadingError: summaryError,
+    refetch: refetchSummary,
+  } = useGetOvertimeSummary({
     month: monthYear.month,
     year: monthYear.year,
   });
@@ -48,9 +65,17 @@ export const useOvertimeAction = (companyId?: string) => {
     pagination: overtimeData?.pagination,
     summary,
     isLoading: isLoadingRecords || isFetchingRecords || isLoadingSummary,
+    hasError: recordsError || summaryError,
+    retry: () => {
+      if (recordsError) refetchRecords();
+      if (summaryError) refetchSummary();
+    },
     paginationParams,
     setPaginationParams,
     monthYear,
     setMonthYear,
+    companyFilter,
+    companyId,
+    setCompanyFilter,
   };
 };

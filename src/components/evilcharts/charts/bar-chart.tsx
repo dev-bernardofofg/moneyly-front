@@ -77,6 +77,8 @@ type EvilBarChartProps<
   data: TData[];
   xDataKey?: keyof TData & string;
   yDataKey?: keyof TData & string;
+  // Nome lido por leitor de tela: sem ele o SVG focável fica como um "application" sem nome.
+  ariaLabel: string;
   className?: string;
   chartProps?: ChartProps;
   xAxisProps?: XAxisProps;
@@ -95,6 +97,7 @@ type EvilBarChartProps<
   hideTooltip?: boolean;
   hideCartesianGrid?: boolean;
   hideLegend?: boolean;
+  hideYAxis?: boolean;
   // Tooltip
   tooltipRoundness?: TooltipRoundness;
   tooltipVariant?: TooltipVariant;
@@ -144,6 +147,7 @@ export function EvilBarChart<
   data,
   xDataKey,
   yDataKey,
+  ariaLabel,
   className,
   chartProps,
   xAxisProps,
@@ -161,6 +165,7 @@ export function EvilBarChart<
   hideTooltip = false,
   hideCartesianGrid = false,
   hideLegend = false,
+  hideYAxis = false,
   tooltipRoundness,
   tooltipVariant,
   tooltipDefaultIndex,
@@ -218,6 +223,8 @@ export function EvilBarChart<
 
   const isStacked = stackType === 'stacked' || stackType === 'percent';
   const isHorizontal = layout === 'horizontal';
+  // O eixo de valores não precisa de dataKey; só o de categorias (layout horizontal) precisa.
+  const showYAxis = !hideYAxis && !isLoading && (!isHorizontal || Boolean(xDataKey));
 
   return (
     <ChartContainer
@@ -248,7 +255,8 @@ export function EvilBarChart<
     >
       <LoadingIndicator isLoading={isLoading} />
       <BarChart
-        id="evil-charts-bar-chart"
+        id={`${chartId}-bar-chart`}
+        title={ariaLabel}
         accessibilityLayer
         layout={isHorizontal ? 'vertical' : 'horizontal'}
         data={isLoading ? loadingData : displayData}
@@ -299,7 +307,7 @@ export function EvilBarChart<
             {...xAxisProps}
           />
         )}
-        {(isHorizontal ? xDataKey : yDataKey) && !isLoading && (
+        {showYAxis && (
           <YAxis
             dataKey={isHorizontal ? xDataKey : yDataKey}
             type={isHorizontal ? 'category' : 'number'}

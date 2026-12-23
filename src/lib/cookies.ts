@@ -47,6 +47,17 @@ export const deleteCookie = (name: string, path?: string, domain?: string): void
   }${domain ? `; domain=${domain}` : ''}`;
 };
 
+export const setSessionCookie = (name: string, value: string): void => {
+  const options: CookieOptions = { path: '/', sameSite: 'lax' };
+  // Secure em http puro (rede local) faria o navegador descartar o cookie e o login não fecharia.
+  if (isBrowser && location.protocol === 'https:') options.secure = true;
+  setCookie(name, value, options);
+};
+
+export const deleteSessionCookie = (name: string): void => {
+  deleteCookie(name, '/');
+};
+
 export const getCookiesByPrefix = (prefix: string): Record<string, string> => {
   if (!isBrowser) return {};
 

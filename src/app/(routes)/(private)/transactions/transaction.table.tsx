@@ -12,8 +12,8 @@ import { useAccounts } from '@/hooks/use-accounts';
 import { CustomAxiosError } from '@/types/error.type';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Info, PencilIcon, Trash2 } from 'lucide-react';
+import { DescriptionPopover } from '@/components/elements/description-popover';
+import { PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionForm } from '@/forms/upsert-transaction.form';
@@ -70,6 +70,11 @@ export const TransactionTable = ({
                 {FN_UTILS_DATE.formatInBusinessTZ(item.date, 'dd/MM/yyyy')}
                 {item.recurringTransactionId && ' · Recorrente'}
               </p>
+              {item.description && (
+                <p className="line-clamp-2 break-words text-xs text-muted-foreground">
+                  {item.description}
+                </p>
+              )}
             </div>
             <span
               className={cn(
@@ -125,17 +130,7 @@ export const TransactionTable = ({
                     Recorrente
                   </Badge>
                 )}
-                <Tooltip>
-                  <TooltipTrigger
-                    aria-label="Ver descrição"
-                    className="inline-flex size-6 items-center justify-center"
-                  >
-                    <Info className="size-4" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <span>{item.description === '' ? 'Nenhuma descrição' : item.description}</span>
-                  </TooltipContent>
-                </Tooltip>
+                <DescriptionPopover text={item.description || 'Nenhuma descrição'} />
               </div>
             );
           },
