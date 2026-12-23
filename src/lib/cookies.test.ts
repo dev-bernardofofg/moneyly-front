@@ -1,10 +1,19 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { deleteCookie, getCookie, getCookiesByPrefix, setCookie } from './cookies';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  deleteCookie,
+  deleteSessionCookie,
+  getCookie,
+  getCookiesByPrefix,
+  setCookie,
+  setSessionCookie,
+} from './cookies';
 
 const NAMES = ['auth_token', 'theme', 'flag_a', 'flag_b', 'other'];
 
 afterEach(() => {
   NAMES.forEach((name) => deleteCookie(name));
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('cookies', () => {
@@ -57,5 +66,47 @@ describe('cookies', () => {
     setCookie('other', '3');
 
     expect(getCookiesByPrefix('flag_')).toEqual({ flag_a: '1', flag_b: '2' });
+  });
+});
+
+describe('session cookies', () => {
+  const written = () => {
+    const setter = vi.spyOn(document, 'cookie', 'set');
+    setSessionCookie('auth_token', 'abc123');
+    return String(setter.mock.calls[0][0]);
+  };
+
+  it('scopes the cookie to the whole site and restricts cross-site sending', () => {
+    const cookie = written();
+
+    expect(cookie).toContain('auth_token=abc123');
+    expect(cookie).toContain('path=/');
+    expect(cookie.toLowerCase()).toContain('samesite=lax');
+  });
+
+  it('marks the cookie secure over https', () => {
+    vi.stubGlobal('location', { protocol: 'https:' });
+
+    expect(written().toLowerCase()).toContain('; secure');
+  });
+
+  it('does not mark the cookie secure over http, where the browser would drop it', () => {
+    vi.stubGlobal('location', { protocol: 'http:' });
+
+    expect(written().toLowerCase()).not.toContain('secure');
+  });
+
+  it('has no expiry, so it still ends with the browser session', () => {
+    expect(written().toLowerCase()).not.toContain('expires');
+  });
+
+  it('removes the cookie from the same path it was set on', () => {
+    setSessionCookie('auth_token', 'abc123');
+    const setter = vi.spyOn(document, 'cookie', 'set');
+
+    deleteSessionCookie('auth_token');
+
+    expect(String(setter.mock.calls[0][0])).toContain('path=/');
+    expect(getCookie('auth_token')).toBe('');
   });
 });
