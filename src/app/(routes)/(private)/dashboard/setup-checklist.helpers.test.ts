@@ -29,12 +29,25 @@ describe('pendingSetupSteps', () => {
         account({ openingBalanceDate: '2026-09-01T03:00:00.000Z' }),
         account({ type: 'credit_card' }),
       ],
-      [recurrence({}), recurrence({ type: 'income' }), recurrence({ accountId: 'card' })]
+      [
+        recurrence({}),
+        recurrence({ type: 'income', frequency: 'monthly' }),
+        recurrence({ accountId: 'card' }),
+      ]
     );
 
     expect(steps.map((step) => step.key)).toEqual(['credit-limit', 'recurring-card']);
     expect(steps.map((step) => step.key)).not.toContain('salary');
     expect(steps[1]!.text).toContain('1 recorrência');
+  });
+
+  it('still asks for the salary when the only income recurrence is not monthly', () => {
+    const steps = pendingSetupSteps(
+      [account({ openingBalanceDate: '2026-09-01T03:00:00.000Z' })],
+      [recurrence({ type: 'income', frequency: 'weekly' })]
+    );
+
+    expect(steps.map((step) => step.key)).toContain('salary');
   });
 
   it('has nothing to ask once everything is set', () => {
@@ -44,7 +57,7 @@ describe('pendingSetupSteps', () => {
           account({ openingBalanceDate: '2026-09-01T03:00:00.000Z' }),
           account({ type: 'credit_card', creditLimit: 500000 }),
         ],
-        [recurrence({ accountId: 'card' }), recurrence({ type: 'income' })]
+        [recurrence({ accountId: 'card' }), recurrence({ type: 'income', frequency: 'monthly' })]
       )
     ).toEqual([]);
   });
