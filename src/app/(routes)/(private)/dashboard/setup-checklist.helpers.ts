@@ -1,5 +1,6 @@
 import type { Account } from '@/api/generated/types/Account';
 import type { RecurringTransaction } from '@/api/generated/types/RecurringTransaction';
+import { pickSalaryRecurrence } from '@/forms/upsert-transaction.form.helpers';
 import { ROUTES } from '@/lib/routes';
 import type { SetupStep } from '@/types/routes-dashboard.type';
 
@@ -19,11 +20,11 @@ export const pendingSetupSteps = (
     ? recurrences.filter((rec) => rec.isActive && rec.type === 'expense' && !rec.accountId)
     : [];
 
-  // Salário como recorrência: aparece previsto no Saldo Livre antes de cair e o extrato confirma.
-  const hasRecurringIncome = recurrences.some((rec) => rec.isActive && rec.type === 'income');
+  // Mesma regra do back: só entrada mensal ativa vira salário e alimenta o Saldo Livre.
+  const hasSalary = pickSalaryRecurrence(recurrences) !== undefined;
 
   const steps: SetupStep[] = [];
-  if (!hasRecurringIncome) {
+  if (!hasSalary) {
     steps.push({
       key: 'salary',
       text: 'Cadastre seu salário como recorrência de entrada no dia em que ele cai',
