@@ -1,23 +1,10 @@
-export interface Period {
-  id: string;
-  label: string;
-  startDate: string;
-  endDate: string;
-  transactionCount: number;
-  isCurrent?: boolean;
-}
+import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeriodSummary';
 
 export interface PeriodNavigatorProps {
-  periods: Period[];
+  periods: FinancialPeriodSummary[];
   selectedPeriodId: string;
   onPeriodSelect: (periodId: string) => void;
   loading?: boolean;
-}
-
-export interface PeriodsResponse {
-  success: boolean;
-  message: string;
-  data: Period[];
 }
 
 export interface PeriodParams {

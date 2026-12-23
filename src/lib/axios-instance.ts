@@ -3,7 +3,8 @@ import { extractApiErrorMessage } from '@/lib/errors';
 import { getCookie, setSessionCookie } from '@/lib/cookies';
 import { endExpiredSession } from '@/lib/session';
 import { SIGN_IN_URLS } from '@/lib/session.constant';
-import type { FailedQueueItem, RefreshResponse, RetriableRequestConfig } from '@/types/lib.type';
+import type { PostAuthRefresh200, PostAuthRefresh401 } from '@/api/generated';
+import type { FailedQueueItem, RetriableRequestConfig } from '@/types/lib.type';
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000',
@@ -115,7 +116,7 @@ api.interceptors.response.use(
 
     try {
       // Tenta fazer refresh do token usando instância sem interceptors
-      const response = await refreshApi.post<RefreshResponse>(
+      const { data: body } = await refreshApi.post<PostAuthRefresh200 | PostAuthRefresh401>(
         '/auth/refresh',
         { refreshToken },
         {
@@ -126,14 +127,11 @@ api.interceptors.response.use(
       );
 
       // Verifica se a resposta indica erro
-      if (response.data.error) {
-        const errorMessage =
-          response.data.error || response.data.message || 'Token de refresh inválido ou expirado';
-
-        throw new Error(errorMessage);
+      if ('error' in body) {
+        throw new Error(body.error || 'Token de refresh inválido ou expirado');
       }
 
-      const newAccessToken = response.data?.data?.accessToken;
+      const newAccessToken = body.data.accessToken;
 
       if (!newAccessToken) {
         throw new Error('Token de acesso não retornado no refresh');
