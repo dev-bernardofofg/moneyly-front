@@ -11,12 +11,19 @@ export const useAccounts = () => {
   const { data, isLoading, isError } = useGetAccounts();
   const accounts = data?.data == null ? [] : data.data;
 
+  // Caixinha só recebe transferência: o back recusa transação e recorrência nela.
+  const postableAccounts = accounts.filter((account) => account.type !== 'savings');
+
   return {
     accounts,
     isLoading,
     isError,
     defaultAccountId: accounts.find((account) => account.isDefault)?.id,
     options: accounts.map((account) => ({ label: accountLabel(account), value: account.id })),
+    postableOptions: postableAccounts.map((account) => ({
+      label: accountLabel(account),
+      value: account.id,
+    })),
     nameById: new Map(accounts.map((account) => [account.id, accountLabel(account)])),
   };
 };

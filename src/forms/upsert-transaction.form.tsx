@@ -6,6 +6,7 @@ import { BaseInput } from '@/components/forms/base-input';
 import { BaseSelect } from '@/components/forms/base-select';
 import { BaseTextarea } from '@/components/forms/base-textarea';
 import { useAccounts } from '@/hooks/use-accounts';
+import { changedAccountId } from './account-field.helpers';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { FN_UTILS_STRING } from '@/lib/string';
 import { Form } from '@/components/ui/form';
@@ -63,7 +64,7 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
     });
 
   const { data: categories, isLoading: isLoadingCategories } = useGetCategories();
-  const { options: accountOptions, isLoading: isLoadingAccounts } = useAccounts();
+  const { postableOptions: accountOptions, isLoading: isLoadingAccounts } = useAccounts();
 
   // Só na edição: marcar o salário muda o período de uma entrada que já existe.
   const { data: recurringData } = useGetRecurringTransactions(RECURRING_FOR_SALARY, {
@@ -102,7 +103,10 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
       date: data.date,
     };
     if (transaction) {
-      const update: PutTransactionsIdBody = payload;
+      const update: PutTransactionsIdBody = {
+        ...payload,
+        accountId: changedAccountId(data.accountId, transaction.accountId) || undefined,
+      };
       const salaryLink = salaryLinkOf({ type: data.type, isSalary }, transaction, salaryId);
       if (salaryLink !== undefined) update.recurringTransactionId = salaryLink;
       updateTransaction({ id: transaction.id, data: update });
