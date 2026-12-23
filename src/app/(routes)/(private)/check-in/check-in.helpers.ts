@@ -17,6 +17,7 @@ import type {
   ImportException,
   ImportPreviewItem,
   ImportRowState,
+  ImportSalaryOccurrence,
   ImportSummary,
   OpenBillCard,
   OpenBillCheck,
@@ -25,6 +26,7 @@ import type {
 } from '@/types/routes-check-in.type';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
+import { SALARY_DAY_PATTERN } from './check-in.constant';
 import { initialRowState, isUncategorized } from './import-statement.helpers';
 
 export const accountIdOf = (file: CheckInFile) => {
@@ -35,7 +37,14 @@ export const accountIdOf = (file: CheckInFile) => {
 export const isSupportedFile = (name: string) => /\.(ofx|pdf)$/i.test(name);
 
 export const isException = (item: ImportPreviewItem, row: ImportRowState) =>
-  item.status === 'possible_duplicate' || (item.status === 'new' && isUncategorized(item, row));
+  item.status === 'possible_duplicate' ||
+  item.status === 'transfer' ||
+  (item.status === 'new' && isUncategorized(item, row));
+
+// Sugestão que o usuário ainda não viu: linha que virou transferência ou trocou de ponta.
+const hasUnseenTransfer = (item: ImportPreviewItem, previous: ImportPreviewItem | undefined) =>
+  item.status === 'transfer' &&
+  previous?.transferOf?.transactionId !== item.transferOf?.transactionId;
 
 export const createCheckInFile = (id: string, source: File): CheckInFile => ({
   id,
@@ -80,8 +89,9 @@ const mergeRow = (
   let previousCategoryId = '';
   if (previous.suggestedCategoryId != null) previousCategoryId = previous.suggestedCategoryId;
   const categoryChosen = row.categoryId !== previousCategoryId;
-  // Fora de duplicada, o modo antigo pode apontar para uma ponta que já não existe.
-  const keepsMode = item.status === 'possible_duplicate' && previous.status === item.status;
+  // Fora daqui, o modo antigo pode apontar para uma ponta que já não existe.
+  let keepsMode = item.status === 'possible_duplicate' && previous.status === item.status;
+  if (item.status === 'transfer') keepsMode = !hasUnseenTransfer(item, previous);
 
   return {
     ...initial,
@@ -129,7 +139,12 @@ const keepOneSuggestedSalary = (files: CheckInFile[]): CheckInFile[] => {
 // Roda durante a confirmação, sobre a prévia refeita depois de outro arquivo entrar no banco.
 export const mergePreview = (file: CheckInFile, preview: TransactionImportPreview): CheckInFile => {
   const previousItems = new Map(file.preview?.items.map((item) => [item.externalId, item]));
-  const reviewed = new Set(file.exceptionIds);
+  const unseen = new Set(
+    preview.items
+      .filter((item) => hasUnseenTransfer(item, previousItems.get(item.externalId)))
+      .map((item) => item.externalId)
+  );
+  const reviewed = new Set(file.exceptionIds.filter((id) => !unseen.has(id)));
   const rows = Object.fromEntries(
     preview.items.map((item) => [
       item.externalId,
@@ -378,6 +393,12 @@ export const accountsForFile = <T extends AccountWithType>(file: CheckInFile, ac
   const required = file.preview?.requiredAccountType;
   if (required) return accounts.filter((account) => account.type === required);
   return accounts.filter((account) => account.type !== 'savings');
+};
+
+export const describeSalaryPeriod = ({ periodStart, periodEnd }: ImportSalaryOccurrence) => {
+  const start = FN_UTILS_DATE.formatInBusinessTZ(periodStart, SALARY_DAY_PATTERN);
+  const end = FN_UTILS_DATE.formatLastDay(periodEnd, SALARY_DAY_PATTERN);
+  return `conta no período de ${start} a ${end}`;
 };
 
 // Entradas perto de uma ocorrência do salário, que o usuário pode marcar ou desmarcar.

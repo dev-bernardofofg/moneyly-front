@@ -35,15 +35,22 @@ export const useUpsertDialog = <TForm extends FieldValues>({
 
   // Bloqueia fechar o dialog (X/Esc/fora) com alterações não salvas.
   const guard = useDialogCloseGuard();
+  // Ler no render é o que assina isDirty: lido só no fechamento, o RHF devolve sempre false.
+  const { isDirty } = form.formState;
   useEffect(() => {
-    guard?.setGuard(() => !form.formState.isDirty);
+    guard?.setGuard(() => !isDirty);
     return () => guard?.setGuard(null);
-  }, [guard, form]);
+  }, [guard, isDirty]);
 
   const invalidate = () =>
     invalidateKeys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
 
-  const close = () => (onSaved ? onSaved() : closeRef.current?.click());
+  const close = () => {
+    // O reset() só chega ao isDirty no próximo render: sem isto, salvar pede confirmação.
+    guard?.setGuard(null);
+    if (onSaved) onSaved();
+    else closeRef.current?.click();
+  };
 
   const onCreated = () => {
     toast.success(successMessage.create);
@@ -55,7 +62,7 @@ export const useUpsertDialog = <TForm extends FieldValues>({
   const onUpdated = () => {
     toast.success(successMessage.update);
     invalidate();
-    form.reset(); // limpa isDirty p/ não disparar o guard ao fechar
+    form.reset();
     close();
   };
 

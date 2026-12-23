@@ -694,12 +694,134 @@ describe('CheckInPage', () => {
       await waitFor(() => expect(fileCard('nubank.ofx').getByText('Pronto')).toBeInTheDocument());
       await startImport();
 
+      const choice = await screen.findByRole('radio', { name: 'Registrar como transferência' });
+      expect(choice).not.toBeChecked();
+      expect(confirmMutate).toHaveBeenCalledTimes(1);
+      fireEvent.click(choice);
+      await startImport();
+
       await screen.findByText('Saldo Livre depois');
       const refreshed = previewMutate.mock.calls[2]![0].data;
       expect(refreshed).toEqual({ file: contentOf('nubank.ofx'), accountId: NUBANK });
       const [row] = confirmMutate.mock.calls[1]![0].data.items;
       expect(row).toMatchObject({ transferOf: OTHER_SIDE.transactionId });
       expect(row).not.toHaveProperty('categoryId');
+    });
+
+    it('transferência sugerida entra como lançamento comum se o usuário não escolher', async () => {
+      const row = asTransfer(item({ externalId: 'acc:8', title: 'Conta de luz' }));
+      previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([row]) }) };
+      renderPage();
+
+      upload('extrato.ofx');
+      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument());
+      expect(screen.getByRole('radio', { name: 'Criar novo lançamento' })).toBeChecked();
+      await startImport();
+
+      await screen.findByText('Saldo Livre depois');
+      const [sent] = confirmMutate.mock.calls[0]![0].data.items;
+      expect(sent).toMatchObject({ categoryId: MERCADO.id });
+      expect(sent).not.toHaveProperty('transferOf');
+    });
+
+    const SALARY_OF = {
+      recurringTransactionId: 'recorrencia',
+      occurrenceDate: '2026-10-05T03:00:00.000Z',
+      periodStart: '2026-10-05T03:00:00.000Z',
+      periodEnd: '2026-11-05T03:00:00.000Z',
+    };
+
+    it('salário marcado na transferência recusada sobrevive à prévia refeita', async () => {
+      const incoming = item({
+        externalId: 'nu:2',
+        type: 'income',
+        title: 'PIX Empresa',
+        salaryOf: SALARY_OF,
+      });
+      previewByFile = {
+        'inter.ofx': async () => ({ data: previewOf([CATEGORIZED]) }),
+        'nubank.ofx': async () => ({
+          data: previewOf([asTransfer(incoming)], { accountId: NUBANK }),
+        }),
+      };
+      accounts = [account({}), account({ id: NUBANK, name: 'Nubank', isDefault: false })];
+      renderPage();
+
+      upload('inter.ofx', 'nubank.ofx');
+      await waitFor(() => expect(fileCard('nubank.ofx').getByText('Revisar')).toBeInTheDocument());
+      const exceptions = within(screen.getByRole('list', { name: 'Exceções' }));
+      const salary = exceptions.getByRole('checkbox', { name: /^Conta como salário/ });
+      expect(salary).not.toBeChecked();
+      fireEvent.click(salary);
+      await startImport();
+
+      await screen.findByText('Saldo Livre depois');
+      expect(previewMutate).toHaveBeenCalledTimes(3);
+      const [sent] = confirmMutate.mock.calls[1]![0].data.items;
+      expect(sent).toMatchObject({ recurringTransactionId: 'recorrencia' });
+      expect(sent).not.toHaveProperty('transferOf');
+    });
+
+    it('linha nova que vira transferência na prévia refeita volta à revisão com o salário', async () => {
+      const incoming = item({
+        externalId: 'nu:3',
+        type: 'income',
+        title: 'PIX Empresa',
+        salaryOf: SALARY_OF,
+        salarySuggested: true,
+      });
+      previewByFile = {
+        'inter.ofx': async () => ({ data: previewOf([CATEGORIZED]) }),
+        'nubank.ofx': vi
+          .fn()
+          .mockResolvedValueOnce({ data: previewOf([incoming], { accountId: NUBANK }) })
+          .mockResolvedValue({
+            data: previewOf([asTransfer({ ...incoming, salarySuggested: false })], {
+              accountId: NUBANK,
+            }),
+          }),
+      };
+      accounts = [account({}), account({ id: NUBANK, name: 'Nubank', isDefault: false })];
+      renderPage();
+
+      upload('inter.ofx', 'nubank.ofx');
+      await waitFor(() => expect(fileCard('nubank.ofx').getByText('Pronto')).toBeInTheDocument());
+      await startImport();
+
+      const salary = await screen.findByRole('checkbox', {
+        name: 'Conta como salário: PIX Empresa',
+      });
+      expect(salary).toBeChecked();
+      expect(screen.getByRole('radio', { name: 'Criar novo lançamento' })).toBeChecked();
+      expect(confirmMutate).toHaveBeenCalledTimes(1);
+      await startImport();
+
+      await screen.findByText('Saldo Livre depois');
+      const [sent] = confirmMutate.mock.calls[1]![0].data.items;
+      expect(sent).toMatchObject({ recurringTransactionId: 'recorrencia' });
+      expect(sent).not.toHaveProperty('transferOf');
+    });
+
+    it('escolher transferência esconde a caixa e não grava salário', async () => {
+      const incoming = item({ externalId: 'acc:9', type: 'income', salaryOf: SALARY_OF });
+      previewByFile = {
+        'extrato.ofx': async () => ({ data: previewOf([asTransfer(incoming)]) }),
+      };
+      renderPage();
+
+      upload('extrato.ofx');
+      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('checkbox', { name: /^Conta como salário/ }));
+      fireEvent.click(screen.getByRole('radio', { name: 'Registrar como transferência' }));
+      expect(
+        screen.queryByRole('checkbox', { name: /^Conta como salário/ })
+      ).not.toBeInTheDocument();
+      await startImport();
+
+      await screen.findByText('Saldo Livre depois');
+      const [sent] = confirmMutate.mock.calls[0]![0].data.items;
+      expect(sent).toMatchObject({ transferOf: OTHER_SIDE.transactionId });
+      expect(sent).not.toHaveProperty('recurringTransactionId');
     });
 
     it('o primeiro arquivo do lote não repete a prévia', async () => {
@@ -726,7 +848,8 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('extrato.ofx');
-      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('radio', { name: 'Registrar como transferência' }));
       await startImport();
 
       fireEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }));

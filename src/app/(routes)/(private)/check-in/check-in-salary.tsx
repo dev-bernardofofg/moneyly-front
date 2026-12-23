@@ -4,6 +4,7 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { CheckInSalaryProps } from '@/types/routes-check-in.type';
 import { SALARY_DAY_PATTERN } from './check-in.constant';
+import { describeSalaryPeriod } from './check-in.helpers';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 const day = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, SALARY_DAY_PATTERN);
@@ -38,8 +39,7 @@ export const CheckInSalary = ({ rows, disabled, onChange }: CheckInSalaryProps) 
               </label>
               {checked && item.salaryOf && (
                 <p id={`${inputId}-period`} className="text-[13px] text-muted-foreground">
-                  conta no período de {day(item.salaryOf.periodStart)} a{' '}
-                  {FN_UTILS_DATE.formatLastDay(item.salaryOf.periodEnd, SALARY_DAY_PATTERN)}
+                  {describeSalaryPeriod(item.salaryOf)}
                 </p>
               )}
             </div>
