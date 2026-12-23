@@ -10,8 +10,8 @@ import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/lib/errors';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { CustomAxiosError } from '@/types/error.type';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Info, PencilIcon, Trash2 } from 'lucide-react';
+import { DescriptionPopover } from '@/components/elements/description-popover';
+import { PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
@@ -151,6 +151,11 @@ export const RecurringTransactionTable = ({
                 }
               />
             </div>
+            {item.description && (
+              <p className="line-clamp-2 break-words text-xs text-muted-foreground">
+                {item.description}
+              </p>
+            )}
           </div>
         );
       }}
@@ -161,19 +166,7 @@ export const RecurringTransactionTable = ({
           cell: (_, item) => (
             <div className="flex items-center gap-1 text-[15px] font-medium text-foreground">
               <span>{item.title}</span>
-              {item.description && (
-                <Tooltip>
-                  <TooltipTrigger
-                    aria-label="Ver descrição"
-                    className="inline-flex size-6 items-center justify-center"
-                  >
-                    <Info className="size-4" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <span>{item.description}</span>
-                  </TooltipContent>
-                </Tooltip>
-              )}
+              {item.description && <DescriptionPopover text={item.description} />}
             </div>
           ),
         },
