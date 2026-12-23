@@ -306,3 +306,12 @@
     background-color: hsl(var(--primary) / 0.55);
   }
 }
+
+/* Wrappers do Shadcn entram e saem com animate-in/out do tailwindcss-animate, que ignora a preferência do sistema. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-out,
+  .animate-pulse {
+    animation: none;
+  }
+}
