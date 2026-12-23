@@ -233,4 +233,20 @@ describe('session that cannot be renewed', () => {
     });
     expectSignedOut();
   });
+
+  it.each(['/auth/sign-in', '/auth/google'])(
+    'returns the API message when %s is refused, without refreshing or signing out',
+    async (url) => {
+      routes[url] = () => ({ status: 401, data: { error: 'Credenciais inválidas' } });
+      const { api } = await loadModule();
+
+      await expect(api.post(url)).rejects.toMatchObject({
+        status: 401,
+        message: 'Credenciais inválidas',
+      });
+      expect(callsTo(REFRESH_URL)).toHaveLength(0);
+      expect(localStorage.getItem('auth_user')).not.toBeNull();
+      expect(locationStub.href).toBe('');
+    }
+  );
 });
