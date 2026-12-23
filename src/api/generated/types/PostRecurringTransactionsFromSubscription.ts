@@ -163,6 +163,13 @@ export type PostRecurringTransactionsFromSubscriptionMutationRequest = {
    * @type string | undefined
    */
   description?: string;
+  /**
+   * @description Chave gerada pelo cliente por envio (ex.: UUID). Reenviar a mesma chave devolve o registro já criado em vez de duplicar.
+   * @minLength 1
+   * @maxLength 128
+   * @type string | undefined
+   */
+  idempotencyKey?: string;
 };
 
 export type PostRecurringTransactionsFromSubscriptionMutationResponse =

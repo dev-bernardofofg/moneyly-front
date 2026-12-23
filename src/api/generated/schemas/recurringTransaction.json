@@ -17,6 +17,7 @@
     "nextExecution": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
     "isActive": { "type": "boolean" },
     "description": { "type": "string", "nullable": true },
+    "idempotencyKey": { "type": "string", "nullable": true },
     "createdAt": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
     "updatedAt": { "type": "string", "example": "2026-05-17T00:00:00.000Z" }
   },
@@ -37,6 +38,7 @@
     "nextExecution",
     "isActive",
     "description",
+    "idempotencyKey",
     "createdAt",
     "updatedAt"
   ],

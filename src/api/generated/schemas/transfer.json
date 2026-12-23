@@ -10,6 +10,7 @@
     "description": { "type": "string", "nullable": true },
     "fromExternalId": { "type": "string", "nullable": true },
     "toExternalId": { "type": "string", "nullable": true },
+    "idempotencyKey": { "type": "string", "nullable": true },
     "createdAt": { "type": "string", "example": "2026-05-17T00:00:00.000Z" }
   },
   "required": [
@@ -22,6 +23,7 @@
     "description",
     "fromExternalId",
     "toExternalId",
+    "idempotencyKey",
     "createdAt"
   ],
   "x-readme-ref-name": "Transfer"
