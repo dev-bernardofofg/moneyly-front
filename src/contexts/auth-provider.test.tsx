@@ -97,8 +97,18 @@ describe('AuthProvider session restore', () => {
     expect(screen.getByTestId('token')).toHaveTextContent('access-0');
   });
 
+  it('drops a stored user when both session cookies are gone', () => {
+    localStorage.setItem('auth_user', JSON.stringify(ana));
+
+    renderProvider();
+
+    expect(screen.getByTestId('user')).toHaveTextContent('anonymous');
+    expect(localStorage.getItem('auth_user')).toBeNull();
+  });
+
   it('discards a corrupted stored user instead of crashing', () => {
     localStorage.setItem('auth_user', '{not json');
+    document.cookie = 'auth_token=access-0';
 
     renderProvider();
 
