@@ -12,8 +12,6 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { Form } from '@/components/ui/form';
-import { Category } from '@/api/generated';
-import { useGetCategories } from '@/api/generated/hooks/categories/categories';
 import { useGetCompanies } from '@/api/generated/hooks/companies/companies';
 import {
   getGetOvertimeQueryKey,
@@ -26,11 +24,12 @@ import {
   getUpsertOvertimeDefaultValues,
   UpsertOvertimeSchema,
 } from '@/schemas/overtime.schema';
+import type { PostOvertimeBody } from '@/api/generated/hooks/moneylyAPI.schemas';
 import type { UpsertOvertimeFormProps } from '@/types/forms.type';
 import type { UpsertOvertimeFormValues } from '@/types/schemas.type';
 import { calcHours } from './upsert-overtime.form.helpers';
 
-const FIELDS = ['companyId', 'categoryId', 'description', 'date', 'start', 'end'] as const;
+const FIELDS = ['companyId', 'description', 'date', 'start', 'end'] as const;
 
 export const UpsertOvertimeForm = ({ overtimeRecord }: UpsertOvertimeFormProps) => {
   let recordDescription = '';
@@ -42,7 +41,6 @@ export const UpsertOvertimeForm = ({ overtimeRecord }: UpsertOvertimeFormProps) 
       defaultValues: overtimeRecord
         ? {
             companyId: overtimeRecord.companyId,
-            categoryId: '',
             description: recordDescription,
             date: FN_UTILS_DATE.toBusinessDatetimeLocal(overtimeRecord.startTime).slice(0, 10),
             start: FN_UTILS_DATE.toBusinessDatetimeLocal(overtimeRecord.startTime).slice(11, 16),
@@ -67,7 +65,6 @@ export const UpsertOvertimeForm = ({ overtimeRecord }: UpsertOvertimeFormProps) 
   const companyId = form.watch('companyId');
 
   const { data: companies, isLoading: isLoadingCompanies } = useGetCompanies();
-  const { data: categories, isLoading: isLoadingCategories } = useGetCategories();
 
   const selectedCompany = companies?.data?.find((c) => c.id === companyId);
   const hours = calcHours(date, start, end);
@@ -93,9 +90,8 @@ export const UpsertOvertimeForm = ({ overtimeRecord }: UpsertOvertimeFormProps) 
     let description = '';
     if (data.description != null) description = data.description;
 
-    const payload = {
+    const payload: PostOvertimeBody = {
       companyId: data.companyId,
-      categoryId: data.categoryId || undefined,
       description,
       startTime: FN_UTILS_DATE.fromBusinessDatetimeLocal(startLocal),
       endTime: FN_UTILS_DATE.fromBusinessDatetimeLocal(endLocal),
@@ -141,19 +137,6 @@ export const UpsertOvertimeForm = ({ overtimeRecord }: UpsertOvertimeFormProps) 
             label="Descrição (opcional)"
             placeholder="Ex: Sprint review extra"
             maxLength={DESCRIPTION_MAX_LENGTH}
-          />
-          <BaseSelect
-            control={form.control}
-            name="categoryId"
-            label="Categoria (opcional)"
-            isLoading={isLoadingCategories}
-            emptyMessage="Nenhuma categoria disponível"
-            options={
-              categories?.data?.map((cat: Category) => ({
-                label: cat.name,
-                value: cat.id,
-              })) || []
-            }
           />
           <DialogFormFooter
             submitLabel={overtimeRecord ? 'Atualizar' : 'Registrar'}
