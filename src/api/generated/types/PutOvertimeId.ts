@@ -92,6 +92,28 @@ export type PutOvertimeId404 = {
   details?: any | null;
 };
 
+export const putOvertimeId409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutOvertimeId409SuccessEnumKey =
+  (typeof putOvertimeId409SuccessEnum)[keyof typeof putOvertimeId409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PutOvertimeId409 = {
+  /**
+   * @type boolean
+   */
+  success: PutOvertimeId409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export const putOvertimeId429SuccessEnum = {
   false: false,
 } as const;
@@ -163,5 +185,10 @@ export type PutOvertimeIdMutation = {
   Request: PutOvertimeIdMutationRequest;
   PathParams: PutOvertimeIdPathParams;
   Errors:
-    PutOvertimeId400 | PutOvertimeId401 | PutOvertimeId404 | PutOvertimeId429 | PutOvertimeId500;
+    | PutOvertimeId400
+    | PutOvertimeId401
+    | PutOvertimeId404
+    | PutOvertimeId409
+    | PutOvertimeId429
+    | PutOvertimeId500;
 };

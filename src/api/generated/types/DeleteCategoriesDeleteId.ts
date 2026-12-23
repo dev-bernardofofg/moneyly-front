@@ -87,6 +87,28 @@ export type DeleteCategoriesDeleteId404 = {
   details?: any | null;
 };
 
+export const deleteCategoriesDeleteId409SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteCategoriesDeleteId409SuccessEnumKey =
+  (typeof deleteCategoriesDeleteId409SuccessEnum)[keyof typeof deleteCategoriesDeleteId409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type DeleteCategoriesDeleteId409 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteCategoriesDeleteId409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export const deleteCategoriesDeleteId429SuccessEnum = {
   false: false,
 } as const;
@@ -140,6 +162,7 @@ export type DeleteCategoriesDeleteIdMutation = {
     | DeleteCategoriesDeleteId400
     | DeleteCategoriesDeleteId401
     | DeleteCategoriesDeleteId404
+    | DeleteCategoriesDeleteId409
     | DeleteCategoriesDeleteId429
     | DeleteCategoriesDeleteId500;
 };

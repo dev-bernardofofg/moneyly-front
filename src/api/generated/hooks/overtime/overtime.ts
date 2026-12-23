@@ -48,6 +48,7 @@ import type {
   PostOvertime200,
   PostOvertime400,
   PostOvertime401,
+  PostOvertime409,
   PostOvertime429,
   PostOvertime500,
   PostOvertimeBody,
@@ -55,6 +56,7 @@ import type {
   PutOvertimeId400,
   PutOvertimeId401,
   PutOvertimeId404,
+  PutOvertimeId409,
   PutOvertimeId429,
   PutOvertimeId500,
   PutOvertimeIdBody,
@@ -93,7 +95,7 @@ export const postOvertime = (postOvertimeBody?: PostOvertimeBody, signal?: Abort
 export const getPostOvertimeMutationKey = () => ['postOvertime'] as const;
 
 export const getPostOvertimeMutationOptions = <
-  TError = PostOvertime400 | PostOvertime401 | PostOvertime429 | PostOvertime500,
+  TError = PostOvertime400 | PostOvertime401 | PostOvertime409 | PostOvertime429 | PostOvertime500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -130,12 +132,12 @@ export const getPostOvertimeMutationOptions = <
 export type PostOvertimeMutationResult = NonNullable<Awaited<ReturnType<typeof postOvertime>>>;
 export type PostOvertimeMutationBody = PostOvertimeBody | undefined;
 export type PostOvertimeMutationError =
-  PostOvertime400 | PostOvertime401 | PostOvertime429 | PostOvertime500;
+  PostOvertime400 | PostOvertime401 | PostOvertime409 | PostOvertime429 | PostOvertime500;
 export type PostOvertimeMutationVariables = { data?: PostOvertimeBody };
 
 /** @summary Criar registro de hora extra */
 export const usePostOvertime = <
-  TError = PostOvertime400 | PostOvertime401 | PostOvertime429 | PostOvertime500,
+  TError = PostOvertime400 | PostOvertime401 | PostOvertime409 | PostOvertime429 | PostOvertime500,
   TContext = unknown,
 >(
   options?: {
@@ -557,7 +559,12 @@ export const getPutOvertimeIdMutationKey = () => ['putOvertimeId'] as const;
 
 export const getPutOvertimeIdMutationOptions = <
   TError =
-    PutOvertimeId400 | PutOvertimeId401 | PutOvertimeId404 | PutOvertimeId429 | PutOvertimeId500,
+    | PutOvertimeId400
+    | PutOvertimeId401
+    | PutOvertimeId404
+    | PutOvertimeId409
+    | PutOvertimeId429
+    | PutOvertimeId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -594,13 +601,23 @@ export const getPutOvertimeIdMutationOptions = <
 export type PutOvertimeIdMutationResult = NonNullable<Awaited<ReturnType<typeof putOvertimeId>>>;
 export type PutOvertimeIdMutationBody = PutOvertimeIdBody | undefined;
 export type PutOvertimeIdMutationError =
-  PutOvertimeId400 | PutOvertimeId401 | PutOvertimeId404 | PutOvertimeId429 | PutOvertimeId500;
+  | PutOvertimeId400
+  | PutOvertimeId401
+  | PutOvertimeId404
+  | PutOvertimeId409
+  | PutOvertimeId429
+  | PutOvertimeId500;
 export type PutOvertimeIdMutationVariables = { id: string; data?: PutOvertimeIdBody };
 
 /** @summary Editar registro de hora extra */
 export const usePutOvertimeId = <
   TError =
-    PutOvertimeId400 | PutOvertimeId401 | PutOvertimeId404 | PutOvertimeId429 | PutOvertimeId500,
+    | PutOvertimeId400
+    | PutOvertimeId401
+    | PutOvertimeId404
+    | PutOvertimeId409
+    | PutOvertimeId429
+    | PutOvertimeId500,
   TContext = unknown,
 >(
   options?: {

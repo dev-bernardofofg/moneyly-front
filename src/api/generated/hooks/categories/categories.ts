@@ -26,6 +26,7 @@ import type {
   DeleteCategoriesDeleteId400,
   DeleteCategoriesDeleteId401,
   DeleteCategoriesDeleteId404,
+  DeleteCategoriesDeleteId409,
   DeleteCategoriesDeleteId429,
   DeleteCategoriesDeleteId500,
   GetCategories200,
@@ -399,6 +400,7 @@ export const getDeleteCategoriesDeleteIdMutationOptions = <
     | DeleteCategoriesDeleteId400
     | DeleteCategoriesDeleteId401
     | DeleteCategoriesDeleteId404
+    | DeleteCategoriesDeleteId409
     | DeleteCategoriesDeleteId429
     | DeleteCategoriesDeleteId500,
   TContext = unknown,
@@ -442,6 +444,7 @@ export type DeleteCategoriesDeleteIdMutationError =
   | DeleteCategoriesDeleteId400
   | DeleteCategoriesDeleteId401
   | DeleteCategoriesDeleteId404
+  | DeleteCategoriesDeleteId409
   | DeleteCategoriesDeleteId429
   | DeleteCategoriesDeleteId500;
 export type DeleteCategoriesDeleteIdMutationVariables = { id: string };
@@ -452,6 +455,7 @@ export const useDeleteCategoriesDeleteId = <
     | DeleteCategoriesDeleteId400
     | DeleteCategoriesDeleteId401
     | DeleteCategoriesDeleteId404
+    | DeleteCategoriesDeleteId409
     | DeleteCategoriesDeleteId429
     | DeleteCategoriesDeleteId500,
   TContext = unknown,

@@ -63,6 +63,28 @@ export type PostOvertime401 = {
   details?: any | null;
 };
 
+export const postOvertime409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostOvertime409SuccessEnumKey =
+  (typeof postOvertime409SuccessEnum)[keyof typeof postOvertime409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PostOvertime409 = {
+  /**
+   * @type boolean
+   */
+  success: PostOvertime409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export const postOvertime429SuccessEnum = {
   false: false,
 } as const;
@@ -132,5 +154,5 @@ export type PostOvertimeMutationResponse = PostOvertime200;
 export type PostOvertimeMutation = {
   Response: PostOvertime200;
   Request: PostOvertimeMutationRequest;
-  Errors: PostOvertime400 | PostOvertime401 | PostOvertime429 | PostOvertime500;
+  Errors: PostOvertime400 | PostOvertime401 | PostOvertime409 | PostOvertime429 | PostOvertime500;
 };

@@ -1428,6 +1428,12 @@ export type PostOvertime401 = {
   details?: unknown;
 };
 
+export type PostOvertime409 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostOvertime429 = {
   success: false;
   error: string;
@@ -1598,6 +1604,12 @@ export type PutOvertimeId401 = {
 };
 
 export type PutOvertimeId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutOvertimeId409 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2164,6 +2176,12 @@ export type DeleteCategoriesDeleteId401 = {
 };
 
 export type DeleteCategoriesDeleteId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteCategoriesDeleteId409 = {
   success: false;
   error: string;
   details?: unknown;
@@ -3056,6 +3074,12 @@ export type PatchRecurringTransactionsIdReactivate401 = {
 };
 
 export type PatchRecurringTransactionsIdReactivate404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PatchRecurringTransactionsIdReactivate409 = {
   success: false;
   error: string;
   details?: unknown;

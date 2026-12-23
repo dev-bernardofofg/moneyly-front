@@ -72,6 +72,8 @@ export type {
   DeleteCategoriesDeleteId401SuccessEnumKey,
   DeleteCategoriesDeleteId404,
   DeleteCategoriesDeleteId404SuccessEnumKey,
+  DeleteCategoriesDeleteId409,
+  DeleteCategoriesDeleteId409SuccessEnumKey,
   DeleteCategoriesDeleteId429,
   DeleteCategoriesDeleteId429SuccessEnumKey,
   DeleteCategoriesDeleteId500,
@@ -672,6 +674,8 @@ export type {
   PatchRecurringTransactionsIdReactivate401SuccessEnumKey,
   PatchRecurringTransactionsIdReactivate404,
   PatchRecurringTransactionsIdReactivate404SuccessEnumKey,
+  PatchRecurringTransactionsIdReactivate409,
+  PatchRecurringTransactionsIdReactivate409SuccessEnumKey,
   PatchRecurringTransactionsIdReactivate429,
   PatchRecurringTransactionsIdReactivate429SuccessEnumKey,
   PatchRecurringTransactionsIdReactivate500,
@@ -914,6 +918,8 @@ export type {
   PostOvertime400SuccessEnumKey,
   PostOvertime401,
   PostOvertime401SuccessEnumKey,
+  PostOvertime409,
+  PostOvertime409SuccessEnumKey,
   PostOvertime429,
   PostOvertime429SuccessEnumKey,
   PostOvertime500,
@@ -1173,6 +1179,8 @@ export type {
   PutOvertimeId401SuccessEnumKey,
   PutOvertimeId404,
   PutOvertimeId404SuccessEnumKey,
+  PutOvertimeId409,
+  PutOvertimeId409SuccessEnumKey,
   PutOvertimeId429,
   PutOvertimeId429SuccessEnumKey,
   PutOvertimeId500,
@@ -1301,6 +1309,7 @@ export { deleteBudgetsId500SuccessEnum } from './types/DeleteBudgetsId.ts';
 export { deleteCategoriesDeleteId400SuccessEnum } from './types/DeleteCategoriesDeleteId.ts';
 export { deleteCategoriesDeleteId401SuccessEnum } from './types/DeleteCategoriesDeleteId.ts';
 export { deleteCategoriesDeleteId404SuccessEnum } from './types/DeleteCategoriesDeleteId.ts';
+export { deleteCategoriesDeleteId409SuccessEnum } from './types/DeleteCategoriesDeleteId.ts';
 export { deleteCategoriesDeleteId429SuccessEnum } from './types/DeleteCategoriesDeleteId.ts';
 export { deleteCategoriesDeleteId500SuccessEnum } from './types/DeleteCategoriesDeleteId.ts';
 export { deleteCompaniesId400SuccessEnum } from './types/DeleteCompaniesId.ts';
@@ -1485,6 +1494,7 @@ export { patchRecurringTransactionsIdDeactivate500SuccessEnum } from './types/Pa
 export { patchRecurringTransactionsIdReactivate400SuccessEnum } from './types/PatchRecurringTransactionsIdReactivate.ts';
 export { patchRecurringTransactionsIdReactivate401SuccessEnum } from './types/PatchRecurringTransactionsIdReactivate.ts';
 export { patchRecurringTransactionsIdReactivate404SuccessEnum } from './types/PatchRecurringTransactionsIdReactivate.ts';
+export { patchRecurringTransactionsIdReactivate409SuccessEnum } from './types/PatchRecurringTransactionsIdReactivate.ts';
 export { patchRecurringTransactionsIdReactivate429SuccessEnum } from './types/PatchRecurringTransactionsIdReactivate.ts';
 export { patchRecurringTransactionsIdReactivate500SuccessEnum } from './types/PatchRecurringTransactionsIdReactivate.ts';
 export { patchUserFinancialPeriodsOpen400SuccessEnum } from './types/PatchUserFinancialPeriodsOpen.ts';
@@ -1559,6 +1569,7 @@ export { postNotificationsDevices429SuccessEnum } from './types/PostNotification
 export { postNotificationsDevices500SuccessEnum } from './types/PostNotificationsDevices.ts';
 export { postOvertime400SuccessEnum } from './types/PostOvertime.ts';
 export { postOvertime401SuccessEnum } from './types/PostOvertime.ts';
+export { postOvertime409SuccessEnum } from './types/PostOvertime.ts';
 export { postOvertime429SuccessEnum } from './types/PostOvertime.ts';
 export { postOvertime500SuccessEnum } from './types/PostOvertime.ts';
 export { postRecurringTransactions400SuccessEnum } from './types/PostRecurringTransactions.ts';
@@ -1641,6 +1652,7 @@ export { putGoalsId500SuccessEnum } from './types/PutGoalsId.ts';
 export { putOvertimeId400SuccessEnum } from './types/PutOvertimeId.ts';
 export { putOvertimeId401SuccessEnum } from './types/PutOvertimeId.ts';
 export { putOvertimeId404SuccessEnum } from './types/PutOvertimeId.ts';
+export { putOvertimeId409SuccessEnum } from './types/PutOvertimeId.ts';
 export { putOvertimeId429SuccessEnum } from './types/PutOvertimeId.ts';
 export { putOvertimeId500SuccessEnum } from './types/PutOvertimeId.ts';
 export { putRecurringTransactionsId400SuccessEnum } from './types/PutRecurringTransactionsId.ts';
