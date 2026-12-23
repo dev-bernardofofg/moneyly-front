@@ -427,6 +427,44 @@ describe('CheckInPage', () => {
     expect(screen.queryByText(/não bate com o total da fatura/)).not.toBeInTheDocument();
   });
 
+  it('lets the account of a recognized file be changed before importing', async () => {
+    accounts = [account({}), account({ id: NUBANK, name: 'Nubank', isDefault: false })];
+    previewByFile = {
+      'extrato.ofx': vi
+        .fn()
+        .mockResolvedValueOnce({ data: previewOf([CATEGORIZED]) })
+        .mockResolvedValueOnce({ data: previewOf([CATEGORIZED], { accountId: NUBANK }) }),
+    };
+    renderPage();
+
+    upload('extrato.ofx');
+    await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+
+    fireEvent.click(fileCard('extrato.ofx').getByRole('button', { name: 'Trocar conta' }));
+    chooseOption(screen.getByRole('combobox', { name: 'Conta de extrato.ofx' }), 'Nubank');
+
+    await waitFor(() => expect(previewMutate).toHaveBeenCalledTimes(2));
+    expect(previewMutate.mock.calls[1]![0].data).toMatchObject({ accountId: NUBANK });
+    await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+
+    await startImport();
+
+    await screen.findByText('Saldo Livre depois');
+    expect(confirmMutate.mock.calls[0]![0].data).toMatchObject({ accountId: NUBANK });
+  });
+
+  it('offers no account change when only one account fits', async () => {
+    previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([CATEGORIZED]) }) };
+    renderPage();
+
+    upload('extrato.ofx');
+    await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+
+    expect(
+      fileCard('extrato.ofx').queryByRole('button', { name: 'Trocar conta' })
+    ).not.toBeInTheDocument();
+  });
+
   it('falha ao confirmar mantém revisão do arquivo', async () => {
     confirmMutate.mockRejectedValueOnce({ data: { error: 'Servidor indisponível' } });
     previewByFile = {
