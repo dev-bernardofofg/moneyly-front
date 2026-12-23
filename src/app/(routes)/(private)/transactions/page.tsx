@@ -150,7 +150,7 @@ const TransactionsPage = () => {
             type="button"
             variant={allPeriods ? 'default' : 'outline'}
             aria-pressed={allPeriods}
-            onClick={() => setAllPeriods((current) => !current)}
+            onClick={() => setAllPeriods(!allPeriods)}
           >
             Todos os períodos
           </BaseButton>

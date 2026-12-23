@@ -60,6 +60,7 @@ import { ConfirmActionForm } from '@/forms/confirm-action';
 import { OvertimeTable } from './overtime.table';
 import { OvertimeMonthNavigator } from './overtime-month-navigator';
 import { useOvertimeAction } from './overtime.action';
+import { ALL_COMPANIES } from './overtime-filter.constant';
 
 const CompaniesManager = () => {
   const { data: companiesData, isLoading } = useGetCompanies();
@@ -150,7 +151,6 @@ const CompaniesManager = () => {
 };
 
 const OvertimePage = () => {
-  const [companyFilter, setCompanyFilter] = useState<string>('all');
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const { user } = useAuth();
   const { data: companiesData } = useGetCompanies();
@@ -166,14 +166,17 @@ const OvertimePage = () => {
     setPaginationParams,
     monthYear,
     setMonthYear,
-  } = useOvertimeAction(companyFilter === 'all' ? undefined : companyFilter);
+    companyFilter,
+    companyId,
+    setCompanyFilter,
+  } = useOvertimeAction();
 
   const handleExportCsv = async () => {
     try {
       const csv = await getOvertimeExport({
         month: monthYear.month,
         year: monthYear.year,
-        companyId: companyFilter === 'all' ? undefined : companyFilter,
+        companyId,
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -196,7 +199,7 @@ const OvertimePage = () => {
       await exportOvertimePdf({
         month: monthYear.month,
         year: monthYear.year,
-        companyId: companyFilter === 'all' ? undefined : companyFilter,
+        companyId,
         companyName: companies.find((company) => company.id === companyFilter)?.name,
         ownerName: user?.name,
       });
@@ -217,7 +220,7 @@ const OvertimePage = () => {
   let filteredAmount = 0;
   if (filteredCompany?.amount != null) filteredAmount = filteredCompany.amount;
   const tableTotals =
-    companyFilter === 'all'
+    companyFilter === ALL_COMPANIES
       ? summary && { hours: summary.totalHours, amount: summary.totalAmount }
       : { hours: filteredHours, amount: filteredAmount };
   let totalAmount = 0;
@@ -228,7 +231,7 @@ const OvertimePage = () => {
   if (pagination?.totalPages != null) totalPages = pagination.totalPages;
   let shiftsLabel = '';
   // O resumo é do mês inteiro; com filtro de empresa a contagem da tabela não bate com ele.
-  if (companyFilter === 'all' && pagination?.total != null) {
+  if (companyFilter === ALL_COMPANIES && pagination?.total != null) {
     shiftsLabel = `em ${pagination.total} ${pagination.total === 1 ? 'plantão' : 'plantões'}`;
   }
 
@@ -358,7 +361,7 @@ const OvertimePage = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Todas</SelectItem>
+                  <SelectItem value={ALL_COMPANIES}>Todas</SelectItem>
                   {companies.map((c: Company) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name}

@@ -7,16 +7,26 @@ import { usePagination } from '@/hooks/use-pagination';
 import type { MonthYear } from '@/types/routes-overtime.type';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
+import { ALL_COMPANIES } from './overtime-filter.constant';
 import { currentMonthYear } from './overtime-month-navigator.helpers';
 
-export const useOvertimeAction = (companyId?: string) => {
+export const useOvertimeAction = () => {
   const [monthYear, setMonthYearState] = useState<MonthYear>(currentMonthYear);
+  const [companyFilter, setCompanyFilterState] = useState(ALL_COMPANIES);
   const { paginationParams, setPaginationParams } = usePagination();
 
   const setMonthYear = (next: MonthYear) => {
     setMonthYearState(next);
     setPaginationParams({ page: 1 });
   };
+
+  const setCompanyFilter = (next: string) => {
+    setCompanyFilterState(next);
+    setPaginationParams({ page: 1 });
+  };
+
+  let companyId: string | undefined;
+  if (companyFilter !== ALL_COMPANIES) companyId = companyFilter;
 
   const {
     data: overtimeData,
@@ -26,7 +36,7 @@ export const useOvertimeAction = (companyId?: string) => {
     {
       month: monthYear.month,
       year: monthYear.year,
-      companyId: companyId || undefined,
+      companyId,
       page: paginationParams.page,
       limit: paginationParams.limit,
     },
@@ -52,5 +62,8 @@ export const useOvertimeAction = (companyId?: string) => {
     setPaginationParams,
     monthYear,
     setMonthYear,
+    companyFilter,
+    companyId,
+    setCompanyFilter,
   };
 };
