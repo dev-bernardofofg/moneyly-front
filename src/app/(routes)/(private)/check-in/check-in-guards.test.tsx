@@ -139,3 +139,24 @@ describe('CheckInPage values typed with no file imported', () => {
     expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 });
+
+describe('CheckInPage file size', () => {
+  it('refuses a statement above the API limit without reading it', async () => {
+    const file = new File(['x'], 'grande.pdf');
+    Object.defineProperty(file, 'size', { value: 6_000_000 });
+    render(<CheckInPage />, {
+      wrapper: ({ children }: CheckInWrapperProps) => (
+        <QueryClientProvider client={new QueryClient()}>
+          <SidebarProvider>{children}</SidebarProvider>
+        </QueryClientProvider>
+      ),
+    });
+
+    fireEvent.change(screen.getByLabelText(/Solte os extratos aqui/), {
+      target: { files: [file] },
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('no máximo 5 MB');
+    expect(mocks.preview).not.toHaveBeenCalled();
+  });
+});
