@@ -1,11 +1,7 @@
 import { useAuth } from '@/contexts/auth-provider';
 import { queryClient } from '@/contexts';
 import { getErrorMessage, setFormFieldErrors } from '@/lib/errors';
-import {
-  usePostAuthGoogle,
-  usePostAuthSignIn,
-  usePostAuthSignUp,
-} from '@/api/generated/hooks/auth/auth';
+import { usePostAuthGoogle, usePostAuthSignIn } from '@/api/generated/hooks/auth/auth';
 import {
   getGetOverviewDashboardQueryKey,
   getOverviewDashboard,
@@ -62,21 +58,6 @@ export const useAuthActions = <T extends FieldValues>(form: UseFormReturn<T>) =>
     },
   });
 
-  const { mutate: signUpMutate, isPending: signUpPending } = usePostAuthSignUp({
-    mutation: {
-      onSuccess: (data) => {
-        setAuth(data);
-        prefetchDashboard();
-        toast.success('Conta criada com sucesso. Você será redirecionado..');
-        router.push(redirectTo);
-      },
-      onError: (error: CustomAxiosError) => {
-        toast.error(getErrorMessage(error));
-        setFormFieldErrors(error, form.setError, ['name', 'email', 'password'] as Path<T>[]);
-      },
-    },
-  });
-
   return {
     signIn: {
       mutate: signInMutate,
@@ -85,10 +66,6 @@ export const useAuthActions = <T extends FieldValues>(form: UseFormReturn<T>) =>
     google: {
       mutate: googleMutate,
       isPending: googlePending,
-    },
-    signUp: {
-      mutate: signUpMutate,
-      isPending: signUpPending,
     },
   };
 };
