@@ -17,7 +17,7 @@ Mantida manualmente. Atualizar sempre que padrão, rota ou consumo de contrato m
 ## Specs compartilhados (Front ↔ Back)
 
 Não existe raiz `moneyly/` com `specs/` compartilhado — o contrato vive no repo irmão
-`moneyly-back` (referências antigas a `../../specs/*` eram aspiracionais e foram removidas).
+`moneyly-back` (referências antigas a `../../docs/specs/*` eram aspiracionais e foram removidas).
 
 - Fonte de verdade do contrato: `moneyly-back/openapi.json` (gitignored — gerar com `pnpm openapi:gen` no back).
 - Invariantes de domínio: `../../moneyly-back/specs/03-domain-model.md`.
