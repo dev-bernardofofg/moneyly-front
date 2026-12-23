@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { PUBLIC_PATHS } from './middleware.constant';
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -7,22 +8,11 @@ export function middleware(request: NextRequest) {
     request.headers.get('authorization')?.replace('Bearer ', '') ||
     null;
 
-  const publicRoutes = ['/auth'];
-  const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route));
-
-  const privateRoutes = [
-    '/dashboard',
-    '/check-in',
-    '/insights',
-    '/categories',
-    '/transactions',
-    '/recurring-transactions',
-    '/overtime',
-    '/profile',
-    '/accounts',
-    '/card-bills',
-  ];
-  const isPrivateRoute = privateRoutes.some((route) => pathname.startsWith(route));
+  const isPublicRoute = PUBLIC_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`)
+  );
+  const isAuthRoute = pathname === '/auth' || pathname.startsWith('/auth/');
+  const isPrivateRoute = !isPublicRoute && pathname !== '/';
 
   if (!token && isPrivateRoute) {
     const authUrl = new URL('/auth', request.url);
@@ -30,7 +20,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(authUrl);
   }
 
-  if (token && isPublicRoute) {
+  if (token && isAuthRoute) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 
