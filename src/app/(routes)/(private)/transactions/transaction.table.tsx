@@ -17,13 +17,9 @@ import { Info, PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionForm } from '@/forms/upsert-transaction.form';
-import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
+import { transactionDataQueryKeys } from '@/api/transaction-data-query-keys';
 import type { TransactionTableProps } from '@/types/routes-transactions.type';
-import {
-  getGetTransactionsQueryKey,
-  getGetTransactionsSummaryQueryKey,
-  useDeleteTransactionsId,
-} from '@/api/generated/hooks/transactions/transactions';
+import { useDeleteTransactionsId } from '@/api/generated/hooks/transactions/transactions';
 
 export const TransactionTable = ({
   transactions,
@@ -41,11 +37,9 @@ export const TransactionTable = ({
     mutation: {
       onSuccess: () => {
         toast.success('Transação deletada com sucesso');
-        [
-          getGetTransactionsSummaryQueryKey(),
-          getGetTransactionsQueryKey(),
-          ...freeBalanceQueryKeys(),
-        ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+        transactionDataQueryKeys().forEach((queryKey) =>
+          queryClient.invalidateQueries({ queryKey })
+        );
       },
       onError: (error: CustomAxiosError) => {
         const errorMessage = getErrorMessage(error);

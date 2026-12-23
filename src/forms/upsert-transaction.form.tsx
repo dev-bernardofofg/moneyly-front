@@ -18,12 +18,8 @@ import { Category, type RecurringTransaction } from '@/api/generated';
 import type { PutTransactionsIdBody } from '@/api/generated/hooks/moneylyAPI.schemas';
 import { useGetRecurringTransactions } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { useGetCategories } from '@/api/generated/hooks/categories/categories';
-import { getGetOverviewInsightsQueryKey } from '@/api/generated/hooks/overview/overview';
-import { getGetUserFinancialPeriodsQueryKey } from '@/api/generated/hooks/user/user';
-import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
+import { transactionDataQueryKeys } from '@/api/transaction-data-query-keys';
 import {
-  getGetTransactionsQueryKey,
-  getGetTransactionsSummaryQueryKey,
   usePostTransactionsCreate,
   usePutTransactionsId,
 } from '@/api/generated/hooks/transactions/transactions';
@@ -48,14 +44,7 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
       defaultValues: transaction
         ? transactionToFormValues(transaction)
         : getUpsertTransactionDefaultValues(),
-      invalidateKeys: [
-        getGetTransactionsQueryKey(),
-        getGetTransactionsSummaryQueryKey(),
-        // Marcar o salário muda a transação de período: gastos e a lista de períodos também mudam.
-        getGetOverviewInsightsQueryKey(),
-        getGetUserFinancialPeriodsQueryKey(),
-        ...freeBalanceQueryKeys(),
-      ],
+      invalidateKeys: transactionDataQueryKeys(),
       errorFields: ['title', 'amount', 'type', 'category', 'date', 'description'],
       successMessage: {
         create: 'Transação criada com sucesso',
