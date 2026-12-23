@@ -50,6 +50,8 @@ import {
   openBillCards,
   sortCardsFirst,
 } from './check-in.helpers';
+import { toast } from 'sonner';
+import { PENDING_VALUES_WARNING } from './check-in-pending.constant';
 import { toBase64Url } from './import-statement.helpers';
 
 const messageOf = (error: unknown) => getErrorMessage(error as CustomAxiosError);
@@ -220,6 +222,10 @@ export const useCheckInAction = () => {
     ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
   };
 
+  const hasTypedValues =
+    savingsAccounts.some((account) => savingsValues[account.id]) ||
+    cards.some((card) => openBillValues[card.accountId]);
+
   const confirmFiles = async (targets: CheckInFile[]) => {
     setImporting(true);
     try {
@@ -259,6 +265,8 @@ export const useCheckInAction = () => {
         await confirmOpenBills();
         const after = await readFreeBalance();
         setBalance({ before: beforeBalance, after });
+      } else if (hasTypedValues) {
+        toast.warning(PENDING_VALUES_WARNING);
       }
     } finally {
       setImporting(false);
