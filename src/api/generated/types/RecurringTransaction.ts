@@ -90,6 +90,10 @@ export type RecurringTransaction = {
   /**
    * @type string
    */
+  idempotencyKey: string | null;
+  /**
+   * @type string
+   */
   createdAt: string;
   /**
    * @type string

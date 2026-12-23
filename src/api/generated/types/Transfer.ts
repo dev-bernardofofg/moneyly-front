@@ -44,5 +44,9 @@ export type Transfer = {
   /**
    * @type string
    */
+  idempotencyKey: string | null;
+  /**
+   * @type string
+   */
   createdAt: string;
 };

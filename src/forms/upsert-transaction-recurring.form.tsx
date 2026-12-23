@@ -9,6 +9,7 @@ import { useAccounts } from '@/hooks/use-accounts';
 import { changedAccountId } from './account-field.helpers';
 import { buildSharedPayload, installmentsHint } from './upsert-transaction-recurring.form.helpers';
 import { DialogFormFooter } from '@/components/forms/dialog-form-footer';
+import { useIdempotencyKey } from '@/hooks/use-idempotency-key';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_STRING } from '@/lib/string';
@@ -109,9 +110,13 @@ export const UpsertTransactionRecurringForm = ({
   const { data: categories, isLoading: isLoadingCategories } = useGetCategories();
   const { postableOptions: accountOptions, isLoading: isLoadingAccounts } = useAccounts();
 
+  const idempotency = useIdempotencyKey();
   const { mutate: createRecurring, isPending: isCreating } = usePostRecurringTransactions({
     mutation: {
-      onSuccess: onCreated,
+      onSuccess: () => {
+        idempotency.renew();
+        onCreated();
+      },
       onError,
     },
   });
@@ -135,16 +140,17 @@ export const UpsertTransactionRecurringForm = ({
         },
       });
     } else {
+      const createPayload = {
+        ...sharedPayload,
+        type: data.type,
+        // Back exige ISO completo e reduz ao dia de SP: meia-noite UTC cairia no dia anterior.
+        startDate:
+          data.startDate && data.startDate > FN_UTILS_DATE.today()
+            ? FN_UTILS_DATE.startOfBusinessDayISO(data.startDate)
+            : undefined,
+      };
       createRecurring({
-        data: {
-          ...sharedPayload,
-          type: data.type,
-          // Back exige ISO completo e reduz ao dia de SP: meia-noite UTC cairia no dia anterior.
-          startDate:
-            data.startDate && data.startDate > FN_UTILS_DATE.today()
-              ? FN_UTILS_DATE.startOfBusinessDayISO(data.startDate)
-              : undefined,
-        },
+        data: { ...createPayload, idempotencyKey: idempotency.keyFor(createPayload) },
       });
     }
   };

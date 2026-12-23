@@ -172,6 +172,8 @@ export interface RecurringTransaction {
   isActive: boolean;
   /** @nullable */
   description: string | null;
+  /** @nullable */
+  idempotencyKey: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -631,6 +633,8 @@ export interface Transfer {
   fromExternalId: string | null;
   /** @nullable */
   toExternalId: string | null;
+  /** @nullable */
+  idempotencyKey: string | null;
   createdAt: string;
 }
 
@@ -2795,6 +2799,12 @@ export type PostRecurringTransactionsBody = {
    */
   totalInstallments?: number;
   startDate?: string;
+  /**
+   * Chave gerada pelo cliente por envio (ex.: UUID). Reenviar a mesma chave devolve o registro já criado em vez de duplicar.
+   * @minLength 1
+   * @maxLength 128
+   */
+  idempotencyKey?: string;
 };
 
 export type PostRecurringTransactions201 = {
@@ -3122,6 +3132,12 @@ export type PostTransactionsCreateBody = {
   /** @maxLength 500 */
   description?: string;
   date?: string;
+  /**
+   * Chave gerada pelo cliente por envio (ex.: UUID). Reenviar a mesma chave devolve o registro já criado em vez de duplicar.
+   * @minLength 1
+   * @maxLength 128
+   */
+  idempotencyKey?: string;
 };
 
 export type PostTransactionsCreate201 = {
@@ -3630,6 +3646,12 @@ export type PostRecurringTransactionsFromSubscriptionBody = {
   nextEstimatedDate: string;
   /** @maxLength 500 */
   description?: string;
+  /**
+   * Chave gerada pelo cliente por envio (ex.: UUID). Reenviar a mesma chave devolve o registro já criado em vez de duplicar.
+   * @minLength 1
+   * @maxLength 128
+   */
+  idempotencyKey?: string;
 };
 
 export type PostRecurringTransactionsFromSubscription201 = {
@@ -4260,6 +4282,12 @@ export type PostTransfersBody = {
   date: string;
   /** @maxLength 500 */
   description?: string;
+  /**
+   * Chave gerada pelo cliente por envio (ex.: UUID). Reenviar a mesma chave devolve o registro já criado em vez de duplicar.
+   * @minLength 1
+   * @maxLength 128
+   */
+  idempotencyKey?: string;
 };
 
 export type PostTransfers201 = {

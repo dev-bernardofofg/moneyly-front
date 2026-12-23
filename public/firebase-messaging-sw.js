@@ -4,9 +4,10 @@
  * Arquivo estático: não passa pelo build do Next e não enxerga process.env —
  * a config chega por query string no register() (ver (utils)/firebase.ts).
  * Usa o SDK compat porque service worker não aceita ESM via importScripts.
+ * O SDK vem de public/firebase-sdk (gerado por scripts/copy-firebase-sw-sdk.js no dev e no build).
  */
-importScripts('https://www.gstatic.com/firebasejs/12.17.1/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/12.17.1/firebase-messaging-compat.js');
+importScripts('/firebase-sdk/firebase-app-compat.js');
+importScripts('/firebase-sdk/firebase-messaging-compat.js');
 
 const params = new URL(self.location.href).searchParams;
 

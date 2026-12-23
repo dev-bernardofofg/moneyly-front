@@ -5,6 +5,7 @@ export const PUBLIC_PATHS = [
   '/manifest.json',
   '/sw.js',
   '/firebase-messaging-sw.js',
+  '/firebase-sdk',
   '/browserconfig.xml',
   '/fonts',
   '/icons',

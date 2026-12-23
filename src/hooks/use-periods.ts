@@ -2,7 +2,6 @@ import { usePeriod } from '@/contexts/period-provider';
 import { useGetUserFinancialPeriods } from '@/api/generated/hooks/user/user';
 import { useEffect } from 'react';
 import { usePagination } from './use-pagination';
-import { toPeriod } from './use-periods.helpers';
 
 export const usePeriods = () => {
   const { selectedPeriodId, setSelectedPeriodId, periods, setPeriods, loading, setLoading } =
@@ -17,7 +16,7 @@ export const usePeriods = () => {
     const sorted = [...periodsData.data]
       .filter((p, i, arr) => arr.findIndex((x) => x.id === p.id) === i)
       .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
-    setPeriods(sorted.map(toPeriod));
+    setPeriods(sorted);
   }, [periodsData, setPeriods]);
 
   useEffect(() => {
