@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './auth-provider';
 const mocks = vi.hoisted(() => ({
   postAuthLogout: vi.fn(),
   deleteNotificationsDevicesFid: vi.fn(),
+  releasePushSubscription: vi.fn(),
 }));
 
 vi.mock('@/api/generated/hooks/auth/auth', () => ({ postAuthLogout: mocks.postAuthLogout }));
@@ -13,6 +14,7 @@ vi.mock('@/api/generated/hooks/notifications/notifications', () => ({
   deleteNotificationsDevicesFid: mocks.deleteNotificationsDevicesFid,
 }));
 vi.mock('@/lib/firebase', () => ({ PUSH_FID_STORAGE_KEY: 'push_fid' }));
+vi.mock('@/lib/session', () => ({ releasePushSubscription: mocks.releasePushSubscription }));
 
 const ana = { id: 'user-1', name: 'Ana' } as User;
 const bia = { id: 'user-2', name: 'Bia' } as User;
@@ -97,8 +99,18 @@ describe('AuthProvider session restore', () => {
     expect(screen.getByTestId('token')).toHaveTextContent('access-0');
   });
 
+  it('drops a stored user when both session cookies are gone', () => {
+    localStorage.setItem('auth_user', JSON.stringify(ana));
+
+    renderProvider();
+
+    expect(screen.getByTestId('user')).toHaveTextContent('anonymous');
+    expect(localStorage.getItem('auth_user')).toBeNull();
+  });
+
   it('discards a corrupted stored user instead of crashing', () => {
     localStorage.setItem('auth_user', '{not json');
+    document.cookie = 'auth_token=access-0';
 
     renderProvider();
 
@@ -154,6 +166,18 @@ describe('AuthProvider sign out', () => {
     expect(localStorage.getItem('auth_user')).toBeNull();
     expect(localStorage.getItem('push_fid')).toBeNull();
     expect(localStorage.getItem('moneyly_selected_period')).toBeNull();
+  });
+
+  it('releases the push subscription and forgets the dismissed checklist', async () => {
+    signInStored();
+    localStorage.setItem('moneyly:setup-checklist-dismissed', '1');
+    renderProvider();
+
+    fireEvent.click(screen.getByText('sign out'));
+
+    await waitFor(() => expect(assign).toHaveBeenCalled());
+    expect(mocks.releasePushSubscription).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('moneyly:setup-checklist-dismissed')).toBeNull();
   });
 
   it('keeps the credentials until the server calls have finished', async () => {

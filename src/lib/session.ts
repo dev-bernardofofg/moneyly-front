@@ -23,6 +23,10 @@ const waitAtMost = (task: Promise<void>, ms: number): Promise<void> =>
     );
   });
 
+// Tira a inscrição do FCM sem prender o logout se o serviço não responder.
+export const releasePushSubscription = () =>
+  waitAtMost(unregisterPushDevice(), PUSH_UNREGISTER_TIMEOUT_MS);
+
 export const endExpiredSession = async (): Promise<void> => {
   deleteSessionCookie('auth_token');
   deleteSessionCookie('refresh_token');
@@ -31,7 +35,7 @@ export const endExpiredSession = async (): Promise<void> => {
   // Sem token não dá para avisar o back; ao menos o aparelho para de receber o push.
   const pushFid = localStorage.getItem(PUSH_FID_STORAGE_KEY);
   localStorage.removeItem(PUSH_FID_STORAGE_KEY);
-  if (pushFid) await waitAtMost(unregisterPushDevice(), PUSH_UNREGISTER_TIMEOUT_MS);
+  if (pushFid) await releasePushSubscription();
 
   window.location.href = '/auth';
 };

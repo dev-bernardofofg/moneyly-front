@@ -5,6 +5,8 @@ import { deleteNotificationsDevicesFid } from '@/api/generated/hooks/notificatio
 import { PERIOD_STORAGE_KEY } from '@/contexts/period.constant';
 import { deleteSessionCookie, getCookie, setSessionCookie } from '@/lib/cookies';
 import { PUSH_FID_STORAGE_KEY } from '@/lib/firebase';
+import { releasePushSubscription } from '@/lib/session';
+import { SETUP_CHECKLIST_DISMISS_KEY } from '@/lib/session.constant';
 import { createContext, useContext, useState } from 'react';
 import { User } from '@/api/generated';
 import type { AuthSuccessResponse, AuthContextProps } from '@/types/contexts.type';
@@ -14,6 +16,11 @@ const AuthContext = createContext<AuthContextProps | undefined>(undefined);
 export const AuthProvider = ({ children }: React.PropsWithChildren) => {
   const [user, setUser] = useState<User | null>(() => {
     if (typeof window === 'undefined') return null;
+    // Os cookies são de sessão: sem eles, o usuário guardado é de quem já fechou o navegador.
+    if (!getCookie('auth_token') && !getCookie('refresh_token')) {
+      localStorage.removeItem('auth_user');
+      return null;
+    }
     try {
       const stored = localStorage.getItem('auth_user');
       return stored ? (JSON.parse(stored) as User) : null;
@@ -51,6 +58,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     if (refreshToken) requests.push(postAuthLogout({ refreshToken }));
     if (pushFid) requests.push(deleteNotificationsDevicesFid(pushFid));
     await Promise.allSettled(requests);
+    if (pushFid) await releasePushSubscription();
 
     deleteSessionCookie('auth_token');
     deleteSessionCookie('refresh_token');
@@ -58,6 +66,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem(PUSH_FID_STORAGE_KEY);
     localStorage.removeItem(PERIOD_STORAGE_KEY);
+    localStorage.removeItem(SETUP_CHECKLIST_DISMISS_KEY);
     // Recarga completa: zera o cache de queries e o período em memória.
     window.location.assign('/auth');
   };
