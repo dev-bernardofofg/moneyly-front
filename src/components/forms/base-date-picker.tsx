@@ -27,7 +27,13 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { BaseButton } from '@/components/clickable/base-button';
-import { datePickerName, pickedDayLabel } from './base-date-picker.helpers';
+import {
+  datePickerName,
+  pickedDayLabel,
+  shiftMonth,
+  visibleYears,
+  withYear,
+} from './base-date-picker.helpers';
 import type { BaseDatePickerProps } from '@/types/components-forms.type';
 
 export function BaseDatePicker<T extends FieldValues>({
@@ -51,23 +57,14 @@ export function BaseDatePicker<T extends FieldValues>({
   const finalControl = control || methods.control;
   const [calendarDate, setCalendarDate] = useState<Date | undefined>(undefined);
 
-  const years = Array.from({ length: toYear - fromYear + 1 }, (_, i) => toYear - i);
-
   const currentMonth = calendarDate || new Date();
   const currentYear = currentMonth.getFullYear();
+  const years = visibleYears(fromYear, toYear, currentYear);
   const currentMonthName = format(currentMonth, 'MMMM', { locale: ptBR });
 
-  const handlePreviousMonth = () => {
-    const newDate = new Date(currentMonth);
-    newDate.setMonth(currentMonth.getMonth() - 1);
-    setCalendarDate(newDate);
-  };
+  const handlePreviousMonth = () => setCalendarDate(shiftMonth(currentMonth, -1));
 
-  const handleNextMonth = () => {
-    const newDate = new Date(currentMonth);
-    newDate.setMonth(currentMonth.getMonth() + 1);
-    setCalendarDate(newDate);
-  };
+  const handleNextMonth = () => setCalendarDate(shiftMonth(currentMonth, 1));
 
   return (
     <FormField
@@ -109,11 +106,9 @@ export function BaseDatePicker<T extends FieldValues>({
                 <div className="flex items-center gap-2">
                   <Select
                     value={currentYear.toString()}
-                    onValueChange={(year) => {
-                      const newDate = new Date(currentMonth);
-                      newDate.setFullYear(parseInt(year));
-                      setCalendarDate(newDate);
-                    }}
+                    onValueChange={(year) =>
+                      setCalendarDate(withYear(currentMonth, parseInt(year)))
+                    }
                   >
                     <SelectTrigger className="h-8 w-[90px]">
                       <SelectValue placeholder="Ano" />
