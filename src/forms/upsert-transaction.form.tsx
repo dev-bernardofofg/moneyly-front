@@ -27,7 +27,7 @@ import {
   usePutTransactionsId,
 } from '@/api/generated/hooks/transactions/transactions';
 import {
-  UpsertTransactionDefaultValues,
+  getUpsertTransactionDefaultValues,
   UpsertTransactionSchema,
 } from '@/schemas/transaction.schema';
 import type { SalaryChoiceState, UpsertTransactionFormProps } from '@/types/forms.type';
@@ -46,7 +46,7 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
       schema: UpsertTransactionSchema,
       defaultValues: transaction
         ? transactionToFormValues(transaction)
-        : UpsertTransactionDefaultValues,
+        : getUpsertTransactionDefaultValues(),
       invalidateKeys: [
         getGetTransactionsQueryKey(),
         getGetTransactionsSummaryQueryKey(),

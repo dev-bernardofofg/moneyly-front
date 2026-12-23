@@ -16,7 +16,7 @@ import {
   usePostTransfers,
 } from '@/api/generated/hooks/transfers/transfers';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
-import { TransferDefaultValues, TransferSchema } from '@/schemas/transfer.schema';
+import { getTransferDefaultValues, TransferSchema } from '@/schemas/transfer.schema';
 import type { TransferFormValues } from '@/types/schemas.type';
 
 export const UpsertTransferForm = () => {
@@ -28,7 +28,7 @@ export const UpsertTransferForm = () => {
 
   const { form, onCreated, onError, DialogCloseHidden } = useUpsertDialog<TransferFormValues>({
     schema: TransferSchema,
-    defaultValues: TransferDefaultValues,
+    defaultValues: getTransferDefaultValues(),
     invalidateKeys: [
       getGetTransfersQueryKey(),
       getGetAccountsQueryKey(),

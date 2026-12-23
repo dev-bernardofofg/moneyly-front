@@ -23,7 +23,7 @@ import {
 } from '@/api/generated/hooks/overtime/overtime';
 import {
   overtimeRange,
-  UpsertOvertimeDefaultValues,
+  getUpsertOvertimeDefaultValues,
   UpsertOvertimeSchema,
 } from '@/schemas/overtime.schema';
 import type { UpsertOvertimeFormProps } from '@/types/forms.type';
@@ -48,7 +48,7 @@ export const UpsertOvertimeForm = ({ overtimeRecord }: UpsertOvertimeFormProps) 
             start: FN_UTILS_DATE.toBusinessDatetimeLocal(overtimeRecord.startTime).slice(11, 16),
             end: FN_UTILS_DATE.toBusinessDatetimeLocal(overtimeRecord.endTime).slice(11, 16),
           }
-        : UpsertOvertimeDefaultValues,
+        : getUpsertOvertimeDefaultValues(),
       invalidateKeys: [
         getGetOvertimeQueryKey(),
         getGetOvertimeSummaryQueryKey(),

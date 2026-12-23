@@ -68,11 +68,11 @@ export const UpsertOvertimeSchema = z
     }
   });
 
-export const UpsertOvertimeDefaultValues = {
+export const getUpsertOvertimeDefaultValues = () => ({
   companyId: '',
   categoryId: '',
   description: '',
   date: FN_UTILS_DATE.today(),
   start: '',
   end: '',
-};
+});
