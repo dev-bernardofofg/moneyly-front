@@ -77,6 +77,10 @@ export type TransactionImportPreview = {
     total: number | null;
   } | null;
   /**
+   * @type integer
+   */
+  discardedRows: number;
+  /**
    * @type array
    */
   items: {

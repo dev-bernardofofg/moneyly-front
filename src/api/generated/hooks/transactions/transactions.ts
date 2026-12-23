@@ -26,41 +26,63 @@ import type {
   DeleteTransactionsId400,
   DeleteTransactionsId401,
   DeleteTransactionsId404,
+  DeleteTransactionsId429,
+  DeleteTransactionsId500,
   GetTransactions200,
   GetTransactions400,
   GetTransactions401,
+  GetTransactions429,
+  GetTransactions500,
   GetTransactionsExport400,
   GetTransactionsExport401,
+  GetTransactionsExport429,
+  GetTransactionsExport500,
   GetTransactionsExportParams,
   GetTransactionsParams,
   GetTransactionsSubscriptions200,
   GetTransactionsSubscriptions400,
   GetTransactionsSubscriptions401,
+  GetTransactionsSubscriptions429,
+  GetTransactionsSubscriptions500,
   GetTransactionsSummary200,
   GetTransactionsSummary400,
   GetTransactionsSummary401,
+  GetTransactionsSummary429,
+  GetTransactionsSummary500,
   GetTransactionsSummaryByMonth200,
   GetTransactionsSummaryByMonth400,
   GetTransactionsSummaryByMonth401,
+  GetTransactionsSummaryByMonth429,
+  GetTransactionsSummaryByMonth500,
   GetTransactionsSummaryCurrentPeriod200,
   GetTransactionsSummaryCurrentPeriod400,
   GetTransactionsSummaryCurrentPeriod401,
+  GetTransactionsSummaryCurrentPeriod429,
+  GetTransactionsSummaryCurrentPeriod500,
   PostTransactionsCreate201,
   PostTransactionsCreate400,
   PostTransactionsCreate401,
+  PostTransactionsCreate429,
+  PostTransactionsCreate500,
   PostTransactionsCreateBody,
   PostTransactionsImport201,
   PostTransactionsImport400,
   PostTransactionsImport401,
+  PostTransactionsImport429,
+  PostTransactionsImport500,
   PostTransactionsImportBody,
   PostTransactionsImportPreview200,
   PostTransactionsImportPreview400,
   PostTransactionsImportPreview401,
+  PostTransactionsImportPreview429,
+  PostTransactionsImportPreview500,
   PostTransactionsImportPreviewBody,
   PutTransactionsId200,
   PutTransactionsId400,
   PutTransactionsId401,
   PutTransactionsId404,
+  PutTransactionsId429,
+  PutTransactionsId500,
   PutTransactionsIdBody,
 } from '../moneylyAPI.schemas.ts';
 
@@ -100,7 +122,11 @@ export const postTransactionsCreate = (
 export const getPostTransactionsCreateMutationKey = () => ['postTransactionsCreate'] as const;
 
 export const getPostTransactionsCreateMutationOptions = <
-  TError = PostTransactionsCreate400 | PostTransactionsCreate401,
+  TError =
+    | PostTransactionsCreate400
+    | PostTransactionsCreate401
+    | PostTransactionsCreate429
+    | PostTransactionsCreate500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -139,12 +165,19 @@ export type PostTransactionsCreateMutationResult = NonNullable<
 >;
 export type PostTransactionsCreateMutationBody = PostTransactionsCreateBody | undefined;
 export type PostTransactionsCreateMutationError =
-  PostTransactionsCreate400 | PostTransactionsCreate401;
+  | PostTransactionsCreate400
+  | PostTransactionsCreate401
+  | PostTransactionsCreate429
+  | PostTransactionsCreate500;
 export type PostTransactionsCreateMutationVariables = { data?: PostTransactionsCreateBody };
 
 /** @summary Criar transação */
 export const usePostTransactionsCreate = <
-  TError = PostTransactionsCreate400 | PostTransactionsCreate401,
+  TError =
+    | PostTransactionsCreate400
+    | PostTransactionsCreate401
+    | PostTransactionsCreate429
+    | PostTransactionsCreate500,
   TContext = unknown,
 >(
   options?: {
@@ -181,13 +214,13 @@ export const getGetTransactionsQueryKey = (params?: GetTransactionsParams) => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getTransactions>>,
-    GetTransactions400 | GetTransactions401
+    GetTransactions400 | GetTransactions401 | GetTransactions429 | GetTransactions500
   >;
 };
 
 export const getGetTransactionsQueryOptions = <
   TData = Awaited<ReturnType<typeof getTransactions>>,
-  TError = GetTransactions400 | GetTransactions401,
+  TError = GetTransactions400 | GetTransactions401 | GetTransactions429 | GetTransactions500,
 >(
   params?: GetTransactionsParams,
   options?: {
@@ -209,12 +242,13 @@ export const getGetTransactionsQueryOptions = <
 };
 
 export type GetTransactionsQueryResult = NonNullable<Awaited<ReturnType<typeof getTransactions>>>;
-export type GetTransactionsQueryError = GetTransactions400 | GetTransactions401;
+export type GetTransactionsQueryError =
+  GetTransactions400 | GetTransactions401 | GetTransactions429 | GetTransactions500;
 
 /** @summary Listar transações (paginado) */
 export function useGetTransactions<
   TData = Awaited<ReturnType<typeof getTransactions>>,
-  TError = GetTransactions400 | GetTransactions401,
+  TError = GetTransactions400 | GetTransactions401 | GetTransactions429 | GetTransactions500,
 >(
   params: undefined | GetTransactionsParams,
   options: {
@@ -235,7 +269,7 @@ export function useGetTransactions<
 /** @summary Listar transações (paginado) */
 export function useGetTransactions<
   TData = Awaited<ReturnType<typeof getTransactions>>,
-  TError = GetTransactions400 | GetTransactions401,
+  TError = GetTransactions400 | GetTransactions401 | GetTransactions429 | GetTransactions500,
 >(
   params?: GetTransactionsParams,
   options?: {
@@ -256,7 +290,7 @@ export function useGetTransactions<
 /** @summary Listar transações (paginado) */
 export function useGetTransactions<
   TData = Awaited<ReturnType<typeof getTransactions>>,
-  TError = GetTransactions400 | GetTransactions401,
+  TError = GetTransactions400 | GetTransactions401 | GetTransactions429 | GetTransactions500,
 >(
   params?: GetTransactionsParams,
   options?: {
@@ -269,7 +303,7 @@ export function useGetTransactions<
 /** @summary Listar transações (paginado) */
 export function useGetTransactions<
   TData = Awaited<ReturnType<typeof getTransactions>>,
-  TError = GetTransactions400 | GetTransactions401,
+  TError = GetTransactions400 | GetTransactions401 | GetTransactions429 | GetTransactions500,
 >(
   params?: GetTransactionsParams,
   options?: {
@@ -308,7 +342,12 @@ export const putTransactionsId = (
 export const getPutTransactionsIdMutationKey = () => ['putTransactionsId'] as const;
 
 export const getPutTransactionsIdMutationOptions = <
-  TError = PutTransactionsId400 | PutTransactionsId401 | PutTransactionsId404,
+  TError =
+    | PutTransactionsId400
+    | PutTransactionsId401
+    | PutTransactionsId404
+    | PutTransactionsId429
+    | PutTransactionsId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -347,12 +386,21 @@ export type PutTransactionsIdMutationResult = NonNullable<
 >;
 export type PutTransactionsIdMutationBody = PutTransactionsIdBody | undefined;
 export type PutTransactionsIdMutationError =
-  PutTransactionsId400 | PutTransactionsId401 | PutTransactionsId404;
+  | PutTransactionsId400
+  | PutTransactionsId401
+  | PutTransactionsId404
+  | PutTransactionsId429
+  | PutTransactionsId500;
 export type PutTransactionsIdMutationVariables = { id: string; data?: PutTransactionsIdBody };
 
 /** @summary Atualizar transação */
 export const usePutTransactionsId = <
-  TError = PutTransactionsId400 | PutTransactionsId401 | PutTransactionsId404,
+  TError =
+    | PutTransactionsId400
+    | PutTransactionsId401
+    | PutTransactionsId404
+    | PutTransactionsId429
+    | PutTransactionsId500,
   TContext = unknown,
 >(
   options?: {
@@ -386,7 +434,12 @@ export const deleteTransactionsId = (id: string, signal?: AbortSignal) => {
 export const getDeleteTransactionsIdMutationKey = () => ['deleteTransactionsId'] as const;
 
 export const getDeleteTransactionsIdMutationOptions = <
-  TError = DeleteTransactionsId400 | DeleteTransactionsId401 | DeleteTransactionsId404,
+  TError =
+    | DeleteTransactionsId400
+    | DeleteTransactionsId401
+    | DeleteTransactionsId404
+    | DeleteTransactionsId429
+    | DeleteTransactionsId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -425,12 +478,21 @@ export type DeleteTransactionsIdMutationResult = NonNullable<
 >;
 
 export type DeleteTransactionsIdMutationError =
-  DeleteTransactionsId400 | DeleteTransactionsId401 | DeleteTransactionsId404;
+  | DeleteTransactionsId400
+  | DeleteTransactionsId401
+  | DeleteTransactionsId404
+  | DeleteTransactionsId429
+  | DeleteTransactionsId500;
 export type DeleteTransactionsIdMutationVariables = { id: string };
 
 /** @summary Deletar transação */
 export const useDeleteTransactionsId = <
-  TError = DeleteTransactionsId400 | DeleteTransactionsId401 | DeleteTransactionsId404,
+  TError =
+    | DeleteTransactionsId400
+    | DeleteTransactionsId401
+    | DeleteTransactionsId404
+    | DeleteTransactionsId429
+    | DeleteTransactionsId500,
   TContext = unknown,
 >(
   options?: {
@@ -466,13 +528,20 @@ export const getGetTransactionsSummaryQueryKey = () => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getTransactionsSummary>>,
-    GetTransactionsSummary400 | GetTransactionsSummary401
+    | GetTransactionsSummary400
+    | GetTransactionsSummary401
+    | GetTransactionsSummary429
+    | GetTransactionsSummary500
   >;
 };
 
 export const getGetTransactionsSummaryQueryOptions = <
   TData = Awaited<ReturnType<typeof getTransactionsSummary>>,
-  TError = GetTransactionsSummary400 | GetTransactionsSummary401,
+  TError =
+    | GetTransactionsSummary400
+    | GetTransactionsSummary401
+    | GetTransactionsSummary429
+    | GetTransactionsSummary500,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getTransactionsSummary>>, TError, TData>
@@ -496,12 +565,19 @@ export type GetTransactionsSummaryQueryResult = NonNullable<
   Awaited<ReturnType<typeof getTransactionsSummary>>
 >;
 export type GetTransactionsSummaryQueryError =
-  GetTransactionsSummary400 | GetTransactionsSummary401;
+  | GetTransactionsSummary400
+  | GetTransactionsSummary401
+  | GetTransactionsSummary429
+  | GetTransactionsSummary500;
 
 /** @summary Resumo financeiro */
 export function useGetTransactionsSummary<
   TData = Awaited<ReturnType<typeof getTransactionsSummary>>,
-  TError = GetTransactionsSummary400 | GetTransactionsSummary401,
+  TError =
+    | GetTransactionsSummary400
+    | GetTransactionsSummary401
+    | GetTransactionsSummary429
+    | GetTransactionsSummary500,
 >(
   options: {
     query: Partial<
@@ -523,7 +599,11 @@ export function useGetTransactionsSummary<
 /** @summary Resumo financeiro */
 export function useGetTransactionsSummary<
   TData = Awaited<ReturnType<typeof getTransactionsSummary>>,
-  TError = GetTransactionsSummary400 | GetTransactionsSummary401,
+  TError =
+    | GetTransactionsSummary400
+    | GetTransactionsSummary401
+    | GetTransactionsSummary429
+    | GetTransactionsSummary500,
 >(
   options?: {
     query?: Partial<
@@ -545,7 +625,11 @@ export function useGetTransactionsSummary<
 /** @summary Resumo financeiro */
 export function useGetTransactionsSummary<
   TData = Awaited<ReturnType<typeof getTransactionsSummary>>,
-  TError = GetTransactionsSummary400 | GetTransactionsSummary401,
+  TError =
+    | GetTransactionsSummary400
+    | GetTransactionsSummary401
+    | GetTransactionsSummary429
+    | GetTransactionsSummary500,
 >(
   options?: {
     query?: Partial<
@@ -559,7 +643,11 @@ export function useGetTransactionsSummary<
 /** @summary Resumo financeiro */
 export function useGetTransactionsSummary<
   TData = Awaited<ReturnType<typeof getTransactionsSummary>>,
-  TError = GetTransactionsSummary400 | GetTransactionsSummary401,
+  TError =
+    | GetTransactionsSummary400
+    | GetTransactionsSummary401
+    | GetTransactionsSummary429
+    | GetTransactionsSummary500,
 >(
   options?: {
     query?: Partial<
@@ -595,13 +683,20 @@ export const getGetTransactionsSummaryByMonthQueryKey = () => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getTransactionsSummaryByMonth>>,
-    GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401
+    | GetTransactionsSummaryByMonth400
+    | GetTransactionsSummaryByMonth401
+    | GetTransactionsSummaryByMonth429
+    | GetTransactionsSummaryByMonth500
   >;
 };
 
 export const getGetTransactionsSummaryByMonthQueryOptions = <
   TData = Awaited<ReturnType<typeof getTransactionsSummaryByMonth>>,
-  TError = GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401,
+  TError =
+    | GetTransactionsSummaryByMonth400
+    | GetTransactionsSummaryByMonth401
+    | GetTransactionsSummaryByMonth429
+    | GetTransactionsSummaryByMonth500,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getTransactionsSummaryByMonth>>, TError, TData>
@@ -628,12 +723,19 @@ export type GetTransactionsSummaryByMonthQueryResult = NonNullable<
   Awaited<ReturnType<typeof getTransactionsSummaryByMonth>>
 >;
 export type GetTransactionsSummaryByMonthQueryError =
-  GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401;
+  | GetTransactionsSummaryByMonth400
+  | GetTransactionsSummaryByMonth401
+  | GetTransactionsSummaryByMonth429
+  | GetTransactionsSummaryByMonth500;
 
 /** @summary Resumo agregado por mês */
 export function useGetTransactionsSummaryByMonth<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryByMonth>>,
-  TError = GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401,
+  TError =
+    | GetTransactionsSummaryByMonth400
+    | GetTransactionsSummaryByMonth401
+    | GetTransactionsSummaryByMonth429
+    | GetTransactionsSummaryByMonth500,
 >(
   options: {
     query: Partial<
@@ -655,7 +757,11 @@ export function useGetTransactionsSummaryByMonth<
 /** @summary Resumo agregado por mês */
 export function useGetTransactionsSummaryByMonth<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryByMonth>>,
-  TError = GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401,
+  TError =
+    | GetTransactionsSummaryByMonth400
+    | GetTransactionsSummaryByMonth401
+    | GetTransactionsSummaryByMonth429
+    | GetTransactionsSummaryByMonth500,
 >(
   options?: {
     query?: Partial<
@@ -677,7 +783,11 @@ export function useGetTransactionsSummaryByMonth<
 /** @summary Resumo agregado por mês */
 export function useGetTransactionsSummaryByMonth<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryByMonth>>,
-  TError = GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401,
+  TError =
+    | GetTransactionsSummaryByMonth400
+    | GetTransactionsSummaryByMonth401
+    | GetTransactionsSummaryByMonth429
+    | GetTransactionsSummaryByMonth500,
 >(
   options?: {
     query?: Partial<
@@ -691,7 +801,11 @@ export function useGetTransactionsSummaryByMonth<
 /** @summary Resumo agregado por mês */
 export function useGetTransactionsSummaryByMonth<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryByMonth>>,
-  TError = GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401,
+  TError =
+    | GetTransactionsSummaryByMonth400
+    | GetTransactionsSummaryByMonth401
+    | GetTransactionsSummaryByMonth429
+    | GetTransactionsSummaryByMonth500,
 >(
   options?: {
     query?: Partial<
@@ -727,13 +841,20 @@ export const getGetTransactionsSummaryCurrentPeriodQueryKey = () => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getTransactionsSummaryCurrentPeriod>>,
-    GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401
+    | GetTransactionsSummaryCurrentPeriod400
+    | GetTransactionsSummaryCurrentPeriod401
+    | GetTransactionsSummaryCurrentPeriod429
+    | GetTransactionsSummaryCurrentPeriod500
   >;
 };
 
 export const getGetTransactionsSummaryCurrentPeriodQueryOptions = <
   TData = Awaited<ReturnType<typeof getTransactionsSummaryCurrentPeriod>>,
-  TError = GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401,
+  TError =
+    | GetTransactionsSummaryCurrentPeriod400
+    | GetTransactionsSummaryCurrentPeriod401
+    | GetTransactionsSummaryCurrentPeriod429
+    | GetTransactionsSummaryCurrentPeriod500,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getTransactionsSummaryCurrentPeriod>>, TError, TData>
@@ -764,12 +885,19 @@ export type GetTransactionsSummaryCurrentPeriodQueryResult = NonNullable<
   Awaited<ReturnType<typeof getTransactionsSummaryCurrentPeriod>>
 >;
 export type GetTransactionsSummaryCurrentPeriodQueryError =
-  GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401;
+  | GetTransactionsSummaryCurrentPeriod400
+  | GetTransactionsSummaryCurrentPeriod401
+  | GetTransactionsSummaryCurrentPeriod429
+  | GetTransactionsSummaryCurrentPeriod500;
 
 /** @summary Resumo do período atual */
 export function useGetTransactionsSummaryCurrentPeriod<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryCurrentPeriod>>,
-  TError = GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401,
+  TError =
+    | GetTransactionsSummaryCurrentPeriod400
+    | GetTransactionsSummaryCurrentPeriod401
+    | GetTransactionsSummaryCurrentPeriod429
+    | GetTransactionsSummaryCurrentPeriod500,
 >(
   options: {
     query: Partial<
@@ -799,7 +927,11 @@ export function useGetTransactionsSummaryCurrentPeriod<
 /** @summary Resumo do período atual */
 export function useGetTransactionsSummaryCurrentPeriod<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryCurrentPeriod>>,
-  TError = GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401,
+  TError =
+    | GetTransactionsSummaryCurrentPeriod400
+    | GetTransactionsSummaryCurrentPeriod401
+    | GetTransactionsSummaryCurrentPeriod429
+    | GetTransactionsSummaryCurrentPeriod500,
 >(
   options?: {
     query?: Partial<
@@ -829,7 +961,11 @@ export function useGetTransactionsSummaryCurrentPeriod<
 /** @summary Resumo do período atual */
 export function useGetTransactionsSummaryCurrentPeriod<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryCurrentPeriod>>,
-  TError = GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401,
+  TError =
+    | GetTransactionsSummaryCurrentPeriod400
+    | GetTransactionsSummaryCurrentPeriod401
+    | GetTransactionsSummaryCurrentPeriod429
+    | GetTransactionsSummaryCurrentPeriod500,
 >(
   options?: {
     query?: Partial<
@@ -851,7 +987,11 @@ export function useGetTransactionsSummaryCurrentPeriod<
 /** @summary Resumo do período atual */
 export function useGetTransactionsSummaryCurrentPeriod<
   TData = Awaited<ReturnType<typeof getTransactionsSummaryCurrentPeriod>>,
-  TError = GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401,
+  TError =
+    | GetTransactionsSummaryCurrentPeriod400
+    | GetTransactionsSummaryCurrentPeriod401
+    | GetTransactionsSummaryCurrentPeriod429
+    | GetTransactionsSummaryCurrentPeriod500,
 >(
   options?: {
     query?: Partial<
@@ -898,13 +1038,20 @@ export const getGetTransactionsExportQueryKey = (params?: GetTransactionsExportP
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getTransactionsExport>>,
-    GetTransactionsExport400 | GetTransactionsExport401
+    | GetTransactionsExport400
+    | GetTransactionsExport401
+    | GetTransactionsExport429
+    | GetTransactionsExport500
   >;
 };
 
 export const getGetTransactionsExportQueryOptions = <
   TData = Awaited<ReturnType<typeof getTransactionsExport>>,
-  TError = GetTransactionsExport400 | GetTransactionsExport401,
+  TError =
+    | GetTransactionsExport400
+    | GetTransactionsExport401
+    | GetTransactionsExport429
+    | GetTransactionsExport500,
 >(
   params?: GetTransactionsExportParams,
   options?: {
@@ -930,12 +1077,20 @@ export const getGetTransactionsExportQueryOptions = <
 export type GetTransactionsExportQueryResult = NonNullable<
   Awaited<ReturnType<typeof getTransactionsExport>>
 >;
-export type GetTransactionsExportQueryError = GetTransactionsExport400 | GetTransactionsExport401;
+export type GetTransactionsExportQueryError =
+  | GetTransactionsExport400
+  | GetTransactionsExport401
+  | GetTransactionsExport429
+  | GetTransactionsExport500;
 
 /** @summary Exportar transações em CSV */
 export function useGetTransactionsExport<
   TData = Awaited<ReturnType<typeof getTransactionsExport>>,
-  TError = GetTransactionsExport400 | GetTransactionsExport401,
+  TError =
+    | GetTransactionsExport400
+    | GetTransactionsExport401
+    | GetTransactionsExport429
+    | GetTransactionsExport500,
 >(
   params: undefined | GetTransactionsExportParams,
   options: {
@@ -958,7 +1113,11 @@ export function useGetTransactionsExport<
 /** @summary Exportar transações em CSV */
 export function useGetTransactionsExport<
   TData = Awaited<ReturnType<typeof getTransactionsExport>>,
-  TError = GetTransactionsExport400 | GetTransactionsExport401,
+  TError =
+    | GetTransactionsExport400
+    | GetTransactionsExport401
+    | GetTransactionsExport429
+    | GetTransactionsExport500,
 >(
   params?: GetTransactionsExportParams,
   options?: {
@@ -981,7 +1140,11 @@ export function useGetTransactionsExport<
 /** @summary Exportar transações em CSV */
 export function useGetTransactionsExport<
   TData = Awaited<ReturnType<typeof getTransactionsExport>>,
-  TError = GetTransactionsExport400 | GetTransactionsExport401,
+  TError =
+    | GetTransactionsExport400
+    | GetTransactionsExport401
+    | GetTransactionsExport429
+    | GetTransactionsExport500,
 >(
   params?: GetTransactionsExportParams,
   options?: {
@@ -996,7 +1159,11 @@ export function useGetTransactionsExport<
 /** @summary Exportar transações em CSV */
 export function useGetTransactionsExport<
   TData = Awaited<ReturnType<typeof getTransactionsExport>>,
-  TError = GetTransactionsExport400 | GetTransactionsExport401,
+  TError =
+    | GetTransactionsExport400
+    | GetTransactionsExport401
+    | GetTransactionsExport429
+    | GetTransactionsExport500,
 >(
   params?: GetTransactionsExportParams,
   options?: {
@@ -1037,7 +1204,11 @@ export const getPostTransactionsImportPreviewMutationKey = () =>
   ['postTransactionsImportPreview'] as const;
 
 export const getPostTransactionsImportPreviewMutationOptions = <
-  TError = PostTransactionsImportPreview400 | PostTransactionsImportPreview401,
+  TError =
+    | PostTransactionsImportPreview400
+    | PostTransactionsImportPreview401
+    | PostTransactionsImportPreview429
+    | PostTransactionsImportPreview500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1077,14 +1248,21 @@ export type PostTransactionsImportPreviewMutationResult = NonNullable<
 export type PostTransactionsImportPreviewMutationBody =
   PostTransactionsImportPreviewBody | undefined;
 export type PostTransactionsImportPreviewMutationError =
-  PostTransactionsImportPreview400 | PostTransactionsImportPreview401;
+  | PostTransactionsImportPreview400
+  | PostTransactionsImportPreview401
+  | PostTransactionsImportPreview429
+  | PostTransactionsImportPreview500;
 export type PostTransactionsImportPreviewMutationVariables = {
   data?: PostTransactionsImportPreviewBody;
 };
 
 /** @summary Prévia de importação de extrato OFX */
 export const usePostTransactionsImportPreview = <
-  TError = PostTransactionsImportPreview400 | PostTransactionsImportPreview401,
+  TError =
+    | PostTransactionsImportPreview400
+    | PostTransactionsImportPreview401
+    | PostTransactionsImportPreview429
+    | PostTransactionsImportPreview500,
   TContext = unknown,
 >(
   options?: {
@@ -1123,7 +1301,11 @@ export const postTransactionsImport = (
 export const getPostTransactionsImportMutationKey = () => ['postTransactionsImport'] as const;
 
 export const getPostTransactionsImportMutationOptions = <
-  TError = PostTransactionsImport400 | PostTransactionsImport401,
+  TError =
+    | PostTransactionsImport400
+    | PostTransactionsImport401
+    | PostTransactionsImport429
+    | PostTransactionsImport500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1162,12 +1344,19 @@ export type PostTransactionsImportMutationResult = NonNullable<
 >;
 export type PostTransactionsImportMutationBody = PostTransactionsImportBody | undefined;
 export type PostTransactionsImportMutationError =
-  PostTransactionsImport400 | PostTransactionsImport401;
+  | PostTransactionsImport400
+  | PostTransactionsImport401
+  | PostTransactionsImport429
+  | PostTransactionsImport500;
 export type PostTransactionsImportMutationVariables = { data?: PostTransactionsImportBody };
 
 /** @summary Importar transações confirmadas do extrato */
 export const usePostTransactionsImport = <
-  TError = PostTransactionsImport400 | PostTransactionsImport401,
+  TError =
+    | PostTransactionsImport400
+    | PostTransactionsImport401
+    | PostTransactionsImport429
+    | PostTransactionsImport500,
   TContext = unknown,
 >(
   options?: {
@@ -1203,13 +1392,20 @@ export const getGetTransactionsSubscriptionsQueryKey = () => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getTransactionsSubscriptions>>,
-    GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401
+    | GetTransactionsSubscriptions400
+    | GetTransactionsSubscriptions401
+    | GetTransactionsSubscriptions429
+    | GetTransactionsSubscriptions500
   >;
 };
 
 export const getGetTransactionsSubscriptionsQueryOptions = <
   TData = Awaited<ReturnType<typeof getTransactionsSubscriptions>>,
-  TError = GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401,
+  TError =
+    | GetTransactionsSubscriptions400
+    | GetTransactionsSubscriptions401
+    | GetTransactionsSubscriptions429
+    | GetTransactionsSubscriptions500,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getTransactionsSubscriptions>>, TError, TData>
@@ -1236,12 +1432,19 @@ export type GetTransactionsSubscriptionsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getTransactionsSubscriptions>>
 >;
 export type GetTransactionsSubscriptionsQueryError =
-  GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401;
+  | GetTransactionsSubscriptions400
+  | GetTransactionsSubscriptions401
+  | GetTransactionsSubscriptions429
+  | GetTransactionsSubscriptions500;
 
 /** @summary Detectar assinaturas (heurística) */
 export function useGetTransactionsSubscriptions<
   TData = Awaited<ReturnType<typeof getTransactionsSubscriptions>>,
-  TError = GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401,
+  TError =
+    | GetTransactionsSubscriptions400
+    | GetTransactionsSubscriptions401
+    | GetTransactionsSubscriptions429
+    | GetTransactionsSubscriptions500,
 >(
   options: {
     query: Partial<
@@ -1263,7 +1466,11 @@ export function useGetTransactionsSubscriptions<
 /** @summary Detectar assinaturas (heurística) */
 export function useGetTransactionsSubscriptions<
   TData = Awaited<ReturnType<typeof getTransactionsSubscriptions>>,
-  TError = GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401,
+  TError =
+    | GetTransactionsSubscriptions400
+    | GetTransactionsSubscriptions401
+    | GetTransactionsSubscriptions429
+    | GetTransactionsSubscriptions500,
 >(
   options?: {
     query?: Partial<
@@ -1285,7 +1492,11 @@ export function useGetTransactionsSubscriptions<
 /** @summary Detectar assinaturas (heurística) */
 export function useGetTransactionsSubscriptions<
   TData = Awaited<ReturnType<typeof getTransactionsSubscriptions>>,
-  TError = GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401,
+  TError =
+    | GetTransactionsSubscriptions400
+    | GetTransactionsSubscriptions401
+    | GetTransactionsSubscriptions429
+    | GetTransactionsSubscriptions500,
 >(
   options?: {
     query?: Partial<
@@ -1299,7 +1510,11 @@ export function useGetTransactionsSubscriptions<
 /** @summary Detectar assinaturas (heurística) */
 export function useGetTransactionsSubscriptions<
   TData = Awaited<ReturnType<typeof getTransactionsSubscriptions>>,
-  TError = GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401,
+  TError =
+    | GetTransactionsSubscriptions400
+    | GetTransactionsSubscriptions401
+    | GetTransactionsSubscriptions429
+    | GetTransactionsSubscriptions500,
 >(
   options?: {
     query?: Partial<

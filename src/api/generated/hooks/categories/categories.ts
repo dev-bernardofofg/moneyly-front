@@ -26,18 +26,26 @@ import type {
   DeleteCategoriesDeleteId400,
   DeleteCategoriesDeleteId401,
   DeleteCategoriesDeleteId404,
+  DeleteCategoriesDeleteId429,
+  DeleteCategoriesDeleteId500,
   GetCategories200,
   GetCategories400,
   GetCategories401,
+  GetCategories429,
+  GetCategories500,
   GetCategoriesParams,
   PostCategoriesCreate201,
   PostCategoriesCreate400,
   PostCategoriesCreate401,
+  PostCategoriesCreate429,
+  PostCategoriesCreate500,
   PostCategoriesCreateBody,
   PutCategoriesUpdateId200,
   PutCategoriesUpdateId400,
   PutCategoriesUpdateId401,
   PutCategoriesUpdateId404,
+  PutCategoriesUpdateId429,
+  PutCategoriesUpdateId500,
   PutCategoriesUpdateIdBody,
 } from '../moneylyAPI.schemas.ts';
 
@@ -77,7 +85,11 @@ export const postCategoriesCreate = (
 export const getPostCategoriesCreateMutationKey = () => ['postCategoriesCreate'] as const;
 
 export const getPostCategoriesCreateMutationOptions = <
-  TError = PostCategoriesCreate400 | PostCategoriesCreate401,
+  TError =
+    | PostCategoriesCreate400
+    | PostCategoriesCreate401
+    | PostCategoriesCreate429
+    | PostCategoriesCreate500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -115,12 +127,20 @@ export type PostCategoriesCreateMutationResult = NonNullable<
   Awaited<ReturnType<typeof postCategoriesCreate>>
 >;
 export type PostCategoriesCreateMutationBody = PostCategoriesCreateBody | undefined;
-export type PostCategoriesCreateMutationError = PostCategoriesCreate400 | PostCategoriesCreate401;
+export type PostCategoriesCreateMutationError =
+  | PostCategoriesCreate400
+  | PostCategoriesCreate401
+  | PostCategoriesCreate429
+  | PostCategoriesCreate500;
 export type PostCategoriesCreateMutationVariables = { data?: PostCategoriesCreateBody };
 
 /** @summary Criar categoria */
 export const usePostCategoriesCreate = <
-  TError = PostCategoriesCreate400 | PostCategoriesCreate401,
+  TError =
+    | PostCategoriesCreate400
+    | PostCategoriesCreate401
+    | PostCategoriesCreate429
+    | PostCategoriesCreate500,
   TContext = unknown,
 >(
   options?: {
@@ -152,13 +172,13 @@ export const getGetCategoriesQueryKey = (params?: GetCategoriesParams) => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getCategories>>,
-    GetCategories400 | GetCategories401
+    GetCategories400 | GetCategories401 | GetCategories429 | GetCategories500
   >;
 };
 
 export const getGetCategoriesQueryOptions = <
   TData = Awaited<ReturnType<typeof getCategories>>,
-  TError = GetCategories400 | GetCategories401,
+  TError = GetCategories400 | GetCategories401 | GetCategories429 | GetCategories500,
 >(
   params?: GetCategoriesParams,
   options?: {
@@ -180,12 +200,13 @@ export const getGetCategoriesQueryOptions = <
 };
 
 export type GetCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof getCategories>>>;
-export type GetCategoriesQueryError = GetCategories400 | GetCategories401;
+export type GetCategoriesQueryError =
+  GetCategories400 | GetCategories401 | GetCategories429 | GetCategories500;
 
 /** @summary Listar categorias paginadas (params: page, limit) */
 export function useGetCategories<
   TData = Awaited<ReturnType<typeof getCategories>>,
-  TError = GetCategories400 | GetCategories401,
+  TError = GetCategories400 | GetCategories401 | GetCategories429 | GetCategories500,
 >(
   params: undefined | GetCategoriesParams,
   options: {
@@ -206,7 +227,7 @@ export function useGetCategories<
 /** @summary Listar categorias paginadas (params: page, limit) */
 export function useGetCategories<
   TData = Awaited<ReturnType<typeof getCategories>>,
-  TError = GetCategories400 | GetCategories401,
+  TError = GetCategories400 | GetCategories401 | GetCategories429 | GetCategories500,
 >(
   params?: GetCategoriesParams,
   options?: {
@@ -227,7 +248,7 @@ export function useGetCategories<
 /** @summary Listar categorias paginadas (params: page, limit) */
 export function useGetCategories<
   TData = Awaited<ReturnType<typeof getCategories>>,
-  TError = GetCategories400 | GetCategories401,
+  TError = GetCategories400 | GetCategories401 | GetCategories429 | GetCategories500,
 >(
   params?: GetCategoriesParams,
   options?: {
@@ -240,7 +261,7 @@ export function useGetCategories<
 /** @summary Listar categorias paginadas (params: page, limit) */
 export function useGetCategories<
   TData = Awaited<ReturnType<typeof getCategories>>,
-  TError = GetCategories400 | GetCategories401,
+  TError = GetCategories400 | GetCategories401 | GetCategories429 | GetCategories500,
 >(
   params?: GetCategoriesParams,
   options?: {
@@ -279,7 +300,12 @@ export const putCategoriesUpdateId = (
 export const getPutCategoriesUpdateIdMutationKey = () => ['putCategoriesUpdateId'] as const;
 
 export const getPutCategoriesUpdateIdMutationOptions = <
-  TError = PutCategoriesUpdateId400 | PutCategoriesUpdateId401 | PutCategoriesUpdateId404,
+  TError =
+    | PutCategoriesUpdateId400
+    | PutCategoriesUpdateId401
+    | PutCategoriesUpdateId404
+    | PutCategoriesUpdateId429
+    | PutCategoriesUpdateId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -318,7 +344,11 @@ export type PutCategoriesUpdateIdMutationResult = NonNullable<
 >;
 export type PutCategoriesUpdateIdMutationBody = PutCategoriesUpdateIdBody | undefined;
 export type PutCategoriesUpdateIdMutationError =
-  PutCategoriesUpdateId400 | PutCategoriesUpdateId401 | PutCategoriesUpdateId404;
+  | PutCategoriesUpdateId400
+  | PutCategoriesUpdateId401
+  | PutCategoriesUpdateId404
+  | PutCategoriesUpdateId429
+  | PutCategoriesUpdateId500;
 export type PutCategoriesUpdateIdMutationVariables = {
   id: string;
   data?: PutCategoriesUpdateIdBody;
@@ -326,7 +356,12 @@ export type PutCategoriesUpdateIdMutationVariables = {
 
 /** @summary Atualizar categoria */
 export const usePutCategoriesUpdateId = <
-  TError = PutCategoriesUpdateId400 | PutCategoriesUpdateId401 | PutCategoriesUpdateId404,
+  TError =
+    | PutCategoriesUpdateId400
+    | PutCategoriesUpdateId401
+    | PutCategoriesUpdateId404
+    | PutCategoriesUpdateId429
+    | PutCategoriesUpdateId500,
   TContext = unknown,
 >(
   options?: {
@@ -360,7 +395,12 @@ export const deleteCategoriesDeleteId = (id: string, signal?: AbortSignal) => {
 export const getDeleteCategoriesDeleteIdMutationKey = () => ['deleteCategoriesDeleteId'] as const;
 
 export const getDeleteCategoriesDeleteIdMutationOptions = <
-  TError = DeleteCategoriesDeleteId400 | DeleteCategoriesDeleteId401 | DeleteCategoriesDeleteId404,
+  TError =
+    | DeleteCategoriesDeleteId400
+    | DeleteCategoriesDeleteId401
+    | DeleteCategoriesDeleteId404
+    | DeleteCategoriesDeleteId429
+    | DeleteCategoriesDeleteId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -399,12 +439,21 @@ export type DeleteCategoriesDeleteIdMutationResult = NonNullable<
 >;
 
 export type DeleteCategoriesDeleteIdMutationError =
-  DeleteCategoriesDeleteId400 | DeleteCategoriesDeleteId401 | DeleteCategoriesDeleteId404;
+  | DeleteCategoriesDeleteId400
+  | DeleteCategoriesDeleteId401
+  | DeleteCategoriesDeleteId404
+  | DeleteCategoriesDeleteId429
+  | DeleteCategoriesDeleteId500;
 export type DeleteCategoriesDeleteIdMutationVariables = { id: string };
 
 /** @summary Deletar categoria */
 export const useDeleteCategoriesDeleteId = <
-  TError = DeleteCategoriesDeleteId400 | DeleteCategoriesDeleteId401 | DeleteCategoriesDeleteId404,
+  TError =
+    | DeleteCategoriesDeleteId400
+    | DeleteCategoriesDeleteId401
+    | DeleteCategoriesDeleteId404
+    | DeleteCategoriesDeleteId429
+    | DeleteCategoriesDeleteId500,
   TContext = unknown,
 >(
   options?: {

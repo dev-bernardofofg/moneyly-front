@@ -92,6 +92,50 @@ export type PutTransactionsId404 = {
   details?: any | null;
 };
 
+export const putTransactionsId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutTransactionsId429SuccessEnumKey =
+  (typeof putTransactionsId429SuccessEnum)[keyof typeof putTransactionsId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PutTransactionsId429 = {
+  /**
+   * @type boolean
+   */
+  success: PutTransactionsId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putTransactionsId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutTransactionsId500SuccessEnumKey =
+  (typeof putTransactionsId500SuccessEnum)[keyof typeof putTransactionsId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PutTransactionsId500 = {
+  /**
+   * @type boolean
+   */
+  success: PutTransactionsId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export const putTransactionsIdMutationRequestTypeEnum = {
   income: 'income',
   expense: 'expense',
@@ -111,6 +155,9 @@ export type PutTransactionsIdMutationRequest = {
    * @type string | undefined
    */
   title?: string;
+  /**
+   * @description Valor em centavos: inteiro positivo até 999999999. Texto só com dígitos também é aceito.
+   */
   amount?: string | number;
   /**
    * @minLength 1
@@ -146,5 +193,10 @@ export type PutTransactionsIdMutation = {
   Response: PutTransactionsId200;
   Request: PutTransactionsIdMutationRequest;
   PathParams: PutTransactionsIdPathParams;
-  Errors: PutTransactionsId400 | PutTransactionsId401 | PutTransactionsId404;
+  Errors:
+    | PutTransactionsId400
+    | PutTransactionsId401
+    | PutTransactionsId404
+    | PutTransactionsId429
+    | PutTransactionsId500;
 };

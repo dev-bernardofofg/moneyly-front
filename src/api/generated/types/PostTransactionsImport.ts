@@ -63,6 +63,50 @@ export type PostTransactionsImport401 = {
   details?: any | null;
 };
 
+export const postTransactionsImport429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostTransactionsImport429SuccessEnumKey =
+  (typeof postTransactionsImport429SuccessEnum)[keyof typeof postTransactionsImport429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostTransactionsImport429 = {
+  /**
+   * @type boolean
+   */
+  success: PostTransactionsImport429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postTransactionsImport500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostTransactionsImport500SuccessEnumKey =
+  (typeof postTransactionsImport500SuccessEnum)[keyof typeof postTransactionsImport500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostTransactionsImport500 = {
+  /**
+   * @type boolean
+   */
+  success: PostTransactionsImport500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export const itemsTypeEnum2 = {
   income: 'income',
   expense: 'expense',
@@ -182,5 +226,9 @@ export type PostTransactionsImportMutationResponse = PostTransactionsImport201;
 export type PostTransactionsImportMutation = {
   Response: PostTransactionsImport201;
   Request: PostTransactionsImportMutationRequest;
-  Errors: PostTransactionsImport400 | PostTransactionsImport401;
+  Errors:
+    | PostTransactionsImport400
+    | PostTransactionsImport401
+    | PostTransactionsImport429
+    | PostTransactionsImport500;
 };

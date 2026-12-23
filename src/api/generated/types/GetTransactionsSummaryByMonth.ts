@@ -63,9 +63,57 @@ export type GetTransactionsSummaryByMonth401 = {
   details?: any | null;
 };
 
+export const getTransactionsSummaryByMonth429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransactionsSummaryByMonth429SuccessEnumKey =
+  (typeof getTransactionsSummaryByMonth429SuccessEnum)[keyof typeof getTransactionsSummaryByMonth429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetTransactionsSummaryByMonth429 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransactionsSummaryByMonth429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getTransactionsSummaryByMonth500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransactionsSummaryByMonth500SuccessEnumKey =
+  (typeof getTransactionsSummaryByMonth500SuccessEnum)[keyof typeof getTransactionsSummaryByMonth500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetTransactionsSummaryByMonth500 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransactionsSummaryByMonth500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetTransactionsSummaryByMonthQueryResponse = GetTransactionsSummaryByMonth200;
 
 export type GetTransactionsSummaryByMonthQuery = {
   Response: GetTransactionsSummaryByMonth200;
-  Errors: GetTransactionsSummaryByMonth400 | GetTransactionsSummaryByMonth401;
+  Errors:
+    | GetTransactionsSummaryByMonth400
+    | GetTransactionsSummaryByMonth401
+    | GetTransactionsSummaryByMonth429
+    | GetTransactionsSummaryByMonth500;
 };

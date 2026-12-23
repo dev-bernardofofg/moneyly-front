@@ -118,10 +118,54 @@ export type GetNotifications401 = {
   details?: any | null;
 };
 
+export const getNotifications429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetNotifications429SuccessEnumKey =
+  (typeof getNotifications429SuccessEnum)[keyof typeof getNotifications429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetNotifications429 = {
+  /**
+   * @type boolean
+   */
+  success: GetNotifications429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getNotifications500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetNotifications500SuccessEnumKey =
+  (typeof getNotifications500SuccessEnum)[keyof typeof getNotifications500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetNotifications500 = {
+  /**
+   * @type boolean
+   */
+  success: GetNotifications500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetNotificationsQueryResponse = GetNotifications200;
 
 export type GetNotificationsQuery = {
   Response: GetNotifications200;
   QueryParams: GetNotificationsQueryParams;
-  Errors: GetNotifications400 | GetNotifications401;
+  Errors: GetNotifications400 | GetNotifications401 | GetNotifications429 | GetNotifications500;
 };

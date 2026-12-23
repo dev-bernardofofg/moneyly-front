@@ -18,7 +18,12 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query';
 
-import type { GetHealth200, GetHealth400 } from '../moneylyAPI.schemas.ts';
+import type {
+  GetHealth200,
+  GetHealth400,
+  GetHealth429,
+  GetHealth500,
+} from '../moneylyAPI.schemas.ts';
 
 import { customInstance } from '../../../../lib/axios-instance.ts';
 
@@ -46,12 +51,16 @@ export const getHealth = (signal?: AbortSignal) => {
 
 export const getGetHealthQueryKey = () => {
   const queryKey = [`/health`] as const;
-  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHealth>>, GetHealth400>;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getHealth>>,
+    GetHealth400 | GetHealth429 | GetHealth500
+  >;
 };
 
 export const getGetHealthQueryOptions = <
   TData = Awaited<ReturnType<typeof getHealth>>,
-  TError = GetHealth400,
+  TError = GetHealth400 | GetHealth429 | GetHealth500,
 >(options?: {
   query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>>;
 }) => {
@@ -70,10 +79,13 @@ export const getGetHealthQueryOptions = <
 };
 
 export type GetHealthQueryResult = NonNullable<Awaited<ReturnType<typeof getHealth>>>;
-export type GetHealthQueryError = GetHealth400;
+export type GetHealthQueryError = GetHealth400 | GetHealth429 | GetHealth500;
 
 /** @summary Healthcheck */
-export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TError = GetHealth400>(
+export function useGetHealth<
+  TData = Awaited<ReturnType<typeof getHealth>>,
+  TError = GetHealth400 | GetHealth429 | GetHealth500,
+>(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>> &
       Pick<
@@ -90,7 +102,10 @@ export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TErr
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
 };
 /** @summary Healthcheck */
-export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TError = GetHealth400>(
+export function useGetHealth<
+  TData = Awaited<ReturnType<typeof getHealth>>,
+  TError = GetHealth400 | GetHealth429 | GetHealth500,
+>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>> &
       Pick<
@@ -107,7 +122,10 @@ export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TErr
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
 };
 /** @summary Healthcheck */
-export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TError = GetHealth400>(
+export function useGetHealth<
+  TData = Awaited<ReturnType<typeof getHealth>>,
+  TError = GetHealth400 | GetHealth429 | GetHealth500,
+>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>>;
   },
@@ -116,7 +134,10 @@ export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TErr
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
 };
 /** @summary Healthcheck */
-export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TError = GetHealth400>(
+export function useGetHealth<
+  TData = Awaited<ReturnType<typeof getHealth>>,
+  TError = GetHealth400 | GetHealth429 | GetHealth500,
+>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>>;
   },

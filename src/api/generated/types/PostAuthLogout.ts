@@ -66,6 +66,50 @@ export type PostAuthLogout401 = {
   details?: any | null;
 };
 
+export const postAuthLogout429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthLogout429SuccessEnumKey =
+  (typeof postAuthLogout429SuccessEnum)[keyof typeof postAuthLogout429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostAuthLogout429 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthLogout429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postAuthLogout500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthLogout500SuccessEnumKey =
+  (typeof postAuthLogout500SuccessEnum)[keyof typeof postAuthLogout500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostAuthLogout500 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthLogout500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostAuthLogoutMutationRequest = {
   /**
    * @minLength 1
@@ -79,5 +123,5 @@ export type PostAuthLogoutMutationResponse = PostAuthLogout200;
 export type PostAuthLogoutMutation = {
   Response: PostAuthLogout200;
   Request: PostAuthLogoutMutationRequest;
-  Errors: PostAuthLogout400 | PostAuthLogout401;
+  Errors: PostAuthLogout400 | PostAuthLogout401 | PostAuthLogout429 | PostAuthLogout500;
 };

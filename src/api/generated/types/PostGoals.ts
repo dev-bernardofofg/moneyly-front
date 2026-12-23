@@ -63,6 +63,50 @@ export type PostGoals401 = {
   details?: any | null;
 };
 
+export const postGoals429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostGoals429SuccessEnumKey =
+  (typeof postGoals429SuccessEnum)[keyof typeof postGoals429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostGoals429 = {
+  /**
+   * @type boolean
+   */
+  success: PostGoals429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postGoals500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostGoals500SuccessEnumKey =
+  (typeof postGoals500SuccessEnum)[keyof typeof postGoals500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostGoals500 = {
+  /**
+   * @type boolean
+   */
+  success: PostGoals500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostGoalsMutationRequest = {
   /**
    * @minLength 1
@@ -87,5 +131,5 @@ export type PostGoalsMutationResponse = PostGoals201;
 export type PostGoalsMutation = {
   Response: PostGoals201;
   Request: PostGoalsMutationRequest;
-  Errors: PostGoals400 | PostGoals401;
+  Errors: PostGoals400 | PostGoals401 | PostGoals429 | PostGoals500;
 };

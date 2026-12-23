@@ -92,6 +92,50 @@ export type PutAccountsIdOpenBill404 = {
   details?: any | null;
 };
 
+export const putAccountsIdOpenBill429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutAccountsIdOpenBill429SuccessEnumKey =
+  (typeof putAccountsIdOpenBill429SuccessEnum)[keyof typeof putAccountsIdOpenBill429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PutAccountsIdOpenBill429 = {
+  /**
+   * @type boolean
+   */
+  success: PutAccountsIdOpenBill429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putAccountsIdOpenBill500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutAccountsIdOpenBill500SuccessEnumKey =
+  (typeof putAccountsIdOpenBill500SuccessEnum)[keyof typeof putAccountsIdOpenBill500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PutAccountsIdOpenBill500 = {
+  /**
+   * @type boolean
+   */
+  success: PutAccountsIdOpenBill500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PutAccountsIdOpenBillMutationRequest = {
   /**
    * @minLength 0
@@ -107,5 +151,10 @@ export type PutAccountsIdOpenBillMutation = {
   Response: PutAccountsIdOpenBill200;
   Request: PutAccountsIdOpenBillMutationRequest;
   PathParams: PutAccountsIdOpenBillPathParams;
-  Errors: PutAccountsIdOpenBill400 | PutAccountsIdOpenBill401 | PutAccountsIdOpenBill404;
+  Errors:
+    | PutAccountsIdOpenBill400
+    | PutAccountsIdOpenBill401
+    | PutAccountsIdOpenBill404
+    | PutAccountsIdOpenBill429
+    | PutAccountsIdOpenBill500;
 };

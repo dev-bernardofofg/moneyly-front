@@ -92,10 +92,59 @@ export type PatchNotificationsIdRead404 = {
   details?: any | null;
 };
 
+export const patchNotificationsIdRead429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PatchNotificationsIdRead429SuccessEnumKey =
+  (typeof patchNotificationsIdRead429SuccessEnum)[keyof typeof patchNotificationsIdRead429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PatchNotificationsIdRead429 = {
+  /**
+   * @type boolean
+   */
+  success: PatchNotificationsIdRead429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const patchNotificationsIdRead500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PatchNotificationsIdRead500SuccessEnumKey =
+  (typeof patchNotificationsIdRead500SuccessEnum)[keyof typeof patchNotificationsIdRead500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PatchNotificationsIdRead500 = {
+  /**
+   * @type boolean
+   */
+  success: PatchNotificationsIdRead500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PatchNotificationsIdReadMutationResponse = PatchNotificationsIdRead200;
 
 export type PatchNotificationsIdReadMutation = {
   Response: PatchNotificationsIdRead200;
   PathParams: PatchNotificationsIdReadPathParams;
-  Errors: PatchNotificationsIdRead400 | PatchNotificationsIdRead401 | PatchNotificationsIdRead404;
+  Errors:
+    | PatchNotificationsIdRead400
+    | PatchNotificationsIdRead401
+    | PatchNotificationsIdRead404
+    | PatchNotificationsIdRead429
+    | PatchNotificationsIdRead500;
 };

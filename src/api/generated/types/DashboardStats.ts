@@ -5,15 +5,18 @@
 
 export type DashboardStats = {
   /**
-   * @type number
+   * @description Valor em centavos
+   * @type integer
    */
   totalIncome: number;
   /**
-   * @type number
+   * @description Valor em centavos
+   * @type integer
    */
   totalExpense: number;
   /**
-   * @type number
+   * @description Valor em centavos
+   * @type integer
    */
   balance: number;
   /**
@@ -21,7 +24,8 @@ export type DashboardStats = {
    */
   percentUsed: number | null;
   /**
-   * @type number
+   * @description Valor em centavos
+   * @type integer
    */
   remainingBudget: number;
 };

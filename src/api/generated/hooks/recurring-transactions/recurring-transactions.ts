@@ -26,34 +26,52 @@ import type {
   DeleteRecurringTransactionsId400,
   DeleteRecurringTransactionsId401,
   DeleteRecurringTransactionsId404,
+  DeleteRecurringTransactionsId429,
+  DeleteRecurringTransactionsId500,
   GetRecurringTransactions200,
   GetRecurringTransactions400,
   GetRecurringTransactions401,
+  GetRecurringTransactions429,
+  GetRecurringTransactions500,
   GetRecurringTransactionsIdTransactions200,
   GetRecurringTransactionsIdTransactions400,
   GetRecurringTransactionsIdTransactions401,
   GetRecurringTransactionsIdTransactions404,
+  GetRecurringTransactionsIdTransactions429,
+  GetRecurringTransactionsIdTransactions500,
   GetRecurringTransactionsParams,
   PatchRecurringTransactionsIdDeactivate200,
   PatchRecurringTransactionsIdDeactivate400,
   PatchRecurringTransactionsIdDeactivate401,
   PatchRecurringTransactionsIdDeactivate404,
+  PatchRecurringTransactionsIdDeactivate429,
+  PatchRecurringTransactionsIdDeactivate500,
   PatchRecurringTransactionsIdReactivate200,
   PatchRecurringTransactionsIdReactivate400,
   PatchRecurringTransactionsIdReactivate401,
   PatchRecurringTransactionsIdReactivate404,
+  PatchRecurringTransactionsIdReactivate429,
+  PatchRecurringTransactionsIdReactivate500,
   PostRecurringTransactions201,
   PostRecurringTransactions400,
   PostRecurringTransactions401,
+  PostRecurringTransactions429,
+  PostRecurringTransactions500,
   PostRecurringTransactionsBody,
   PostRecurringTransactionsFromSubscription201,
   PostRecurringTransactionsFromSubscription400,
   PostRecurringTransactionsFromSubscription401,
+  PostRecurringTransactionsFromSubscription409,
+  PostRecurringTransactionsFromSubscription429,
+  PostRecurringTransactionsFromSubscription500,
   PostRecurringTransactionsFromSubscriptionBody,
   PutRecurringTransactionsId200,
   PutRecurringTransactionsId400,
   PutRecurringTransactionsId401,
   PutRecurringTransactionsId404,
+  PutRecurringTransactionsId409,
+  PutRecurringTransactionsId429,
+  PutRecurringTransactionsId500,
   PutRecurringTransactionsIdBody,
 } from '../moneylyAPI.schemas.ts';
 
@@ -93,7 +111,11 @@ export const postRecurringTransactions = (
 export const getPostRecurringTransactionsMutationKey = () => ['postRecurringTransactions'] as const;
 
 export const getPostRecurringTransactionsMutationOptions = <
-  TError = PostRecurringTransactions400 | PostRecurringTransactions401,
+  TError =
+    | PostRecurringTransactions400
+    | PostRecurringTransactions401
+    | PostRecurringTransactions429
+    | PostRecurringTransactions500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -132,12 +154,19 @@ export type PostRecurringTransactionsMutationResult = NonNullable<
 >;
 export type PostRecurringTransactionsMutationBody = PostRecurringTransactionsBody | undefined;
 export type PostRecurringTransactionsMutationError =
-  PostRecurringTransactions400 | PostRecurringTransactions401;
+  | PostRecurringTransactions400
+  | PostRecurringTransactions401
+  | PostRecurringTransactions429
+  | PostRecurringTransactions500;
 export type PostRecurringTransactionsMutationVariables = { data?: PostRecurringTransactionsBody };
 
 /** @summary Criar transação recorrente */
 export const usePostRecurringTransactions = <
-  TError = PostRecurringTransactions400 | PostRecurringTransactions401,
+  TError =
+    | PostRecurringTransactions400
+    | PostRecurringTransactions401
+    | PostRecurringTransactions429
+    | PostRecurringTransactions500,
   TContext = unknown,
 >(
   options?: {
@@ -177,13 +206,20 @@ export const getGetRecurringTransactionsQueryKey = (params?: GetRecurringTransac
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getRecurringTransactions>>,
-    GetRecurringTransactions400 | GetRecurringTransactions401
+    | GetRecurringTransactions400
+    | GetRecurringTransactions401
+    | GetRecurringTransactions429
+    | GetRecurringTransactions500
   >;
 };
 
 export const getGetRecurringTransactionsQueryOptions = <
   TData = Awaited<ReturnType<typeof getRecurringTransactions>>,
-  TError = GetRecurringTransactions400 | GetRecurringTransactions401,
+  TError =
+    | GetRecurringTransactions400
+    | GetRecurringTransactions401
+    | GetRecurringTransactions429
+    | GetRecurringTransactions500,
 >(
   params?: GetRecurringTransactionsParams,
   options?: {
@@ -211,12 +247,19 @@ export type GetRecurringTransactionsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getRecurringTransactions>>
 >;
 export type GetRecurringTransactionsQueryError =
-  GetRecurringTransactions400 | GetRecurringTransactions401;
+  | GetRecurringTransactions400
+  | GetRecurringTransactions401
+  | GetRecurringTransactions429
+  | GetRecurringTransactions500;
 
 /** @summary Listar recorrentes (paginado) */
 export function useGetRecurringTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactions>>,
-  TError = GetRecurringTransactions400 | GetRecurringTransactions401,
+  TError =
+    | GetRecurringTransactions400
+    | GetRecurringTransactions401
+    | GetRecurringTransactions429
+    | GetRecurringTransactions500,
 >(
   params: undefined | GetRecurringTransactionsParams,
   options: {
@@ -239,7 +282,11 @@ export function useGetRecurringTransactions<
 /** @summary Listar recorrentes (paginado) */
 export function useGetRecurringTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactions>>,
-  TError = GetRecurringTransactions400 | GetRecurringTransactions401,
+  TError =
+    | GetRecurringTransactions400
+    | GetRecurringTransactions401
+    | GetRecurringTransactions429
+    | GetRecurringTransactions500,
 >(
   params?: GetRecurringTransactionsParams,
   options?: {
@@ -262,7 +309,11 @@ export function useGetRecurringTransactions<
 /** @summary Listar recorrentes (paginado) */
 export function useGetRecurringTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactions>>,
-  TError = GetRecurringTransactions400 | GetRecurringTransactions401,
+  TError =
+    | GetRecurringTransactions400
+    | GetRecurringTransactions401
+    | GetRecurringTransactions429
+    | GetRecurringTransactions500,
 >(
   params?: GetRecurringTransactionsParams,
   options?: {
@@ -277,7 +328,11 @@ export function useGetRecurringTransactions<
 /** @summary Listar recorrentes (paginado) */
 export function useGetRecurringTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactions>>,
-  TError = GetRecurringTransactions400 | GetRecurringTransactions401,
+  TError =
+    | GetRecurringTransactions400
+    | GetRecurringTransactions401
+    | GetRecurringTransactions429
+    | GetRecurringTransactions500,
 >(
   params?: GetRecurringTransactionsParams,
   options?: {
@@ -320,7 +375,12 @@ export const getPutRecurringTransactionsIdMutationKey = () =>
 
 export const getPutRecurringTransactionsIdMutationOptions = <
   TError =
-    PutRecurringTransactionsId400 | PutRecurringTransactionsId401 | PutRecurringTransactionsId404,
+    | PutRecurringTransactionsId400
+    | PutRecurringTransactionsId401
+    | PutRecurringTransactionsId404
+    | PutRecurringTransactionsId409
+    | PutRecurringTransactionsId429
+    | PutRecurringTransactionsId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -359,7 +419,12 @@ export type PutRecurringTransactionsIdMutationResult = NonNullable<
 >;
 export type PutRecurringTransactionsIdMutationBody = PutRecurringTransactionsIdBody | undefined;
 export type PutRecurringTransactionsIdMutationError =
-  PutRecurringTransactionsId400 | PutRecurringTransactionsId401 | PutRecurringTransactionsId404;
+  | PutRecurringTransactionsId400
+  | PutRecurringTransactionsId401
+  | PutRecurringTransactionsId404
+  | PutRecurringTransactionsId409
+  | PutRecurringTransactionsId429
+  | PutRecurringTransactionsId500;
 export type PutRecurringTransactionsIdMutationVariables = {
   id: string;
   data?: PutRecurringTransactionsIdBody;
@@ -368,7 +433,12 @@ export type PutRecurringTransactionsIdMutationVariables = {
 /** @summary Atualizar recorrente */
 export const usePutRecurringTransactionsId = <
   TError =
-    PutRecurringTransactionsId400 | PutRecurringTransactionsId401 | PutRecurringTransactionsId404,
+    | PutRecurringTransactionsId400
+    | PutRecurringTransactionsId401
+    | PutRecurringTransactionsId404
+    | PutRecurringTransactionsId409
+    | PutRecurringTransactionsId429
+    | PutRecurringTransactionsId500,
   TContext = unknown,
 >(
   options?: {
@@ -406,7 +476,9 @@ export const getDeleteRecurringTransactionsIdMutationOptions = <
   TError =
     | DeleteRecurringTransactionsId400
     | DeleteRecurringTransactionsId401
-    | DeleteRecurringTransactionsId404,
+    | DeleteRecurringTransactionsId404
+    | DeleteRecurringTransactionsId429
+    | DeleteRecurringTransactionsId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -447,7 +519,9 @@ export type DeleteRecurringTransactionsIdMutationResult = NonNullable<
 export type DeleteRecurringTransactionsIdMutationError =
   | DeleteRecurringTransactionsId400
   | DeleteRecurringTransactionsId401
-  | DeleteRecurringTransactionsId404;
+  | DeleteRecurringTransactionsId404
+  | DeleteRecurringTransactionsId429
+  | DeleteRecurringTransactionsId500;
 export type DeleteRecurringTransactionsIdMutationVariables = { id: string };
 
 /** @summary Deletar recorrente */
@@ -455,7 +529,9 @@ export const useDeleteRecurringTransactionsId = <
   TError =
     | DeleteRecurringTransactionsId400
     | DeleteRecurringTransactionsId401
-    | DeleteRecurringTransactionsId404,
+    | DeleteRecurringTransactionsId404
+    | DeleteRecurringTransactionsId429
+    | DeleteRecurringTransactionsId500,
   TContext = unknown,
 >(
   options?: {
@@ -494,6 +570,8 @@ export const getGetRecurringTransactionsIdTransactionsQueryKey = (id: string) =>
     | GetRecurringTransactionsIdTransactions400
     | GetRecurringTransactionsIdTransactions401
     | GetRecurringTransactionsIdTransactions404
+    | GetRecurringTransactionsIdTransactions429
+    | GetRecurringTransactionsIdTransactions500
   >;
 };
 
@@ -502,7 +580,9 @@ export const getGetRecurringTransactionsIdTransactionsQueryOptions = <
   TError =
     | GetRecurringTransactionsIdTransactions400
     | GetRecurringTransactionsIdTransactions401
-    | GetRecurringTransactionsIdTransactions404,
+    | GetRecurringTransactionsIdTransactions404
+    | GetRecurringTransactionsIdTransactions429
+    | GetRecurringTransactionsIdTransactions500,
 >(
   id: string,
   options?: {
@@ -548,7 +628,9 @@ export type GetRecurringTransactionsIdTransactionsQueryResult = NonNullable<
 export type GetRecurringTransactionsIdTransactionsQueryError =
   | GetRecurringTransactionsIdTransactions400
   | GetRecurringTransactionsIdTransactions401
-  | GetRecurringTransactionsIdTransactions404;
+  | GetRecurringTransactionsIdTransactions404
+  | GetRecurringTransactionsIdTransactions429
+  | GetRecurringTransactionsIdTransactions500;
 
 /** @summary Histórico de execuções */
 export function useGetRecurringTransactionsIdTransactions<
@@ -556,7 +638,9 @@ export function useGetRecurringTransactionsIdTransactions<
   TError =
     | GetRecurringTransactionsIdTransactions400
     | GetRecurringTransactionsIdTransactions401
-    | GetRecurringTransactionsIdTransactions404,
+    | GetRecurringTransactionsIdTransactions404
+    | GetRecurringTransactionsIdTransactions429
+    | GetRecurringTransactionsIdTransactions500,
 >(
   id: string,
   options: {
@@ -590,7 +674,9 @@ export function useGetRecurringTransactionsIdTransactions<
   TError =
     | GetRecurringTransactionsIdTransactions400
     | GetRecurringTransactionsIdTransactions401
-    | GetRecurringTransactionsIdTransactions404,
+    | GetRecurringTransactionsIdTransactions404
+    | GetRecurringTransactionsIdTransactions429
+    | GetRecurringTransactionsIdTransactions500,
 >(
   id: string,
   options?: {
@@ -624,7 +710,9 @@ export function useGetRecurringTransactionsIdTransactions<
   TError =
     | GetRecurringTransactionsIdTransactions400
     | GetRecurringTransactionsIdTransactions401
-    | GetRecurringTransactionsIdTransactions404,
+    | GetRecurringTransactionsIdTransactions404
+    | GetRecurringTransactionsIdTransactions429
+    | GetRecurringTransactionsIdTransactions500,
 >(
   id: string,
   options?: {
@@ -650,7 +738,9 @@ export function useGetRecurringTransactionsIdTransactions<
   TError =
     | GetRecurringTransactionsIdTransactions400
     | GetRecurringTransactionsIdTransactions401
-    | GetRecurringTransactionsIdTransactions404,
+    | GetRecurringTransactionsIdTransactions404
+    | GetRecurringTransactionsIdTransactions429
+    | GetRecurringTransactionsIdTransactions500,
 >(
   id: string,
   options?: {
@@ -701,7 +791,9 @@ export const getPatchRecurringTransactionsIdReactivateMutationOptions = <
   TError =
     | PatchRecurringTransactionsIdReactivate400
     | PatchRecurringTransactionsIdReactivate401
-    | PatchRecurringTransactionsIdReactivate404,
+    | PatchRecurringTransactionsIdReactivate404
+    | PatchRecurringTransactionsIdReactivate429
+    | PatchRecurringTransactionsIdReactivate500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -742,7 +834,9 @@ export type PatchRecurringTransactionsIdReactivateMutationResult = NonNullable<
 export type PatchRecurringTransactionsIdReactivateMutationError =
   | PatchRecurringTransactionsIdReactivate400
   | PatchRecurringTransactionsIdReactivate401
-  | PatchRecurringTransactionsIdReactivate404;
+  | PatchRecurringTransactionsIdReactivate404
+  | PatchRecurringTransactionsIdReactivate429
+  | PatchRecurringTransactionsIdReactivate500;
 export type PatchRecurringTransactionsIdReactivateMutationVariables = { id: string };
 
 /** @summary Reativar recorrente */
@@ -750,7 +844,9 @@ export const usePatchRecurringTransactionsIdReactivate = <
   TError =
     | PatchRecurringTransactionsIdReactivate400
     | PatchRecurringTransactionsIdReactivate401
-    | PatchRecurringTransactionsIdReactivate404,
+    | PatchRecurringTransactionsIdReactivate404
+    | PatchRecurringTransactionsIdReactivate429
+    | PatchRecurringTransactionsIdReactivate500,
   TContext = unknown,
 >(
   options?: {
@@ -791,7 +887,9 @@ export const getPatchRecurringTransactionsIdDeactivateMutationOptions = <
   TError =
     | PatchRecurringTransactionsIdDeactivate400
     | PatchRecurringTransactionsIdDeactivate401
-    | PatchRecurringTransactionsIdDeactivate404,
+    | PatchRecurringTransactionsIdDeactivate404
+    | PatchRecurringTransactionsIdDeactivate429
+    | PatchRecurringTransactionsIdDeactivate500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -832,7 +930,9 @@ export type PatchRecurringTransactionsIdDeactivateMutationResult = NonNullable<
 export type PatchRecurringTransactionsIdDeactivateMutationError =
   | PatchRecurringTransactionsIdDeactivate400
   | PatchRecurringTransactionsIdDeactivate401
-  | PatchRecurringTransactionsIdDeactivate404;
+  | PatchRecurringTransactionsIdDeactivate404
+  | PatchRecurringTransactionsIdDeactivate429
+  | PatchRecurringTransactionsIdDeactivate500;
 export type PatchRecurringTransactionsIdDeactivateMutationVariables = { id: string };
 
 /** @summary Desativar recorrente */
@@ -840,7 +940,9 @@ export const usePatchRecurringTransactionsIdDeactivate = <
   TError =
     | PatchRecurringTransactionsIdDeactivate400
     | PatchRecurringTransactionsIdDeactivate401
-    | PatchRecurringTransactionsIdDeactivate404,
+    | PatchRecurringTransactionsIdDeactivate404
+    | PatchRecurringTransactionsIdDeactivate429
+    | PatchRecurringTransactionsIdDeactivate500,
   TContext = unknown,
 >(
   options?: {
@@ -884,7 +986,11 @@ export const getPostRecurringTransactionsFromSubscriptionMutationKey = () =>
 
 export const getPostRecurringTransactionsFromSubscriptionMutationOptions = <
   TError =
-    PostRecurringTransactionsFromSubscription400 | PostRecurringTransactionsFromSubscription401,
+    | PostRecurringTransactionsFromSubscription400
+    | PostRecurringTransactionsFromSubscription401
+    | PostRecurringTransactionsFromSubscription409
+    | PostRecurringTransactionsFromSubscription429
+    | PostRecurringTransactionsFromSubscription500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -924,7 +1030,11 @@ export type PostRecurringTransactionsFromSubscriptionMutationResult = NonNullabl
 export type PostRecurringTransactionsFromSubscriptionMutationBody =
   PostRecurringTransactionsFromSubscriptionBody | undefined;
 export type PostRecurringTransactionsFromSubscriptionMutationError =
-  PostRecurringTransactionsFromSubscription400 | PostRecurringTransactionsFromSubscription401;
+  | PostRecurringTransactionsFromSubscription400
+  | PostRecurringTransactionsFromSubscription401
+  | PostRecurringTransactionsFromSubscription409
+  | PostRecurringTransactionsFromSubscription429
+  | PostRecurringTransactionsFromSubscription500;
 export type PostRecurringTransactionsFromSubscriptionMutationVariables = {
   data?: PostRecurringTransactionsFromSubscriptionBody;
 };
@@ -932,7 +1042,11 @@ export type PostRecurringTransactionsFromSubscriptionMutationVariables = {
 /** @summary Converter assinatura detectada em recorrente (F10) */
 export const usePostRecurringTransactionsFromSubscription = <
   TError =
-    PostRecurringTransactionsFromSubscription400 | PostRecurringTransactionsFromSubscription401,
+    | PostRecurringTransactionsFromSubscription400
+    | PostRecurringTransactionsFromSubscription401
+    | PostRecurringTransactionsFromSubscription409
+    | PostRecurringTransactionsFromSubscription429
+    | PostRecurringTransactionsFromSubscription500,
   TContext = unknown,
 >(
   options?: {

@@ -63,9 +63,80 @@ export type PostUserFinancialPeriodsReopen401 = {
   details?: any | null;
 };
 
+export const postUserFinancialPeriodsReopen409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostUserFinancialPeriodsReopen409SuccessEnumKey =
+  (typeof postUserFinancialPeriodsReopen409SuccessEnum)[keyof typeof postUserFinancialPeriodsReopen409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PostUserFinancialPeriodsReopen409 = {
+  /**
+   * @type boolean
+   */
+  success: PostUserFinancialPeriodsReopen409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postUserFinancialPeriodsReopen429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostUserFinancialPeriodsReopen429SuccessEnumKey =
+  (typeof postUserFinancialPeriodsReopen429SuccessEnum)[keyof typeof postUserFinancialPeriodsReopen429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostUserFinancialPeriodsReopen429 = {
+  /**
+   * @type boolean
+   */
+  success: PostUserFinancialPeriodsReopen429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postUserFinancialPeriodsReopen500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostUserFinancialPeriodsReopen500SuccessEnumKey =
+  (typeof postUserFinancialPeriodsReopen500SuccessEnum)[keyof typeof postUserFinancialPeriodsReopen500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostUserFinancialPeriodsReopen500 = {
+  /**
+   * @type boolean
+   */
+  success: PostUserFinancialPeriodsReopen500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostUserFinancialPeriodsReopenMutationResponse = PostUserFinancialPeriodsReopen200;
 
 export type PostUserFinancialPeriodsReopenMutation = {
   Response: PostUserFinancialPeriodsReopen200;
-  Errors: PostUserFinancialPeriodsReopen400 | PostUserFinancialPeriodsReopen401;
+  Errors:
+    | PostUserFinancialPeriodsReopen400
+    | PostUserFinancialPeriodsReopen401
+    | PostUserFinancialPeriodsReopen409
+    | PostUserFinancialPeriodsReopen429
+    | PostUserFinancialPeriodsReopen500;
 };

@@ -114,10 +114,54 @@ export type GetCategories401 = {
   details?: any | null;
 };
 
+export const getCategories429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetCategories429SuccessEnumKey =
+  (typeof getCategories429SuccessEnum)[keyof typeof getCategories429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetCategories429 = {
+  /**
+   * @type boolean
+   */
+  success: GetCategories429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getCategories500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetCategories500SuccessEnumKey =
+  (typeof getCategories500SuccessEnum)[keyof typeof getCategories500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetCategories500 = {
+  /**
+   * @type boolean
+   */
+  success: GetCategories500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetCategoriesQueryResponse = GetCategories200;
 
 export type GetCategoriesQuery = {
   Response: GetCategories200;
   QueryParams: GetCategoriesQueryParams;
-  Errors: GetCategories400 | GetCategories401;
+  Errors: GetCategories400 | GetCategories401 | GetCategories429 | GetCategories500;
 };

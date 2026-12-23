@@ -63,9 +63,57 @@ export type GetTransactionsSubscriptions401 = {
   details?: any | null;
 };
 
+export const getTransactionsSubscriptions429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransactionsSubscriptions429SuccessEnumKey =
+  (typeof getTransactionsSubscriptions429SuccessEnum)[keyof typeof getTransactionsSubscriptions429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetTransactionsSubscriptions429 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransactionsSubscriptions429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getTransactionsSubscriptions500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransactionsSubscriptions500SuccessEnumKey =
+  (typeof getTransactionsSubscriptions500SuccessEnum)[keyof typeof getTransactionsSubscriptions500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetTransactionsSubscriptions500 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransactionsSubscriptions500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetTransactionsSubscriptionsQueryResponse = GetTransactionsSubscriptions200;
 
 export type GetTransactionsSubscriptionsQuery = {
   Response: GetTransactionsSubscriptions200;
-  Errors: GetTransactionsSubscriptions400 | GetTransactionsSubscriptions401;
+  Errors:
+    | GetTransactionsSubscriptions400
+    | GetTransactionsSubscriptions401
+    | GetTransactionsSubscriptions429
+    | GetTransactionsSubscriptions500;
 };

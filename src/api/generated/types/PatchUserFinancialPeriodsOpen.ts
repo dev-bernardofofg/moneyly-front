@@ -63,6 +63,72 @@ export type PatchUserFinancialPeriodsOpen401 = {
   details?: any | null;
 };
 
+export const patchUserFinancialPeriodsOpen409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PatchUserFinancialPeriodsOpen409SuccessEnumKey =
+  (typeof patchUserFinancialPeriodsOpen409SuccessEnum)[keyof typeof patchUserFinancialPeriodsOpen409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PatchUserFinancialPeriodsOpen409 = {
+  /**
+   * @type boolean
+   */
+  success: PatchUserFinancialPeriodsOpen409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const patchUserFinancialPeriodsOpen429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PatchUserFinancialPeriodsOpen429SuccessEnumKey =
+  (typeof patchUserFinancialPeriodsOpen429SuccessEnum)[keyof typeof patchUserFinancialPeriodsOpen429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PatchUserFinancialPeriodsOpen429 = {
+  /**
+   * @type boolean
+   */
+  success: PatchUserFinancialPeriodsOpen429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const patchUserFinancialPeriodsOpen500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PatchUserFinancialPeriodsOpen500SuccessEnumKey =
+  (typeof patchUserFinancialPeriodsOpen500SuccessEnum)[keyof typeof patchUserFinancialPeriodsOpen500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PatchUserFinancialPeriodsOpen500 = {
+  /**
+   * @type boolean
+   */
+  success: PatchUserFinancialPeriodsOpen500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PatchUserFinancialPeriodsOpenMutationRequest = {
   /**
    * @pattern ^\d{4}-\d{2}-\d{2}$
@@ -76,5 +142,10 @@ export type PatchUserFinancialPeriodsOpenMutationResponse = PatchUserFinancialPe
 export type PatchUserFinancialPeriodsOpenMutation = {
   Response: PatchUserFinancialPeriodsOpen200;
   Request: PatchUserFinancialPeriodsOpenMutationRequest;
-  Errors: PatchUserFinancialPeriodsOpen400 | PatchUserFinancialPeriodsOpen401;
+  Errors:
+    | PatchUserFinancialPeriodsOpen400
+    | PatchUserFinancialPeriodsOpen401
+    | PatchUserFinancialPeriodsOpen409
+    | PatchUserFinancialPeriodsOpen429
+    | PatchUserFinancialPeriodsOpen500;
 };

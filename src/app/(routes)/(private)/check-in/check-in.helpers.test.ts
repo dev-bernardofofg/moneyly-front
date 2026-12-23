@@ -88,6 +88,7 @@ const preview = (
   from: null,
   through: '2026-11-01T03:00:00.000Z',
   bill: null,
+  discardedRows: 0,
   items,
   ...overrides,
 });

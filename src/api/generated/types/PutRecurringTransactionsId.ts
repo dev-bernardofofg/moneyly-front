@@ -92,6 +92,72 @@ export type PutRecurringTransactionsId404 = {
   details?: any | null;
 };
 
+export const putRecurringTransactionsId409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutRecurringTransactionsId409SuccessEnumKey =
+  (typeof putRecurringTransactionsId409SuccessEnum)[keyof typeof putRecurringTransactionsId409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PutRecurringTransactionsId409 = {
+  /**
+   * @type boolean
+   */
+  success: PutRecurringTransactionsId409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putRecurringTransactionsId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutRecurringTransactionsId429SuccessEnumKey =
+  (typeof putRecurringTransactionsId429SuccessEnum)[keyof typeof putRecurringTransactionsId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PutRecurringTransactionsId429 = {
+  /**
+   * @type boolean
+   */
+  success: PutRecurringTransactionsId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putRecurringTransactionsId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutRecurringTransactionsId500SuccessEnumKey =
+  (typeof putRecurringTransactionsId500SuccessEnum)[keyof typeof putRecurringTransactionsId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PutRecurringTransactionsId500 = {
+  /**
+   * @type boolean
+   */
+  success: PutRecurringTransactionsId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export const putRecurringTransactionsIdMutationRequestFrequencyEnum = {
   daily: 'daily',
   weekly: 'weekly',
@@ -146,7 +212,7 @@ export type PutRecurringTransactionsIdMutationRequest = {
    */
   totalInstallments?: number;
   /**
-   * @type string | undefined, date-time
+   * @type string | undefined
    */
   startDate?: string;
   /**
@@ -162,5 +228,10 @@ export type PutRecurringTransactionsIdMutation = {
   Request: PutRecurringTransactionsIdMutationRequest;
   PathParams: PutRecurringTransactionsIdPathParams;
   Errors:
-    PutRecurringTransactionsId400 | PutRecurringTransactionsId401 | PutRecurringTransactionsId404;
+    | PutRecurringTransactionsId400
+    | PutRecurringTransactionsId401
+    | PutRecurringTransactionsId404
+    | PutRecurringTransactionsId409
+    | PutRecurringTransactionsId429
+    | PutRecurringTransactionsId500;
 };

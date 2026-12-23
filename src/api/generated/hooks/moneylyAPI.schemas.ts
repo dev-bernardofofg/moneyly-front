@@ -231,8 +231,11 @@ export interface FinancialPeriodClose {
 export interface MonthlySummaryItem {
   month: string;
   label: string;
+  /** Valor em centavos */
   income: number;
+  /** Valor em centavos */
   expense: number;
+  /** Valor em centavos */
   balance: number;
 }
 
@@ -247,6 +250,7 @@ export const RecentTransactionItemType = {
 export interface RecentTransactionItem {
   id: string;
   type: RecentTransactionItemType;
+  /** Valor em centavos */
   amount: number;
   /** dd/MM/yyyy */
   date: string;
@@ -255,11 +259,15 @@ export interface RecentTransactionItem {
 }
 
 export interface DashboardStats {
+  /** Valor em centavos */
   totalIncome: number;
+  /** Valor em centavos */
   totalExpense: number;
+  /** Valor em centavos */
   balance: number;
   /** @nullable */
   percentUsed: number | null;
+  /** Valor em centavos */
   remainingBudget: number;
 }
 
@@ -277,7 +285,9 @@ export type DashboardOverviewSelectedPeriod = {
 
 export type DashboardOverviewChartDataItem = {
   name: string;
+  /** Valor em centavos */
   income: number;
+  /** Valor em centavos */
   expense: number;
 };
 
@@ -414,6 +424,7 @@ export interface SubscriptionCandidate {
   title: string;
   categoryId: string;
   categoryName: string;
+  /** Valor em centavos */
   averageAmount: number;
   occurrences: number;
   cadence: SubscriptionCandidateCadence;
@@ -524,6 +535,7 @@ export interface TransactionImportPreview {
   through: string;
   /** @nullable */
   bill: TransactionImportPreviewBill;
+  discardedRows: number;
   items: TransactionImportPreviewItemsItem[];
 }
 
@@ -1011,6 +1023,7 @@ export interface OvertimeSummary {
   month: number;
   year: number;
   totalHours: number;
+  /** Valor em centavos */
   totalAmount: number;
   byCompany: OvertimeSummaryByCompanyItem[];
 }
@@ -1019,10 +1032,21 @@ export type GetHealth200 = {
   status: string;
   message: string;
   timestamp: string;
-  environment: string;
 };
 
 export type GetHealth400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetHealth429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetHealth500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1065,6 +1089,18 @@ export type GetNotifications401 = {
   details?: unknown;
 };
 
+export type GetNotifications429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetNotifications500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PatchNotificationsReadAll200Data = {
   updatedCount: number;
 };
@@ -1081,6 +1117,18 @@ export type PatchNotificationsReadAll400 = {
 };
 
 export type PatchNotificationsReadAll401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PatchNotificationsReadAll429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PatchNotificationsReadAll500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1109,6 +1157,18 @@ export type PatchNotificationsIdRead404 = {
   details?: unknown;
 };
 
+export type PatchNotificationsIdRead429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PatchNotificationsIdRead500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostNotificationsDevicesBody = {
   fid: string;
 };
@@ -1129,6 +1189,18 @@ export type PostNotificationsDevices400 = {
 };
 
 export type PostNotificationsDevices401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostNotificationsDevices429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostNotificationsDevices500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1161,13 +1233,28 @@ export type DeleteNotificationsDevicesFid404 = {
   details?: unknown;
 };
 
+export type DeleteNotificationsDevicesFid429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteNotificationsDevicesFid500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostCompaniesBody = {
   /**
    * @minLength 1
    * @maxLength 100
    */
   name: string;
-  /** @exclusiveMinimum 0 */
+  /**
+   * @maximum 999999999
+   * @exclusiveMinimum 0
+   */
   hourlyRate: number;
 };
 
@@ -1183,6 +1270,18 @@ export type PostCompanies400 = {
 };
 
 export type PostCompanies401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostCompanies429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostCompanies500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1205,13 +1304,28 @@ export type GetCompanies401 = {
   details?: unknown;
 };
 
+export type GetCompanies429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetCompanies500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PutCompaniesIdBody = {
   /**
    * @minLength 1
    * @maxLength 100
    */
   name?: string;
-  /** @exclusiveMinimum 0 */
+  /**
+   * @maximum 999999999
+   * @exclusiveMinimum 0
+   */
   hourlyRate?: number;
 };
 
@@ -1233,6 +1347,18 @@ export type PutCompaniesId401 = {
 };
 
 export type PutCompaniesId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutCompaniesId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutCompaniesId500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1261,6 +1387,18 @@ export type DeleteCompaniesId404 = {
   details?: unknown;
 };
 
+export type DeleteCompaniesId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteCompaniesId500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostOvertimeBody = {
   companyId: string;
   /** @maxLength 500 */
@@ -1281,6 +1419,18 @@ export type PostOvertime400 = {
 };
 
 export type PostOvertime401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostOvertime429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostOvertime500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1332,6 +1482,18 @@ export type GetOvertime401 = {
   details?: unknown;
 };
 
+export type GetOvertime429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOvertime500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetOvertimeSummaryParams = {
   /**
    * @minimum 1
@@ -1359,6 +1521,18 @@ export type GetOvertimeSummary401 = {
   details?: unknown;
 };
 
+export type GetOvertimeSummary429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOvertimeSummary500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetOvertimeExportParams = {
   /**
    * @minimum 1
@@ -1377,6 +1551,18 @@ export type GetOvertimeExport400 = {
 };
 
 export type GetOvertimeExport401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOvertimeExport429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOvertimeExport500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1413,6 +1599,18 @@ export type PutOvertimeId404 = {
   details?: unknown;
 };
 
+export type PutOvertimeId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutOvertimeId500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type DeleteOvertimeId200 = {
   data: unknown;
   message?: string;
@@ -1431,6 +1629,18 @@ export type DeleteOvertimeId401 = {
 };
 
 export type DeleteOvertimeId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteOvertimeId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteOvertimeId500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1458,6 +1668,24 @@ export type PostBudgets401 = {
   details?: unknown;
 };
 
+export type PostBudgets409 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostBudgets429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostBudgets500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetBudgetsParams = {
   periodId?: string;
 };
@@ -1474,6 +1702,18 @@ export type GetBudgets400 = {
 };
 
 export type GetBudgets401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetBudgets429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetBudgets500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1506,6 +1746,18 @@ export type PutBudgetsId404 = {
   details?: unknown;
 };
 
+export type PutBudgetsId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutBudgetsId500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type DeleteBudgetsId200 = {
   data: unknown;
   message?: string;
@@ -1524,6 +1776,18 @@ export type DeleteBudgetsId401 = {
 };
 
 export type DeleteBudgetsId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteBudgetsId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteBudgetsId500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1558,6 +1822,18 @@ export type PostGoals401 = {
   details?: unknown;
 };
 
+export type PostGoals429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostGoals500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetGoals200 = {
   data: Goal[];
   message?: string;
@@ -1570,6 +1846,18 @@ export type GetGoals400 = {
 };
 
 export type GetGoals401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetGoals429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetGoals500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1593,6 +1881,18 @@ export type GetGoalsId401 = {
 };
 
 export type GetGoalsId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetGoalsId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetGoalsId500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1635,6 +1935,18 @@ export type PutGoalsId404 = {
   details?: unknown;
 };
 
+export type PutGoalsId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutGoalsId500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type DeleteGoalsId200 = {
   data: unknown;
   message?: string;
@@ -1653,6 +1965,18 @@ export type DeleteGoalsId401 = {
 };
 
 export type DeleteGoalsId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteGoalsId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteGoalsId500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1685,6 +2009,18 @@ export type PostGoalsIdAddAmount404 = {
   details?: unknown;
 };
 
+export type PostGoalsIdAddAmount429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostGoalsIdAddAmount500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostCategoriesCreateBody = {
   /** @minLength 1 */
   name: string;
@@ -1702,6 +2038,18 @@ export type PostCategoriesCreate400 = {
 };
 
 export type PostCategoriesCreate401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostCategoriesCreate429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostCategoriesCreate500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1742,6 +2090,18 @@ export type GetCategories401 = {
   details?: unknown;
 };
 
+export type GetCategories429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetCategories500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PutCategoriesUpdateIdBody = {
   /** @minLength 1 */
   name: string;
@@ -1770,6 +2130,18 @@ export type PutCategoriesUpdateId404 = {
   details?: unknown;
 };
 
+export type PutCategoriesUpdateId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutCategoriesUpdateId500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type DeleteCategoriesDeleteId200 = {
   data: unknown;
   message?: string;
@@ -1788,6 +2160,18 @@ export type DeleteCategoriesDeleteId401 = {
 };
 
 export type DeleteCategoriesDeleteId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteCategoriesDeleteId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteCategoriesDeleteId500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1819,6 +2203,30 @@ export type PostAuthSignUp400 = {
   details?: unknown;
 };
 
+export type PostAuthSignUp403 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthSignUp409 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthSignUp429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthSignUp500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostAuthSignInBody = {
   /** @maxLength 100 */
   email: string;
@@ -1840,6 +2248,24 @@ export type PostAuthSignIn400 = {
   details?: unknown;
 };
 
+export type PostAuthSignIn401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthSignIn429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthSignIn500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostAuthGoogleBody = {
   /** @minLength 1 */
   idToken: string;
@@ -1856,6 +2282,30 @@ export type PostAuthGoogle400 = {
   details?: unknown;
 };
 
+export type PostAuthGoogle401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthGoogle403 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthGoogle429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthGoogle500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostAuthRefreshBody = {
   /** @minLength 1 */
   refreshToken: string;
@@ -1867,6 +2317,24 @@ export type PostAuthRefresh200 = {
 };
 
 export type PostAuthRefresh400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthRefresh401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthRefresh429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthRefresh500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1898,6 +2366,51 @@ export type PostAuthLogout401 = {
   details?: unknown;
 };
 
+export type PostAuthLogout429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthLogout500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthLogoutAll200Data = {
+  revoked: number;
+};
+
+export type PostAuthLogoutAll200 = {
+  data: PostAuthLogoutAll200Data;
+  message?: string;
+};
+
+export type PostAuthLogoutAll400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthLogoutAll401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthLogoutAll429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAuthLogoutAll500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetUserMe200 = {
   data: User;
   message?: string;
@@ -1910,6 +2423,18 @@ export type GetUserMe400 = {
 };
 
 export type GetUserMe401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetUserMe429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetUserMe500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -1945,6 +2470,18 @@ export type PutUserFinancialPeriod401 = {
   details?: unknown;
 };
 
+export type PutUserFinancialPeriod429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutUserFinancialPeriod500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PutUserIncomeAndPeriodBody = {
   /**
    * @minimum 1
@@ -1975,6 +2512,18 @@ export type PutUserIncomeAndPeriod401 = {
   details?: unknown;
 };
 
+export type PutUserIncomeAndPeriod429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutUserIncomeAndPeriod500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetUserFinancialPeriods200 = {
   data: FinancialPeriodListItem[];
   message?: string;
@@ -1987,6 +2536,18 @@ export type GetUserFinancialPeriods400 = {
 };
 
 export type GetUserFinancialPeriods401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetUserFinancialPeriods429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetUserFinancialPeriods500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2016,6 +2577,24 @@ export type PostUserFinancialPeriodsStart401 = {
   details?: unknown;
 };
 
+export type PostUserFinancialPeriodsStart409 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsStart429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsStart500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostUserFinancialPeriodsCloseBody = {
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   lastDay: string;
@@ -2035,6 +2614,24 @@ export type PostUserFinancialPeriodsClose400 = {
 };
 
 export type PostUserFinancialPeriodsClose401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsClose409 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsClose429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsClose500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2062,6 +2659,24 @@ export type PatchUserFinancialPeriodsOpen401 = {
   details?: unknown;
 };
 
+export type PatchUserFinancialPeriodsOpen409 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PatchUserFinancialPeriodsOpen429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PatchUserFinancialPeriodsOpen500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostUserFinancialPeriodsReopen200 = {
   data: FinancialPeriodState;
   message?: string;
@@ -2074,6 +2689,24 @@ export type PostUserFinancialPeriodsReopen400 = {
 };
 
 export type PostUserFinancialPeriodsReopen401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsReopen409 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsReopen429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostUserFinancialPeriodsReopen500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2097,6 +2730,18 @@ export type GetUserFinancialPeriodsPeriodId401 = {
 };
 
 export type GetUserFinancialPeriodsPeriodId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetUserFinancialPeriodsPeriodId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetUserFinancialPeriodsPeriodId500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2169,6 +2814,18 @@ export type PostRecurringTransactions401 = {
   details?: unknown;
 };
 
+export type PostRecurringTransactions429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostRecurringTransactions500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetRecurringTransactionsParams = {
   /** @nullable */
   includeInactive?: boolean | null;
@@ -2201,6 +2858,18 @@ export type GetRecurringTransactions400 = {
 };
 
 export type GetRecurringTransactions401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetRecurringTransactions429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetRecurringTransactions500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2271,6 +2940,24 @@ export type PutRecurringTransactionsId404 = {
   details?: unknown;
 };
 
+export type PutRecurringTransactionsId409 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutRecurringTransactionsId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutRecurringTransactionsId500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type DeleteRecurringTransactionsId200 = {
   data: unknown;
   message?: string;
@@ -2289,6 +2976,18 @@ export type DeleteRecurringTransactionsId401 = {
 };
 
 export type DeleteRecurringTransactionsId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteRecurringTransactionsId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteRecurringTransactionsId500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2317,6 +3016,18 @@ export type GetRecurringTransactionsIdTransactions404 = {
   details?: unknown;
 };
 
+export type GetRecurringTransactionsIdTransactions429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetRecurringTransactionsIdTransactions500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PatchRecurringTransactionsIdReactivate200 = {
   data: RecurringTransaction;
   message?: string;
@@ -2335,6 +3046,18 @@ export type PatchRecurringTransactionsIdReactivate401 = {
 };
 
 export type PatchRecurringTransactionsIdReactivate404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PatchRecurringTransactionsIdReactivate429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PatchRecurringTransactionsIdReactivate500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2363,6 +3086,18 @@ export type PatchRecurringTransactionsIdDeactivate404 = {
   details?: unknown;
 };
 
+export type PatchRecurringTransactionsIdDeactivate429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PatchRecurringTransactionsIdDeactivate500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostTransactionsCreateBodyType =
   (typeof PostTransactionsCreateBodyType)[keyof typeof PostTransactionsCreateBodyType];
 
@@ -2378,6 +3113,7 @@ export type PostTransactionsCreateBody = {
    * @maxLength 100
    */
   title: string;
+  /** Valor em centavos: inteiro positivo até 999999999. Texto só com dígitos também é aceito. */
   amount: string | number;
   /** @minLength 1 */
   category: string;
@@ -2400,6 +3136,18 @@ export type PostTransactionsCreate400 = {
 };
 
 export type PostTransactionsCreate401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostTransactionsCreate429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostTransactionsCreate500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2454,6 +3202,18 @@ export type GetTransactions401 = {
   details?: unknown;
 };
 
+export type GetTransactions429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransactions500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PutTransactionsIdBodyType =
   (typeof PutTransactionsIdBodyType)[keyof typeof PutTransactionsIdBodyType];
 
@@ -2469,6 +3229,7 @@ export type PutTransactionsIdBody = {
    * @maxLength 100
    */
   title?: string;
+  /** Valor em centavos: inteiro positivo até 999999999. Texto só com dígitos também é aceito. */
   amount?: string | number;
   /** @minLength 1 */
   category?: string;
@@ -2504,6 +3265,18 @@ export type PutTransactionsId404 = {
   details?: unknown;
 };
 
+export type PutTransactionsId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutTransactionsId500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type DeleteTransactionsId200 = {
   data: unknown;
   message?: string;
@@ -2527,6 +3300,18 @@ export type DeleteTransactionsId404 = {
   details?: unknown;
 };
 
+export type DeleteTransactionsId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteTransactionsId500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetTransactionsSummary200 = {
   data: TransactionSummary;
   message?: string;
@@ -2539,6 +3324,18 @@ export type GetTransactionsSummary400 = {
 };
 
 export type GetTransactionsSummary401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransactionsSummary429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransactionsSummary500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2561,6 +3358,18 @@ export type GetTransactionsSummaryByMonth401 = {
   details?: unknown;
 };
 
+export type GetTransactionsSummaryByMonth429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransactionsSummaryByMonth500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetTransactionsSummaryCurrentPeriod200 = {
   data: CurrentPeriodSummary;
   message?: string;
@@ -2573,6 +3382,18 @@ export type GetTransactionsSummaryCurrentPeriod400 = {
 };
 
 export type GetTransactionsSummaryCurrentPeriod401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransactionsSummaryCurrentPeriod429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransactionsSummaryCurrentPeriod500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2606,10 +3427,22 @@ export type GetTransactionsExport401 = {
   details?: unknown;
 };
 
+export type GetTransactionsExport429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransactionsExport500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostTransactionsImportPreviewBody = {
   /**
    * @minLength 1
-   * @maxLength 7000000
+   * @maxLength 4000000
    * @pattern ^[A-Za-z0-9_-]+$
    */
   file: string;
@@ -2628,6 +3461,18 @@ export type PostTransactionsImportPreview400 = {
 };
 
 export type PostTransactionsImportPreview401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostTransactionsImportPreview429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostTransactionsImportPreview500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2691,7 +3536,7 @@ export type PostTransactionsImportBodyBillPaymentsItem = {
 
 export type PostTransactionsImportBody = {
   accountId: string;
-  /** @maxItems 500 */
+  /** @maxItems 2000 */
   items: PostTransactionsImportBodyItemsItem[];
   /**
    * @minLength 1
@@ -2702,7 +3547,7 @@ export type PostTransactionsImportBody = {
   from?: string | null;
   through: string;
   billDueDate?: string;
-  /** @maxItems 500 */
+  /** @maxItems 2000 */
   billPayments?: PostTransactionsImportBodyBillPaymentsItem[];
 };
 
@@ -2723,6 +3568,18 @@ export type PostTransactionsImport401 = {
   details?: unknown;
 };
 
+export type PostTransactionsImport429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostTransactionsImport500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetTransactionsSubscriptions200 = {
   data: SubscriptionCandidate[];
   message?: string;
@@ -2735,6 +3592,18 @@ export type GetTransactionsSubscriptions400 = {
 };
 
 export type GetTransactionsSubscriptions401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransactionsSubscriptions429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransactionsSubscriptions500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2780,6 +3649,24 @@ export type PostRecurringTransactionsFromSubscription401 = {
   details?: unknown;
 };
 
+export type PostRecurringTransactionsFromSubscription409 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostRecurringTransactionsFromSubscription429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostRecurringTransactionsFromSubscription500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetOverviewPeriods200 = {
   data: FinancialPeriodSummary[];
   message?: string;
@@ -2797,10 +3684,20 @@ export type GetOverviewPeriods401 = {
   details?: unknown;
 };
 
+export type GetOverviewPeriods429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewPeriods500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetOverviewDashboardParams = {
   periodId?: string;
-  startDate?: string;
-  endDate?: string;
 };
 
 export type GetOverviewDashboard200 = {
@@ -2815,6 +3712,18 @@ export type GetOverviewDashboard400 = {
 };
 
 export type GetOverviewDashboard401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewDashboard429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewDashboard500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2841,6 +3750,18 @@ export type GetOverviewInsights401 = {
   details?: unknown;
 };
 
+export type GetOverviewInsights429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewInsights500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetOverviewForecast200 = {
   data: ForecastResponse;
   message?: string;
@@ -2853,6 +3774,18 @@ export type GetOverviewForecast400 = {
 };
 
 export type GetOverviewForecast401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewForecast429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewForecast500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2879,6 +3812,18 @@ export type GetOverviewCardBills401 = {
   details?: unknown;
 };
 
+export type GetOverviewCardBills429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewCardBills500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetOverviewCardBillsHistoryParams = {
   accountId: string;
 };
@@ -2900,6 +3845,18 @@ export type GetOverviewCardBillsHistory401 = {
   details?: unknown;
 };
 
+export type GetOverviewCardBillsHistory429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewCardBillsHistory500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetAccounts200 = {
   data: Account[];
   message?: string;
@@ -2912,6 +3869,18 @@ export type GetAccounts400 = {
 };
 
 export type GetAccounts401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetAccounts429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetAccounts500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -2994,6 +3963,24 @@ export type PostAccounts401 = {
   details?: unknown;
 };
 
+export type PostAccounts409 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAccounts429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAccounts500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PutAccountsIdBody = {
   /**
    * @minLength 1
@@ -3057,6 +4044,24 @@ export type PutAccountsId404 = {
   details?: unknown;
 };
 
+export type PutAccountsId409 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutAccountsId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutAccountsId500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type DeleteAccountsId200 = {
   data: unknown;
   message?: string;
@@ -3075,6 +4080,18 @@ export type DeleteAccountsId401 = {
 };
 
 export type DeleteAccountsId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteAccountsId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteAccountsId500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -3111,6 +4128,18 @@ export type PutAccountsIdOpenBill404 = {
   details?: unknown;
 };
 
+export type PutAccountsIdOpenBill429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutAccountsIdOpenBill500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PostAccountsIdBillPaymentBody = {
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   dueDate: string;
@@ -3139,6 +4168,18 @@ export type PostAccountsIdBillPayment404 = {
   details?: unknown;
 };
 
+export type PostAccountsIdBillPayment429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostAccountsIdBillPayment500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type DeleteAccountsIdBillPaymentDueDate200 = {
   data: unknown;
   message?: string;
@@ -3162,6 +4203,18 @@ export type DeleteAccountsIdBillPaymentDueDate404 = {
   details?: unknown;
 };
 
+export type DeleteAccountsIdBillPaymentDueDate429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteAccountsIdBillPaymentDueDate500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type GetTransfersParams = {
   periodId?: string;
 };
@@ -3178,6 +4231,18 @@ export type GetTransfers400 = {
 };
 
 export type GetTransfers401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransfers429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetTransfers500 = {
   success: false;
   error: string;
   details?: unknown;
@@ -3214,6 +4279,18 @@ export type PostTransfers401 = {
   details?: unknown;
 };
 
+export type PostTransfers429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostTransfers500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type DeleteTransfersId200 = {
   data: unknown;
   message?: string;
@@ -3232,6 +4309,18 @@ export type DeleteTransfersId401 = {
 };
 
 export type DeleteTransfersId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteTransfersId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type DeleteTransfersId500 = {
   success: false;
   error: string;
   details?: unknown;

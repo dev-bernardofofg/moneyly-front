@@ -63,6 +63,50 @@ export type PostCompanies401 = {
   details?: any | null;
 };
 
+export const postCompanies429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostCompanies429SuccessEnumKey =
+  (typeof postCompanies429SuccessEnum)[keyof typeof postCompanies429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostCompanies429 = {
+  /**
+   * @type boolean
+   */
+  success: PostCompanies429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postCompanies500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostCompanies500SuccessEnumKey =
+  (typeof postCompanies500SuccessEnum)[keyof typeof postCompanies500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostCompanies500 = {
+  /**
+   * @type boolean
+   */
+  success: PostCompanies500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostCompaniesMutationRequest = {
   /**
    * @minLength 1
@@ -71,6 +115,7 @@ export type PostCompaniesMutationRequest = {
    */
   name: string;
   /**
+   * @maxLength 999999999
    * @type integer
    */
   hourlyRate: number;
@@ -81,5 +126,5 @@ export type PostCompaniesMutationResponse = PostCompanies200;
 export type PostCompaniesMutation = {
   Response: PostCompanies200;
   Request: PostCompaniesMutationRequest;
-  Errors: PostCompanies400 | PostCompanies401;
+  Errors: PostCompanies400 | PostCompanies401 | PostCompanies429 | PostCompanies500;
 };

@@ -92,6 +92,50 @@ export type PutOvertimeId404 = {
   details?: any | null;
 };
 
+export const putOvertimeId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutOvertimeId429SuccessEnumKey =
+  (typeof putOvertimeId429SuccessEnum)[keyof typeof putOvertimeId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PutOvertimeId429 = {
+  /**
+   * @type boolean
+   */
+  success: PutOvertimeId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putOvertimeId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutOvertimeId500SuccessEnumKey =
+  (typeof putOvertimeId500SuccessEnum)[keyof typeof putOvertimeId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PutOvertimeId500 = {
+  /**
+   * @type boolean
+   */
+  success: PutOvertimeId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PutOvertimeIdMutationRequest = {
   /**
    * @type string | undefined, uuid
@@ -118,5 +162,6 @@ export type PutOvertimeIdMutation = {
   Response: PutOvertimeId200;
   Request: PutOvertimeIdMutationRequest;
   PathParams: PutOvertimeIdPathParams;
-  Errors: PutOvertimeId400 | PutOvertimeId401 | PutOvertimeId404;
+  Errors:
+    PutOvertimeId400 | PutOvertimeId401 | PutOvertimeId404 | PutOvertimeId429 | PutOvertimeId500;
 };

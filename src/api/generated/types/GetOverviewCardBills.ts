@@ -70,10 +70,58 @@ export type GetOverviewCardBills401 = {
   details?: any | null;
 };
 
+export const getOverviewCardBills429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewCardBills429SuccessEnumKey =
+  (typeof getOverviewCardBills429SuccessEnum)[keyof typeof getOverviewCardBills429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetOverviewCardBills429 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewCardBills429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getOverviewCardBills500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewCardBills500SuccessEnumKey =
+  (typeof getOverviewCardBills500SuccessEnum)[keyof typeof getOverviewCardBills500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetOverviewCardBills500 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewCardBills500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetOverviewCardBillsQueryResponse = GetOverviewCardBills200;
 
 export type GetOverviewCardBillsQuery = {
   Response: GetOverviewCardBills200;
   QueryParams: GetOverviewCardBillsQueryParams;
-  Errors: GetOverviewCardBills400 | GetOverviewCardBills401;
+  Errors:
+    | GetOverviewCardBills400
+    | GetOverviewCardBills401
+    | GetOverviewCardBills429
+    | GetOverviewCardBills500;
 };

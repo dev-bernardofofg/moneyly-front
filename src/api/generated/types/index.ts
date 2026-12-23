@@ -24,6 +24,10 @@ export type {
   DeleteAccountsId401SuccessEnumKey,
   DeleteAccountsId404,
   DeleteAccountsId404SuccessEnumKey,
+  DeleteAccountsId429,
+  DeleteAccountsId429SuccessEnumKey,
+  DeleteAccountsId500,
+  DeleteAccountsId500SuccessEnumKey,
   DeleteAccountsIdMutation,
   DeleteAccountsIdMutationResponse,
   DeleteAccountsIdPathParams,
@@ -36,6 +40,10 @@ export type {
   DeleteAccountsIdBillPaymentDuedate401SuccessEnumKey,
   DeleteAccountsIdBillPaymentDuedate404,
   DeleteAccountsIdBillPaymentDuedate404SuccessEnumKey,
+  DeleteAccountsIdBillPaymentDuedate429,
+  DeleteAccountsIdBillPaymentDuedate429SuccessEnumKey,
+  DeleteAccountsIdBillPaymentDuedate500,
+  DeleteAccountsIdBillPaymentDuedate500SuccessEnumKey,
   DeleteAccountsIdBillPaymentDuedateMutation,
   DeleteAccountsIdBillPaymentDuedateMutationResponse,
   DeleteAccountsIdBillPaymentDuedatePathParams,
@@ -48,6 +56,10 @@ export type {
   DeleteBudgetsId401SuccessEnumKey,
   DeleteBudgetsId404,
   DeleteBudgetsId404SuccessEnumKey,
+  DeleteBudgetsId429,
+  DeleteBudgetsId429SuccessEnumKey,
+  DeleteBudgetsId500,
+  DeleteBudgetsId500SuccessEnumKey,
   DeleteBudgetsIdMutation,
   DeleteBudgetsIdMutationResponse,
   DeleteBudgetsIdPathParams,
@@ -60,6 +72,10 @@ export type {
   DeleteCategoriesDeleteId401SuccessEnumKey,
   DeleteCategoriesDeleteId404,
   DeleteCategoriesDeleteId404SuccessEnumKey,
+  DeleteCategoriesDeleteId429,
+  DeleteCategoriesDeleteId429SuccessEnumKey,
+  DeleteCategoriesDeleteId500,
+  DeleteCategoriesDeleteId500SuccessEnumKey,
   DeleteCategoriesDeleteIdMutation,
   DeleteCategoriesDeleteIdMutationResponse,
   DeleteCategoriesDeleteIdPathParams,
@@ -72,6 +88,10 @@ export type {
   DeleteCompaniesId401SuccessEnumKey,
   DeleteCompaniesId404,
   DeleteCompaniesId404SuccessEnumKey,
+  DeleteCompaniesId429,
+  DeleteCompaniesId429SuccessEnumKey,
+  DeleteCompaniesId500,
+  DeleteCompaniesId500SuccessEnumKey,
   DeleteCompaniesIdMutation,
   DeleteCompaniesIdMutationResponse,
   DeleteCompaniesIdPathParams,
@@ -84,6 +104,10 @@ export type {
   DeleteGoalsId401SuccessEnumKey,
   DeleteGoalsId404,
   DeleteGoalsId404SuccessEnumKey,
+  DeleteGoalsId429,
+  DeleteGoalsId429SuccessEnumKey,
+  DeleteGoalsId500,
+  DeleteGoalsId500SuccessEnumKey,
   DeleteGoalsIdMutation,
   DeleteGoalsIdMutationResponse,
   DeleteGoalsIdPathParams,
@@ -96,6 +120,10 @@ export type {
   DeleteNotificationsDevicesFid401SuccessEnumKey,
   DeleteNotificationsDevicesFid404,
   DeleteNotificationsDevicesFid404SuccessEnumKey,
+  DeleteNotificationsDevicesFid429,
+  DeleteNotificationsDevicesFid429SuccessEnumKey,
+  DeleteNotificationsDevicesFid500,
+  DeleteNotificationsDevicesFid500SuccessEnumKey,
   DeleteNotificationsDevicesFidMutation,
   DeleteNotificationsDevicesFidMutationResponse,
   DeleteNotificationsDevicesFidPathParams,
@@ -108,6 +136,10 @@ export type {
   DeleteOvertimeId401SuccessEnumKey,
   DeleteOvertimeId404,
   DeleteOvertimeId404SuccessEnumKey,
+  DeleteOvertimeId429,
+  DeleteOvertimeId429SuccessEnumKey,
+  DeleteOvertimeId500,
+  DeleteOvertimeId500SuccessEnumKey,
   DeleteOvertimeIdMutation,
   DeleteOvertimeIdMutationResponse,
   DeleteOvertimeIdPathParams,
@@ -120,6 +152,10 @@ export type {
   DeleteRecurringTransactionsId401SuccessEnumKey,
   DeleteRecurringTransactionsId404,
   DeleteRecurringTransactionsId404SuccessEnumKey,
+  DeleteRecurringTransactionsId429,
+  DeleteRecurringTransactionsId429SuccessEnumKey,
+  DeleteRecurringTransactionsId500,
+  DeleteRecurringTransactionsId500SuccessEnumKey,
   DeleteRecurringTransactionsIdMutation,
   DeleteRecurringTransactionsIdMutationResponse,
   DeleteRecurringTransactionsIdPathParams,
@@ -132,6 +168,10 @@ export type {
   DeleteTransactionsId401SuccessEnumKey,
   DeleteTransactionsId404,
   DeleteTransactionsId404SuccessEnumKey,
+  DeleteTransactionsId429,
+  DeleteTransactionsId429SuccessEnumKey,
+  DeleteTransactionsId500,
+  DeleteTransactionsId500SuccessEnumKey,
   DeleteTransactionsIdMutation,
   DeleteTransactionsIdMutationResponse,
   DeleteTransactionsIdPathParams,
@@ -144,6 +184,10 @@ export type {
   DeleteTransfersId401SuccessEnumKey,
   DeleteTransfersId404,
   DeleteTransfersId404SuccessEnumKey,
+  DeleteTransfersId429,
+  DeleteTransfersId429SuccessEnumKey,
+  DeleteTransfersId500,
+  DeleteTransfersId500SuccessEnumKey,
   DeleteTransfersIdMutation,
   DeleteTransfersIdMutationResponse,
   DeleteTransfersIdPathParams,
@@ -166,6 +210,10 @@ export type {
   GetAccounts400SuccessEnumKey,
   GetAccounts401,
   GetAccounts401SuccessEnumKey,
+  GetAccounts429,
+  GetAccounts429SuccessEnumKey,
+  GetAccounts500,
+  GetAccounts500SuccessEnumKey,
   GetAccountsQuery,
   GetAccountsQueryResponse,
 } from './GetAccounts.ts';
@@ -175,6 +223,10 @@ export type {
   GetBudgets400SuccessEnumKey,
   GetBudgets401,
   GetBudgets401SuccessEnumKey,
+  GetBudgets429,
+  GetBudgets429SuccessEnumKey,
+  GetBudgets500,
+  GetBudgets500SuccessEnumKey,
   GetBudgetsQuery,
   GetBudgetsQueryParams,
   GetBudgetsQueryResponse,
@@ -186,6 +238,10 @@ export type {
   GetCategories400SuccessEnumKey,
   GetCategories401,
   GetCategories401SuccessEnumKey,
+  GetCategories429,
+  GetCategories429SuccessEnumKey,
+  GetCategories500,
+  GetCategories500SuccessEnumKey,
   GetCategoriesQuery,
   GetCategoriesQueryParams,
   GetCategoriesQueryResponse,
@@ -196,6 +252,10 @@ export type {
   GetCompanies400SuccessEnumKey,
   GetCompanies401,
   GetCompanies401SuccessEnumKey,
+  GetCompanies429,
+  GetCompanies429SuccessEnumKey,
+  GetCompanies500,
+  GetCompanies500SuccessEnumKey,
   GetCompaniesQuery,
   GetCompaniesQueryResponse,
 } from './GetCompanies.ts';
@@ -205,6 +265,10 @@ export type {
   GetGoals400SuccessEnumKey,
   GetGoals401,
   GetGoals401SuccessEnumKey,
+  GetGoals429,
+  GetGoals429SuccessEnumKey,
+  GetGoals500,
+  GetGoals500SuccessEnumKey,
   GetGoalsQuery,
   GetGoalsQueryResponse,
 } from './GetGoals.ts';
@@ -216,6 +280,10 @@ export type {
   GetGoalsId401SuccessEnumKey,
   GetGoalsId404,
   GetGoalsId404SuccessEnumKey,
+  GetGoalsId429,
+  GetGoalsId429SuccessEnumKey,
+  GetGoalsId500,
+  GetGoalsId500SuccessEnumKey,
   GetGoalsIdPathParams,
   GetGoalsIdQuery,
   GetGoalsIdQueryResponse,
@@ -224,6 +292,10 @@ export type {
   GetHealth200,
   GetHealth400,
   GetHealth400SuccessEnumKey,
+  GetHealth429,
+  GetHealth429SuccessEnumKey,
+  GetHealth500,
+  GetHealth500SuccessEnumKey,
   GetHealthQuery,
   GetHealthQueryResponse,
 } from './GetHealth.ts';
@@ -234,6 +306,10 @@ export type {
   GetNotifications400SuccessEnumKey,
   GetNotifications401,
   GetNotifications401SuccessEnumKey,
+  GetNotifications429,
+  GetNotifications429SuccessEnumKey,
+  GetNotifications500,
+  GetNotifications500SuccessEnumKey,
   GetNotificationsQuery,
   GetNotificationsQueryParams,
   GetNotificationsQueryResponse,
@@ -245,6 +321,10 @@ export type {
   GetOvertime400SuccessEnumKey,
   GetOvertime401,
   GetOvertime401SuccessEnumKey,
+  GetOvertime429,
+  GetOvertime429SuccessEnumKey,
+  GetOvertime500,
+  GetOvertime500SuccessEnumKey,
   GetOvertimeQuery,
   GetOvertimeQueryParams,
   GetOvertimeQueryResponse,
@@ -255,6 +335,10 @@ export type {
   GetOvertimeExport400SuccessEnumKey,
   GetOvertimeExport401,
   GetOvertimeExport401SuccessEnumKey,
+  GetOvertimeExport429,
+  GetOvertimeExport429SuccessEnumKey,
+  GetOvertimeExport500,
+  GetOvertimeExport500SuccessEnumKey,
   GetOvertimeExportQuery,
   GetOvertimeExportQueryParams,
   GetOvertimeExportQueryResponse,
@@ -265,6 +349,10 @@ export type {
   GetOvertimeSummary400SuccessEnumKey,
   GetOvertimeSummary401,
   GetOvertimeSummary401SuccessEnumKey,
+  GetOvertimeSummary429,
+  GetOvertimeSummary429SuccessEnumKey,
+  GetOvertimeSummary500,
+  GetOvertimeSummary500SuccessEnumKey,
   GetOvertimeSummaryQuery,
   GetOvertimeSummaryQueryParams,
   GetOvertimeSummaryQueryResponse,
@@ -275,6 +363,10 @@ export type {
   GetOverviewCardBills400SuccessEnumKey,
   GetOverviewCardBills401,
   GetOverviewCardBills401SuccessEnumKey,
+  GetOverviewCardBills429,
+  GetOverviewCardBills429SuccessEnumKey,
+  GetOverviewCardBills500,
+  GetOverviewCardBills500SuccessEnumKey,
   GetOverviewCardBillsQuery,
   GetOverviewCardBillsQueryParams,
   GetOverviewCardBillsQueryResponse,
@@ -285,6 +377,10 @@ export type {
   GetOverviewCardBillsHistory400SuccessEnumKey,
   GetOverviewCardBillsHistory401,
   GetOverviewCardBillsHistory401SuccessEnumKey,
+  GetOverviewCardBillsHistory429,
+  GetOverviewCardBillsHistory429SuccessEnumKey,
+  GetOverviewCardBillsHistory500,
+  GetOverviewCardBillsHistory500SuccessEnumKey,
   GetOverviewCardBillsHistoryQuery,
   GetOverviewCardBillsHistoryQueryParams,
   GetOverviewCardBillsHistoryQueryResponse,
@@ -295,6 +391,10 @@ export type {
   GetOverviewDashboard400SuccessEnumKey,
   GetOverviewDashboard401,
   GetOverviewDashboard401SuccessEnumKey,
+  GetOverviewDashboard429,
+  GetOverviewDashboard429SuccessEnumKey,
+  GetOverviewDashboard500,
+  GetOverviewDashboard500SuccessEnumKey,
   GetOverviewDashboardQuery,
   GetOverviewDashboardQueryParams,
   GetOverviewDashboardQueryResponse,
@@ -305,6 +405,10 @@ export type {
   GetOverviewForecast400SuccessEnumKey,
   GetOverviewForecast401,
   GetOverviewForecast401SuccessEnumKey,
+  GetOverviewForecast429,
+  GetOverviewForecast429SuccessEnumKey,
+  GetOverviewForecast500,
+  GetOverviewForecast500SuccessEnumKey,
   GetOverviewForecastQuery,
   GetOverviewForecastQueryResponse,
 } from './GetOverviewForecast.ts';
@@ -314,6 +418,10 @@ export type {
   GetOverviewInsights400SuccessEnumKey,
   GetOverviewInsights401,
   GetOverviewInsights401SuccessEnumKey,
+  GetOverviewInsights429,
+  GetOverviewInsights429SuccessEnumKey,
+  GetOverviewInsights500,
+  GetOverviewInsights500SuccessEnumKey,
   GetOverviewInsightsQuery,
   GetOverviewInsightsQueryParams,
   GetOverviewInsightsQueryResponse,
@@ -324,6 +432,10 @@ export type {
   GetOverviewPeriods400SuccessEnumKey,
   GetOverviewPeriods401,
   GetOverviewPeriods401SuccessEnumKey,
+  GetOverviewPeriods429,
+  GetOverviewPeriods429SuccessEnumKey,
+  GetOverviewPeriods500,
+  GetOverviewPeriods500SuccessEnumKey,
   GetOverviewPeriodsQuery,
   GetOverviewPeriodsQueryResponse,
 } from './GetOverviewPeriods.ts';
@@ -334,6 +446,10 @@ export type {
   GetRecurringTransactions400SuccessEnumKey,
   GetRecurringTransactions401,
   GetRecurringTransactions401SuccessEnumKey,
+  GetRecurringTransactions429,
+  GetRecurringTransactions429SuccessEnumKey,
+  GetRecurringTransactions500,
+  GetRecurringTransactions500SuccessEnumKey,
   GetRecurringTransactionsQuery,
   GetRecurringTransactionsQueryParams,
   GetRecurringTransactionsQueryResponse,
@@ -346,6 +462,10 @@ export type {
   GetRecurringTransactionsIdTransactions401SuccessEnumKey,
   GetRecurringTransactionsIdTransactions404,
   GetRecurringTransactionsIdTransactions404SuccessEnumKey,
+  GetRecurringTransactionsIdTransactions429,
+  GetRecurringTransactionsIdTransactions429SuccessEnumKey,
+  GetRecurringTransactionsIdTransactions500,
+  GetRecurringTransactionsIdTransactions500SuccessEnumKey,
   GetRecurringTransactionsIdTransactionsPathParams,
   GetRecurringTransactionsIdTransactionsQuery,
   GetRecurringTransactionsIdTransactionsQueryResponse,
@@ -357,6 +477,10 @@ export type {
   GetTransactions400SuccessEnumKey,
   GetTransactions401,
   GetTransactions401SuccessEnumKey,
+  GetTransactions429,
+  GetTransactions429SuccessEnumKey,
+  GetTransactions500,
+  GetTransactions500SuccessEnumKey,
   GetTransactionsQuery,
   GetTransactionsQueryParams,
   GetTransactionsQueryParamsTypeEnumKey,
@@ -368,6 +492,10 @@ export type {
   GetTransactionsExport400SuccessEnumKey,
   GetTransactionsExport401,
   GetTransactionsExport401SuccessEnumKey,
+  GetTransactionsExport429,
+  GetTransactionsExport429SuccessEnumKey,
+  GetTransactionsExport500,
+  GetTransactionsExport500SuccessEnumKey,
   GetTransactionsExportQuery,
   GetTransactionsExportQueryParams,
   GetTransactionsExportQueryParamsTypeEnumKey,
@@ -379,6 +507,10 @@ export type {
   GetTransactionsSubscriptions400SuccessEnumKey,
   GetTransactionsSubscriptions401,
   GetTransactionsSubscriptions401SuccessEnumKey,
+  GetTransactionsSubscriptions429,
+  GetTransactionsSubscriptions429SuccessEnumKey,
+  GetTransactionsSubscriptions500,
+  GetTransactionsSubscriptions500SuccessEnumKey,
   GetTransactionsSubscriptionsQuery,
   GetTransactionsSubscriptionsQueryResponse,
 } from './GetTransactionsSubscriptions.ts';
@@ -388,6 +520,10 @@ export type {
   GetTransactionsSummary400SuccessEnumKey,
   GetTransactionsSummary401,
   GetTransactionsSummary401SuccessEnumKey,
+  GetTransactionsSummary429,
+  GetTransactionsSummary429SuccessEnumKey,
+  GetTransactionsSummary500,
+  GetTransactionsSummary500SuccessEnumKey,
   GetTransactionsSummaryQuery,
   GetTransactionsSummaryQueryResponse,
 } from './GetTransactionsSummary.ts';
@@ -397,6 +533,10 @@ export type {
   GetTransactionsSummaryByMonth400SuccessEnumKey,
   GetTransactionsSummaryByMonth401,
   GetTransactionsSummaryByMonth401SuccessEnumKey,
+  GetTransactionsSummaryByMonth429,
+  GetTransactionsSummaryByMonth429SuccessEnumKey,
+  GetTransactionsSummaryByMonth500,
+  GetTransactionsSummaryByMonth500SuccessEnumKey,
   GetTransactionsSummaryByMonthQuery,
   GetTransactionsSummaryByMonthQueryResponse,
 } from './GetTransactionsSummaryByMonth.ts';
@@ -406,6 +546,10 @@ export type {
   GetTransactionsSummaryCurrentPeriod400SuccessEnumKey,
   GetTransactionsSummaryCurrentPeriod401,
   GetTransactionsSummaryCurrentPeriod401SuccessEnumKey,
+  GetTransactionsSummaryCurrentPeriod429,
+  GetTransactionsSummaryCurrentPeriod429SuccessEnumKey,
+  GetTransactionsSummaryCurrentPeriod500,
+  GetTransactionsSummaryCurrentPeriod500SuccessEnumKey,
   GetTransactionsSummaryCurrentPeriodQuery,
   GetTransactionsSummaryCurrentPeriodQueryResponse,
 } from './GetTransactionsSummaryCurrentPeriod.ts';
@@ -415,6 +559,10 @@ export type {
   GetTransfers400SuccessEnumKey,
   GetTransfers401,
   GetTransfers401SuccessEnumKey,
+  GetTransfers429,
+  GetTransfers429SuccessEnumKey,
+  GetTransfers500,
+  GetTransfers500SuccessEnumKey,
   GetTransfersQuery,
   GetTransfersQueryParams,
   GetTransfersQueryResponse,
@@ -425,6 +573,10 @@ export type {
   GetUserFinancialPeriods400SuccessEnumKey,
   GetUserFinancialPeriods401,
   GetUserFinancialPeriods401SuccessEnumKey,
+  GetUserFinancialPeriods429,
+  GetUserFinancialPeriods429SuccessEnumKey,
+  GetUserFinancialPeriods500,
+  GetUserFinancialPeriods500SuccessEnumKey,
   GetUserFinancialPeriodsQuery,
   GetUserFinancialPeriodsQueryResponse,
 } from './GetUserFinancialPeriods.ts';
@@ -436,6 +588,10 @@ export type {
   GetUserFinancialPeriodsPeriodid401SuccessEnumKey,
   GetUserFinancialPeriodsPeriodid404,
   GetUserFinancialPeriodsPeriodid404SuccessEnumKey,
+  GetUserFinancialPeriodsPeriodid429,
+  GetUserFinancialPeriodsPeriodid429SuccessEnumKey,
+  GetUserFinancialPeriodsPeriodid500,
+  GetUserFinancialPeriodsPeriodid500SuccessEnumKey,
   GetUserFinancialPeriodsPeriodidPathParams,
   GetUserFinancialPeriodsPeriodidQuery,
   GetUserFinancialPeriodsPeriodidQueryResponse,
@@ -446,6 +602,10 @@ export type {
   GetUserMe400SuccessEnumKey,
   GetUserMe401,
   GetUserMe401SuccessEnumKey,
+  GetUserMe429,
+  GetUserMe429SuccessEnumKey,
+  GetUserMe500,
+  GetUserMe500SuccessEnumKey,
   GetUserMeQuery,
   GetUserMeQueryResponse,
 } from './GetUserMe.ts';
@@ -467,6 +627,10 @@ export type {
   PatchNotificationsIdRead401SuccessEnumKey,
   PatchNotificationsIdRead404,
   PatchNotificationsIdRead404SuccessEnumKey,
+  PatchNotificationsIdRead429,
+  PatchNotificationsIdRead429SuccessEnumKey,
+  PatchNotificationsIdRead500,
+  PatchNotificationsIdRead500SuccessEnumKey,
   PatchNotificationsIdReadMutation,
   PatchNotificationsIdReadMutationResponse,
   PatchNotificationsIdReadPathParams,
@@ -477,6 +641,10 @@ export type {
   PatchNotificationsReadAll400SuccessEnumKey,
   PatchNotificationsReadAll401,
   PatchNotificationsReadAll401SuccessEnumKey,
+  PatchNotificationsReadAll429,
+  PatchNotificationsReadAll429SuccessEnumKey,
+  PatchNotificationsReadAll500,
+  PatchNotificationsReadAll500SuccessEnumKey,
   PatchNotificationsReadAllMutation,
   PatchNotificationsReadAllMutationResponse,
 } from './PatchNotificationsReadAll.ts';
@@ -488,6 +656,10 @@ export type {
   PatchRecurringTransactionsIdDeactivate401SuccessEnumKey,
   PatchRecurringTransactionsIdDeactivate404,
   PatchRecurringTransactionsIdDeactivate404SuccessEnumKey,
+  PatchRecurringTransactionsIdDeactivate429,
+  PatchRecurringTransactionsIdDeactivate429SuccessEnumKey,
+  PatchRecurringTransactionsIdDeactivate500,
+  PatchRecurringTransactionsIdDeactivate500SuccessEnumKey,
   PatchRecurringTransactionsIdDeactivateMutation,
   PatchRecurringTransactionsIdDeactivateMutationResponse,
   PatchRecurringTransactionsIdDeactivatePathParams,
@@ -500,6 +672,10 @@ export type {
   PatchRecurringTransactionsIdReactivate401SuccessEnumKey,
   PatchRecurringTransactionsIdReactivate404,
   PatchRecurringTransactionsIdReactivate404SuccessEnumKey,
+  PatchRecurringTransactionsIdReactivate429,
+  PatchRecurringTransactionsIdReactivate429SuccessEnumKey,
+  PatchRecurringTransactionsIdReactivate500,
+  PatchRecurringTransactionsIdReactivate500SuccessEnumKey,
   PatchRecurringTransactionsIdReactivateMutation,
   PatchRecurringTransactionsIdReactivateMutationResponse,
   PatchRecurringTransactionsIdReactivatePathParams,
@@ -510,6 +686,12 @@ export type {
   PatchUserFinancialPeriodsOpen400SuccessEnumKey,
   PatchUserFinancialPeriodsOpen401,
   PatchUserFinancialPeriodsOpen401SuccessEnumKey,
+  PatchUserFinancialPeriodsOpen409,
+  PatchUserFinancialPeriodsOpen409SuccessEnumKey,
+  PatchUserFinancialPeriodsOpen429,
+  PatchUserFinancialPeriodsOpen429SuccessEnumKey,
+  PatchUserFinancialPeriodsOpen500,
+  PatchUserFinancialPeriodsOpen500SuccessEnumKey,
   PatchUserFinancialPeriodsOpenMutation,
   PatchUserFinancialPeriodsOpenMutationRequest,
   PatchUserFinancialPeriodsOpenMutationResponse,
@@ -520,6 +702,12 @@ export type {
   PostAccounts400SuccessEnumKey,
   PostAccounts401,
   PostAccounts401SuccessEnumKey,
+  PostAccounts409,
+  PostAccounts409SuccessEnumKey,
+  PostAccounts429,
+  PostAccounts429SuccessEnumKey,
+  PostAccounts500,
+  PostAccounts500SuccessEnumKey,
   PostAccountsMutation,
   PostAccountsMutationRequest,
   PostAccountsMutationRequestTypeEnum2Key,
@@ -535,6 +723,10 @@ export type {
   PostAccountsIdBillPayment401SuccessEnumKey,
   PostAccountsIdBillPayment404,
   PostAccountsIdBillPayment404SuccessEnumKey,
+  PostAccountsIdBillPayment429,
+  PostAccountsIdBillPayment429SuccessEnumKey,
+  PostAccountsIdBillPayment500,
+  PostAccountsIdBillPayment500SuccessEnumKey,
   PostAccountsIdBillPaymentMutation,
   PostAccountsIdBillPaymentMutationRequest,
   PostAccountsIdBillPaymentMutationResponse,
@@ -544,6 +736,14 @@ export type {
   PostAuthGoogle200,
   PostAuthGoogle400,
   PostAuthGoogle400SuccessEnumKey,
+  PostAuthGoogle401,
+  PostAuthGoogle401SuccessEnumKey,
+  PostAuthGoogle403,
+  PostAuthGoogle403SuccessEnumKey,
+  PostAuthGoogle429,
+  PostAuthGoogle429SuccessEnumKey,
+  PostAuthGoogle500,
+  PostAuthGoogle500SuccessEnumKey,
   PostAuthGoogleMutation,
   PostAuthGoogleMutationRequest,
   PostAuthGoogleMutationResponse,
@@ -554,14 +754,37 @@ export type {
   PostAuthLogout400SuccessEnumKey,
   PostAuthLogout401,
   PostAuthLogout401SuccessEnumKey,
+  PostAuthLogout429,
+  PostAuthLogout429SuccessEnumKey,
+  PostAuthLogout500,
+  PostAuthLogout500SuccessEnumKey,
   PostAuthLogoutMutation,
   PostAuthLogoutMutationRequest,
   PostAuthLogoutMutationResponse,
 } from './PostAuthLogout.ts';
 export type {
+  PostAuthLogoutAll200,
+  PostAuthLogoutAll400,
+  PostAuthLogoutAll400SuccessEnumKey,
+  PostAuthLogoutAll401,
+  PostAuthLogoutAll401SuccessEnumKey,
+  PostAuthLogoutAll429,
+  PostAuthLogoutAll429SuccessEnumKey,
+  PostAuthLogoutAll500,
+  PostAuthLogoutAll500SuccessEnumKey,
+  PostAuthLogoutAllMutation,
+  PostAuthLogoutAllMutationResponse,
+} from './PostAuthLogoutAll.ts';
+export type {
   PostAuthRefresh200,
   PostAuthRefresh400,
   PostAuthRefresh400SuccessEnumKey,
+  PostAuthRefresh401,
+  PostAuthRefresh401SuccessEnumKey,
+  PostAuthRefresh429,
+  PostAuthRefresh429SuccessEnumKey,
+  PostAuthRefresh500,
+  PostAuthRefresh500SuccessEnumKey,
   PostAuthRefreshMutation,
   PostAuthRefreshMutationRequest,
   PostAuthRefreshMutationResponse,
@@ -570,6 +793,12 @@ export type {
   PostAuthSignIn200,
   PostAuthSignIn400,
   PostAuthSignIn400SuccessEnumKey,
+  PostAuthSignIn401,
+  PostAuthSignIn401SuccessEnumKey,
+  PostAuthSignIn429,
+  PostAuthSignIn429SuccessEnumKey,
+  PostAuthSignIn500,
+  PostAuthSignIn500SuccessEnumKey,
   PostAuthSignInMutation,
   PostAuthSignInMutationRequest,
   PostAuthSignInMutationResponse,
@@ -578,6 +807,14 @@ export type {
   PostAuthSignUp201,
   PostAuthSignUp400,
   PostAuthSignUp400SuccessEnumKey,
+  PostAuthSignUp403,
+  PostAuthSignUp403SuccessEnumKey,
+  PostAuthSignUp409,
+  PostAuthSignUp409SuccessEnumKey,
+  PostAuthSignUp429,
+  PostAuthSignUp429SuccessEnumKey,
+  PostAuthSignUp500,
+  PostAuthSignUp500SuccessEnumKey,
   PostAuthSignUpMutation,
   PostAuthSignUpMutationRequest,
   PostAuthSignUpMutationResponse,
@@ -588,6 +825,12 @@ export type {
   PostBudgets400SuccessEnumKey,
   PostBudgets401,
   PostBudgets401SuccessEnumKey,
+  PostBudgets409,
+  PostBudgets409SuccessEnumKey,
+  PostBudgets429,
+  PostBudgets429SuccessEnumKey,
+  PostBudgets500,
+  PostBudgets500SuccessEnumKey,
   PostBudgetsMutation,
   PostBudgetsMutationRequest,
   PostBudgetsMutationResponse,
@@ -598,6 +841,10 @@ export type {
   PostCategoriesCreate400SuccessEnumKey,
   PostCategoriesCreate401,
   PostCategoriesCreate401SuccessEnumKey,
+  PostCategoriesCreate429,
+  PostCategoriesCreate429SuccessEnumKey,
+  PostCategoriesCreate500,
+  PostCategoriesCreate500SuccessEnumKey,
   PostCategoriesCreateMutation,
   PostCategoriesCreateMutationRequest,
   PostCategoriesCreateMutationResponse,
@@ -608,6 +855,10 @@ export type {
   PostCompanies400SuccessEnumKey,
   PostCompanies401,
   PostCompanies401SuccessEnumKey,
+  PostCompanies429,
+  PostCompanies429SuccessEnumKey,
+  PostCompanies500,
+  PostCompanies500SuccessEnumKey,
   PostCompaniesMutation,
   PostCompaniesMutationRequest,
   PostCompaniesMutationResponse,
@@ -618,6 +869,10 @@ export type {
   PostGoals400SuccessEnumKey,
   PostGoals401,
   PostGoals401SuccessEnumKey,
+  PostGoals429,
+  PostGoals429SuccessEnumKey,
+  PostGoals500,
+  PostGoals500SuccessEnumKey,
   PostGoalsMutation,
   PostGoalsMutationRequest,
   PostGoalsMutationResponse,
@@ -630,6 +885,10 @@ export type {
   PostGoalsIdAddAmount401SuccessEnumKey,
   PostGoalsIdAddAmount404,
   PostGoalsIdAddAmount404SuccessEnumKey,
+  PostGoalsIdAddAmount429,
+  PostGoalsIdAddAmount429SuccessEnumKey,
+  PostGoalsIdAddAmount500,
+  PostGoalsIdAddAmount500SuccessEnumKey,
   PostGoalsIdAddAmountMutation,
   PostGoalsIdAddAmountMutationRequest,
   PostGoalsIdAddAmountMutationResponse,
@@ -641,6 +900,10 @@ export type {
   PostNotificationsDevices400SuccessEnumKey,
   PostNotificationsDevices401,
   PostNotificationsDevices401SuccessEnumKey,
+  PostNotificationsDevices429,
+  PostNotificationsDevices429SuccessEnumKey,
+  PostNotificationsDevices500,
+  PostNotificationsDevices500SuccessEnumKey,
   PostNotificationsDevicesMutation,
   PostNotificationsDevicesMutationRequest,
   PostNotificationsDevicesMutationResponse,
@@ -651,6 +914,10 @@ export type {
   PostOvertime400SuccessEnumKey,
   PostOvertime401,
   PostOvertime401SuccessEnumKey,
+  PostOvertime429,
+  PostOvertime429SuccessEnumKey,
+  PostOvertime500,
+  PostOvertime500SuccessEnumKey,
   PostOvertimeMutation,
   PostOvertimeMutationRequest,
   PostOvertimeMutationResponse,
@@ -661,6 +928,10 @@ export type {
   PostRecurringTransactions400SuccessEnumKey,
   PostRecurringTransactions401,
   PostRecurringTransactions401SuccessEnumKey,
+  PostRecurringTransactions429,
+  PostRecurringTransactions429SuccessEnumKey,
+  PostRecurringTransactions500,
+  PostRecurringTransactions500SuccessEnumKey,
   PostRecurringTransactionsMutation,
   PostRecurringTransactionsMutationRequest,
   PostRecurringTransactionsMutationRequestFrequencyEnumKey,
@@ -673,6 +944,12 @@ export type {
   PostRecurringTransactionsFromSubscription400SuccessEnumKey,
   PostRecurringTransactionsFromSubscription401,
   PostRecurringTransactionsFromSubscription401SuccessEnumKey,
+  PostRecurringTransactionsFromSubscription409,
+  PostRecurringTransactionsFromSubscription409SuccessEnumKey,
+  PostRecurringTransactionsFromSubscription429,
+  PostRecurringTransactionsFromSubscription429SuccessEnumKey,
+  PostRecurringTransactionsFromSubscription500,
+  PostRecurringTransactionsFromSubscription500SuccessEnumKey,
   PostRecurringTransactionsFromSubscriptionMutation,
   PostRecurringTransactionsFromSubscriptionMutationRequest,
   PostRecurringTransactionsFromSubscriptionMutationRequestCadenceEnumKey,
@@ -684,6 +961,10 @@ export type {
   PostTransactionsCreate400SuccessEnumKey,
   PostTransactionsCreate401,
   PostTransactionsCreate401SuccessEnumKey,
+  PostTransactionsCreate429,
+  PostTransactionsCreate429SuccessEnumKey,
+  PostTransactionsCreate500,
+  PostTransactionsCreate500SuccessEnumKey,
   PostTransactionsCreateMutation,
   PostTransactionsCreateMutationRequest,
   PostTransactionsCreateMutationRequestTypeEnumKey,
@@ -697,6 +978,10 @@ export type {
   PostTransactionsImport400SuccessEnumKey,
   PostTransactionsImport401,
   PostTransactionsImport401SuccessEnumKey,
+  PostTransactionsImport429,
+  PostTransactionsImport429SuccessEnumKey,
+  PostTransactionsImport500,
+  PostTransactionsImport500SuccessEnumKey,
   PostTransactionsImportMutation,
   PostTransactionsImportMutationRequest,
   PostTransactionsImportMutationResponse,
@@ -707,6 +992,10 @@ export type {
   PostTransactionsImportPreview400SuccessEnumKey,
   PostTransactionsImportPreview401,
   PostTransactionsImportPreview401SuccessEnumKey,
+  PostTransactionsImportPreview429,
+  PostTransactionsImportPreview429SuccessEnumKey,
+  PostTransactionsImportPreview500,
+  PostTransactionsImportPreview500SuccessEnumKey,
   PostTransactionsImportPreviewMutation,
   PostTransactionsImportPreviewMutationRequest,
   PostTransactionsImportPreviewMutationResponse,
@@ -717,6 +1006,10 @@ export type {
   PostTransfers400SuccessEnumKey,
   PostTransfers401,
   PostTransfers401SuccessEnumKey,
+  PostTransfers429,
+  PostTransfers429SuccessEnumKey,
+  PostTransfers500,
+  PostTransfers500SuccessEnumKey,
   PostTransfersMutation,
   PostTransfersMutationRequest,
   PostTransfersMutationResponse,
@@ -727,6 +1020,12 @@ export type {
   PostUserFinancialPeriodsClose400SuccessEnumKey,
   PostUserFinancialPeriodsClose401,
   PostUserFinancialPeriodsClose401SuccessEnumKey,
+  PostUserFinancialPeriodsClose409,
+  PostUserFinancialPeriodsClose409SuccessEnumKey,
+  PostUserFinancialPeriodsClose429,
+  PostUserFinancialPeriodsClose429SuccessEnumKey,
+  PostUserFinancialPeriodsClose500,
+  PostUserFinancialPeriodsClose500SuccessEnumKey,
   PostUserFinancialPeriodsCloseMutation,
   PostUserFinancialPeriodsCloseMutationRequest,
   PostUserFinancialPeriodsCloseMutationResponse,
@@ -737,6 +1036,12 @@ export type {
   PostUserFinancialPeriodsReopen400SuccessEnumKey,
   PostUserFinancialPeriodsReopen401,
   PostUserFinancialPeriodsReopen401SuccessEnumKey,
+  PostUserFinancialPeriodsReopen409,
+  PostUserFinancialPeriodsReopen409SuccessEnumKey,
+  PostUserFinancialPeriodsReopen429,
+  PostUserFinancialPeriodsReopen429SuccessEnumKey,
+  PostUserFinancialPeriodsReopen500,
+  PostUserFinancialPeriodsReopen500SuccessEnumKey,
   PostUserFinancialPeriodsReopenMutation,
   PostUserFinancialPeriodsReopenMutationResponse,
 } from './PostUserFinancialPeriodsReopen.ts';
@@ -746,6 +1051,12 @@ export type {
   PostUserFinancialPeriodsStart400SuccessEnumKey,
   PostUserFinancialPeriodsStart401,
   PostUserFinancialPeriodsStart401SuccessEnumKey,
+  PostUserFinancialPeriodsStart409,
+  PostUserFinancialPeriodsStart409SuccessEnumKey,
+  PostUserFinancialPeriodsStart429,
+  PostUserFinancialPeriodsStart429SuccessEnumKey,
+  PostUserFinancialPeriodsStart500,
+  PostUserFinancialPeriodsStart500SuccessEnumKey,
   PostUserFinancialPeriodsStartMutation,
   PostUserFinancialPeriodsStartMutationRequest,
   PostUserFinancialPeriodsStartMutationResponse,
@@ -758,6 +1069,12 @@ export type {
   PutAccountsId401SuccessEnumKey,
   PutAccountsId404,
   PutAccountsId404SuccessEnumKey,
+  PutAccountsId409,
+  PutAccountsId409SuccessEnumKey,
+  PutAccountsId429,
+  PutAccountsId429SuccessEnumKey,
+  PutAccountsId500,
+  PutAccountsId500SuccessEnumKey,
   PutAccountsIdMutation,
   PutAccountsIdMutationRequest,
   PutAccountsIdMutationResponse,
@@ -771,6 +1088,10 @@ export type {
   PutAccountsIdOpenBill401SuccessEnumKey,
   PutAccountsIdOpenBill404,
   PutAccountsIdOpenBill404SuccessEnumKey,
+  PutAccountsIdOpenBill429,
+  PutAccountsIdOpenBill429SuccessEnumKey,
+  PutAccountsIdOpenBill500,
+  PutAccountsIdOpenBill500SuccessEnumKey,
   PutAccountsIdOpenBillMutation,
   PutAccountsIdOpenBillMutationRequest,
   PutAccountsIdOpenBillMutationResponse,
@@ -784,6 +1105,10 @@ export type {
   PutBudgetsId401SuccessEnumKey,
   PutBudgetsId404,
   PutBudgetsId404SuccessEnumKey,
+  PutBudgetsId429,
+  PutBudgetsId429SuccessEnumKey,
+  PutBudgetsId500,
+  PutBudgetsId500SuccessEnumKey,
   PutBudgetsIdMutation,
   PutBudgetsIdMutationRequest,
   PutBudgetsIdMutationResponse,
@@ -797,6 +1122,10 @@ export type {
   PutCategoriesUpdateId401SuccessEnumKey,
   PutCategoriesUpdateId404,
   PutCategoriesUpdateId404SuccessEnumKey,
+  PutCategoriesUpdateId429,
+  PutCategoriesUpdateId429SuccessEnumKey,
+  PutCategoriesUpdateId500,
+  PutCategoriesUpdateId500SuccessEnumKey,
   PutCategoriesUpdateIdMutation,
   PutCategoriesUpdateIdMutationRequest,
   PutCategoriesUpdateIdMutationResponse,
@@ -810,6 +1139,10 @@ export type {
   PutCompaniesId401SuccessEnumKey,
   PutCompaniesId404,
   PutCompaniesId404SuccessEnumKey,
+  PutCompaniesId429,
+  PutCompaniesId429SuccessEnumKey,
+  PutCompaniesId500,
+  PutCompaniesId500SuccessEnumKey,
   PutCompaniesIdMutation,
   PutCompaniesIdMutationRequest,
   PutCompaniesIdMutationResponse,
@@ -823,6 +1156,10 @@ export type {
   PutGoalsId401SuccessEnumKey,
   PutGoalsId404,
   PutGoalsId404SuccessEnumKey,
+  PutGoalsId429,
+  PutGoalsId429SuccessEnumKey,
+  PutGoalsId500,
+  PutGoalsId500SuccessEnumKey,
   PutGoalsIdMutation,
   PutGoalsIdMutationRequest,
   PutGoalsIdMutationResponse,
@@ -836,6 +1173,10 @@ export type {
   PutOvertimeId401SuccessEnumKey,
   PutOvertimeId404,
   PutOvertimeId404SuccessEnumKey,
+  PutOvertimeId429,
+  PutOvertimeId429SuccessEnumKey,
+  PutOvertimeId500,
+  PutOvertimeId500SuccessEnumKey,
   PutOvertimeIdMutation,
   PutOvertimeIdMutationRequest,
   PutOvertimeIdMutationResponse,
@@ -849,6 +1190,12 @@ export type {
   PutRecurringTransactionsId401SuccessEnumKey,
   PutRecurringTransactionsId404,
   PutRecurringTransactionsId404SuccessEnumKey,
+  PutRecurringTransactionsId409,
+  PutRecurringTransactionsId409SuccessEnumKey,
+  PutRecurringTransactionsId429,
+  PutRecurringTransactionsId429SuccessEnumKey,
+  PutRecurringTransactionsId500,
+  PutRecurringTransactionsId500SuccessEnumKey,
   PutRecurringTransactionsIdMutation,
   PutRecurringTransactionsIdMutationRequest,
   PutRecurringTransactionsIdMutationRequestFrequencyEnumKey,
@@ -863,6 +1210,10 @@ export type {
   PutTransactionsId401SuccessEnumKey,
   PutTransactionsId404,
   PutTransactionsId404SuccessEnumKey,
+  PutTransactionsId429,
+  PutTransactionsId429SuccessEnumKey,
+  PutTransactionsId500,
+  PutTransactionsId500SuccessEnumKey,
   PutTransactionsIdMutation,
   PutTransactionsIdMutationRequest,
   PutTransactionsIdMutationRequestTypeEnumKey,
@@ -875,6 +1226,10 @@ export type {
   PutUserFinancialPeriod400SuccessEnumKey,
   PutUserFinancialPeriod401,
   PutUserFinancialPeriod401SuccessEnumKey,
+  PutUserFinancialPeriod429,
+  PutUserFinancialPeriod429SuccessEnumKey,
+  PutUserFinancialPeriod500,
+  PutUserFinancialPeriod500SuccessEnumKey,
   PutUserFinancialPeriodMutation,
   PutUserFinancialPeriodMutationRequest,
   PutUserFinancialPeriodMutationResponse,
@@ -885,6 +1240,10 @@ export type {
   PutUserIncomeAndPeriod400SuccessEnumKey,
   PutUserIncomeAndPeriod401,
   PutUserIncomeAndPeriod401SuccessEnumKey,
+  PutUserIncomeAndPeriod429,
+  PutUserIncomeAndPeriod429SuccessEnumKey,
+  PutUserIncomeAndPeriod500,
+  PutUserIncomeAndPeriod500SuccessEnumKey,
   PutUserIncomeAndPeriodMutation,
   PutUserIncomeAndPeriodMutationRequest,
   PutUserIncomeAndPeriodMutationResponse,
@@ -927,207 +1286,384 @@ export { comparisonSignalEnum } from './DashboardOverview.ts';
 export { deleteAccountsId400SuccessEnum } from './DeleteAccountsId.ts';
 export { deleteAccountsId401SuccessEnum } from './DeleteAccountsId.ts';
 export { deleteAccountsId404SuccessEnum } from './DeleteAccountsId.ts';
+export { deleteAccountsId429SuccessEnum } from './DeleteAccountsId.ts';
+export { deleteAccountsId500SuccessEnum } from './DeleteAccountsId.ts';
 export { deleteAccountsIdBillPaymentDuedate400SuccessEnum } from './DeleteAccountsIdBillPaymentDuedate.ts';
 export { deleteAccountsIdBillPaymentDuedate401SuccessEnum } from './DeleteAccountsIdBillPaymentDuedate.ts';
 export { deleteAccountsIdBillPaymentDuedate404SuccessEnum } from './DeleteAccountsIdBillPaymentDuedate.ts';
+export { deleteAccountsIdBillPaymentDuedate429SuccessEnum } from './DeleteAccountsIdBillPaymentDuedate.ts';
+export { deleteAccountsIdBillPaymentDuedate500SuccessEnum } from './DeleteAccountsIdBillPaymentDuedate.ts';
 export { deleteBudgetsId400SuccessEnum } from './DeleteBudgetsId.ts';
 export { deleteBudgetsId401SuccessEnum } from './DeleteBudgetsId.ts';
 export { deleteBudgetsId404SuccessEnum } from './DeleteBudgetsId.ts';
+export { deleteBudgetsId429SuccessEnum } from './DeleteBudgetsId.ts';
+export { deleteBudgetsId500SuccessEnum } from './DeleteBudgetsId.ts';
 export { deleteCategoriesDeleteId400SuccessEnum } from './DeleteCategoriesDeleteId.ts';
 export { deleteCategoriesDeleteId401SuccessEnum } from './DeleteCategoriesDeleteId.ts';
 export { deleteCategoriesDeleteId404SuccessEnum } from './DeleteCategoriesDeleteId.ts';
+export { deleteCategoriesDeleteId429SuccessEnum } from './DeleteCategoriesDeleteId.ts';
+export { deleteCategoriesDeleteId500SuccessEnum } from './DeleteCategoriesDeleteId.ts';
 export { deleteCompaniesId400SuccessEnum } from './DeleteCompaniesId.ts';
 export { deleteCompaniesId401SuccessEnum } from './DeleteCompaniesId.ts';
 export { deleteCompaniesId404SuccessEnum } from './DeleteCompaniesId.ts';
+export { deleteCompaniesId429SuccessEnum } from './DeleteCompaniesId.ts';
+export { deleteCompaniesId500SuccessEnum } from './DeleteCompaniesId.ts';
 export { deleteGoalsId400SuccessEnum } from './DeleteGoalsId.ts';
 export { deleteGoalsId401SuccessEnum } from './DeleteGoalsId.ts';
 export { deleteGoalsId404SuccessEnum } from './DeleteGoalsId.ts';
+export { deleteGoalsId429SuccessEnum } from './DeleteGoalsId.ts';
+export { deleteGoalsId500SuccessEnum } from './DeleteGoalsId.ts';
 export { deleteNotificationsDevicesFid400SuccessEnum } from './DeleteNotificationsDevicesFid.ts';
 export { deleteNotificationsDevicesFid401SuccessEnum } from './DeleteNotificationsDevicesFid.ts';
 export { deleteNotificationsDevicesFid404SuccessEnum } from './DeleteNotificationsDevicesFid.ts';
+export { deleteNotificationsDevicesFid429SuccessEnum } from './DeleteNotificationsDevicesFid.ts';
+export { deleteNotificationsDevicesFid500SuccessEnum } from './DeleteNotificationsDevicesFid.ts';
 export { deleteOvertimeId400SuccessEnum } from './DeleteOvertimeId.ts';
 export { deleteOvertimeId401SuccessEnum } from './DeleteOvertimeId.ts';
 export { deleteOvertimeId404SuccessEnum } from './DeleteOvertimeId.ts';
+export { deleteOvertimeId429SuccessEnum } from './DeleteOvertimeId.ts';
+export { deleteOvertimeId500SuccessEnum } from './DeleteOvertimeId.ts';
 export { deleteRecurringTransactionsId400SuccessEnum } from './DeleteRecurringTransactionsId.ts';
 export { deleteRecurringTransactionsId401SuccessEnum } from './DeleteRecurringTransactionsId.ts';
 export { deleteRecurringTransactionsId404SuccessEnum } from './DeleteRecurringTransactionsId.ts';
+export { deleteRecurringTransactionsId429SuccessEnum } from './DeleteRecurringTransactionsId.ts';
+export { deleteRecurringTransactionsId500SuccessEnum } from './DeleteRecurringTransactionsId.ts';
 export { deleteTransactionsId400SuccessEnum } from './DeleteTransactionsId.ts';
 export { deleteTransactionsId401SuccessEnum } from './DeleteTransactionsId.ts';
 export { deleteTransactionsId404SuccessEnum } from './DeleteTransactionsId.ts';
+export { deleteTransactionsId429SuccessEnum } from './DeleteTransactionsId.ts';
+export { deleteTransactionsId500SuccessEnum } from './DeleteTransactionsId.ts';
 export { deleteTransfersId400SuccessEnum } from './DeleteTransfersId.ts';
 export { deleteTransfersId401SuccessEnum } from './DeleteTransfersId.ts';
 export { deleteTransfersId404SuccessEnum } from './DeleteTransfersId.ts';
+export { deleteTransfersId429SuccessEnum } from './DeleteTransfersId.ts';
+export { deleteTransfersId500SuccessEnum } from './DeleteTransfersId.ts';
 export { categoriesSignalEnum } from './FinancialInsights.ts';
 export { spendingSignalEnum } from './FinancialInsights.ts';
 export { freeBalanceConfidenceEnum } from './ForecastResponse.ts';
 export { getAccounts400SuccessEnum } from './GetAccounts.ts';
 export { getAccounts401SuccessEnum } from './GetAccounts.ts';
+export { getAccounts429SuccessEnum } from './GetAccounts.ts';
+export { getAccounts500SuccessEnum } from './GetAccounts.ts';
 export { getBudgets400SuccessEnum } from './GetBudgets.ts';
 export { getBudgets401SuccessEnum } from './GetBudgets.ts';
+export { getBudgets429SuccessEnum } from './GetBudgets.ts';
+export { getBudgets500SuccessEnum } from './GetBudgets.ts';
 export { getCategories200SuccessEnum } from './GetCategories.ts';
 export { getCategories400SuccessEnum } from './GetCategories.ts';
 export { getCategories401SuccessEnum } from './GetCategories.ts';
+export { getCategories429SuccessEnum } from './GetCategories.ts';
+export { getCategories500SuccessEnum } from './GetCategories.ts';
 export { getCompanies400SuccessEnum } from './GetCompanies.ts';
 export { getCompanies401SuccessEnum } from './GetCompanies.ts';
+export { getCompanies429SuccessEnum } from './GetCompanies.ts';
+export { getCompanies500SuccessEnum } from './GetCompanies.ts';
 export { getGoals400SuccessEnum } from './GetGoals.ts';
 export { getGoals401SuccessEnum } from './GetGoals.ts';
+export { getGoals429SuccessEnum } from './GetGoals.ts';
+export { getGoals500SuccessEnum } from './GetGoals.ts';
 export { getGoalsId400SuccessEnum } from './GetGoalsId.ts';
 export { getGoalsId401SuccessEnum } from './GetGoalsId.ts';
 export { getGoalsId404SuccessEnum } from './GetGoalsId.ts';
+export { getGoalsId429SuccessEnum } from './GetGoalsId.ts';
+export { getGoalsId500SuccessEnum } from './GetGoalsId.ts';
 export { getHealth400SuccessEnum } from './GetHealth.ts';
+export { getHealth429SuccessEnum } from './GetHealth.ts';
+export { getHealth500SuccessEnum } from './GetHealth.ts';
 export { getNotifications200SuccessEnum } from './GetNotifications.ts';
 export { getNotifications400SuccessEnum } from './GetNotifications.ts';
 export { getNotifications401SuccessEnum } from './GetNotifications.ts';
+export { getNotifications429SuccessEnum } from './GetNotifications.ts';
+export { getNotifications500SuccessEnum } from './GetNotifications.ts';
 export { getOvertime200SuccessEnum } from './GetOvertime.ts';
 export { getOvertime400SuccessEnum } from './GetOvertime.ts';
 export { getOvertime401SuccessEnum } from './GetOvertime.ts';
+export { getOvertime429SuccessEnum } from './GetOvertime.ts';
+export { getOvertime500SuccessEnum } from './GetOvertime.ts';
 export { getOvertimeExport400SuccessEnum } from './GetOvertimeExport.ts';
 export { getOvertimeExport401SuccessEnum } from './GetOvertimeExport.ts';
+export { getOvertimeExport429SuccessEnum } from './GetOvertimeExport.ts';
+export { getOvertimeExport500SuccessEnum } from './GetOvertimeExport.ts';
 export { getOvertimeSummary400SuccessEnum } from './GetOvertimeSummary.ts';
 export { getOvertimeSummary401SuccessEnum } from './GetOvertimeSummary.ts';
+export { getOvertimeSummary429SuccessEnum } from './GetOvertimeSummary.ts';
+export { getOvertimeSummary500SuccessEnum } from './GetOvertimeSummary.ts';
 export { getOverviewCardBills400SuccessEnum } from './GetOverviewCardBills.ts';
 export { getOverviewCardBills401SuccessEnum } from './GetOverviewCardBills.ts';
+export { getOverviewCardBills429SuccessEnum } from './GetOverviewCardBills.ts';
+export { getOverviewCardBills500SuccessEnum } from './GetOverviewCardBills.ts';
 export { getOverviewCardBillsHistory400SuccessEnum } from './GetOverviewCardBillsHistory.ts';
 export { getOverviewCardBillsHistory401SuccessEnum } from './GetOverviewCardBillsHistory.ts';
+export { getOverviewCardBillsHistory429SuccessEnum } from './GetOverviewCardBillsHistory.ts';
+export { getOverviewCardBillsHistory500SuccessEnum } from './GetOverviewCardBillsHistory.ts';
 export { getOverviewDashboard400SuccessEnum } from './GetOverviewDashboard.ts';
 export { getOverviewDashboard401SuccessEnum } from './GetOverviewDashboard.ts';
+export { getOverviewDashboard429SuccessEnum } from './GetOverviewDashboard.ts';
+export { getOverviewDashboard500SuccessEnum } from './GetOverviewDashboard.ts';
 export { getOverviewForecast400SuccessEnum } from './GetOverviewForecast.ts';
 export { getOverviewForecast401SuccessEnum } from './GetOverviewForecast.ts';
+export { getOverviewForecast429SuccessEnum } from './GetOverviewForecast.ts';
+export { getOverviewForecast500SuccessEnum } from './GetOverviewForecast.ts';
 export { getOverviewInsights400SuccessEnum } from './GetOverviewInsights.ts';
 export { getOverviewInsights401SuccessEnum } from './GetOverviewInsights.ts';
+export { getOverviewInsights429SuccessEnum } from './GetOverviewInsights.ts';
+export { getOverviewInsights500SuccessEnum } from './GetOverviewInsights.ts';
 export { getOverviewPeriods400SuccessEnum } from './GetOverviewPeriods.ts';
 export { getOverviewPeriods401SuccessEnum } from './GetOverviewPeriods.ts';
+export { getOverviewPeriods429SuccessEnum } from './GetOverviewPeriods.ts';
+export { getOverviewPeriods500SuccessEnum } from './GetOverviewPeriods.ts';
 export { getRecurringTransactions200SuccessEnum } from './GetRecurringTransactions.ts';
 export { getRecurringTransactions400SuccessEnum } from './GetRecurringTransactions.ts';
 export { getRecurringTransactions401SuccessEnum } from './GetRecurringTransactions.ts';
+export { getRecurringTransactions429SuccessEnum } from './GetRecurringTransactions.ts';
+export { getRecurringTransactions500SuccessEnum } from './GetRecurringTransactions.ts';
 export { getRecurringTransactionsIdTransactions400SuccessEnum } from './GetRecurringTransactionsIdTransactions.ts';
 export { getRecurringTransactionsIdTransactions401SuccessEnum } from './GetRecurringTransactionsIdTransactions.ts';
 export { getRecurringTransactionsIdTransactions404SuccessEnum } from './GetRecurringTransactionsIdTransactions.ts';
+export { getRecurringTransactionsIdTransactions429SuccessEnum } from './GetRecurringTransactionsIdTransactions.ts';
+export { getRecurringTransactionsIdTransactions500SuccessEnum } from './GetRecurringTransactionsIdTransactions.ts';
 export { getTransactions200SuccessEnum } from './GetTransactions.ts';
 export { getTransactions400SuccessEnum } from './GetTransactions.ts';
 export { getTransactions401SuccessEnum } from './GetTransactions.ts';
+export { getTransactions429SuccessEnum } from './GetTransactions.ts';
+export { getTransactions500SuccessEnum } from './GetTransactions.ts';
 export { getTransactionsQueryParamsTypeEnum } from './GetTransactions.ts';
 export { getTransactionsExport400SuccessEnum } from './GetTransactionsExport.ts';
 export { getTransactionsExport401SuccessEnum } from './GetTransactionsExport.ts';
+export { getTransactionsExport429SuccessEnum } from './GetTransactionsExport.ts';
+export { getTransactionsExport500SuccessEnum } from './GetTransactionsExport.ts';
 export { getTransactionsExportQueryParamsTypeEnum } from './GetTransactionsExport.ts';
 export { getTransactionsSubscriptions400SuccessEnum } from './GetTransactionsSubscriptions.ts';
 export { getTransactionsSubscriptions401SuccessEnum } from './GetTransactionsSubscriptions.ts';
+export { getTransactionsSubscriptions429SuccessEnum } from './GetTransactionsSubscriptions.ts';
+export { getTransactionsSubscriptions500SuccessEnum } from './GetTransactionsSubscriptions.ts';
 export { getTransactionsSummary400SuccessEnum } from './GetTransactionsSummary.ts';
 export { getTransactionsSummary401SuccessEnum } from './GetTransactionsSummary.ts';
+export { getTransactionsSummary429SuccessEnum } from './GetTransactionsSummary.ts';
+export { getTransactionsSummary500SuccessEnum } from './GetTransactionsSummary.ts';
 export { getTransactionsSummaryByMonth400SuccessEnum } from './GetTransactionsSummaryByMonth.ts';
 export { getTransactionsSummaryByMonth401SuccessEnum } from './GetTransactionsSummaryByMonth.ts';
+export { getTransactionsSummaryByMonth429SuccessEnum } from './GetTransactionsSummaryByMonth.ts';
+export { getTransactionsSummaryByMonth500SuccessEnum } from './GetTransactionsSummaryByMonth.ts';
 export { getTransactionsSummaryCurrentPeriod400SuccessEnum } from './GetTransactionsSummaryCurrentPeriod.ts';
 export { getTransactionsSummaryCurrentPeriod401SuccessEnum } from './GetTransactionsSummaryCurrentPeriod.ts';
+export { getTransactionsSummaryCurrentPeriod429SuccessEnum } from './GetTransactionsSummaryCurrentPeriod.ts';
+export { getTransactionsSummaryCurrentPeriod500SuccessEnum } from './GetTransactionsSummaryCurrentPeriod.ts';
 export { getTransfers400SuccessEnum } from './GetTransfers.ts';
 export { getTransfers401SuccessEnum } from './GetTransfers.ts';
+export { getTransfers429SuccessEnum } from './GetTransfers.ts';
+export { getTransfers500SuccessEnum } from './GetTransfers.ts';
 export { getUserFinancialPeriods400SuccessEnum } from './GetUserFinancialPeriods.ts';
 export { getUserFinancialPeriods401SuccessEnum } from './GetUserFinancialPeriods.ts';
+export { getUserFinancialPeriods429SuccessEnum } from './GetUserFinancialPeriods.ts';
+export { getUserFinancialPeriods500SuccessEnum } from './GetUserFinancialPeriods.ts';
 export { getUserFinancialPeriodsPeriodid400SuccessEnum } from './GetUserFinancialPeriodsPeriodid.ts';
 export { getUserFinancialPeriodsPeriodid401SuccessEnum } from './GetUserFinancialPeriodsPeriodid.ts';
 export { getUserFinancialPeriodsPeriodid404SuccessEnum } from './GetUserFinancialPeriodsPeriodid.ts';
+export { getUserFinancialPeriodsPeriodid429SuccessEnum } from './GetUserFinancialPeriodsPeriodid.ts';
+export { getUserFinancialPeriodsPeriodid500SuccessEnum } from './GetUserFinancialPeriodsPeriodid.ts';
 export { getUserMe400SuccessEnum } from './GetUserMe.ts';
 export { getUserMe401SuccessEnum } from './GetUserMe.ts';
+export { getUserMe429SuccessEnum } from './GetUserMe.ts';
+export { getUserMe500SuccessEnum } from './GetUserMe.ts';
 export { notificationSeverityEnum } from './Notification.ts';
 export { notificationTypeEnum } from './Notification.ts';
 export { patchNotificationsIdRead400SuccessEnum } from './PatchNotificationsIdRead.ts';
 export { patchNotificationsIdRead401SuccessEnum } from './PatchNotificationsIdRead.ts';
 export { patchNotificationsIdRead404SuccessEnum } from './PatchNotificationsIdRead.ts';
+export { patchNotificationsIdRead429SuccessEnum } from './PatchNotificationsIdRead.ts';
+export { patchNotificationsIdRead500SuccessEnum } from './PatchNotificationsIdRead.ts';
 export { patchNotificationsReadAll400SuccessEnum } from './PatchNotificationsReadAll.ts';
 export { patchNotificationsReadAll401SuccessEnum } from './PatchNotificationsReadAll.ts';
+export { patchNotificationsReadAll429SuccessEnum } from './PatchNotificationsReadAll.ts';
+export { patchNotificationsReadAll500SuccessEnum } from './PatchNotificationsReadAll.ts';
 export { patchRecurringTransactionsIdDeactivate400SuccessEnum } from './PatchRecurringTransactionsIdDeactivate.ts';
 export { patchRecurringTransactionsIdDeactivate401SuccessEnum } from './PatchRecurringTransactionsIdDeactivate.ts';
 export { patchRecurringTransactionsIdDeactivate404SuccessEnum } from './PatchRecurringTransactionsIdDeactivate.ts';
+export { patchRecurringTransactionsIdDeactivate429SuccessEnum } from './PatchRecurringTransactionsIdDeactivate.ts';
+export { patchRecurringTransactionsIdDeactivate500SuccessEnum } from './PatchRecurringTransactionsIdDeactivate.ts';
 export { patchRecurringTransactionsIdReactivate400SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
 export { patchRecurringTransactionsIdReactivate401SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
 export { patchRecurringTransactionsIdReactivate404SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
+export { patchRecurringTransactionsIdReactivate429SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
+export { patchRecurringTransactionsIdReactivate500SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
 export { patchUserFinancialPeriodsOpen400SuccessEnum } from './PatchUserFinancialPeriodsOpen.ts';
 export { patchUserFinancialPeriodsOpen401SuccessEnum } from './PatchUserFinancialPeriodsOpen.ts';
+export { patchUserFinancialPeriodsOpen409SuccessEnum } from './PatchUserFinancialPeriodsOpen.ts';
+export { patchUserFinancialPeriodsOpen429SuccessEnum } from './PatchUserFinancialPeriodsOpen.ts';
+export { patchUserFinancialPeriodsOpen500SuccessEnum } from './PatchUserFinancialPeriodsOpen.ts';
 export { postAccounts400SuccessEnum } from './PostAccounts.ts';
 export { postAccounts401SuccessEnum } from './PostAccounts.ts';
+export { postAccounts409SuccessEnum } from './PostAccounts.ts';
+export { postAccounts429SuccessEnum } from './PostAccounts.ts';
+export { postAccounts500SuccessEnum } from './PostAccounts.ts';
 export { postAccountsMutationRequestTypeEnum } from './PostAccounts.ts';
 export { postAccountsMutationRequestTypeEnum2 } from './PostAccounts.ts';
 export { postAccountsMutationRequestTypeEnum3 } from './PostAccounts.ts';
 export { postAccountsIdBillPayment400SuccessEnum } from './PostAccountsIdBillPayment.ts';
 export { postAccountsIdBillPayment401SuccessEnum } from './PostAccountsIdBillPayment.ts';
 export { postAccountsIdBillPayment404SuccessEnum } from './PostAccountsIdBillPayment.ts';
+export { postAccountsIdBillPayment429SuccessEnum } from './PostAccountsIdBillPayment.ts';
+export { postAccountsIdBillPayment500SuccessEnum } from './PostAccountsIdBillPayment.ts';
 export { postAuthGoogle400SuccessEnum } from './PostAuthGoogle.ts';
+export { postAuthGoogle401SuccessEnum } from './PostAuthGoogle.ts';
+export { postAuthGoogle403SuccessEnum } from './PostAuthGoogle.ts';
+export { postAuthGoogle429SuccessEnum } from './PostAuthGoogle.ts';
+export { postAuthGoogle500SuccessEnum } from './PostAuthGoogle.ts';
 export { postAuthLogout400SuccessEnum } from './PostAuthLogout.ts';
 export { postAuthLogout401SuccessEnum } from './PostAuthLogout.ts';
+export { postAuthLogout429SuccessEnum } from './PostAuthLogout.ts';
+export { postAuthLogout500SuccessEnum } from './PostAuthLogout.ts';
+export { postAuthLogoutAll400SuccessEnum } from './PostAuthLogoutAll.ts';
+export { postAuthLogoutAll401SuccessEnum } from './PostAuthLogoutAll.ts';
+export { postAuthLogoutAll429SuccessEnum } from './PostAuthLogoutAll.ts';
+export { postAuthLogoutAll500SuccessEnum } from './PostAuthLogoutAll.ts';
 export { postAuthRefresh400SuccessEnum } from './PostAuthRefresh.ts';
+export { postAuthRefresh401SuccessEnum } from './PostAuthRefresh.ts';
+export { postAuthRefresh429SuccessEnum } from './PostAuthRefresh.ts';
+export { postAuthRefresh500SuccessEnum } from './PostAuthRefresh.ts';
 export { postAuthSignIn400SuccessEnum } from './PostAuthSignIn.ts';
+export { postAuthSignIn401SuccessEnum } from './PostAuthSignIn.ts';
+export { postAuthSignIn429SuccessEnum } from './PostAuthSignIn.ts';
+export { postAuthSignIn500SuccessEnum } from './PostAuthSignIn.ts';
 export { postAuthSignUp400SuccessEnum } from './PostAuthSignUp.ts';
+export { postAuthSignUp403SuccessEnum } from './PostAuthSignUp.ts';
+export { postAuthSignUp409SuccessEnum } from './PostAuthSignUp.ts';
+export { postAuthSignUp429SuccessEnum } from './PostAuthSignUp.ts';
+export { postAuthSignUp500SuccessEnum } from './PostAuthSignUp.ts';
 export { postBudgets400SuccessEnum } from './PostBudgets.ts';
 export { postBudgets401SuccessEnum } from './PostBudgets.ts';
+export { postBudgets409SuccessEnum } from './PostBudgets.ts';
+export { postBudgets429SuccessEnum } from './PostBudgets.ts';
+export { postBudgets500SuccessEnum } from './PostBudgets.ts';
 export { postCategoriesCreate400SuccessEnum } from './PostCategoriesCreate.ts';
 export { postCategoriesCreate401SuccessEnum } from './PostCategoriesCreate.ts';
+export { postCategoriesCreate429SuccessEnum } from './PostCategoriesCreate.ts';
+export { postCategoriesCreate500SuccessEnum } from './PostCategoriesCreate.ts';
 export { postCompanies400SuccessEnum } from './PostCompanies.ts';
 export { postCompanies401SuccessEnum } from './PostCompanies.ts';
+export { postCompanies429SuccessEnum } from './PostCompanies.ts';
+export { postCompanies500SuccessEnum } from './PostCompanies.ts';
 export { postGoals400SuccessEnum } from './PostGoals.ts';
 export { postGoals401SuccessEnum } from './PostGoals.ts';
+export { postGoals429SuccessEnum } from './PostGoals.ts';
+export { postGoals500SuccessEnum } from './PostGoals.ts';
 export { postGoalsIdAddAmount400SuccessEnum } from './PostGoalsIdAddAmount.ts';
 export { postGoalsIdAddAmount401SuccessEnum } from './PostGoalsIdAddAmount.ts';
 export { postGoalsIdAddAmount404SuccessEnum } from './PostGoalsIdAddAmount.ts';
+export { postGoalsIdAddAmount429SuccessEnum } from './PostGoalsIdAddAmount.ts';
+export { postGoalsIdAddAmount500SuccessEnum } from './PostGoalsIdAddAmount.ts';
 export { postNotificationsDevices400SuccessEnum } from './PostNotificationsDevices.ts';
 export { postNotificationsDevices401SuccessEnum } from './PostNotificationsDevices.ts';
+export { postNotificationsDevices429SuccessEnum } from './PostNotificationsDevices.ts';
+export { postNotificationsDevices500SuccessEnum } from './PostNotificationsDevices.ts';
 export { postOvertime400SuccessEnum } from './PostOvertime.ts';
 export { postOvertime401SuccessEnum } from './PostOvertime.ts';
+export { postOvertime429SuccessEnum } from './PostOvertime.ts';
+export { postOvertime500SuccessEnum } from './PostOvertime.ts';
 export { postRecurringTransactions400SuccessEnum } from './PostRecurringTransactions.ts';
 export { postRecurringTransactions401SuccessEnum } from './PostRecurringTransactions.ts';
+export { postRecurringTransactions429SuccessEnum } from './PostRecurringTransactions.ts';
+export { postRecurringTransactions500SuccessEnum } from './PostRecurringTransactions.ts';
 export { postRecurringTransactionsMutationRequestFrequencyEnum } from './PostRecurringTransactions.ts';
 export { postRecurringTransactionsMutationRequestTypeEnum } from './PostRecurringTransactions.ts';
 export { postRecurringTransactionsFromSubscription400SuccessEnum } from './PostRecurringTransactionsFromSubscription.ts';
 export { postRecurringTransactionsFromSubscription401SuccessEnum } from './PostRecurringTransactionsFromSubscription.ts';
+export { postRecurringTransactionsFromSubscription409SuccessEnum } from './PostRecurringTransactionsFromSubscription.ts';
+export { postRecurringTransactionsFromSubscription429SuccessEnum } from './PostRecurringTransactionsFromSubscription.ts';
+export { postRecurringTransactionsFromSubscription500SuccessEnum } from './PostRecurringTransactionsFromSubscription.ts';
 export { postRecurringTransactionsFromSubscriptionMutationRequestCadenceEnum } from './PostRecurringTransactionsFromSubscription.ts';
 export { postTransactionsCreate400SuccessEnum } from './PostTransactionsCreate.ts';
 export { postTransactionsCreate401SuccessEnum } from './PostTransactionsCreate.ts';
+export { postTransactionsCreate429SuccessEnum } from './PostTransactionsCreate.ts';
+export { postTransactionsCreate500SuccessEnum } from './PostTransactionsCreate.ts';
 export { postTransactionsCreateMutationRequestTypeEnum } from './PostTransactionsCreate.ts';
 export { billPaymentsTypeEnum } from './PostTransactionsImport.ts';
 export { itemsTypeEnum2 } from './PostTransactionsImport.ts';
 export { postTransactionsImport400SuccessEnum } from './PostTransactionsImport.ts';
 export { postTransactionsImport401SuccessEnum } from './PostTransactionsImport.ts';
+export { postTransactionsImport429SuccessEnum } from './PostTransactionsImport.ts';
+export { postTransactionsImport500SuccessEnum } from './PostTransactionsImport.ts';
 export { postTransactionsImportPreview400SuccessEnum } from './PostTransactionsImportPreview.ts';
 export { postTransactionsImportPreview401SuccessEnum } from './PostTransactionsImportPreview.ts';
+export { postTransactionsImportPreview429SuccessEnum } from './PostTransactionsImportPreview.ts';
+export { postTransactionsImportPreview500SuccessEnum } from './PostTransactionsImportPreview.ts';
 export { postTransfers400SuccessEnum } from './PostTransfers.ts';
 export { postTransfers401SuccessEnum } from './PostTransfers.ts';
+export { postTransfers429SuccessEnum } from './PostTransfers.ts';
+export { postTransfers500SuccessEnum } from './PostTransfers.ts';
 export { postUserFinancialPeriodsClose400SuccessEnum } from './PostUserFinancialPeriodsClose.ts';
 export { postUserFinancialPeriodsClose401SuccessEnum } from './PostUserFinancialPeriodsClose.ts';
+export { postUserFinancialPeriodsClose409SuccessEnum } from './PostUserFinancialPeriodsClose.ts';
+export { postUserFinancialPeriodsClose429SuccessEnum } from './PostUserFinancialPeriodsClose.ts';
+export { postUserFinancialPeriodsClose500SuccessEnum } from './PostUserFinancialPeriodsClose.ts';
 export { postUserFinancialPeriodsReopen400SuccessEnum } from './PostUserFinancialPeriodsReopen.ts';
 export { postUserFinancialPeriodsReopen401SuccessEnum } from './PostUserFinancialPeriodsReopen.ts';
+export { postUserFinancialPeriodsReopen409SuccessEnum } from './PostUserFinancialPeriodsReopen.ts';
+export { postUserFinancialPeriodsReopen429SuccessEnum } from './PostUserFinancialPeriodsReopen.ts';
+export { postUserFinancialPeriodsReopen500SuccessEnum } from './PostUserFinancialPeriodsReopen.ts';
 export { postUserFinancialPeriodsStart400SuccessEnum } from './PostUserFinancialPeriodsStart.ts';
 export { postUserFinancialPeriodsStart401SuccessEnum } from './PostUserFinancialPeriodsStart.ts';
+export { postUserFinancialPeriodsStart409SuccessEnum } from './PostUserFinancialPeriodsStart.ts';
+export { postUserFinancialPeriodsStart429SuccessEnum } from './PostUserFinancialPeriodsStart.ts';
+export { postUserFinancialPeriodsStart500SuccessEnum } from './PostUserFinancialPeriodsStart.ts';
 export { putAccountsId400SuccessEnum } from './PutAccountsId.ts';
 export { putAccountsId401SuccessEnum } from './PutAccountsId.ts';
 export { putAccountsId404SuccessEnum } from './PutAccountsId.ts';
+export { putAccountsId409SuccessEnum } from './PutAccountsId.ts';
+export { putAccountsId429SuccessEnum } from './PutAccountsId.ts';
+export { putAccountsId500SuccessEnum } from './PutAccountsId.ts';
 export { putAccountsIdOpenBill400SuccessEnum } from './PutAccountsIdOpenBill.ts';
 export { putAccountsIdOpenBill401SuccessEnum } from './PutAccountsIdOpenBill.ts';
 export { putAccountsIdOpenBill404SuccessEnum } from './PutAccountsIdOpenBill.ts';
+export { putAccountsIdOpenBill429SuccessEnum } from './PutAccountsIdOpenBill.ts';
+export { putAccountsIdOpenBill500SuccessEnum } from './PutAccountsIdOpenBill.ts';
 export { putBudgetsId400SuccessEnum } from './PutBudgetsId.ts';
 export { putBudgetsId401SuccessEnum } from './PutBudgetsId.ts';
 export { putBudgetsId404SuccessEnum } from './PutBudgetsId.ts';
+export { putBudgetsId429SuccessEnum } from './PutBudgetsId.ts';
+export { putBudgetsId500SuccessEnum } from './PutBudgetsId.ts';
 export { putCategoriesUpdateId400SuccessEnum } from './PutCategoriesUpdateId.ts';
 export { putCategoriesUpdateId401SuccessEnum } from './PutCategoriesUpdateId.ts';
 export { putCategoriesUpdateId404SuccessEnum } from './PutCategoriesUpdateId.ts';
+export { putCategoriesUpdateId429SuccessEnum } from './PutCategoriesUpdateId.ts';
+export { putCategoriesUpdateId500SuccessEnum } from './PutCategoriesUpdateId.ts';
 export { putCompaniesId400SuccessEnum } from './PutCompaniesId.ts';
 export { putCompaniesId401SuccessEnum } from './PutCompaniesId.ts';
 export { putCompaniesId404SuccessEnum } from './PutCompaniesId.ts';
+export { putCompaniesId429SuccessEnum } from './PutCompaniesId.ts';
+export { putCompaniesId500SuccessEnum } from './PutCompaniesId.ts';
 export { putGoalsId400SuccessEnum } from './PutGoalsId.ts';
 export { putGoalsId401SuccessEnum } from './PutGoalsId.ts';
 export { putGoalsId404SuccessEnum } from './PutGoalsId.ts';
+export { putGoalsId429SuccessEnum } from './PutGoalsId.ts';
+export { putGoalsId500SuccessEnum } from './PutGoalsId.ts';
 export { putOvertimeId400SuccessEnum } from './PutOvertimeId.ts';
 export { putOvertimeId401SuccessEnum } from './PutOvertimeId.ts';
 export { putOvertimeId404SuccessEnum } from './PutOvertimeId.ts';
+export { putOvertimeId429SuccessEnum } from './PutOvertimeId.ts';
+export { putOvertimeId500SuccessEnum } from './PutOvertimeId.ts';
 export { putRecurringTransactionsId400SuccessEnum } from './PutRecurringTransactionsId.ts';
 export { putRecurringTransactionsId401SuccessEnum } from './PutRecurringTransactionsId.ts';
 export { putRecurringTransactionsId404SuccessEnum } from './PutRecurringTransactionsId.ts';
+export { putRecurringTransactionsId409SuccessEnum } from './PutRecurringTransactionsId.ts';
+export { putRecurringTransactionsId429SuccessEnum } from './PutRecurringTransactionsId.ts';
+export { putRecurringTransactionsId500SuccessEnum } from './PutRecurringTransactionsId.ts';
 export { putRecurringTransactionsIdMutationRequestFrequencyEnum } from './PutRecurringTransactionsId.ts';
 export { putTransactionsId400SuccessEnum } from './PutTransactionsId.ts';
 export { putTransactionsId401SuccessEnum } from './PutTransactionsId.ts';
 export { putTransactionsId404SuccessEnum } from './PutTransactionsId.ts';
+export { putTransactionsId429SuccessEnum } from './PutTransactionsId.ts';
+export { putTransactionsId500SuccessEnum } from './PutTransactionsId.ts';
 export { putTransactionsIdMutationRequestTypeEnum } from './PutTransactionsId.ts';
 export { putUserFinancialPeriod400SuccessEnum } from './PutUserFinancialPeriod.ts';
 export { putUserFinancialPeriod401SuccessEnum } from './PutUserFinancialPeriod.ts';
+export { putUserFinancialPeriod429SuccessEnum } from './PutUserFinancialPeriod.ts';
+export { putUserFinancialPeriod500SuccessEnum } from './PutUserFinancialPeriod.ts';
 export { putUserIncomeAndPeriod400SuccessEnum } from './PutUserIncomeAndPeriod.ts';
 export { putUserIncomeAndPeriod401SuccessEnum } from './PutUserIncomeAndPeriod.ts';
+export { putUserIncomeAndPeriod429SuccessEnum } from './PutUserIncomeAndPeriod.ts';
+export { putUserIncomeAndPeriod500SuccessEnum } from './PutUserIncomeAndPeriod.ts';
 export { recentTransactionItemTypeEnum } from './RecentTransactionItem.ts';
 export { recurringTransactionFrequencyEnum } from './RecurringTransaction.ts';
 export { recurringTransactionTypeEnum } from './RecurringTransaction.ts';

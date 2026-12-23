@@ -26,7 +26,8 @@ export type SubscriptionCandidate = {
    */
   categoryName: string;
   /**
-   * @type number
+   * @description Valor em centavos
+   * @type integer
    */
   averageAmount: number;
   /**

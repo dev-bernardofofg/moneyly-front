@@ -21,7 +21,8 @@ export type RecentTransactionItem = {
    */
   type: RecentTransactionItemTypeEnumKey;
   /**
-   * @type number
+   * @description Valor em centavos
+   * @type integer
    */
   amount: number;
   /**

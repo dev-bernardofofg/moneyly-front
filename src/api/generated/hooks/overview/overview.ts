@@ -22,25 +22,37 @@ import type {
   GetOverviewCardBills200,
   GetOverviewCardBills400,
   GetOverviewCardBills401,
+  GetOverviewCardBills429,
+  GetOverviewCardBills500,
   GetOverviewCardBillsHistory200,
   GetOverviewCardBillsHistory400,
   GetOverviewCardBillsHistory401,
+  GetOverviewCardBillsHistory429,
+  GetOverviewCardBillsHistory500,
   GetOverviewCardBillsHistoryParams,
   GetOverviewCardBillsParams,
   GetOverviewDashboard200,
   GetOverviewDashboard400,
   GetOverviewDashboard401,
+  GetOverviewDashboard429,
+  GetOverviewDashboard500,
   GetOverviewDashboardParams,
   GetOverviewForecast200,
   GetOverviewForecast400,
   GetOverviewForecast401,
+  GetOverviewForecast429,
+  GetOverviewForecast500,
   GetOverviewInsights200,
   GetOverviewInsights400,
   GetOverviewInsights401,
+  GetOverviewInsights429,
+  GetOverviewInsights500,
   GetOverviewInsightsParams,
   GetOverviewPeriods200,
   GetOverviewPeriods400,
   GetOverviewPeriods401,
+  GetOverviewPeriods429,
+  GetOverviewPeriods500,
 } from '../moneylyAPI.schemas.ts';
 
 import { customInstance } from '../../../../lib/axios-instance.ts';
@@ -72,13 +84,14 @@ export const getGetOverviewPeriodsQueryKey = () => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getOverviewPeriods>>,
-    GetOverviewPeriods400 | GetOverviewPeriods401
+    GetOverviewPeriods400 | GetOverviewPeriods401 | GetOverviewPeriods429 | GetOverviewPeriods500
   >;
 };
 
 export const getGetOverviewPeriodsQueryOptions = <
   TData = Awaited<ReturnType<typeof getOverviewPeriods>>,
-  TError = GetOverviewPeriods400 | GetOverviewPeriods401,
+  TError =
+    GetOverviewPeriods400 | GetOverviewPeriods401 | GetOverviewPeriods429 | GetOverviewPeriods500,
 >(options?: {
   query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOverviewPeriods>>, TError, TData>>;
 }) => {
@@ -99,12 +112,14 @@ export const getGetOverviewPeriodsQueryOptions = <
 export type GetOverviewPeriodsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getOverviewPeriods>>
 >;
-export type GetOverviewPeriodsQueryError = GetOverviewPeriods400 | GetOverviewPeriods401;
+export type GetOverviewPeriodsQueryError =
+  GetOverviewPeriods400 | GetOverviewPeriods401 | GetOverviewPeriods429 | GetOverviewPeriods500;
 
 /** @summary Períodos financeiros disponíveis */
 export function useGetOverviewPeriods<
   TData = Awaited<ReturnType<typeof getOverviewPeriods>>,
-  TError = GetOverviewPeriods400 | GetOverviewPeriods401,
+  TError =
+    GetOverviewPeriods400 | GetOverviewPeriods401 | GetOverviewPeriods429 | GetOverviewPeriods500,
 >(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOverviewPeriods>>, TError, TData>> &
@@ -124,7 +139,8 @@ export function useGetOverviewPeriods<
 /** @summary Períodos financeiros disponíveis */
 export function useGetOverviewPeriods<
   TData = Awaited<ReturnType<typeof getOverviewPeriods>>,
-  TError = GetOverviewPeriods400 | GetOverviewPeriods401,
+  TError =
+    GetOverviewPeriods400 | GetOverviewPeriods401 | GetOverviewPeriods429 | GetOverviewPeriods500,
 >(
   options?: {
     query?: Partial<
@@ -146,7 +162,8 @@ export function useGetOverviewPeriods<
 /** @summary Períodos financeiros disponíveis */
 export function useGetOverviewPeriods<
   TData = Awaited<ReturnType<typeof getOverviewPeriods>>,
-  TError = GetOverviewPeriods400 | GetOverviewPeriods401,
+  TError =
+    GetOverviewPeriods400 | GetOverviewPeriods401 | GetOverviewPeriods429 | GetOverviewPeriods500,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOverviewPeriods>>, TError, TData>>;
@@ -158,7 +175,8 @@ export function useGetOverviewPeriods<
 /** @summary Períodos financeiros disponíveis */
 export function useGetOverviewPeriods<
   TData = Awaited<ReturnType<typeof getOverviewPeriods>>,
-  TError = GetOverviewPeriods400 | GetOverviewPeriods401,
+  TError =
+    GetOverviewPeriods400 | GetOverviewPeriods401 | GetOverviewPeriods429 | GetOverviewPeriods500,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOverviewPeriods>>, TError, TData>>;
@@ -193,13 +211,20 @@ export const getGetOverviewDashboardQueryKey = (params?: GetOverviewDashboardPar
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getOverviewDashboard>>,
-    GetOverviewDashboard400 | GetOverviewDashboard401
+    | GetOverviewDashboard400
+    | GetOverviewDashboard401
+    | GetOverviewDashboard429
+    | GetOverviewDashboard500
   >;
 };
 
 export const getGetOverviewDashboardQueryOptions = <
   TData = Awaited<ReturnType<typeof getOverviewDashboard>>,
-  TError = GetOverviewDashboard400 | GetOverviewDashboard401,
+  TError =
+    | GetOverviewDashboard400
+    | GetOverviewDashboard401
+    | GetOverviewDashboard429
+    | GetOverviewDashboard500,
 >(
   params?: GetOverviewDashboardParams,
   options?: {
@@ -225,12 +250,20 @@ export const getGetOverviewDashboardQueryOptions = <
 export type GetOverviewDashboardQueryResult = NonNullable<
   Awaited<ReturnType<typeof getOverviewDashboard>>
 >;
-export type GetOverviewDashboardQueryError = GetOverviewDashboard400 | GetOverviewDashboard401;
+export type GetOverviewDashboardQueryError =
+  | GetOverviewDashboard400
+  | GetOverviewDashboard401
+  | GetOverviewDashboard429
+  | GetOverviewDashboard500;
 
 /** @summary Dados do dashboard */
 export function useGetOverviewDashboard<
   TData = Awaited<ReturnType<typeof getOverviewDashboard>>,
-  TError = GetOverviewDashboard400 | GetOverviewDashboard401,
+  TError =
+    | GetOverviewDashboard400
+    | GetOverviewDashboard401
+    | GetOverviewDashboard429
+    | GetOverviewDashboard500,
 >(
   params: undefined | GetOverviewDashboardParams,
   options: {
@@ -253,7 +286,11 @@ export function useGetOverviewDashboard<
 /** @summary Dados do dashboard */
 export function useGetOverviewDashboard<
   TData = Awaited<ReturnType<typeof getOverviewDashboard>>,
-  TError = GetOverviewDashboard400 | GetOverviewDashboard401,
+  TError =
+    | GetOverviewDashboard400
+    | GetOverviewDashboard401
+    | GetOverviewDashboard429
+    | GetOverviewDashboard500,
 >(
   params?: GetOverviewDashboardParams,
   options?: {
@@ -276,7 +313,11 @@ export function useGetOverviewDashboard<
 /** @summary Dados do dashboard */
 export function useGetOverviewDashboard<
   TData = Awaited<ReturnType<typeof getOverviewDashboard>>,
-  TError = GetOverviewDashboard400 | GetOverviewDashboard401,
+  TError =
+    | GetOverviewDashboard400
+    | GetOverviewDashboard401
+    | GetOverviewDashboard429
+    | GetOverviewDashboard500,
 >(
   params?: GetOverviewDashboardParams,
   options?: {
@@ -291,7 +332,11 @@ export function useGetOverviewDashboard<
 /** @summary Dados do dashboard */
 export function useGetOverviewDashboard<
   TData = Awaited<ReturnType<typeof getOverviewDashboard>>,
-  TError = GetOverviewDashboard400 | GetOverviewDashboard401,
+  TError =
+    | GetOverviewDashboard400
+    | GetOverviewDashboard401
+    | GetOverviewDashboard429
+    | GetOverviewDashboard500,
 >(
   params?: GetOverviewDashboardParams,
   options?: {
@@ -329,13 +374,20 @@ export const getGetOverviewInsightsQueryKey = (params?: GetOverviewInsightsParam
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getOverviewInsights>>,
-    GetOverviewInsights400 | GetOverviewInsights401
+    | GetOverviewInsights400
+    | GetOverviewInsights401
+    | GetOverviewInsights429
+    | GetOverviewInsights500
   >;
 };
 
 export const getGetOverviewInsightsQueryOptions = <
   TData = Awaited<ReturnType<typeof getOverviewInsights>>,
-  TError = GetOverviewInsights400 | GetOverviewInsights401,
+  TError =
+    | GetOverviewInsights400
+    | GetOverviewInsights401
+    | GetOverviewInsights429
+    | GetOverviewInsights500,
 >(
   params?: GetOverviewInsightsParams,
   options?: {
@@ -361,12 +413,17 @@ export const getGetOverviewInsightsQueryOptions = <
 export type GetOverviewInsightsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getOverviewInsights>>
 >;
-export type GetOverviewInsightsQueryError = GetOverviewInsights400 | GetOverviewInsights401;
+export type GetOverviewInsightsQueryError =
+  GetOverviewInsights400 | GetOverviewInsights401 | GetOverviewInsights429 | GetOverviewInsights500;
 
 /** @summary Gastos do período por categoria e comparados aos períodos anteriores */
 export function useGetOverviewInsights<
   TData = Awaited<ReturnType<typeof getOverviewInsights>>,
-  TError = GetOverviewInsights400 | GetOverviewInsights401,
+  TError =
+    | GetOverviewInsights400
+    | GetOverviewInsights401
+    | GetOverviewInsights429
+    | GetOverviewInsights500,
 >(
   params: undefined | GetOverviewInsightsParams,
   options: {
@@ -389,7 +446,11 @@ export function useGetOverviewInsights<
 /** @summary Gastos do período por categoria e comparados aos períodos anteriores */
 export function useGetOverviewInsights<
   TData = Awaited<ReturnType<typeof getOverviewInsights>>,
-  TError = GetOverviewInsights400 | GetOverviewInsights401,
+  TError =
+    | GetOverviewInsights400
+    | GetOverviewInsights401
+    | GetOverviewInsights429
+    | GetOverviewInsights500,
 >(
   params?: GetOverviewInsightsParams,
   options?: {
@@ -412,7 +473,11 @@ export function useGetOverviewInsights<
 /** @summary Gastos do período por categoria e comparados aos períodos anteriores */
 export function useGetOverviewInsights<
   TData = Awaited<ReturnType<typeof getOverviewInsights>>,
-  TError = GetOverviewInsights400 | GetOverviewInsights401,
+  TError =
+    | GetOverviewInsights400
+    | GetOverviewInsights401
+    | GetOverviewInsights429
+    | GetOverviewInsights500,
 >(
   params?: GetOverviewInsightsParams,
   options?: {
@@ -427,7 +492,11 @@ export function useGetOverviewInsights<
 /** @summary Gastos do período por categoria e comparados aos períodos anteriores */
 export function useGetOverviewInsights<
   TData = Awaited<ReturnType<typeof getOverviewInsights>>,
-  TError = GetOverviewInsights400 | GetOverviewInsights401,
+  TError =
+    | GetOverviewInsights400
+    | GetOverviewInsights401
+    | GetOverviewInsights429
+    | GetOverviewInsights500,
 >(
   params?: GetOverviewInsightsParams,
   options?: {
@@ -464,13 +533,20 @@ export const getGetOverviewForecastQueryKey = () => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getOverviewForecast>>,
-    GetOverviewForecast400 | GetOverviewForecast401
+    | GetOverviewForecast400
+    | GetOverviewForecast401
+    | GetOverviewForecast429
+    | GetOverviewForecast500
   >;
 };
 
 export const getGetOverviewForecastQueryOptions = <
   TData = Awaited<ReturnType<typeof getOverviewForecast>>,
-  TError = GetOverviewForecast400 | GetOverviewForecast401,
+  TError =
+    | GetOverviewForecast400
+    | GetOverviewForecast401
+    | GetOverviewForecast429
+    | GetOverviewForecast500,
 >(options?: {
   query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOverviewForecast>>, TError, TData>>;
 }) => {
@@ -491,12 +567,17 @@ export const getGetOverviewForecastQueryOptions = <
 export type GetOverviewForecastQueryResult = NonNullable<
   Awaited<ReturnType<typeof getOverviewForecast>>
 >;
-export type GetOverviewForecastQueryError = GetOverviewForecast400 | GetOverviewForecast401;
+export type GetOverviewForecastQueryError =
+  GetOverviewForecast400 | GetOverviewForecast401 | GetOverviewForecast429 | GetOverviewForecast500;
 
 /** @summary Saldo Livre calculado para hoje, até o próximo salário */
 export function useGetOverviewForecast<
   TData = Awaited<ReturnType<typeof getOverviewForecast>>,
-  TError = GetOverviewForecast400 | GetOverviewForecast401,
+  TError =
+    | GetOverviewForecast400
+    | GetOverviewForecast401
+    | GetOverviewForecast429
+    | GetOverviewForecast500,
 >(
   options: {
     query: Partial<
@@ -518,7 +599,11 @@ export function useGetOverviewForecast<
 /** @summary Saldo Livre calculado para hoje, até o próximo salário */
 export function useGetOverviewForecast<
   TData = Awaited<ReturnType<typeof getOverviewForecast>>,
-  TError = GetOverviewForecast400 | GetOverviewForecast401,
+  TError =
+    | GetOverviewForecast400
+    | GetOverviewForecast401
+    | GetOverviewForecast429
+    | GetOverviewForecast500,
 >(
   options?: {
     query?: Partial<
@@ -540,7 +625,11 @@ export function useGetOverviewForecast<
 /** @summary Saldo Livre calculado para hoje, até o próximo salário */
 export function useGetOverviewForecast<
   TData = Awaited<ReturnType<typeof getOverviewForecast>>,
-  TError = GetOverviewForecast400 | GetOverviewForecast401,
+  TError =
+    | GetOverviewForecast400
+    | GetOverviewForecast401
+    | GetOverviewForecast429
+    | GetOverviewForecast500,
 >(
   options?: {
     query?: Partial<
@@ -554,7 +643,11 @@ export function useGetOverviewForecast<
 /** @summary Saldo Livre calculado para hoje, até o próximo salário */
 export function useGetOverviewForecast<
   TData = Awaited<ReturnType<typeof getOverviewForecast>>,
-  TError = GetOverviewForecast400 | GetOverviewForecast401,
+  TError =
+    | GetOverviewForecast400
+    | GetOverviewForecast401
+    | GetOverviewForecast429
+    | GetOverviewForecast500,
 >(
   options?: {
     query?: Partial<
@@ -591,13 +684,20 @@ export const getGetOverviewCardBillsQueryKey = (params?: GetOverviewCardBillsPar
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getOverviewCardBills>>,
-    GetOverviewCardBills400 | GetOverviewCardBills401
+    | GetOverviewCardBills400
+    | GetOverviewCardBills401
+    | GetOverviewCardBills429
+    | GetOverviewCardBills500
   >;
 };
 
 export const getGetOverviewCardBillsQueryOptions = <
   TData = Awaited<ReturnType<typeof getOverviewCardBills>>,
-  TError = GetOverviewCardBills400 | GetOverviewCardBills401,
+  TError =
+    | GetOverviewCardBills400
+    | GetOverviewCardBills401
+    | GetOverviewCardBills429
+    | GetOverviewCardBills500,
 >(
   params?: GetOverviewCardBillsParams,
   options?: {
@@ -623,12 +723,20 @@ export const getGetOverviewCardBillsQueryOptions = <
 export type GetOverviewCardBillsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getOverviewCardBills>>
 >;
-export type GetOverviewCardBillsQueryError = GetOverviewCardBills400 | GetOverviewCardBills401;
+export type GetOverviewCardBillsQueryError =
+  | GetOverviewCardBills400
+  | GetOverviewCardBills401
+  | GetOverviewCardBills429
+  | GetOverviewCardBills500;
 
 /** @summary Faturas de cartão: as abertas no período atual, as do período nos demais */
 export function useGetOverviewCardBills<
   TData = Awaited<ReturnType<typeof getOverviewCardBills>>,
-  TError = GetOverviewCardBills400 | GetOverviewCardBills401,
+  TError =
+    | GetOverviewCardBills400
+    | GetOverviewCardBills401
+    | GetOverviewCardBills429
+    | GetOverviewCardBills500,
 >(
   params: undefined | GetOverviewCardBillsParams,
   options: {
@@ -651,7 +759,11 @@ export function useGetOverviewCardBills<
 /** @summary Faturas de cartão: as abertas no período atual, as do período nos demais */
 export function useGetOverviewCardBills<
   TData = Awaited<ReturnType<typeof getOverviewCardBills>>,
-  TError = GetOverviewCardBills400 | GetOverviewCardBills401,
+  TError =
+    | GetOverviewCardBills400
+    | GetOverviewCardBills401
+    | GetOverviewCardBills429
+    | GetOverviewCardBills500,
 >(
   params?: GetOverviewCardBillsParams,
   options?: {
@@ -674,7 +786,11 @@ export function useGetOverviewCardBills<
 /** @summary Faturas de cartão: as abertas no período atual, as do período nos demais */
 export function useGetOverviewCardBills<
   TData = Awaited<ReturnType<typeof getOverviewCardBills>>,
-  TError = GetOverviewCardBills400 | GetOverviewCardBills401,
+  TError =
+    | GetOverviewCardBills400
+    | GetOverviewCardBills401
+    | GetOverviewCardBills429
+    | GetOverviewCardBills500,
 >(
   params?: GetOverviewCardBillsParams,
   options?: {
@@ -689,7 +805,11 @@ export function useGetOverviewCardBills<
 /** @summary Faturas de cartão: as abertas no período atual, as do período nos demais */
 export function useGetOverviewCardBills<
   TData = Awaited<ReturnType<typeof getOverviewCardBills>>,
-  TError = GetOverviewCardBills400 | GetOverviewCardBills401,
+  TError =
+    | GetOverviewCardBills400
+    | GetOverviewCardBills401
+    | GetOverviewCardBills429
+    | GetOverviewCardBills500,
 >(
   params?: GetOverviewCardBillsParams,
   options?: {
@@ -732,13 +852,20 @@ export const getGetOverviewCardBillsHistoryQueryKey = (
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
-    GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401
+    | GetOverviewCardBillsHistory400
+    | GetOverviewCardBillsHistory401
+    | GetOverviewCardBillsHistory429
+    | GetOverviewCardBillsHistory500
   >;
 };
 
 export const getGetOverviewCardBillsHistoryQueryOptions = <
   TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
-  TError = GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401,
+  TError =
+    | GetOverviewCardBillsHistory400
+    | GetOverviewCardBillsHistory401
+    | GetOverviewCardBillsHistory429
+    | GetOverviewCardBillsHistory500,
 >(
   params: GetOverviewCardBillsHistoryParams,
   options?: {
@@ -768,12 +895,19 @@ export type GetOverviewCardBillsHistoryQueryResult = NonNullable<
   Awaited<ReturnType<typeof getOverviewCardBillsHistory>>
 >;
 export type GetOverviewCardBillsHistoryQueryError =
-  GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401;
+  | GetOverviewCardBillsHistory400
+  | GetOverviewCardBillsHistory401
+  | GetOverviewCardBillsHistory429
+  | GetOverviewCardBillsHistory500;
 
 /** @summary Histórico mensal das faturas de um cartão e suas compras parceladas */
 export function useGetOverviewCardBillsHistory<
   TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
-  TError = GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401,
+  TError =
+    | GetOverviewCardBillsHistory400
+    | GetOverviewCardBillsHistory401
+    | GetOverviewCardBillsHistory429
+    | GetOverviewCardBillsHistory500,
 >(
   params: GetOverviewCardBillsHistoryParams,
   options: {
@@ -796,7 +930,11 @@ export function useGetOverviewCardBillsHistory<
 /** @summary Histórico mensal das faturas de um cartão e suas compras parceladas */
 export function useGetOverviewCardBillsHistory<
   TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
-  TError = GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401,
+  TError =
+    | GetOverviewCardBillsHistory400
+    | GetOverviewCardBillsHistory401
+    | GetOverviewCardBillsHistory429
+    | GetOverviewCardBillsHistory500,
 >(
   params: GetOverviewCardBillsHistoryParams,
   options?: {
@@ -819,7 +957,11 @@ export function useGetOverviewCardBillsHistory<
 /** @summary Histórico mensal das faturas de um cartão e suas compras parceladas */
 export function useGetOverviewCardBillsHistory<
   TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
-  TError = GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401,
+  TError =
+    | GetOverviewCardBillsHistory400
+    | GetOverviewCardBillsHistory401
+    | GetOverviewCardBillsHistory429
+    | GetOverviewCardBillsHistory500,
 >(
   params: GetOverviewCardBillsHistoryParams,
   options?: {
@@ -834,7 +976,11 @@ export function useGetOverviewCardBillsHistory<
 /** @summary Histórico mensal das faturas de um cartão e suas compras parceladas */
 export function useGetOverviewCardBillsHistory<
   TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
-  TError = GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401,
+  TError =
+    | GetOverviewCardBillsHistory400
+    | GetOverviewCardBillsHistory401
+    | GetOverviewCardBillsHistory429
+    | GetOverviewCardBillsHistory500,
 >(
   params: GetOverviewCardBillsHistoryParams,
   options?: {

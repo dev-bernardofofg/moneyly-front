@@ -16,19 +16,40 @@ import type {
 import type {
   PostAuthGoogle200,
   PostAuthGoogle400,
+  PostAuthGoogle401,
+  PostAuthGoogle403,
+  PostAuthGoogle429,
+  PostAuthGoogle500,
   PostAuthGoogleBody,
   PostAuthLogout200,
   PostAuthLogout400,
   PostAuthLogout401,
+  PostAuthLogout429,
+  PostAuthLogout500,
+  PostAuthLogoutAll200,
+  PostAuthLogoutAll400,
+  PostAuthLogoutAll401,
+  PostAuthLogoutAll429,
+  PostAuthLogoutAll500,
   PostAuthLogoutBody,
   PostAuthRefresh200,
   PostAuthRefresh400,
+  PostAuthRefresh401,
+  PostAuthRefresh429,
+  PostAuthRefresh500,
   PostAuthRefreshBody,
   PostAuthSignIn200,
   PostAuthSignIn400,
+  PostAuthSignIn401,
+  PostAuthSignIn429,
+  PostAuthSignIn500,
   PostAuthSignInBody,
   PostAuthSignUp201,
   PostAuthSignUp400,
+  PostAuthSignUp403,
+  PostAuthSignUp409,
+  PostAuthSignUp429,
+  PostAuthSignUp500,
   PostAuthSignUpBody,
 } from '../moneylyAPI.schemas.ts';
 
@@ -50,7 +71,12 @@ export const postAuthSignUp = (postAuthSignUpBody?: PostAuthSignUpBody, signal?:
 export const getPostAuthSignUpMutationKey = () => ['postAuthSignUp'] as const;
 
 export const getPostAuthSignUpMutationOptions = <
-  TError = PostAuthSignUp400,
+  TError =
+    | PostAuthSignUp400
+    | PostAuthSignUp403
+    | PostAuthSignUp409
+    | PostAuthSignUp429
+    | PostAuthSignUp500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -86,11 +112,20 @@ export const getPostAuthSignUpMutationOptions = <
 
 export type PostAuthSignUpMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthSignUp>>>;
 export type PostAuthSignUpMutationBody = PostAuthSignUpBody | undefined;
-export type PostAuthSignUpMutationError = PostAuthSignUp400;
+export type PostAuthSignUpMutationError =
+  PostAuthSignUp400 | PostAuthSignUp403 | PostAuthSignUp409 | PostAuthSignUp429 | PostAuthSignUp500;
 export type PostAuthSignUpMutationVariables = { data?: PostAuthSignUpBody };
 
 /** @summary Cadastro de usuário */
-export const usePostAuthSignUp = <TError = PostAuthSignUp400, TContext = unknown>(
+export const usePostAuthSignUp = <
+  TError =
+    | PostAuthSignUp400
+    | PostAuthSignUp403
+    | PostAuthSignUp409
+    | PostAuthSignUp429
+    | PostAuthSignUp500,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof postAuthSignUp>>,
@@ -124,7 +159,7 @@ export const postAuthSignIn = (postAuthSignInBody?: PostAuthSignInBody, signal?:
 export const getPostAuthSignInMutationKey = () => ['postAuthSignIn'] as const;
 
 export const getPostAuthSignInMutationOptions = <
-  TError = PostAuthSignIn400,
+  TError = PostAuthSignIn400 | PostAuthSignIn401 | PostAuthSignIn429 | PostAuthSignIn500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -160,11 +195,15 @@ export const getPostAuthSignInMutationOptions = <
 
 export type PostAuthSignInMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthSignIn>>>;
 export type PostAuthSignInMutationBody = PostAuthSignInBody | undefined;
-export type PostAuthSignInMutationError = PostAuthSignIn400;
+export type PostAuthSignInMutationError =
+  PostAuthSignIn400 | PostAuthSignIn401 | PostAuthSignIn429 | PostAuthSignIn500;
 export type PostAuthSignInMutationVariables = { data?: PostAuthSignInBody };
 
 /** @summary Login */
-export const usePostAuthSignIn = <TError = PostAuthSignIn400, TContext = unknown>(
+export const usePostAuthSignIn = <
+  TError = PostAuthSignIn400 | PostAuthSignIn401 | PostAuthSignIn429 | PostAuthSignIn500,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof postAuthSignIn>>,
@@ -198,7 +237,12 @@ export const postAuthGoogle = (postAuthGoogleBody?: PostAuthGoogleBody, signal?:
 export const getPostAuthGoogleMutationKey = () => ['postAuthGoogle'] as const;
 
 export const getPostAuthGoogleMutationOptions = <
-  TError = PostAuthGoogle400,
+  TError =
+    | PostAuthGoogle400
+    | PostAuthGoogle401
+    | PostAuthGoogle403
+    | PostAuthGoogle429
+    | PostAuthGoogle500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -234,11 +278,20 @@ export const getPostAuthGoogleMutationOptions = <
 
 export type PostAuthGoogleMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthGoogle>>>;
 export type PostAuthGoogleMutationBody = PostAuthGoogleBody | undefined;
-export type PostAuthGoogleMutationError = PostAuthGoogle400;
+export type PostAuthGoogleMutationError =
+  PostAuthGoogle400 | PostAuthGoogle401 | PostAuthGoogle403 | PostAuthGoogle429 | PostAuthGoogle500;
 export type PostAuthGoogleMutationVariables = { data?: PostAuthGoogleBody };
 
 /** @summary Login com Google */
-export const usePostAuthGoogle = <TError = PostAuthGoogle400, TContext = unknown>(
+export const usePostAuthGoogle = <
+  TError =
+    | PostAuthGoogle400
+    | PostAuthGoogle401
+    | PostAuthGoogle403
+    | PostAuthGoogle429
+    | PostAuthGoogle500,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof postAuthGoogle>>,
@@ -275,7 +328,7 @@ export const postAuthRefresh = (
 export const getPostAuthRefreshMutationKey = () => ['postAuthRefresh'] as const;
 
 export const getPostAuthRefreshMutationOptions = <
-  TError = PostAuthRefresh400,
+  TError = PostAuthRefresh400 | PostAuthRefresh401 | PostAuthRefresh429 | PostAuthRefresh500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -313,11 +366,15 @@ export type PostAuthRefreshMutationResult = NonNullable<
   Awaited<ReturnType<typeof postAuthRefresh>>
 >;
 export type PostAuthRefreshMutationBody = PostAuthRefreshBody | undefined;
-export type PostAuthRefreshMutationError = PostAuthRefresh400;
+export type PostAuthRefreshMutationError =
+  PostAuthRefresh400 | PostAuthRefresh401 | PostAuthRefresh429 | PostAuthRefresh500;
 export type PostAuthRefreshMutationVariables = { data?: PostAuthRefreshBody };
 
 /** @summary Renovar access token */
-export const usePostAuthRefresh = <TError = PostAuthRefresh400, TContext = unknown>(
+export const usePostAuthRefresh = <
+  TError = PostAuthRefresh400 | PostAuthRefresh401 | PostAuthRefresh429 | PostAuthRefresh500,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof postAuthRefresh>>,
@@ -351,7 +408,7 @@ export const postAuthLogout = (postAuthLogoutBody?: PostAuthLogoutBody, signal?:
 export const getPostAuthLogoutMutationKey = () => ['postAuthLogout'] as const;
 
 export const getPostAuthLogoutMutationOptions = <
-  TError = PostAuthLogout400 | PostAuthLogout401,
+  TError = PostAuthLogout400 | PostAuthLogout401 | PostAuthLogout429 | PostAuthLogout500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -387,12 +444,13 @@ export const getPostAuthLogoutMutationOptions = <
 
 export type PostAuthLogoutMutationResult = NonNullable<Awaited<ReturnType<typeof postAuthLogout>>>;
 export type PostAuthLogoutMutationBody = PostAuthLogoutBody | undefined;
-export type PostAuthLogoutMutationError = PostAuthLogout400 | PostAuthLogout401;
+export type PostAuthLogoutMutationError =
+  PostAuthLogout400 | PostAuthLogout401 | PostAuthLogout429 | PostAuthLogout500;
 export type PostAuthLogoutMutationVariables = { data?: PostAuthLogoutBody };
 
 /** @summary Logout (revoga refresh token) */
 export const usePostAuthLogout = <
-  TError = PostAuthLogout400 | PostAuthLogout401,
+  TError = PostAuthLogout400 | PostAuthLogout401 | PostAuthLogout429 | PostAuthLogout500,
   TContext = unknown,
 >(
   options?: {
@@ -411,4 +469,64 @@ export const usePostAuthLogout = <
   TContext
 > => {
   return useMutation(getPostAuthLogoutMutationOptions(options), queryClient);
+};
+/**
+ * @summary Encerrar todas as sessões (revoga todos os refresh tokens do usuário)
+ */
+export const postAuthLogoutAll = (signal?: AbortSignal) => {
+  return customInstance<PostAuthLogoutAll200>({ url: `/auth/logout-all`, method: 'POST', signal });
+};
+
+export const getPostAuthLogoutAllMutationKey = () => ['postAuthLogoutAll'] as const;
+
+export const getPostAuthLogoutAllMutationOptions = <
+  TError =
+    PostAuthLogoutAll400 | PostAuthLogoutAll401 | PostAuthLogoutAll429 | PostAuthLogoutAll500,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postAuthLogoutAll>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationOptions<Awaited<ReturnType<typeof postAuthLogoutAll>>, TError, void, TContext> => {
+  const mutationKey = getPostAuthLogoutAllMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAuthLogoutAll>>, void> = () => {
+    return postAuthLogoutAll();
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostAuthLogoutAllMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postAuthLogoutAll>>
+>;
+
+export type PostAuthLogoutAllMutationError =
+  PostAuthLogoutAll400 | PostAuthLogoutAll401 | PostAuthLogoutAll429 | PostAuthLogoutAll500;
+
+/** @summary Encerrar todas as sessões (revoga todos os refresh tokens do usuário) */
+export const usePostAuthLogoutAll = <
+  TError =
+    PostAuthLogoutAll400 | PostAuthLogoutAll401 | PostAuthLogoutAll429 | PostAuthLogoutAll500,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postAuthLogoutAll>>,
+      TError,
+      void,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof postAuthLogoutAll>>, TError, void, TContext> => {
+  return useMutation(getPostAuthLogoutAllMutationOptions(options), queryClient);
 };

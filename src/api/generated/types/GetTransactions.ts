@@ -151,10 +151,54 @@ export type GetTransactions401 = {
   details?: any | null;
 };
 
+export const getTransactions429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransactions429SuccessEnumKey =
+  (typeof getTransactions429SuccessEnum)[keyof typeof getTransactions429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetTransactions429 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransactions429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getTransactions500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransactions500SuccessEnumKey =
+  (typeof getTransactions500SuccessEnum)[keyof typeof getTransactions500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetTransactions500 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransactions500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetTransactionsQueryResponse = GetTransactions200;
 
 export type GetTransactionsQuery = {
   Response: GetTransactions200;
   QueryParams: GetTransactionsQueryParams;
-  Errors: GetTransactions400 | GetTransactions401;
+  Errors: GetTransactions400 | GetTransactions401 | GetTransactions429 | GetTransactions500;
 };

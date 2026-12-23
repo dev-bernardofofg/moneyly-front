@@ -63,17 +63,61 @@ export type PutUserIncomeAndPeriod401 = {
   details?: any | null;
 };
 
+export const putUserIncomeAndPeriod429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutUserIncomeAndPeriod429SuccessEnumKey =
+  (typeof putUserIncomeAndPeriod429SuccessEnum)[keyof typeof putUserIncomeAndPeriod429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PutUserIncomeAndPeriod429 = {
+  /**
+   * @type boolean
+   */
+  success: PutUserIncomeAndPeriod429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putUserIncomeAndPeriod500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutUserIncomeAndPeriod500SuccessEnumKey =
+  (typeof putUserIncomeAndPeriod500SuccessEnum)[keyof typeof putUserIncomeAndPeriod500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PutUserIncomeAndPeriod500 = {
+  /**
+   * @type boolean
+   */
+  success: PutUserIncomeAndPeriod500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PutUserIncomeAndPeriodMutationRequest = {
   /**
    * @minLength 1
    * @maxLength 31
-   * @type number
+   * @type integer
    */
   financialDayStart: number;
   /**
    * @minLength 1
    * @maxLength 31
-   * @type number
+   * @type integer
    */
   financialDayEnd: number;
 };
@@ -83,5 +127,9 @@ export type PutUserIncomeAndPeriodMutationResponse = PutUserIncomeAndPeriod200;
 export type PutUserIncomeAndPeriodMutation = {
   Response: PutUserIncomeAndPeriod200;
   Request: PutUserIncomeAndPeriodMutationRequest;
-  Errors: PutUserIncomeAndPeriod400 | PutUserIncomeAndPeriod401;
+  Errors:
+    | PutUserIncomeAndPeriod400
+    | PutUserIncomeAndPeriod401
+    | PutUserIncomeAndPeriod429
+    | PutUserIncomeAndPeriod500;
 };

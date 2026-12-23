@@ -26,20 +26,30 @@ import type {
   DeleteNotificationsDevicesFid400,
   DeleteNotificationsDevicesFid401,
   DeleteNotificationsDevicesFid404,
+  DeleteNotificationsDevicesFid429,
+  DeleteNotificationsDevicesFid500,
   GetNotifications200,
   GetNotifications400,
   GetNotifications401,
+  GetNotifications429,
+  GetNotifications500,
   GetNotificationsParams,
   PatchNotificationsIdRead200,
   PatchNotificationsIdRead400,
   PatchNotificationsIdRead401,
   PatchNotificationsIdRead404,
+  PatchNotificationsIdRead429,
+  PatchNotificationsIdRead500,
   PatchNotificationsReadAll200,
   PatchNotificationsReadAll400,
   PatchNotificationsReadAll401,
+  PatchNotificationsReadAll429,
+  PatchNotificationsReadAll500,
   PostNotificationsDevices200,
   PostNotificationsDevices400,
   PostNotificationsDevices401,
+  PostNotificationsDevices429,
+  PostNotificationsDevices500,
   PostNotificationsDevicesBody,
 } from '../moneylyAPI.schemas.ts';
 
@@ -77,13 +87,13 @@ export const getGetNotificationsQueryKey = (params?: GetNotificationsParams) => 
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getNotifications>>,
-    GetNotifications400 | GetNotifications401
+    GetNotifications400 | GetNotifications401 | GetNotifications429 | GetNotifications500
   >;
 };
 
 export const getGetNotificationsQueryOptions = <
   TData = Awaited<ReturnType<typeof getNotifications>>,
-  TError = GetNotifications400 | GetNotifications401,
+  TError = GetNotifications400 | GetNotifications401 | GetNotifications429 | GetNotifications500,
 >(
   params?: GetNotificationsParams,
   options?: {
@@ -105,12 +115,13 @@ export const getGetNotificationsQueryOptions = <
 };
 
 export type GetNotificationsQueryResult = NonNullable<Awaited<ReturnType<typeof getNotifications>>>;
-export type GetNotificationsQueryError = GetNotifications400 | GetNotifications401;
+export type GetNotificationsQueryError =
+  GetNotifications400 | GetNotifications401 | GetNotifications429 | GetNotifications500;
 
 /** @summary Listar notificações (paginado) */
 export function useGetNotifications<
   TData = Awaited<ReturnType<typeof getNotifications>>,
-  TError = GetNotifications400 | GetNotifications401,
+  TError = GetNotifications400 | GetNotifications401 | GetNotifications429 | GetNotifications500,
 >(
   params: undefined | GetNotificationsParams,
   options: {
@@ -131,7 +142,7 @@ export function useGetNotifications<
 /** @summary Listar notificações (paginado) */
 export function useGetNotifications<
   TData = Awaited<ReturnType<typeof getNotifications>>,
-  TError = GetNotifications400 | GetNotifications401,
+  TError = GetNotifications400 | GetNotifications401 | GetNotifications429 | GetNotifications500,
 >(
   params?: GetNotificationsParams,
   options?: {
@@ -152,7 +163,7 @@ export function useGetNotifications<
 /** @summary Listar notificações (paginado) */
 export function useGetNotifications<
   TData = Awaited<ReturnType<typeof getNotifications>>,
-  TError = GetNotifications400 | GetNotifications401,
+  TError = GetNotifications400 | GetNotifications401 | GetNotifications429 | GetNotifications500,
 >(
   params?: GetNotificationsParams,
   options?: {
@@ -165,7 +176,7 @@ export function useGetNotifications<
 /** @summary Listar notificações (paginado) */
 export function useGetNotifications<
   TData = Awaited<ReturnType<typeof getNotifications>>,
-  TError = GetNotifications400 | GetNotifications401,
+  TError = GetNotifications400 | GetNotifications401 | GetNotifications429 | GetNotifications500,
 >(
   params?: GetNotificationsParams,
   options?: {
@@ -198,7 +209,11 @@ export const patchNotificationsReadAll = (signal?: AbortSignal) => {
 export const getPatchNotificationsReadAllMutationKey = () => ['patchNotificationsReadAll'] as const;
 
 export const getPatchNotificationsReadAllMutationOptions = <
-  TError = PatchNotificationsReadAll400 | PatchNotificationsReadAll401,
+  TError =
+    | PatchNotificationsReadAll400
+    | PatchNotificationsReadAll401
+    | PatchNotificationsReadAll429
+    | PatchNotificationsReadAll500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -235,11 +250,18 @@ export type PatchNotificationsReadAllMutationResult = NonNullable<
 >;
 
 export type PatchNotificationsReadAllMutationError =
-  PatchNotificationsReadAll400 | PatchNotificationsReadAll401;
+  | PatchNotificationsReadAll400
+  | PatchNotificationsReadAll401
+  | PatchNotificationsReadAll429
+  | PatchNotificationsReadAll500;
 
 /** @summary Marcar todas como lidas */
 export const usePatchNotificationsReadAll = <
-  TError = PatchNotificationsReadAll400 | PatchNotificationsReadAll401,
+  TError =
+    | PatchNotificationsReadAll400
+    | PatchNotificationsReadAll401
+    | PatchNotificationsReadAll429
+    | PatchNotificationsReadAll500,
   TContext = unknown,
 >(
   options?: {
@@ -273,7 +295,12 @@ export const patchNotificationsIdRead = (id: string, signal?: AbortSignal) => {
 export const getPatchNotificationsIdReadMutationKey = () => ['patchNotificationsIdRead'] as const;
 
 export const getPatchNotificationsIdReadMutationOptions = <
-  TError = PatchNotificationsIdRead400 | PatchNotificationsIdRead401 | PatchNotificationsIdRead404,
+  TError =
+    | PatchNotificationsIdRead400
+    | PatchNotificationsIdRead401
+    | PatchNotificationsIdRead404
+    | PatchNotificationsIdRead429
+    | PatchNotificationsIdRead500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -312,12 +339,21 @@ export type PatchNotificationsIdReadMutationResult = NonNullable<
 >;
 
 export type PatchNotificationsIdReadMutationError =
-  PatchNotificationsIdRead400 | PatchNotificationsIdRead401 | PatchNotificationsIdRead404;
+  | PatchNotificationsIdRead400
+  | PatchNotificationsIdRead401
+  | PatchNotificationsIdRead404
+  | PatchNotificationsIdRead429
+  | PatchNotificationsIdRead500;
 export type PatchNotificationsIdReadMutationVariables = { id: string };
 
 /** @summary Marcar notificação como lida */
 export const usePatchNotificationsIdRead = <
-  TError = PatchNotificationsIdRead400 | PatchNotificationsIdRead401 | PatchNotificationsIdRead404,
+  TError =
+    | PatchNotificationsIdRead400
+    | PatchNotificationsIdRead401
+    | PatchNotificationsIdRead404
+    | PatchNotificationsIdRead429
+    | PatchNotificationsIdRead500,
   TContext = unknown,
 >(
   options?: {
@@ -356,7 +392,11 @@ export const postNotificationsDevices = (
 export const getPostNotificationsDevicesMutationKey = () => ['postNotificationsDevices'] as const;
 
 export const getPostNotificationsDevicesMutationOptions = <
-  TError = PostNotificationsDevices400 | PostNotificationsDevices401,
+  TError =
+    | PostNotificationsDevices400
+    | PostNotificationsDevices401
+    | PostNotificationsDevices429
+    | PostNotificationsDevices500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -395,12 +435,19 @@ export type PostNotificationsDevicesMutationResult = NonNullable<
 >;
 export type PostNotificationsDevicesMutationBody = PostNotificationsDevicesBody | undefined;
 export type PostNotificationsDevicesMutationError =
-  PostNotificationsDevices400 | PostNotificationsDevices401;
+  | PostNotificationsDevices400
+  | PostNotificationsDevices401
+  | PostNotificationsDevices429
+  | PostNotificationsDevices500;
 export type PostNotificationsDevicesMutationVariables = { data?: PostNotificationsDevicesBody };
 
 /** @summary Registrar dispositivo para push (FCM) */
 export const usePostNotificationsDevices = <
-  TError = PostNotificationsDevices400 | PostNotificationsDevices401,
+  TError =
+    | PostNotificationsDevices400
+    | PostNotificationsDevices401
+    | PostNotificationsDevices429
+    | PostNotificationsDevices500,
   TContext = unknown,
 >(
   options?: {
@@ -438,7 +485,9 @@ export const getDeleteNotificationsDevicesFidMutationOptions = <
   TError =
     | DeleteNotificationsDevicesFid400
     | DeleteNotificationsDevicesFid401
-    | DeleteNotificationsDevicesFid404,
+    | DeleteNotificationsDevicesFid404
+    | DeleteNotificationsDevicesFid429
+    | DeleteNotificationsDevicesFid500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -479,7 +528,9 @@ export type DeleteNotificationsDevicesFidMutationResult = NonNullable<
 export type DeleteNotificationsDevicesFidMutationError =
   | DeleteNotificationsDevicesFid400
   | DeleteNotificationsDevicesFid401
-  | DeleteNotificationsDevicesFid404;
+  | DeleteNotificationsDevicesFid404
+  | DeleteNotificationsDevicesFid429
+  | DeleteNotificationsDevicesFid500;
 export type DeleteNotificationsDevicesFidMutationVariables = { fid: string };
 
 /** @summary Remover dispositivo do push (FCM) */
@@ -487,7 +538,9 @@ export const useDeleteNotificationsDevicesFid = <
   TError =
     | DeleteNotificationsDevicesFid400
     | DeleteNotificationsDevicesFid401
-    | DeleteNotificationsDevicesFid404,
+    | DeleteNotificationsDevicesFid404
+    | DeleteNotificationsDevicesFid429
+    | DeleteNotificationsDevicesFid500,
   TContext = unknown,
 >(
   options?: {

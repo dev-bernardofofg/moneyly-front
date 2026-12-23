@@ -63,9 +63,57 @@ export type GetUserFinancialPeriods401 = {
   details?: any | null;
 };
 
+export const getUserFinancialPeriods429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetUserFinancialPeriods429SuccessEnumKey =
+  (typeof getUserFinancialPeriods429SuccessEnum)[keyof typeof getUserFinancialPeriods429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetUserFinancialPeriods429 = {
+  /**
+   * @type boolean
+   */
+  success: GetUserFinancialPeriods429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getUserFinancialPeriods500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetUserFinancialPeriods500SuccessEnumKey =
+  (typeof getUserFinancialPeriods500SuccessEnum)[keyof typeof getUserFinancialPeriods500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetUserFinancialPeriods500 = {
+  /**
+   * @type boolean
+   */
+  success: GetUserFinancialPeriods500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetUserFinancialPeriodsQueryResponse = GetUserFinancialPeriods200;
 
 export type GetUserFinancialPeriodsQuery = {
   Response: GetUserFinancialPeriods200;
-  Errors: GetUserFinancialPeriods400 | GetUserFinancialPeriods401;
+  Errors:
+    | GetUserFinancialPeriods400
+    | GetUserFinancialPeriods401
+    | GetUserFinancialPeriods429
+    | GetUserFinancialPeriods500;
 };

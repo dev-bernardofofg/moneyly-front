@@ -83,10 +83,58 @@ export type GetTransactionsExport401 = {
   details?: any | null;
 };
 
+export const getTransactionsExport429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransactionsExport429SuccessEnumKey =
+  (typeof getTransactionsExport429SuccessEnum)[keyof typeof getTransactionsExport429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetTransactionsExport429 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransactionsExport429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getTransactionsExport500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransactionsExport500SuccessEnumKey =
+  (typeof getTransactionsExport500SuccessEnum)[keyof typeof getTransactionsExport500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetTransactionsExport500 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransactionsExport500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetTransactionsExportQueryResponse = GetTransactionsExport200;
 
 export type GetTransactionsExportQuery = {
   Response: GetTransactionsExport200;
   QueryParams: GetTransactionsExportQueryParams;
-  Errors: GetTransactionsExport400 | GetTransactionsExport401;
+  Errors:
+    | GetTransactionsExport400
+    | GetTransactionsExport401
+    | GetTransactionsExport429
+    | GetTransactionsExport500;
 };

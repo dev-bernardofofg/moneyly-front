@@ -70,10 +70,54 @@ export type GetOvertimeExport401 = {
   details?: any | null;
 };
 
+export const getOvertimeExport429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOvertimeExport429SuccessEnumKey =
+  (typeof getOvertimeExport429SuccessEnum)[keyof typeof getOvertimeExport429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetOvertimeExport429 = {
+  /**
+   * @type boolean
+   */
+  success: GetOvertimeExport429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getOvertimeExport500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOvertimeExport500SuccessEnumKey =
+  (typeof getOvertimeExport500SuccessEnum)[keyof typeof getOvertimeExport500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetOvertimeExport500 = {
+  /**
+   * @type boolean
+   */
+  success: GetOvertimeExport500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetOvertimeExportQueryResponse = GetOvertimeExport200;
 
 export type GetOvertimeExportQuery = {
   Response: GetOvertimeExport200;
   QueryParams: GetOvertimeExportQueryParams;
-  Errors: GetOvertimeExport400 | GetOvertimeExport401;
+  Errors: GetOvertimeExport400 | GetOvertimeExport401 | GetOvertimeExport429 | GetOvertimeExport500;
 };

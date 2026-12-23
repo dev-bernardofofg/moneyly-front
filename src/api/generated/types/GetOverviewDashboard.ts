@@ -10,14 +10,6 @@ export type GetOverviewDashboardQueryParams = {
    * @type string | undefined, uuid
    */
   periodId?: string;
-  /**
-   * @type string | undefined
-   */
-  startDate?: string;
-  /**
-   * @type string | undefined
-   */
-  endDate?: string;
 };
 
 /**
@@ -78,10 +70,58 @@ export type GetOverviewDashboard401 = {
   details?: any | null;
 };
 
+export const getOverviewDashboard429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewDashboard429SuccessEnumKey =
+  (typeof getOverviewDashboard429SuccessEnum)[keyof typeof getOverviewDashboard429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetOverviewDashboard429 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewDashboard429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getOverviewDashboard500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewDashboard500SuccessEnumKey =
+  (typeof getOverviewDashboard500SuccessEnum)[keyof typeof getOverviewDashboard500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetOverviewDashboard500 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewDashboard500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetOverviewDashboardQueryResponse = GetOverviewDashboard200;
 
 export type GetOverviewDashboardQuery = {
   Response: GetOverviewDashboard200;
   QueryParams: GetOverviewDashboardQueryParams;
-  Errors: GetOverviewDashboard400 | GetOverviewDashboard401;
+  Errors:
+    | GetOverviewDashboard400
+    | GetOverviewDashboard401
+    | GetOverviewDashboard429
+    | GetOverviewDashboard500;
 };

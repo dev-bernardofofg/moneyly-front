@@ -63,9 +63,57 @@ export type GetTransactionsSummary401 = {
   details?: any | null;
 };
 
+export const getTransactionsSummary429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransactionsSummary429SuccessEnumKey =
+  (typeof getTransactionsSummary429SuccessEnum)[keyof typeof getTransactionsSummary429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetTransactionsSummary429 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransactionsSummary429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getTransactionsSummary500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransactionsSummary500SuccessEnumKey =
+  (typeof getTransactionsSummary500SuccessEnum)[keyof typeof getTransactionsSummary500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetTransactionsSummary500 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransactionsSummary500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetTransactionsSummaryQueryResponse = GetTransactionsSummary200;
 
 export type GetTransactionsSummaryQuery = {
   Response: GetTransactionsSummary200;
-  Errors: GetTransactionsSummary400 | GetTransactionsSummary401;
+  Errors:
+    | GetTransactionsSummary400
+    | GetTransactionsSummary401
+    | GetTransactionsSummary429
+    | GetTransactionsSummary500;
 };

@@ -19,10 +19,6 @@ export type GetHealth200 = {
    * @type string
    */
   timestamp: string;
-  /**
-   * @type string
-   */
-  environment: string;
 };
 
 export const getHealth400SuccessEnum = {
@@ -47,9 +43,53 @@ export type GetHealth400 = {
   details?: any | null;
 };
 
+export const getHealth429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetHealth429SuccessEnumKey =
+  (typeof getHealth429SuccessEnum)[keyof typeof getHealth429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetHealth429 = {
+  /**
+   * @type boolean
+   */
+  success: GetHealth429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getHealth500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetHealth500SuccessEnumKey =
+  (typeof getHealth500SuccessEnum)[keyof typeof getHealth500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetHealth500 = {
+  /**
+   * @type boolean
+   */
+  success: GetHealth500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetHealthQueryResponse = GetHealth200;
 
 export type GetHealthQuery = {
   Response: GetHealth200;
-  Errors: GetHealth400;
+  Errors: GetHealth400 | GetHealth429 | GetHealth500;
 };

@@ -41,6 +41,72 @@ export type PostAuthSignIn400 = {
   details?: any | null;
 };
 
+export const postAuthSignIn401SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthSignIn401SuccessEnumKey =
+  (typeof postAuthSignIn401SuccessEnum)[keyof typeof postAuthSignIn401SuccessEnum];
+
+/**
+ * @description Credenciais ou token inválidos
+ */
+export type PostAuthSignIn401 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthSignIn401SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postAuthSignIn429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthSignIn429SuccessEnumKey =
+  (typeof postAuthSignIn429SuccessEnum)[keyof typeof postAuthSignIn429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostAuthSignIn429 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthSignIn429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postAuthSignIn500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthSignIn500SuccessEnumKey =
+  (typeof postAuthSignIn500SuccessEnum)[keyof typeof postAuthSignIn500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostAuthSignIn500 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthSignIn500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostAuthSignInMutationRequest = {
   /**
    * @maxLength 100
@@ -60,5 +126,5 @@ export type PostAuthSignInMutationResponse = PostAuthSignIn200;
 export type PostAuthSignInMutation = {
   Response: PostAuthSignIn200;
   Request: PostAuthSignInMutationRequest;
-  Errors: PostAuthSignIn400;
+  Errors: PostAuthSignIn400 | PostAuthSignIn401 | PostAuthSignIn429 | PostAuthSignIn500;
 };

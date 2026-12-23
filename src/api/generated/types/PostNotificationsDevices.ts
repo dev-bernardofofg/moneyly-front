@@ -66,6 +66,50 @@ export type PostNotificationsDevices401 = {
   details?: any | null;
 };
 
+export const postNotificationsDevices429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostNotificationsDevices429SuccessEnumKey =
+  (typeof postNotificationsDevices429SuccessEnum)[keyof typeof postNotificationsDevices429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostNotificationsDevices429 = {
+  /**
+   * @type boolean
+   */
+  success: PostNotificationsDevices429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postNotificationsDevices500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostNotificationsDevices500SuccessEnumKey =
+  (typeof postNotificationsDevices500SuccessEnum)[keyof typeof postNotificationsDevices500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostNotificationsDevices500 = {
+  /**
+   * @type boolean
+   */
+  success: PostNotificationsDevices500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostNotificationsDevicesMutationRequest = {
   /**
    * @type string
@@ -78,5 +122,9 @@ export type PostNotificationsDevicesMutationResponse = PostNotificationsDevices2
 export type PostNotificationsDevicesMutation = {
   Response: PostNotificationsDevices200;
   Request: PostNotificationsDevicesMutationRequest;
-  Errors: PostNotificationsDevices400 | PostNotificationsDevices401;
+  Errors:
+    | PostNotificationsDevices400
+    | PostNotificationsDevices401
+    | PostNotificationsDevices429
+    | PostNotificationsDevices500;
 };

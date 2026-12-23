@@ -41,6 +41,94 @@ export type PostAuthGoogle400 = {
   details?: any | null;
 };
 
+export const postAuthGoogle401SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthGoogle401SuccessEnumKey =
+  (typeof postAuthGoogle401SuccessEnum)[keyof typeof postAuthGoogle401SuccessEnum];
+
+/**
+ * @description Credenciais ou token inválidos
+ */
+export type PostAuthGoogle401 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthGoogle401SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postAuthGoogle403SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthGoogle403SuccessEnumKey =
+  (typeof postAuthGoogle403SuccessEnum)[keyof typeof postAuthGoogle403SuccessEnum];
+
+/**
+ * @description Acesso negado
+ */
+export type PostAuthGoogle403 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthGoogle403SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postAuthGoogle429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthGoogle429SuccessEnumKey =
+  (typeof postAuthGoogle429SuccessEnum)[keyof typeof postAuthGoogle429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostAuthGoogle429 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthGoogle429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postAuthGoogle500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthGoogle500SuccessEnumKey =
+  (typeof postAuthGoogle500SuccessEnum)[keyof typeof postAuthGoogle500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostAuthGoogle500 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthGoogle500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostAuthGoogleMutationRequest = {
   /**
    * @minLength 1
@@ -54,5 +142,10 @@ export type PostAuthGoogleMutationResponse = PostAuthGoogle200;
 export type PostAuthGoogleMutation = {
   Response: PostAuthGoogle200;
   Request: PostAuthGoogleMutationRequest;
-  Errors: PostAuthGoogle400;
+  Errors:
+    | PostAuthGoogle400
+    | PostAuthGoogle401
+    | PostAuthGoogle403
+    | PostAuthGoogle429
+    | PostAuthGoogle500;
 };

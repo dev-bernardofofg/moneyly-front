@@ -87,10 +87,55 @@ export type DeleteGoalsId404 = {
   details?: any | null;
 };
 
+export const deleteGoalsId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteGoalsId429SuccessEnumKey =
+  (typeof deleteGoalsId429SuccessEnum)[keyof typeof deleteGoalsId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type DeleteGoalsId429 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteGoalsId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const deleteGoalsId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteGoalsId500SuccessEnumKey =
+  (typeof deleteGoalsId500SuccessEnum)[keyof typeof deleteGoalsId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type DeleteGoalsId500 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteGoalsId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type DeleteGoalsIdMutationResponse = DeleteGoalsId200;
 
 export type DeleteGoalsIdMutation = {
   Response: DeleteGoalsId200;
   PathParams: DeleteGoalsIdPathParams;
-  Errors: DeleteGoalsId400 | DeleteGoalsId401 | DeleteGoalsId404;
+  Errors:
+    DeleteGoalsId400 | DeleteGoalsId401 | DeleteGoalsId404 | DeleteGoalsId429 | DeleteGoalsId500;
 };

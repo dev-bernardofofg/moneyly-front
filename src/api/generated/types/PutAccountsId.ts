@@ -92,6 +92,72 @@ export type PutAccountsId404 = {
   details?: any | null;
 };
 
+export const putAccountsId409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutAccountsId409SuccessEnumKey =
+  (typeof putAccountsId409SuccessEnum)[keyof typeof putAccountsId409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PutAccountsId409 = {
+  /**
+   * @type boolean
+   */
+  success: PutAccountsId409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putAccountsId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutAccountsId429SuccessEnumKey =
+  (typeof putAccountsId429SuccessEnum)[keyof typeof putAccountsId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PutAccountsId429 = {
+  /**
+   * @type boolean
+   */
+  success: PutAccountsId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putAccountsId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutAccountsId500SuccessEnumKey =
+  (typeof putAccountsId500SuccessEnum)[keyof typeof putAccountsId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PutAccountsId500 = {
+  /**
+   * @type boolean
+   */
+  success: PutAccountsId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PutAccountsIdMutationRequest = {
   /**
    * @minLength 1
@@ -141,5 +207,11 @@ export type PutAccountsIdMutation = {
   Response: PutAccountsId200;
   Request: PutAccountsIdMutationRequest;
   PathParams: PutAccountsIdPathParams;
-  Errors: PutAccountsId400 | PutAccountsId401 | PutAccountsId404;
+  Errors:
+    | PutAccountsId400
+    | PutAccountsId401
+    | PutAccountsId404
+    | PutAccountsId409
+    | PutAccountsId429
+    | PutAccountsId500;
 };

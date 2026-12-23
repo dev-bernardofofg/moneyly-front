@@ -87,6 +87,50 @@ export type DeleteRecurringTransactionsId404 = {
   details?: any | null;
 };
 
+export const deleteRecurringTransactionsId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteRecurringTransactionsId429SuccessEnumKey =
+  (typeof deleteRecurringTransactionsId429SuccessEnum)[keyof typeof deleteRecurringTransactionsId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type DeleteRecurringTransactionsId429 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteRecurringTransactionsId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const deleteRecurringTransactionsId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteRecurringTransactionsId500SuccessEnumKey =
+  (typeof deleteRecurringTransactionsId500SuccessEnum)[keyof typeof deleteRecurringTransactionsId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type DeleteRecurringTransactionsId500 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteRecurringTransactionsId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type DeleteRecurringTransactionsIdMutationResponse = DeleteRecurringTransactionsId200;
 
 export type DeleteRecurringTransactionsIdMutation = {
@@ -95,5 +139,7 @@ export type DeleteRecurringTransactionsIdMutation = {
   Errors:
     | DeleteRecurringTransactionsId400
     | DeleteRecurringTransactionsId401
-    | DeleteRecurringTransactionsId404;
+    | DeleteRecurringTransactionsId404
+    | DeleteRecurringTransactionsId429
+    | DeleteRecurringTransactionsId500;
 };

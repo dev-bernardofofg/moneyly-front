@@ -4,7 +4,7 @@
     "month": { "type": "integer" },
     "year": { "type": "integer" },
     "totalHours": { "type": "number" },
-    "totalAmount": { "type": "number" },
+    "totalAmount": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
     "byCompany": {
       "type": "array",
       "items": {

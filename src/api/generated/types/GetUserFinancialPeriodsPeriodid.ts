@@ -92,6 +92,50 @@ export type GetUserFinancialPeriodsPeriodid404 = {
   details?: any | null;
 };
 
+export const getUserFinancialPeriodsPeriodid429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetUserFinancialPeriodsPeriodid429SuccessEnumKey =
+  (typeof getUserFinancialPeriodsPeriodid429SuccessEnum)[keyof typeof getUserFinancialPeriodsPeriodid429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetUserFinancialPeriodsPeriodid429 = {
+  /**
+   * @type boolean
+   */
+  success: GetUserFinancialPeriodsPeriodid429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getUserFinancialPeriodsPeriodid500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetUserFinancialPeriodsPeriodid500SuccessEnumKey =
+  (typeof getUserFinancialPeriodsPeriodid500SuccessEnum)[keyof typeof getUserFinancialPeriodsPeriodid500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetUserFinancialPeriodsPeriodid500 = {
+  /**
+   * @type boolean
+   */
+  success: GetUserFinancialPeriodsPeriodid500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetUserFinancialPeriodsPeriodidQueryResponse = GetUserFinancialPeriodsPeriodid200;
 
 export type GetUserFinancialPeriodsPeriodidQuery = {
@@ -100,5 +144,7 @@ export type GetUserFinancialPeriodsPeriodidQuery = {
   Errors:
     | GetUserFinancialPeriodsPeriodid400
     | GetUserFinancialPeriodsPeriodid401
-    | GetUserFinancialPeriodsPeriodid404;
+    | GetUserFinancialPeriodsPeriodid404
+    | GetUserFinancialPeriodsPeriodid429
+    | GetUserFinancialPeriodsPeriodid500;
 };

@@ -63,6 +63,50 @@ export type PostCategoriesCreate401 = {
   details?: any | null;
 };
 
+export const postCategoriesCreate429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostCategoriesCreate429SuccessEnumKey =
+  (typeof postCategoriesCreate429SuccessEnum)[keyof typeof postCategoriesCreate429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostCategoriesCreate429 = {
+  /**
+   * @type boolean
+   */
+  success: PostCategoriesCreate429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postCategoriesCreate500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostCategoriesCreate500SuccessEnumKey =
+  (typeof postCategoriesCreate500SuccessEnum)[keyof typeof postCategoriesCreate500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostCategoriesCreate500 = {
+  /**
+   * @type boolean
+   */
+  success: PostCategoriesCreate500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostCategoriesCreateMutationRequest = {
   /**
    * @minLength 1
@@ -76,5 +120,9 @@ export type PostCategoriesCreateMutationResponse = PostCategoriesCreate201;
 export type PostCategoriesCreateMutation = {
   Response: PostCategoriesCreate201;
   Request: PostCategoriesCreateMutationRequest;
-  Errors: PostCategoriesCreate400 | PostCategoriesCreate401;
+  Errors:
+    | PostCategoriesCreate400
+    | PostCategoriesCreate401
+    | PostCategoriesCreate429
+    | PostCategoriesCreate500;
 };

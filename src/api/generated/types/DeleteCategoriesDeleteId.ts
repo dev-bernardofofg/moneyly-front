@@ -87,10 +87,59 @@ export type DeleteCategoriesDeleteId404 = {
   details?: any | null;
 };
 
+export const deleteCategoriesDeleteId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteCategoriesDeleteId429SuccessEnumKey =
+  (typeof deleteCategoriesDeleteId429SuccessEnum)[keyof typeof deleteCategoriesDeleteId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type DeleteCategoriesDeleteId429 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteCategoriesDeleteId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const deleteCategoriesDeleteId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteCategoriesDeleteId500SuccessEnumKey =
+  (typeof deleteCategoriesDeleteId500SuccessEnum)[keyof typeof deleteCategoriesDeleteId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type DeleteCategoriesDeleteId500 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteCategoriesDeleteId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type DeleteCategoriesDeleteIdMutationResponse = DeleteCategoriesDeleteId200;
 
 export type DeleteCategoriesDeleteIdMutation = {
   Response: DeleteCategoriesDeleteId200;
   PathParams: DeleteCategoriesDeleteIdPathParams;
-  Errors: DeleteCategoriesDeleteId400 | DeleteCategoriesDeleteId401 | DeleteCategoriesDeleteId404;
+  Errors:
+    | DeleteCategoriesDeleteId400
+    | DeleteCategoriesDeleteId401
+    | DeleteCategoriesDeleteId404
+    | DeleteCategoriesDeleteId429
+    | DeleteCategoriesDeleteId500;
 };

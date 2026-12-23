@@ -20,6 +20,7 @@
       },
       "required": ["dueDate", "total"]
     },
+    "discardedRows": { "type": "integer" },
     "items": {
       "type": "array",
       "items": {
@@ -86,6 +87,7 @@
     "from",
     "through",
     "bill",
+    "discardedRows",
     "items"
   ],
   "x-readme-ref-name": "TransactionImportPreview"

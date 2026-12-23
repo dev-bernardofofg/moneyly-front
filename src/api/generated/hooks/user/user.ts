@@ -25,35 +25,57 @@ import type {
   GetUserFinancialPeriods200,
   GetUserFinancialPeriods400,
   GetUserFinancialPeriods401,
+  GetUserFinancialPeriods429,
+  GetUserFinancialPeriods500,
   GetUserFinancialPeriodsPeriodId200,
   GetUserFinancialPeriodsPeriodId400,
   GetUserFinancialPeriodsPeriodId401,
   GetUserFinancialPeriodsPeriodId404,
+  GetUserFinancialPeriodsPeriodId429,
+  GetUserFinancialPeriodsPeriodId500,
   GetUserMe200,
   GetUserMe400,
   GetUserMe401,
+  GetUserMe429,
+  GetUserMe500,
   PatchUserFinancialPeriodsOpen200,
   PatchUserFinancialPeriodsOpen400,
   PatchUserFinancialPeriodsOpen401,
+  PatchUserFinancialPeriodsOpen409,
+  PatchUserFinancialPeriodsOpen429,
+  PatchUserFinancialPeriodsOpen500,
   PatchUserFinancialPeriodsOpenBody,
   PostUserFinancialPeriodsClose200,
   PostUserFinancialPeriodsClose400,
   PostUserFinancialPeriodsClose401,
+  PostUserFinancialPeriodsClose409,
+  PostUserFinancialPeriodsClose429,
+  PostUserFinancialPeriodsClose500,
   PostUserFinancialPeriodsCloseBody,
   PostUserFinancialPeriodsReopen200,
   PostUserFinancialPeriodsReopen400,
   PostUserFinancialPeriodsReopen401,
+  PostUserFinancialPeriodsReopen409,
+  PostUserFinancialPeriodsReopen429,
+  PostUserFinancialPeriodsReopen500,
   PostUserFinancialPeriodsStart200,
   PostUserFinancialPeriodsStart400,
   PostUserFinancialPeriodsStart401,
+  PostUserFinancialPeriodsStart409,
+  PostUserFinancialPeriodsStart429,
+  PostUserFinancialPeriodsStart500,
   PostUserFinancialPeriodsStartBody,
   PutUserFinancialPeriod200,
   PutUserFinancialPeriod400,
   PutUserFinancialPeriod401,
+  PutUserFinancialPeriod429,
+  PutUserFinancialPeriod500,
   PutUserFinancialPeriodBody,
   PutUserIncomeAndPeriod200,
   PutUserIncomeAndPeriod400,
   PutUserIncomeAndPeriod401,
+  PutUserIncomeAndPeriod429,
+  PutUserIncomeAndPeriod500,
   PutUserIncomeAndPeriodBody,
 } from '../moneylyAPI.schemas.ts';
 
@@ -86,13 +108,13 @@ export const getGetUserMeQueryKey = () => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getUserMe>>,
-    GetUserMe400 | GetUserMe401
+    GetUserMe400 | GetUserMe401 | GetUserMe429 | GetUserMe500
   >;
 };
 
 export const getGetUserMeQueryOptions = <
   TData = Awaited<ReturnType<typeof getUserMe>>,
-  TError = GetUserMe400 | GetUserMe401,
+  TError = GetUserMe400 | GetUserMe401 | GetUserMe429 | GetUserMe500,
 >(options?: {
   query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData>>;
 }) => {
@@ -111,12 +133,12 @@ export const getGetUserMeQueryOptions = <
 };
 
 export type GetUserMeQueryResult = NonNullable<Awaited<ReturnType<typeof getUserMe>>>;
-export type GetUserMeQueryError = GetUserMe400 | GetUserMe401;
+export type GetUserMeQueryError = GetUserMe400 | GetUserMe401 | GetUserMe429 | GetUserMe500;
 
 /** @summary Perfil do usuário autenticado */
 export function useGetUserMe<
   TData = Awaited<ReturnType<typeof getUserMe>>,
-  TError = GetUserMe400 | GetUserMe401,
+  TError = GetUserMe400 | GetUserMe401 | GetUserMe429 | GetUserMe500,
 >(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData>> &
@@ -136,7 +158,7 @@ export function useGetUserMe<
 /** @summary Perfil do usuário autenticado */
 export function useGetUserMe<
   TData = Awaited<ReturnType<typeof getUserMe>>,
-  TError = GetUserMe400 | GetUserMe401,
+  TError = GetUserMe400 | GetUserMe401 | GetUserMe429 | GetUserMe500,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData>> &
@@ -156,7 +178,7 @@ export function useGetUserMe<
 /** @summary Perfil do usuário autenticado */
 export function useGetUserMe<
   TData = Awaited<ReturnType<typeof getUserMe>>,
-  TError = GetUserMe400 | GetUserMe401,
+  TError = GetUserMe400 | GetUserMe401 | GetUserMe429 | GetUserMe500,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData>>;
@@ -168,7 +190,7 @@ export function useGetUserMe<
 /** @summary Perfil do usuário autenticado */
 export function useGetUserMe<
   TData = Awaited<ReturnType<typeof getUserMe>>,
-  TError = GetUserMe400 | GetUserMe401,
+  TError = GetUserMe400 | GetUserMe401 | GetUserMe429 | GetUserMe500,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData>>;
@@ -205,7 +227,11 @@ export const putUserFinancialPeriod = (
 export const getPutUserFinancialPeriodMutationKey = () => ['putUserFinancialPeriod'] as const;
 
 export const getPutUserFinancialPeriodMutationOptions = <
-  TError = PutUserFinancialPeriod400 | PutUserFinancialPeriod401,
+  TError =
+    | PutUserFinancialPeriod400
+    | PutUserFinancialPeriod401
+    | PutUserFinancialPeriod429
+    | PutUserFinancialPeriod500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -244,12 +270,19 @@ export type PutUserFinancialPeriodMutationResult = NonNullable<
 >;
 export type PutUserFinancialPeriodMutationBody = PutUserFinancialPeriodBody | undefined;
 export type PutUserFinancialPeriodMutationError =
-  PutUserFinancialPeriod400 | PutUserFinancialPeriod401;
+  | PutUserFinancialPeriod400
+  | PutUserFinancialPeriod401
+  | PutUserFinancialPeriod429
+  | PutUserFinancialPeriod500;
 export type PutUserFinancialPeriodMutationVariables = { data?: PutUserFinancialPeriodBody };
 
 /** @summary Atualizar período financeiro */
 export const usePutUserFinancialPeriod = <
-  TError = PutUserFinancialPeriod400 | PutUserFinancialPeriod401,
+  TError =
+    | PutUserFinancialPeriod400
+    | PutUserFinancialPeriod401
+    | PutUserFinancialPeriod429
+    | PutUserFinancialPeriod500,
   TContext = unknown,
 >(
   options?: {
@@ -288,7 +321,11 @@ export const putUserIncomeAndPeriod = (
 export const getPutUserIncomeAndPeriodMutationKey = () => ['putUserIncomeAndPeriod'] as const;
 
 export const getPutUserIncomeAndPeriodMutationOptions = <
-  TError = PutUserIncomeAndPeriod400 | PutUserIncomeAndPeriod401,
+  TError =
+    | PutUserIncomeAndPeriod400
+    | PutUserIncomeAndPeriod401
+    | PutUserIncomeAndPeriod429
+    | PutUserIncomeAndPeriod500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -327,12 +364,19 @@ export type PutUserIncomeAndPeriodMutationResult = NonNullable<
 >;
 export type PutUserIncomeAndPeriodMutationBody = PutUserIncomeAndPeriodBody | undefined;
 export type PutUserIncomeAndPeriodMutationError =
-  PutUserIncomeAndPeriod400 | PutUserIncomeAndPeriod401;
+  | PutUserIncomeAndPeriod400
+  | PutUserIncomeAndPeriod401
+  | PutUserIncomeAndPeriod429
+  | PutUserIncomeAndPeriod500;
 export type PutUserIncomeAndPeriodMutationVariables = { data?: PutUserIncomeAndPeriodBody };
 
 /** @summary Configuração inicial: período financeiro (encerra o firstAccess) */
 export const usePutUserIncomeAndPeriod = <
-  TError = PutUserIncomeAndPeriod400 | PutUserIncomeAndPeriod401,
+  TError =
+    | PutUserIncomeAndPeriod400
+    | PutUserIncomeAndPeriod401
+    | PutUserIncomeAndPeriod429
+    | PutUserIncomeAndPeriod500,
   TContext = unknown,
 >(
   options?: {
@@ -368,13 +412,20 @@ export const getGetUserFinancialPeriodsQueryKey = () => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getUserFinancialPeriods>>,
-    GetUserFinancialPeriods400 | GetUserFinancialPeriods401
+    | GetUserFinancialPeriods400
+    | GetUserFinancialPeriods401
+    | GetUserFinancialPeriods429
+    | GetUserFinancialPeriods500
   >;
 };
 
 export const getGetUserFinancialPeriodsQueryOptions = <
   TData = Awaited<ReturnType<typeof getUserFinancialPeriods>>,
-  TError = GetUserFinancialPeriods400 | GetUserFinancialPeriods401,
+  TError =
+    | GetUserFinancialPeriods400
+    | GetUserFinancialPeriods401
+    | GetUserFinancialPeriods429
+    | GetUserFinancialPeriods500,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getUserFinancialPeriods>>, TError, TData>
@@ -399,12 +450,19 @@ export type GetUserFinancialPeriodsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getUserFinancialPeriods>>
 >;
 export type GetUserFinancialPeriodsQueryError =
-  GetUserFinancialPeriods400 | GetUserFinancialPeriods401;
+  | GetUserFinancialPeriods400
+  | GetUserFinancialPeriods401
+  | GetUserFinancialPeriods429
+  | GetUserFinancialPeriods500;
 
 /** @summary Listar períodos financeiros */
 export function useGetUserFinancialPeriods<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriods>>,
-  TError = GetUserFinancialPeriods400 | GetUserFinancialPeriods401,
+  TError =
+    | GetUserFinancialPeriods400
+    | GetUserFinancialPeriods401
+    | GetUserFinancialPeriods429
+    | GetUserFinancialPeriods500,
 >(
   options: {
     query: Partial<
@@ -426,7 +484,11 @@ export function useGetUserFinancialPeriods<
 /** @summary Listar períodos financeiros */
 export function useGetUserFinancialPeriods<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriods>>,
-  TError = GetUserFinancialPeriods400 | GetUserFinancialPeriods401,
+  TError =
+    | GetUserFinancialPeriods400
+    | GetUserFinancialPeriods401
+    | GetUserFinancialPeriods429
+    | GetUserFinancialPeriods500,
 >(
   options?: {
     query?: Partial<
@@ -448,7 +510,11 @@ export function useGetUserFinancialPeriods<
 /** @summary Listar períodos financeiros */
 export function useGetUserFinancialPeriods<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriods>>,
-  TError = GetUserFinancialPeriods400 | GetUserFinancialPeriods401,
+  TError =
+    | GetUserFinancialPeriods400
+    | GetUserFinancialPeriods401
+    | GetUserFinancialPeriods429
+    | GetUserFinancialPeriods500,
 >(
   options?: {
     query?: Partial<
@@ -462,7 +528,11 @@ export function useGetUserFinancialPeriods<
 /** @summary Listar períodos financeiros */
 export function useGetUserFinancialPeriods<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriods>>,
-  TError = GetUserFinancialPeriods400 | GetUserFinancialPeriods401,
+  TError =
+    | GetUserFinancialPeriods400
+    | GetUserFinancialPeriods401
+    | GetUserFinancialPeriods429
+    | GetUserFinancialPeriods500,
 >(
   options?: {
     query?: Partial<
@@ -502,7 +572,12 @@ export const getPostUserFinancialPeriodsStartMutationKey = () =>
   ['postUserFinancialPeriodsStart'] as const;
 
 export const getPostUserFinancialPeriodsStartMutationOptions = <
-  TError = PostUserFinancialPeriodsStart400 | PostUserFinancialPeriodsStart401,
+  TError =
+    | PostUserFinancialPeriodsStart400
+    | PostUserFinancialPeriodsStart401
+    | PostUserFinancialPeriodsStart409
+    | PostUserFinancialPeriodsStart429
+    | PostUserFinancialPeriodsStart500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -542,14 +617,23 @@ export type PostUserFinancialPeriodsStartMutationResult = NonNullable<
 export type PostUserFinancialPeriodsStartMutationBody =
   PostUserFinancialPeriodsStartBody | undefined;
 export type PostUserFinancialPeriodsStartMutationError =
-  PostUserFinancialPeriodsStart400 | PostUserFinancialPeriodsStart401;
+  | PostUserFinancialPeriodsStart400
+  | PostUserFinancialPeriodsStart401
+  | PostUserFinancialPeriodsStart409
+  | PostUserFinancialPeriodsStart429
+  | PostUserFinancialPeriodsStart500;
 export type PostUserFinancialPeriodsStartMutationVariables = {
   data?: PostUserFinancialPeriodsStartBody;
 };
 
 /** @summary Primeiro acesso: definir o início do período atual e a data prevista (exclusiva); 409 depois dele */
 export const usePostUserFinancialPeriodsStart = <
-  TError = PostUserFinancialPeriodsStart400 | PostUserFinancialPeriodsStart401,
+  TError =
+    | PostUserFinancialPeriodsStart400
+    | PostUserFinancialPeriodsStart401
+    | PostUserFinancialPeriodsStart409
+    | PostUserFinancialPeriodsStart429
+    | PostUserFinancialPeriodsStart500,
   TContext = unknown,
 >(
   options?: {
@@ -589,7 +673,12 @@ export const getPostUserFinancialPeriodsCloseMutationKey = () =>
   ['postUserFinancialPeriodsClose'] as const;
 
 export const getPostUserFinancialPeriodsCloseMutationOptions = <
-  TError = PostUserFinancialPeriodsClose400 | PostUserFinancialPeriodsClose401,
+  TError =
+    | PostUserFinancialPeriodsClose400
+    | PostUserFinancialPeriodsClose401
+    | PostUserFinancialPeriodsClose409
+    | PostUserFinancialPeriodsClose429
+    | PostUserFinancialPeriodsClose500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -629,14 +718,23 @@ export type PostUserFinancialPeriodsCloseMutationResult = NonNullable<
 export type PostUserFinancialPeriodsCloseMutationBody =
   PostUserFinancialPeriodsCloseBody | undefined;
 export type PostUserFinancialPeriodsCloseMutationError =
-  PostUserFinancialPeriodsClose400 | PostUserFinancialPeriodsClose401;
+  | PostUserFinancialPeriodsClose400
+  | PostUserFinancialPeriodsClose401
+  | PostUserFinancialPeriodsClose409
+  | PostUserFinancialPeriodsClose429
+  | PostUserFinancialPeriodsClose500;
 export type PostUserFinancialPeriodsCloseMutationVariables = {
   data?: PostUserFinancialPeriodsCloseBody;
 };
 
 /** @summary Fechar o período aberto no último dia e abrir o seguinte com a data prevista (exclusiva) */
 export const usePostUserFinancialPeriodsClose = <
-  TError = PostUserFinancialPeriodsClose400 | PostUserFinancialPeriodsClose401,
+  TError =
+    | PostUserFinancialPeriodsClose400
+    | PostUserFinancialPeriodsClose401
+    | PostUserFinancialPeriodsClose409
+    | PostUserFinancialPeriodsClose429
+    | PostUserFinancialPeriodsClose500,
   TContext = unknown,
 >(
   options?: {
@@ -676,7 +774,12 @@ export const getPatchUserFinancialPeriodsOpenMutationKey = () =>
   ['patchUserFinancialPeriodsOpen'] as const;
 
 export const getPatchUserFinancialPeriodsOpenMutationOptions = <
-  TError = PatchUserFinancialPeriodsOpen400 | PatchUserFinancialPeriodsOpen401,
+  TError =
+    | PatchUserFinancialPeriodsOpen400
+    | PatchUserFinancialPeriodsOpen401
+    | PatchUserFinancialPeriodsOpen409
+    | PatchUserFinancialPeriodsOpen429
+    | PatchUserFinancialPeriodsOpen500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -716,14 +819,23 @@ export type PatchUserFinancialPeriodsOpenMutationResult = NonNullable<
 export type PatchUserFinancialPeriodsOpenMutationBody =
   PatchUserFinancialPeriodsOpenBody | undefined;
 export type PatchUserFinancialPeriodsOpenMutationError =
-  PatchUserFinancialPeriodsOpen400 | PatchUserFinancialPeriodsOpen401;
+  | PatchUserFinancialPeriodsOpen400
+  | PatchUserFinancialPeriodsOpen401
+  | PatchUserFinancialPeriodsOpen409
+  | PatchUserFinancialPeriodsOpen429
+  | PatchUserFinancialPeriodsOpen500;
 export type PatchUserFinancialPeriodsOpenMutationVariables = {
   data?: PatchUserFinancialPeriodsOpenBody;
 };
 
 /** @summary Ajustar a data prevista (exclusiva) do período aberto */
 export const usePatchUserFinancialPeriodsOpen = <
-  TError = PatchUserFinancialPeriodsOpen400 | PatchUserFinancialPeriodsOpen401,
+  TError =
+    | PatchUserFinancialPeriodsOpen400
+    | PatchUserFinancialPeriodsOpen401
+    | PatchUserFinancialPeriodsOpen409
+    | PatchUserFinancialPeriodsOpen429
+    | PatchUserFinancialPeriodsOpen500,
   TContext = unknown,
 >(
   options?: {
@@ -758,7 +870,12 @@ export const getPostUserFinancialPeriodsReopenMutationKey = () =>
   ['postUserFinancialPeriodsReopen'] as const;
 
 export const getPostUserFinancialPeriodsReopenMutationOptions = <
-  TError = PostUserFinancialPeriodsReopen400 | PostUserFinancialPeriodsReopen401,
+  TError =
+    | PostUserFinancialPeriodsReopen400
+    | PostUserFinancialPeriodsReopen401
+    | PostUserFinancialPeriodsReopen409
+    | PostUserFinancialPeriodsReopen429
+    | PostUserFinancialPeriodsReopen500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -795,11 +912,20 @@ export type PostUserFinancialPeriodsReopenMutationResult = NonNullable<
 >;
 
 export type PostUserFinancialPeriodsReopenMutationError =
-  PostUserFinancialPeriodsReopen400 | PostUserFinancialPeriodsReopen401;
+  | PostUserFinancialPeriodsReopen400
+  | PostUserFinancialPeriodsReopen401
+  | PostUserFinancialPeriodsReopen409
+  | PostUserFinancialPeriodsReopen429
+  | PostUserFinancialPeriodsReopen500;
 
 /** @summary Desfazer o último fechamento */
 export const usePostUserFinancialPeriodsReopen = <
-  TError = PostUserFinancialPeriodsReopen400 | PostUserFinancialPeriodsReopen401,
+  TError =
+    | PostUserFinancialPeriodsReopen400
+    | PostUserFinancialPeriodsReopen401
+    | PostUserFinancialPeriodsReopen409
+    | PostUserFinancialPeriodsReopen429
+    | PostUserFinancialPeriodsReopen500,
   TContext = unknown,
 >(
   options?: {
@@ -838,6 +964,8 @@ export const getGetUserFinancialPeriodsPeriodIdQueryKey = (periodId: string) => 
     | GetUserFinancialPeriodsPeriodId400
     | GetUserFinancialPeriodsPeriodId401
     | GetUserFinancialPeriodsPeriodId404
+    | GetUserFinancialPeriodsPeriodId429
+    | GetUserFinancialPeriodsPeriodId500
   >;
 };
 
@@ -846,7 +974,9 @@ export const getGetUserFinancialPeriodsPeriodIdQueryOptions = <
   TError =
     | GetUserFinancialPeriodsPeriodId400
     | GetUserFinancialPeriodsPeriodId401
-    | GetUserFinancialPeriodsPeriodId404,
+    | GetUserFinancialPeriodsPeriodId404
+    | GetUserFinancialPeriodsPeriodId429
+    | GetUserFinancialPeriodsPeriodId500,
 >(
   periodId: string,
   options?: {
@@ -888,7 +1018,9 @@ export type GetUserFinancialPeriodsPeriodIdQueryResult = NonNullable<
 export type GetUserFinancialPeriodsPeriodIdQueryError =
   | GetUserFinancialPeriodsPeriodId400
   | GetUserFinancialPeriodsPeriodId401
-  | GetUserFinancialPeriodsPeriodId404;
+  | GetUserFinancialPeriodsPeriodId404
+  | GetUserFinancialPeriodsPeriodId429
+  | GetUserFinancialPeriodsPeriodId500;
 
 /** @summary Buscar período por ID */
 export function useGetUserFinancialPeriodsPeriodId<
@@ -896,7 +1028,9 @@ export function useGetUserFinancialPeriodsPeriodId<
   TError =
     | GetUserFinancialPeriodsPeriodId400
     | GetUserFinancialPeriodsPeriodId401
-    | GetUserFinancialPeriodsPeriodId404,
+    | GetUserFinancialPeriodsPeriodId404
+    | GetUserFinancialPeriodsPeriodId429
+    | GetUserFinancialPeriodsPeriodId500,
 >(
   periodId: string,
   options: {
@@ -922,7 +1056,9 @@ export function useGetUserFinancialPeriodsPeriodId<
   TError =
     | GetUserFinancialPeriodsPeriodId400
     | GetUserFinancialPeriodsPeriodId401
-    | GetUserFinancialPeriodsPeriodId404,
+    | GetUserFinancialPeriodsPeriodId404
+    | GetUserFinancialPeriodsPeriodId429
+    | GetUserFinancialPeriodsPeriodId500,
 >(
   periodId: string,
   options?: {
@@ -948,7 +1084,9 @@ export function useGetUserFinancialPeriodsPeriodId<
   TError =
     | GetUserFinancialPeriodsPeriodId400
     | GetUserFinancialPeriodsPeriodId401
-    | GetUserFinancialPeriodsPeriodId404,
+    | GetUserFinancialPeriodsPeriodId404
+    | GetUserFinancialPeriodsPeriodId429
+    | GetUserFinancialPeriodsPeriodId500,
 >(
   periodId: string,
   options?: {
@@ -966,7 +1104,9 @@ export function useGetUserFinancialPeriodsPeriodId<
   TError =
     | GetUserFinancialPeriodsPeriodId400
     | GetUserFinancialPeriodsPeriodId401
-    | GetUserFinancialPeriodsPeriodId404,
+    | GetUserFinancialPeriodsPeriodId404
+    | GetUserFinancialPeriodsPeriodId429
+    | GetUserFinancialPeriodsPeriodId500,
 >(
   periodId: string,
   options?: {

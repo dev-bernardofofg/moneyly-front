@@ -26,31 +26,47 @@ import type {
   DeleteAccountsId400,
   DeleteAccountsId401,
   DeleteAccountsId404,
+  DeleteAccountsId429,
+  DeleteAccountsId500,
   DeleteAccountsIdBillPaymentDueDate200,
   DeleteAccountsIdBillPaymentDueDate400,
   DeleteAccountsIdBillPaymentDueDate401,
   DeleteAccountsIdBillPaymentDueDate404,
+  DeleteAccountsIdBillPaymentDueDate429,
+  DeleteAccountsIdBillPaymentDueDate500,
   GetAccounts200,
   GetAccounts400,
   GetAccounts401,
+  GetAccounts429,
+  GetAccounts500,
   PostAccounts201,
   PostAccounts400,
   PostAccounts401,
+  PostAccounts409,
+  PostAccounts429,
+  PostAccounts500,
   PostAccountsBody,
   PostAccountsIdBillPayment200,
   PostAccountsIdBillPayment400,
   PostAccountsIdBillPayment401,
   PostAccountsIdBillPayment404,
+  PostAccountsIdBillPayment429,
+  PostAccountsIdBillPayment500,
   PostAccountsIdBillPaymentBody,
   PutAccountsId200,
   PutAccountsId400,
   PutAccountsId401,
   PutAccountsId404,
+  PutAccountsId409,
+  PutAccountsId429,
+  PutAccountsId500,
   PutAccountsIdBody,
   PutAccountsIdOpenBill200,
   PutAccountsIdOpenBill400,
   PutAccountsIdOpenBill401,
   PutAccountsIdOpenBill404,
+  PutAccountsIdOpenBill429,
+  PutAccountsIdOpenBill500,
   PutAccountsIdOpenBillBody,
 } from '../moneylyAPI.schemas.ts';
 
@@ -83,13 +99,13 @@ export const getGetAccountsQueryKey = () => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getAccounts>>,
-    GetAccounts400 | GetAccounts401
+    GetAccounts400 | GetAccounts401 | GetAccounts429 | GetAccounts500
   >;
 };
 
 export const getGetAccountsQueryOptions = <
   TData = Awaited<ReturnType<typeof getAccounts>>,
-  TError = GetAccounts400 | GetAccounts401,
+  TError = GetAccounts400 | GetAccounts401 | GetAccounts429 | GetAccounts500,
 >(options?: {
   query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccounts>>, TError, TData>>;
 }) => {
@@ -108,12 +124,13 @@ export const getGetAccountsQueryOptions = <
 };
 
 export type GetAccountsQueryResult = NonNullable<Awaited<ReturnType<typeof getAccounts>>>;
-export type GetAccountsQueryError = GetAccounts400 | GetAccounts401;
+export type GetAccountsQueryError =
+  GetAccounts400 | GetAccounts401 | GetAccounts429 | GetAccounts500;
 
 /** @summary Listar contas e cartões ativos (cria a conta padrão se faltar) */
 export function useGetAccounts<
   TData = Awaited<ReturnType<typeof getAccounts>>,
-  TError = GetAccounts400 | GetAccounts401,
+  TError = GetAccounts400 | GetAccounts401 | GetAccounts429 | GetAccounts500,
 >(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccounts>>, TError, TData>> &
@@ -133,7 +150,7 @@ export function useGetAccounts<
 /** @summary Listar contas e cartões ativos (cria a conta padrão se faltar) */
 export function useGetAccounts<
   TData = Awaited<ReturnType<typeof getAccounts>>,
-  TError = GetAccounts400 | GetAccounts401,
+  TError = GetAccounts400 | GetAccounts401 | GetAccounts429 | GetAccounts500,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccounts>>, TError, TData>> &
@@ -153,7 +170,7 @@ export function useGetAccounts<
 /** @summary Listar contas e cartões ativos (cria a conta padrão se faltar) */
 export function useGetAccounts<
   TData = Awaited<ReturnType<typeof getAccounts>>,
-  TError = GetAccounts400 | GetAccounts401,
+  TError = GetAccounts400 | GetAccounts401 | GetAccounts429 | GetAccounts500,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccounts>>, TError, TData>>;
@@ -165,7 +182,7 @@ export function useGetAccounts<
 /** @summary Listar contas e cartões ativos (cria a conta padrão se faltar) */
 export function useGetAccounts<
   TData = Awaited<ReturnType<typeof getAccounts>>,
-  TError = GetAccounts400 | GetAccounts401,
+  TError = GetAccounts400 | GetAccounts401 | GetAccounts429 | GetAccounts500,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccounts>>, TError, TData>>;
@@ -199,7 +216,7 @@ export const postAccounts = (postAccountsBody?: PostAccountsBody, signal?: Abort
 export const getPostAccountsMutationKey = () => ['postAccounts'] as const;
 
 export const getPostAccountsMutationOptions = <
-  TError = PostAccounts400 | PostAccounts401,
+  TError = PostAccounts400 | PostAccounts401 | PostAccounts409 | PostAccounts429 | PostAccounts500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -235,11 +252,15 @@ export const getPostAccountsMutationOptions = <
 
 export type PostAccountsMutationResult = NonNullable<Awaited<ReturnType<typeof postAccounts>>>;
 export type PostAccountsMutationBody = PostAccountsBody | undefined;
-export type PostAccountsMutationError = PostAccounts400 | PostAccounts401;
+export type PostAccountsMutationError =
+  PostAccounts400 | PostAccounts401 | PostAccounts409 | PostAccounts429 | PostAccounts500;
 export type PostAccountsMutationVariables = { data?: PostAccountsBody };
 
 /** @summary Criar conta ou cartão */
-export const usePostAccounts = <TError = PostAccounts400 | PostAccounts401, TContext = unknown>(
+export const usePostAccounts = <
+  TError = PostAccounts400 | PostAccounts401 | PostAccounts409 | PostAccounts429 | PostAccounts500,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof postAccounts>>,
@@ -277,7 +298,13 @@ export const putAccountsId = (
 export const getPutAccountsIdMutationKey = () => ['putAccountsId'] as const;
 
 export const getPutAccountsIdMutationOptions = <
-  TError = PutAccountsId400 | PutAccountsId401 | PutAccountsId404,
+  TError =
+    | PutAccountsId400
+    | PutAccountsId401
+    | PutAccountsId404
+    | PutAccountsId409
+    | PutAccountsId429
+    | PutAccountsId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -313,12 +340,24 @@ export const getPutAccountsIdMutationOptions = <
 
 export type PutAccountsIdMutationResult = NonNullable<Awaited<ReturnType<typeof putAccountsId>>>;
 export type PutAccountsIdMutationBody = PutAccountsIdBody | undefined;
-export type PutAccountsIdMutationError = PutAccountsId400 | PutAccountsId401 | PutAccountsId404;
+export type PutAccountsIdMutationError =
+  | PutAccountsId400
+  | PutAccountsId401
+  | PutAccountsId404
+  | PutAccountsId409
+  | PutAccountsId429
+  | PutAccountsId500;
 export type PutAccountsIdMutationVariables = { id: string; data?: PutAccountsIdBody };
 
 /** @summary Atualizar conta ou cartão */
 export const usePutAccountsId = <
-  TError = PutAccountsId400 | PutAccountsId401 | PutAccountsId404,
+  TError =
+    | PutAccountsId400
+    | PutAccountsId401
+    | PutAccountsId404
+    | PutAccountsId409
+    | PutAccountsId429
+    | PutAccountsId500,
   TContext = unknown,
 >(
   options?: {
@@ -348,7 +387,12 @@ export const deleteAccountsId = (id: string, signal?: AbortSignal) => {
 export const getDeleteAccountsIdMutationKey = () => ['deleteAccountsId'] as const;
 
 export const getDeleteAccountsIdMutationOptions = <
-  TError = DeleteAccountsId400 | DeleteAccountsId401 | DeleteAccountsId404,
+  TError =
+    | DeleteAccountsId400
+    | DeleteAccountsId401
+    | DeleteAccountsId404
+    | DeleteAccountsId429
+    | DeleteAccountsId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -387,12 +431,21 @@ export type DeleteAccountsIdMutationResult = NonNullable<
 >;
 
 export type DeleteAccountsIdMutationError =
-  DeleteAccountsId400 | DeleteAccountsId401 | DeleteAccountsId404;
+  | DeleteAccountsId400
+  | DeleteAccountsId401
+  | DeleteAccountsId404
+  | DeleteAccountsId429
+  | DeleteAccountsId500;
 export type DeleteAccountsIdMutationVariables = { id: string };
 
 /** @summary Remover conta ou cartão (soft delete; a padrão não pode) */
 export const useDeleteAccountsId = <
-  TError = DeleteAccountsId400 | DeleteAccountsId401 | DeleteAccountsId404,
+  TError =
+    | DeleteAccountsId400
+    | DeleteAccountsId401
+    | DeleteAccountsId404
+    | DeleteAccountsId429
+    | DeleteAccountsId500,
   TContext = unknown,
 >(
   options?: {
@@ -432,7 +485,12 @@ export const putAccountsIdOpenBill = (
 export const getPutAccountsIdOpenBillMutationKey = () => ['putAccountsIdOpenBill'] as const;
 
 export const getPutAccountsIdOpenBillMutationOptions = <
-  TError = PutAccountsIdOpenBill400 | PutAccountsIdOpenBill401 | PutAccountsIdOpenBill404,
+  TError =
+    | PutAccountsIdOpenBill400
+    | PutAccountsIdOpenBill401
+    | PutAccountsIdOpenBill404
+    | PutAccountsIdOpenBill429
+    | PutAccountsIdOpenBill500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -471,7 +529,11 @@ export type PutAccountsIdOpenBillMutationResult = NonNullable<
 >;
 export type PutAccountsIdOpenBillMutationBody = PutAccountsIdOpenBillBody | undefined;
 export type PutAccountsIdOpenBillMutationError =
-  PutAccountsIdOpenBill400 | PutAccountsIdOpenBill401 | PutAccountsIdOpenBill404;
+  | PutAccountsIdOpenBill400
+  | PutAccountsIdOpenBill401
+  | PutAccountsIdOpenBill404
+  | PutAccountsIdOpenBill429
+  | PutAccountsIdOpenBill500;
 export type PutAccountsIdOpenBillMutationVariables = {
   id: string;
   data?: PutAccountsIdOpenBillBody;
@@ -479,7 +541,12 @@ export type PutAccountsIdOpenBillMutationVariables = {
 
 /** @summary Informar quanto falta pagar da fatura aberta do cartão */
 export const usePutAccountsIdOpenBill = <
-  TError = PutAccountsIdOpenBill400 | PutAccountsIdOpenBill401 | PutAccountsIdOpenBill404,
+  TError =
+    | PutAccountsIdOpenBill400
+    | PutAccountsIdOpenBill401
+    | PutAccountsIdOpenBill404
+    | PutAccountsIdOpenBill429
+    | PutAccountsIdOpenBill500,
   TContext = unknown,
 >(
   options?: {
@@ -520,7 +587,11 @@ export const getPostAccountsIdBillPaymentMutationKey = () => ['postAccountsIdBil
 
 export const getPostAccountsIdBillPaymentMutationOptions = <
   TError =
-    PostAccountsIdBillPayment400 | PostAccountsIdBillPayment401 | PostAccountsIdBillPayment404,
+    | PostAccountsIdBillPayment400
+    | PostAccountsIdBillPayment401
+    | PostAccountsIdBillPayment404
+    | PostAccountsIdBillPayment429
+    | PostAccountsIdBillPayment500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -559,7 +630,11 @@ export type PostAccountsIdBillPaymentMutationResult = NonNullable<
 >;
 export type PostAccountsIdBillPaymentMutationBody = PostAccountsIdBillPaymentBody | undefined;
 export type PostAccountsIdBillPaymentMutationError =
-  PostAccountsIdBillPayment400 | PostAccountsIdBillPayment401 | PostAccountsIdBillPayment404;
+  | PostAccountsIdBillPayment400
+  | PostAccountsIdBillPayment401
+  | PostAccountsIdBillPayment404
+  | PostAccountsIdBillPayment429
+  | PostAccountsIdBillPayment500;
 export type PostAccountsIdBillPaymentMutationVariables = {
   id: string;
   data?: PostAccountsIdBillPaymentBody;
@@ -568,7 +643,11 @@ export type PostAccountsIdBillPaymentMutationVariables = {
 /** @summary Marcar como paga a fatura do cartão que vence na data */
 export const usePostAccountsIdBillPayment = <
   TError =
-    PostAccountsIdBillPayment400 | PostAccountsIdBillPayment401 | PostAccountsIdBillPayment404,
+    | PostAccountsIdBillPayment400
+    | PostAccountsIdBillPayment401
+    | PostAccountsIdBillPayment404
+    | PostAccountsIdBillPayment429
+    | PostAccountsIdBillPayment500,
   TContext = unknown,
 >(
   options?: {
@@ -610,7 +689,9 @@ export const getDeleteAccountsIdBillPaymentDueDateMutationOptions = <
   TError =
     | DeleteAccountsIdBillPaymentDueDate400
     | DeleteAccountsIdBillPaymentDueDate401
-    | DeleteAccountsIdBillPaymentDueDate404,
+    | DeleteAccountsIdBillPaymentDueDate404
+    | DeleteAccountsIdBillPaymentDueDate429
+    | DeleteAccountsIdBillPaymentDueDate500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -651,7 +732,9 @@ export type DeleteAccountsIdBillPaymentDueDateMutationResult = NonNullable<
 export type DeleteAccountsIdBillPaymentDueDateMutationError =
   | DeleteAccountsIdBillPaymentDueDate400
   | DeleteAccountsIdBillPaymentDueDate401
-  | DeleteAccountsIdBillPaymentDueDate404;
+  | DeleteAccountsIdBillPaymentDueDate404
+  | DeleteAccountsIdBillPaymentDueDate429
+  | DeleteAccountsIdBillPaymentDueDate500;
 export type DeleteAccountsIdBillPaymentDueDateMutationVariables = { id: string; dueDate: string };
 
 /** @summary Voltar a fatura do cartão para pendente */
@@ -659,7 +742,9 @@ export const useDeleteAccountsIdBillPaymentDueDate = <
   TError =
     | DeleteAccountsIdBillPaymentDueDate400
     | DeleteAccountsIdBillPaymentDueDate401
-    | DeleteAccountsIdBillPaymentDueDate404,
+    | DeleteAccountsIdBillPaymentDueDate404
+    | DeleteAccountsIdBillPaymentDueDate429
+    | DeleteAccountsIdBillPaymentDueDate500,
   TContext = unknown,
 >(
   options?: {

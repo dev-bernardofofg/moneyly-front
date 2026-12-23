@@ -63,6 +63,72 @@ export type PostBudgets401 = {
   details?: any | null;
 };
 
+export const postBudgets409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostBudgets409SuccessEnumKey =
+  (typeof postBudgets409SuccessEnum)[keyof typeof postBudgets409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PostBudgets409 = {
+  /**
+   * @type boolean
+   */
+  success: PostBudgets409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postBudgets429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostBudgets429SuccessEnumKey =
+  (typeof postBudgets429SuccessEnum)[keyof typeof postBudgets429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostBudgets429 = {
+  /**
+   * @type boolean
+   */
+  success: PostBudgets429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postBudgets500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostBudgets500SuccessEnumKey =
+  (typeof postBudgets500SuccessEnum)[keyof typeof postBudgets500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostBudgets500 = {
+  /**
+   * @type boolean
+   */
+  success: PostBudgets500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostBudgetsMutationRequest = {
   /**
    * @type string, uuid
@@ -76,5 +142,5 @@ export type PostBudgetsMutationResponse = PostBudgets201;
 export type PostBudgetsMutation = {
   Response: PostBudgets201;
   Request: PostBudgetsMutationRequest;
-  Errors: PostBudgets400 | PostBudgets401;
+  Errors: PostBudgets400 | PostBudgets401 | PostBudgets409 | PostBudgets429 | PostBudgets500;
 };

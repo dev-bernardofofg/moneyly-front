@@ -26,17 +26,25 @@ import type {
   DeleteCompaniesId400,
   DeleteCompaniesId401,
   DeleteCompaniesId404,
+  DeleteCompaniesId429,
+  DeleteCompaniesId500,
   GetCompanies200,
   GetCompanies400,
   GetCompanies401,
+  GetCompanies429,
+  GetCompanies500,
   PostCompanies200,
   PostCompanies400,
   PostCompanies401,
+  PostCompanies429,
+  PostCompanies500,
   PostCompaniesBody,
   PutCompaniesId200,
   PutCompaniesId400,
   PutCompaniesId401,
   PutCompaniesId404,
+  PutCompaniesId429,
+  PutCompaniesId500,
   PutCompaniesIdBody,
 } from '../moneylyAPI.schemas.ts';
 
@@ -73,7 +81,7 @@ export const postCompanies = (postCompaniesBody?: PostCompaniesBody, signal?: Ab
 export const getPostCompaniesMutationKey = () => ['postCompanies'] as const;
 
 export const getPostCompaniesMutationOptions = <
-  TError = PostCompanies400 | PostCompanies401,
+  TError = PostCompanies400 | PostCompanies401 | PostCompanies429 | PostCompanies500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -109,11 +117,15 @@ export const getPostCompaniesMutationOptions = <
 
 export type PostCompaniesMutationResult = NonNullable<Awaited<ReturnType<typeof postCompanies>>>;
 export type PostCompaniesMutationBody = PostCompaniesBody | undefined;
-export type PostCompaniesMutationError = PostCompanies400 | PostCompanies401;
+export type PostCompaniesMutationError =
+  PostCompanies400 | PostCompanies401 | PostCompanies429 | PostCompanies500;
 export type PostCompaniesMutationVariables = { data?: PostCompaniesBody };
 
 /** @summary Criar empresa */
-export const usePostCompanies = <TError = PostCompanies400 | PostCompanies401, TContext = unknown>(
+export const usePostCompanies = <
+  TError = PostCompanies400 | PostCompanies401 | PostCompanies429 | PostCompanies500,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof postCompanies>>,
@@ -143,13 +155,13 @@ export const getGetCompaniesQueryKey = () => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getCompanies>>,
-    GetCompanies400 | GetCompanies401
+    GetCompanies400 | GetCompanies401 | GetCompanies429 | GetCompanies500
   >;
 };
 
 export const getGetCompaniesQueryOptions = <
   TData = Awaited<ReturnType<typeof getCompanies>>,
-  TError = GetCompanies400 | GetCompanies401,
+  TError = GetCompanies400 | GetCompanies401 | GetCompanies429 | GetCompanies500,
 >(options?: {
   query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanies>>, TError, TData>>;
 }) => {
@@ -168,12 +180,13 @@ export const getGetCompaniesQueryOptions = <
 };
 
 export type GetCompaniesQueryResult = NonNullable<Awaited<ReturnType<typeof getCompanies>>>;
-export type GetCompaniesQueryError = GetCompanies400 | GetCompanies401;
+export type GetCompaniesQueryError =
+  GetCompanies400 | GetCompanies401 | GetCompanies429 | GetCompanies500;
 
 /** @summary Listar empresas ativas */
 export function useGetCompanies<
   TData = Awaited<ReturnType<typeof getCompanies>>,
-  TError = GetCompanies400 | GetCompanies401,
+  TError = GetCompanies400 | GetCompanies401 | GetCompanies429 | GetCompanies500,
 >(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanies>>, TError, TData>> &
@@ -193,7 +206,7 @@ export function useGetCompanies<
 /** @summary Listar empresas ativas */
 export function useGetCompanies<
   TData = Awaited<ReturnType<typeof getCompanies>>,
-  TError = GetCompanies400 | GetCompanies401,
+  TError = GetCompanies400 | GetCompanies401 | GetCompanies429 | GetCompanies500,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanies>>, TError, TData>> &
@@ -213,7 +226,7 @@ export function useGetCompanies<
 /** @summary Listar empresas ativas */
 export function useGetCompanies<
   TData = Awaited<ReturnType<typeof getCompanies>>,
-  TError = GetCompanies400 | GetCompanies401,
+  TError = GetCompanies400 | GetCompanies401 | GetCompanies429 | GetCompanies500,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanies>>, TError, TData>>;
@@ -225,7 +238,7 @@ export function useGetCompanies<
 /** @summary Listar empresas ativas */
 export function useGetCompanies<
   TData = Awaited<ReturnType<typeof getCompanies>>,
-  TError = GetCompanies400 | GetCompanies401,
+  TError = GetCompanies400 | GetCompanies401 | GetCompanies429 | GetCompanies500,
 >(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanies>>, TError, TData>>;
@@ -263,7 +276,12 @@ export const putCompaniesId = (
 export const getPutCompaniesIdMutationKey = () => ['putCompaniesId'] as const;
 
 export const getPutCompaniesIdMutationOptions = <
-  TError = PutCompaniesId400 | PutCompaniesId401 | PutCompaniesId404,
+  TError =
+    | PutCompaniesId400
+    | PutCompaniesId401
+    | PutCompaniesId404
+    | PutCompaniesId429
+    | PutCompaniesId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -299,12 +317,18 @@ export const getPutCompaniesIdMutationOptions = <
 
 export type PutCompaniesIdMutationResult = NonNullable<Awaited<ReturnType<typeof putCompaniesId>>>;
 export type PutCompaniesIdMutationBody = PutCompaniesIdBody | undefined;
-export type PutCompaniesIdMutationError = PutCompaniesId400 | PutCompaniesId401 | PutCompaniesId404;
+export type PutCompaniesIdMutationError =
+  PutCompaniesId400 | PutCompaniesId401 | PutCompaniesId404 | PutCompaniesId429 | PutCompaniesId500;
 export type PutCompaniesIdMutationVariables = { id: string; data?: PutCompaniesIdBody };
 
 /** @summary Atualizar empresa */
 export const usePutCompaniesId = <
-  TError = PutCompaniesId400 | PutCompaniesId401 | PutCompaniesId404,
+  TError =
+    | PutCompaniesId400
+    | PutCompaniesId401
+    | PutCompaniesId404
+    | PutCompaniesId429
+    | PutCompaniesId500,
   TContext = unknown,
 >(
   options?: {
@@ -338,7 +362,12 @@ export const deleteCompaniesId = (id: string, signal?: AbortSignal) => {
 export const getDeleteCompaniesIdMutationKey = () => ['deleteCompaniesId'] as const;
 
 export const getDeleteCompaniesIdMutationOptions = <
-  TError = DeleteCompaniesId400 | DeleteCompaniesId401 | DeleteCompaniesId404,
+  TError =
+    | DeleteCompaniesId400
+    | DeleteCompaniesId401
+    | DeleteCompaniesId404
+    | DeleteCompaniesId429
+    | DeleteCompaniesId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -377,12 +406,21 @@ export type DeleteCompaniesIdMutationResult = NonNullable<
 >;
 
 export type DeleteCompaniesIdMutationError =
-  DeleteCompaniesId400 | DeleteCompaniesId401 | DeleteCompaniesId404;
+  | DeleteCompaniesId400
+  | DeleteCompaniesId401
+  | DeleteCompaniesId404
+  | DeleteCompaniesId429
+  | DeleteCompaniesId500;
 export type DeleteCompaniesIdMutationVariables = { id: string };
 
 /** @summary Desativar empresa (soft-delete) */
 export const useDeleteCompaniesId = <
-  TError = DeleteCompaniesId400 | DeleteCompaniesId401 | DeleteCompaniesId404,
+  TError =
+    | DeleteCompaniesId400
+    | DeleteCompaniesId401
+    | DeleteCompaniesId404
+    | DeleteCompaniesId429
+    | DeleteCompaniesId500,
   TContext = unknown,
 >(
   options?: {

@@ -67,11 +67,13 @@ export type DashboardOverview = {
        */
       name: string;
       /**
-       * @type number
+       * @description Valor em centavos
+       * @type integer
        */
       income: number;
       /**
-       * @type number
+       * @description Valor em centavos
+       * @type integer
        */
       expense: number;
     }[];

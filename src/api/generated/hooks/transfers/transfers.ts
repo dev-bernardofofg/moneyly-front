@@ -26,13 +26,19 @@ import type {
   DeleteTransfersId400,
   DeleteTransfersId401,
   DeleteTransfersId404,
+  DeleteTransfersId429,
+  DeleteTransfersId500,
   GetTransfers200,
   GetTransfers400,
   GetTransfers401,
+  GetTransfers429,
+  GetTransfers500,
   GetTransfersParams,
   PostTransfers201,
   PostTransfers400,
   PostTransfers401,
+  PostTransfers429,
+  PostTransfers500,
   PostTransfersBody,
 } from '../moneylyAPI.schemas.ts';
 
@@ -65,13 +71,13 @@ export const getGetTransfersQueryKey = (params?: GetTransfersParams) => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getTransfers>>,
-    GetTransfers400 | GetTransfers401
+    GetTransfers400 | GetTransfers401 | GetTransfers429 | GetTransfers500
   >;
 };
 
 export const getGetTransfersQueryOptions = <
   TData = Awaited<ReturnType<typeof getTransfers>>,
-  TError = GetTransfers400 | GetTransfers401,
+  TError = GetTransfers400 | GetTransfers401 | GetTransfers429 | GetTransfers500,
 >(
   params?: GetTransfersParams,
   options?: {
@@ -93,12 +99,13 @@ export const getGetTransfersQueryOptions = <
 };
 
 export type GetTransfersQueryResult = NonNullable<Awaited<ReturnType<typeof getTransfers>>>;
-export type GetTransfersQueryError = GetTransfers400 | GetTransfers401;
+export type GetTransfersQueryError =
+  GetTransfers400 | GetTransfers401 | GetTransfers429 | GetTransfers500;
 
 /** @summary Listar transferências do período (padrão: período atual) */
 export function useGetTransfers<
   TData = Awaited<ReturnType<typeof getTransfers>>,
-  TError = GetTransfers400 | GetTransfers401,
+  TError = GetTransfers400 | GetTransfers401 | GetTransfers429 | GetTransfers500,
 >(
   params: undefined | GetTransfersParams,
   options: {
@@ -119,7 +126,7 @@ export function useGetTransfers<
 /** @summary Listar transferências do período (padrão: período atual) */
 export function useGetTransfers<
   TData = Awaited<ReturnType<typeof getTransfers>>,
-  TError = GetTransfers400 | GetTransfers401,
+  TError = GetTransfers400 | GetTransfers401 | GetTransfers429 | GetTransfers500,
 >(
   params?: GetTransfersParams,
   options?: {
@@ -140,7 +147,7 @@ export function useGetTransfers<
 /** @summary Listar transferências do período (padrão: período atual) */
 export function useGetTransfers<
   TData = Awaited<ReturnType<typeof getTransfers>>,
-  TError = GetTransfers400 | GetTransfers401,
+  TError = GetTransfers400 | GetTransfers401 | GetTransfers429 | GetTransfers500,
 >(
   params?: GetTransfersParams,
   options?: {
@@ -153,7 +160,7 @@ export function useGetTransfers<
 /** @summary Listar transferências do período (padrão: período atual) */
 export function useGetTransfers<
   TData = Awaited<ReturnType<typeof getTransfers>>,
-  TError = GetTransfers400 | GetTransfers401,
+  TError = GetTransfers400 | GetTransfers401 | GetTransfers429 | GetTransfers500,
 >(
   params?: GetTransfersParams,
   options?: {
@@ -188,7 +195,7 @@ export const postTransfers = (postTransfersBody?: PostTransfersBody, signal?: Ab
 export const getPostTransfersMutationKey = () => ['postTransfers'] as const;
 
 export const getPostTransfersMutationOptions = <
-  TError = PostTransfers400 | PostTransfers401,
+  TError = PostTransfers400 | PostTransfers401 | PostTransfers429 | PostTransfers500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -224,11 +231,15 @@ export const getPostTransfersMutationOptions = <
 
 export type PostTransfersMutationResult = NonNullable<Awaited<ReturnType<typeof postTransfers>>>;
 export type PostTransfersMutationBody = PostTransfersBody | undefined;
-export type PostTransfersMutationError = PostTransfers400 | PostTransfers401;
+export type PostTransfersMutationError =
+  PostTransfers400 | PostTransfers401 | PostTransfers429 | PostTransfers500;
 export type PostTransfersMutationVariables = { data?: PostTransfersBody };
 
 /** @summary Registrar transferência entre contas correntes */
-export const usePostTransfers = <TError = PostTransfers400 | PostTransfers401, TContext = unknown>(
+export const usePostTransfers = <
+  TError = PostTransfers400 | PostTransfers401 | PostTransfers429 | PostTransfers500,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof postTransfers>>,
@@ -260,7 +271,12 @@ export const deleteTransfersId = (id: string, signal?: AbortSignal) => {
 export const getDeleteTransfersIdMutationKey = () => ['deleteTransfersId'] as const;
 
 export const getDeleteTransfersIdMutationOptions = <
-  TError = DeleteTransfersId400 | DeleteTransfersId401 | DeleteTransfersId404,
+  TError =
+    | DeleteTransfersId400
+    | DeleteTransfersId401
+    | DeleteTransfersId404
+    | DeleteTransfersId429
+    | DeleteTransfersId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -299,12 +315,21 @@ export type DeleteTransfersIdMutationResult = NonNullable<
 >;
 
 export type DeleteTransfersIdMutationError =
-  DeleteTransfersId400 | DeleteTransfersId401 | DeleteTransfersId404;
+  | DeleteTransfersId400
+  | DeleteTransfersId401
+  | DeleteTransfersId404
+  | DeleteTransfersId429
+  | DeleteTransfersId500;
 export type DeleteTransfersIdMutationVariables = { id: string };
 
 /** @summary Remover transferência */
 export const useDeleteTransfersId = <
-  TError = DeleteTransfersId400 | DeleteTransfersId401 | DeleteTransfersId404,
+  TError =
+    | DeleteTransfersId400
+    | DeleteTransfersId401
+    | DeleteTransfersId404
+    | DeleteTransfersId429
+    | DeleteTransfersId500,
   TContext = unknown,
 >(
   options?: {

@@ -92,6 +92,50 @@ export type PutGoalsId404 = {
   details?: any | null;
 };
 
+export const putGoalsId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutGoalsId429SuccessEnumKey =
+  (typeof putGoalsId429SuccessEnum)[keyof typeof putGoalsId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PutGoalsId429 = {
+  /**
+   * @type boolean
+   */
+  success: PutGoalsId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putGoalsId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutGoalsId500SuccessEnumKey =
+  (typeof putGoalsId500SuccessEnum)[keyof typeof putGoalsId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PutGoalsId500 = {
+  /**
+   * @type boolean
+   */
+  success: PutGoalsId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PutGoalsIdMutationRequest = {
   /**
    * @minLength 1
@@ -122,5 +166,5 @@ export type PutGoalsIdMutation = {
   Response: PutGoalsId200;
   Request: PutGoalsIdMutationRequest;
   PathParams: PutGoalsIdPathParams;
-  Errors: PutGoalsId400 | PutGoalsId401 | PutGoalsId404;
+  Errors: PutGoalsId400 | PutGoalsId401 | PutGoalsId404 | PutGoalsId429 | PutGoalsId500;
 };

@@ -63,6 +63,72 @@ export type PostUserFinancialPeriodsClose401 = {
   details?: any | null;
 };
 
+export const postUserFinancialPeriodsClose409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostUserFinancialPeriodsClose409SuccessEnumKey =
+  (typeof postUserFinancialPeriodsClose409SuccessEnum)[keyof typeof postUserFinancialPeriodsClose409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PostUserFinancialPeriodsClose409 = {
+  /**
+   * @type boolean
+   */
+  success: PostUserFinancialPeriodsClose409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postUserFinancialPeriodsClose429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostUserFinancialPeriodsClose429SuccessEnumKey =
+  (typeof postUserFinancialPeriodsClose429SuccessEnum)[keyof typeof postUserFinancialPeriodsClose429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostUserFinancialPeriodsClose429 = {
+  /**
+   * @type boolean
+   */
+  success: PostUserFinancialPeriodsClose429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postUserFinancialPeriodsClose500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostUserFinancialPeriodsClose500SuccessEnumKey =
+  (typeof postUserFinancialPeriodsClose500SuccessEnum)[keyof typeof postUserFinancialPeriodsClose500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostUserFinancialPeriodsClose500 = {
+  /**
+   * @type boolean
+   */
+  success: PostUserFinancialPeriodsClose500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostUserFinancialPeriodsCloseMutationRequest = {
   /**
    * @pattern ^\d{4}-\d{2}-\d{2}$
@@ -81,5 +147,10 @@ export type PostUserFinancialPeriodsCloseMutationResponse = PostUserFinancialPer
 export type PostUserFinancialPeriodsCloseMutation = {
   Response: PostUserFinancialPeriodsClose200;
   Request: PostUserFinancialPeriodsCloseMutationRequest;
-  Errors: PostUserFinancialPeriodsClose400 | PostUserFinancialPeriodsClose401;
+  Errors:
+    | PostUserFinancialPeriodsClose400
+    | PostUserFinancialPeriodsClose401
+    | PostUserFinancialPeriodsClose409
+    | PostUserFinancialPeriodsClose429
+    | PostUserFinancialPeriodsClose500;
 };

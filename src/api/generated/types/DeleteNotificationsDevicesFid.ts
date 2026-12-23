@@ -95,6 +95,50 @@ export type DeleteNotificationsDevicesFid404 = {
   details?: any | null;
 };
 
+export const deleteNotificationsDevicesFid429SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteNotificationsDevicesFid429SuccessEnumKey =
+  (typeof deleteNotificationsDevicesFid429SuccessEnum)[keyof typeof deleteNotificationsDevicesFid429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type DeleteNotificationsDevicesFid429 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteNotificationsDevicesFid429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const deleteNotificationsDevicesFid500SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteNotificationsDevicesFid500SuccessEnumKey =
+  (typeof deleteNotificationsDevicesFid500SuccessEnum)[keyof typeof deleteNotificationsDevicesFid500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type DeleteNotificationsDevicesFid500 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteNotificationsDevicesFid500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type DeleteNotificationsDevicesFidMutationResponse = DeleteNotificationsDevicesFid200;
 
 export type DeleteNotificationsDevicesFidMutation = {
@@ -103,5 +147,7 @@ export type DeleteNotificationsDevicesFidMutation = {
   Errors:
     | DeleteNotificationsDevicesFid400
     | DeleteNotificationsDevicesFid401
-    | DeleteNotificationsDevicesFid404;
+    | DeleteNotificationsDevicesFid404
+    | DeleteNotificationsDevicesFid429
+    | DeleteNotificationsDevicesFid500;
 };

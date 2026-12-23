@@ -130,10 +130,54 @@ export type GetOvertime401 = {
   details?: any | null;
 };
 
+export const getOvertime429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOvertime429SuccessEnumKey =
+  (typeof getOvertime429SuccessEnum)[keyof typeof getOvertime429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetOvertime429 = {
+  /**
+   * @type boolean
+   */
+  success: GetOvertime429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getOvertime500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOvertime500SuccessEnumKey =
+  (typeof getOvertime500SuccessEnum)[keyof typeof getOvertime500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetOvertime500 = {
+  /**
+   * @type boolean
+   */
+  success: GetOvertime500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetOvertimeQueryResponse = GetOvertime200;
 
 export type GetOvertimeQuery = {
   Response: GetOvertime200;
   QueryParams: GetOvertimeQueryParams;
-  Errors: GetOvertime400 | GetOvertime401;
+  Errors: GetOvertime400 | GetOvertime401 | GetOvertime429 | GetOvertime500;
 };

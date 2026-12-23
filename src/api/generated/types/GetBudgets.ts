@@ -70,10 +70,54 @@ export type GetBudgets401 = {
   details?: any | null;
 };
 
+export const getBudgets429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetBudgets429SuccessEnumKey =
+  (typeof getBudgets429SuccessEnum)[keyof typeof getBudgets429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetBudgets429 = {
+  /**
+   * @type boolean
+   */
+  success: GetBudgets429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getBudgets500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetBudgets500SuccessEnumKey =
+  (typeof getBudgets500SuccessEnum)[keyof typeof getBudgets500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetBudgets500 = {
+  /**
+   * @type boolean
+   */
+  success: GetBudgets500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetBudgetsQueryResponse = GetBudgets200;
 
 export type GetBudgetsQuery = {
   Response: GetBudgets200;
   QueryParams: GetBudgetsQueryParams;
-  Errors: GetBudgets400 | GetBudgets401;
+  Errors: GetBudgets400 | GetBudgets401 | GetBudgets429 | GetBudgets500;
 };

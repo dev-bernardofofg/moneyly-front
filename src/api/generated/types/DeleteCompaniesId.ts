@@ -87,10 +87,59 @@ export type DeleteCompaniesId404 = {
   details?: any | null;
 };
 
+export const deleteCompaniesId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteCompaniesId429SuccessEnumKey =
+  (typeof deleteCompaniesId429SuccessEnum)[keyof typeof deleteCompaniesId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type DeleteCompaniesId429 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteCompaniesId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const deleteCompaniesId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteCompaniesId500SuccessEnumKey =
+  (typeof deleteCompaniesId500SuccessEnum)[keyof typeof deleteCompaniesId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type DeleteCompaniesId500 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteCompaniesId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type DeleteCompaniesIdMutationResponse = DeleteCompaniesId200;
 
 export type DeleteCompaniesIdMutation = {
   Response: DeleteCompaniesId200;
   PathParams: DeleteCompaniesIdPathParams;
-  Errors: DeleteCompaniesId400 | DeleteCompaniesId401 | DeleteCompaniesId404;
+  Errors:
+    | DeleteCompaniesId400
+    | DeleteCompaniesId401
+    | DeleteCompaniesId404
+    | DeleteCompaniesId429
+    | DeleteCompaniesId500;
 };

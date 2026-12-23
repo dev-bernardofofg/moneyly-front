@@ -92,6 +92,50 @@ export type PostAccountsIdBillPayment404 = {
   details?: any | null;
 };
 
+export const postAccountsIdBillPayment429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAccountsIdBillPayment429SuccessEnumKey =
+  (typeof postAccountsIdBillPayment429SuccessEnum)[keyof typeof postAccountsIdBillPayment429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostAccountsIdBillPayment429 = {
+  /**
+   * @type boolean
+   */
+  success: PostAccountsIdBillPayment429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postAccountsIdBillPayment500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAccountsIdBillPayment500SuccessEnumKey =
+  (typeof postAccountsIdBillPayment500SuccessEnum)[keyof typeof postAccountsIdBillPayment500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostAccountsIdBillPayment500 = {
+  /**
+   * @type boolean
+   */
+  success: PostAccountsIdBillPayment500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostAccountsIdBillPaymentMutationRequest = {
   /**
    * @pattern ^\d{4}-\d{2}-\d{2}$
@@ -107,5 +151,9 @@ export type PostAccountsIdBillPaymentMutation = {
   Request: PostAccountsIdBillPaymentMutationRequest;
   PathParams: PostAccountsIdBillPaymentPathParams;
   Errors:
-    PostAccountsIdBillPayment400 | PostAccountsIdBillPayment401 | PostAccountsIdBillPayment404;
+    | PostAccountsIdBillPayment400
+    | PostAccountsIdBillPayment401
+    | PostAccountsIdBillPayment404
+    | PostAccountsIdBillPayment429
+    | PostAccountsIdBillPayment500;
 };
