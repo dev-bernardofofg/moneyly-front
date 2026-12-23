@@ -92,6 +92,28 @@ export type PatchRecurringTransactionsIdReactivate404 = {
   details?: any | null;
 };
 
+export const patchRecurringTransactionsIdReactivate409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PatchRecurringTransactionsIdReactivate409SuccessEnumKey =
+  (typeof patchRecurringTransactionsIdReactivate409SuccessEnum)[keyof typeof patchRecurringTransactionsIdReactivate409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PatchRecurringTransactionsIdReactivate409 = {
+  /**
+   * @type boolean
+   */
+  success: PatchRecurringTransactionsIdReactivate409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export const patchRecurringTransactionsIdReactivate429SuccessEnum = {
   false: false,
 } as const;
@@ -146,6 +168,7 @@ export type PatchRecurringTransactionsIdReactivateMutation = {
     | PatchRecurringTransactionsIdReactivate400
     | PatchRecurringTransactionsIdReactivate401
     | PatchRecurringTransactionsIdReactivate404
+    | PatchRecurringTransactionsIdReactivate409
     | PatchRecurringTransactionsIdReactivate429
     | PatchRecurringTransactionsIdReactivate500;
 };

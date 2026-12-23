@@ -50,6 +50,7 @@ import type {
   PatchRecurringTransactionsIdReactivate400,
   PatchRecurringTransactionsIdReactivate401,
   PatchRecurringTransactionsIdReactivate404,
+  PatchRecurringTransactionsIdReactivate409,
   PatchRecurringTransactionsIdReactivate429,
   PatchRecurringTransactionsIdReactivate500,
   PostRecurringTransactions201,
@@ -792,6 +793,7 @@ export const getPatchRecurringTransactionsIdReactivateMutationOptions = <
     | PatchRecurringTransactionsIdReactivate400
     | PatchRecurringTransactionsIdReactivate401
     | PatchRecurringTransactionsIdReactivate404
+    | PatchRecurringTransactionsIdReactivate409
     | PatchRecurringTransactionsIdReactivate429
     | PatchRecurringTransactionsIdReactivate500,
   TContext = unknown,
@@ -835,6 +837,7 @@ export type PatchRecurringTransactionsIdReactivateMutationError =
   | PatchRecurringTransactionsIdReactivate400
   | PatchRecurringTransactionsIdReactivate401
   | PatchRecurringTransactionsIdReactivate404
+  | PatchRecurringTransactionsIdReactivate409
   | PatchRecurringTransactionsIdReactivate429
   | PatchRecurringTransactionsIdReactivate500;
 export type PatchRecurringTransactionsIdReactivateMutationVariables = { id: string };
@@ -845,6 +848,7 @@ export const usePatchRecurringTransactionsIdReactivate = <
     | PatchRecurringTransactionsIdReactivate400
     | PatchRecurringTransactionsIdReactivate401
     | PatchRecurringTransactionsIdReactivate404
+    | PatchRecurringTransactionsIdReactivate409
     | PatchRecurringTransactionsIdReactivate429
     | PatchRecurringTransactionsIdReactivate500,
   TContext = unknown,

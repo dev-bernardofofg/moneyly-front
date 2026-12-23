@@ -72,6 +72,8 @@ export type {
   DeleteCategoriesDeleteId401SuccessEnumKey,
   DeleteCategoriesDeleteId404,
   DeleteCategoriesDeleteId404SuccessEnumKey,
+  DeleteCategoriesDeleteId409,
+  DeleteCategoriesDeleteId409SuccessEnumKey,
   DeleteCategoriesDeleteId429,
   DeleteCategoriesDeleteId429SuccessEnumKey,
   DeleteCategoriesDeleteId500,
@@ -672,6 +674,8 @@ export type {
   PatchRecurringTransactionsIdReactivate401SuccessEnumKey,
   PatchRecurringTransactionsIdReactivate404,
   PatchRecurringTransactionsIdReactivate404SuccessEnumKey,
+  PatchRecurringTransactionsIdReactivate409,
+  PatchRecurringTransactionsIdReactivate409SuccessEnumKey,
   PatchRecurringTransactionsIdReactivate429,
   PatchRecurringTransactionsIdReactivate429SuccessEnumKey,
   PatchRecurringTransactionsIdReactivate500,
@@ -914,6 +918,8 @@ export type {
   PostOvertime400SuccessEnumKey,
   PostOvertime401,
   PostOvertime401SuccessEnumKey,
+  PostOvertime409,
+  PostOvertime409SuccessEnumKey,
   PostOvertime429,
   PostOvertime429SuccessEnumKey,
   PostOvertime500,
@@ -1173,6 +1179,8 @@ export type {
   PutOvertimeId401SuccessEnumKey,
   PutOvertimeId404,
   PutOvertimeId404SuccessEnumKey,
+  PutOvertimeId409,
+  PutOvertimeId409SuccessEnumKey,
   PutOvertimeId429,
   PutOvertimeId429SuccessEnumKey,
   PutOvertimeId500,
@@ -1301,6 +1309,7 @@ export { deleteBudgetsId500SuccessEnum } from './DeleteBudgetsId.ts';
 export { deleteCategoriesDeleteId400SuccessEnum } from './DeleteCategoriesDeleteId.ts';
 export { deleteCategoriesDeleteId401SuccessEnum } from './DeleteCategoriesDeleteId.ts';
 export { deleteCategoriesDeleteId404SuccessEnum } from './DeleteCategoriesDeleteId.ts';
+export { deleteCategoriesDeleteId409SuccessEnum } from './DeleteCategoriesDeleteId.ts';
 export { deleteCategoriesDeleteId429SuccessEnum } from './DeleteCategoriesDeleteId.ts';
 export { deleteCategoriesDeleteId500SuccessEnum } from './DeleteCategoriesDeleteId.ts';
 export { deleteCompaniesId400SuccessEnum } from './DeleteCompaniesId.ts';
@@ -1485,6 +1494,7 @@ export { patchRecurringTransactionsIdDeactivate500SuccessEnum } from './PatchRec
 export { patchRecurringTransactionsIdReactivate400SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
 export { patchRecurringTransactionsIdReactivate401SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
 export { patchRecurringTransactionsIdReactivate404SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
+export { patchRecurringTransactionsIdReactivate409SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
 export { patchRecurringTransactionsIdReactivate429SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
 export { patchRecurringTransactionsIdReactivate500SuccessEnum } from './PatchRecurringTransactionsIdReactivate.ts';
 export { patchUserFinancialPeriodsOpen400SuccessEnum } from './PatchUserFinancialPeriodsOpen.ts';
@@ -1559,6 +1569,7 @@ export { postNotificationsDevices429SuccessEnum } from './PostNotificationsDevic
 export { postNotificationsDevices500SuccessEnum } from './PostNotificationsDevices.ts';
 export { postOvertime400SuccessEnum } from './PostOvertime.ts';
 export { postOvertime401SuccessEnum } from './PostOvertime.ts';
+export { postOvertime409SuccessEnum } from './PostOvertime.ts';
 export { postOvertime429SuccessEnum } from './PostOvertime.ts';
 export { postOvertime500SuccessEnum } from './PostOvertime.ts';
 export { postRecurringTransactions400SuccessEnum } from './PostRecurringTransactions.ts';
@@ -1641,6 +1652,7 @@ export { putGoalsId500SuccessEnum } from './PutGoalsId.ts';
 export { putOvertimeId400SuccessEnum } from './PutOvertimeId.ts';
 export { putOvertimeId401SuccessEnum } from './PutOvertimeId.ts';
 export { putOvertimeId404SuccessEnum } from './PutOvertimeId.ts';
+export { putOvertimeId409SuccessEnum } from './PutOvertimeId.ts';
 export { putOvertimeId429SuccessEnum } from './PutOvertimeId.ts';
 export { putOvertimeId500SuccessEnum } from './PutOvertimeId.ts';
 export { putRecurringTransactionsId400SuccessEnum } from './PutRecurringTransactionsId.ts';
