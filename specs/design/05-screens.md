@@ -3,11 +3,11 @@
 Levantadas com a conta fictícia "Marina Souza" e dados de teste (período 05/12–04/01). Para rota → arquivo →
 endpoint, ver `../03-ui-model.md`; para catálogo de hooks, `../05-feature-catalog.md`.
 
-## /auth — Entrar / Criar conta
+## /auth — Entrar
 
 Cartão central estreito sobre fundo escuro com círculos translúcidos flutuantes (ícones $, tendência, escudo, alvo,
 usuário) animados com `float`. Logo + "Moneyly" + slogan "Saiba quanto pode gastar até receber novamente".
-Tabs "Entrar | Criar Conta"; campos Email e Senha (olho para revelar), botão primário "Entrar", separador e "Continuar
+Só login (cadastro fechado); campos Email e Senha (olho para revelar), botão primário "Entrar", separador e "Continuar
 com Google"; rodapé "Protegido por criptografia de ponta a ponta". Toast verde de sucesso.
 
 ## /dashboard — Início

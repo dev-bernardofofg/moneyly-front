@@ -1,4 +1,3 @@
-import type { GoogleLoginProps } from '@react-oauth/google';
 import type { ComponentProps } from 'react';
 import type { Button } from '@/components/ui/button';
 import type { LucideIcon } from 'lucide-react';
@@ -12,7 +11,6 @@ export interface BaseButtonProps extends ComponentProps<typeof Button> {
 export interface GoogleAuthButtonProps {
   onSuccess: (idToken: string) => void;
   isLoading?: boolean;
-  text?: GoogleLoginProps['text'];
 }
 
 export type RowActionsLayout = 'icons' | 'list';
