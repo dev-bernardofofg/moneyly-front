@@ -7,6 +7,7 @@ import { BaseInput } from '@/components/forms/base-input';
 import { BaseSelect } from '@/components/forms/base-select';
 import { DialogFormFooter } from '@/components/forms/dialog-form-footer';
 import { Form } from '@/components/ui/form';
+import { useIdempotencyKey } from '@/hooks/use-idempotency-key';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { accountLabel, useAccounts } from '@/hooks/use-accounts';
 import { FN_UTILS_STRING } from '@/lib/string';
@@ -38,18 +39,27 @@ export const UpsertTransferForm = () => {
     successMessage: { create: 'Transferência registrada', update: 'Transferência registrada' },
   });
 
-  const create = usePostTransfers({ mutation: { onSuccess: onCreated, onError } });
-
-  const handleSubmit = (data: TransferFormValues) =>
-    create.mutate({
-      data: {
-        fromAccountId: data.fromAccountId,
-        toAccountId: data.toAccountId,
-        amount: FN_UTILS_STRING.formatMoneyInputToCents(data.amount),
-        date: data.date,
-        description: data.description || undefined,
+  const idempotency = useIdempotencyKey();
+  const create = usePostTransfers({
+    mutation: {
+      onSuccess: () => {
+        idempotency.renew();
+        onCreated();
       },
-    });
+      onError,
+    },
+  });
+
+  const handleSubmit = (data: TransferFormValues) => {
+    const payload = {
+      fromAccountId: data.fromAccountId,
+      toAccountId: data.toAccountId,
+      amount: FN_UTILS_STRING.formatMoneyInputToCents(data.amount),
+      date: data.date,
+      description: data.description || undefined,
+    };
+    create.mutate({ data: { ...payload, idempotencyKey: idempotency.keyFor(payload) } });
+  };
 
   return (
     <>

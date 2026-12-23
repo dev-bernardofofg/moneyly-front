@@ -7,6 +7,7 @@ import { BaseSelect } from '@/components/forms/base-select';
 import { BaseTextarea } from '@/components/forms/base-textarea';
 import { useAccounts } from '@/hooks/use-accounts';
 import { changedAccountId } from './account-field.helpers';
+import { useIdempotencyKey } from '@/hooks/use-idempotency-key';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { FN_UTILS_STRING } from '@/lib/string';
 import { Form } from '@/components/ui/form';
@@ -70,8 +71,15 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
   const canBeSalary =
     Boolean(transaction) && salaryId !== undefined && form.watch('type') === 'income';
 
+  const idempotency = useIdempotencyKey();
   const { mutate: createTransaction, isPending } = usePostTransactionsCreate({
-    mutation: { onSuccess: onCreated, onError },
+    mutation: {
+      onSuccess: () => {
+        idempotency.renew();
+        onCreated();
+      },
+      onError,
+    },
   });
 
   const { mutate: updateTransaction, isPending: isUpdating } = usePutTransactionsId({
@@ -100,7 +108,7 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
       if (salaryLink !== undefined) update.recurringTransactionId = salaryLink;
       updateTransaction({ id: transaction.id, data: update });
     } else {
-      createTransaction({ data: payload });
+      createTransaction({ data: { ...payload, idempotencyKey: idempotency.keyFor(payload) } });
     }
   };
 
