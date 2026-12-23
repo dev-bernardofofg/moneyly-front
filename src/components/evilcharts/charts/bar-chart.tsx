@@ -77,6 +77,8 @@ type EvilBarChartProps<
   data: TData[];
   xDataKey?: keyof TData & string;
   yDataKey?: keyof TData & string;
+  // Nome lido por leitor de tela: sem ele o SVG focável fica como um "application" sem nome.
+  ariaLabel: string;
   className?: string;
   chartProps?: ChartProps;
   xAxisProps?: XAxisProps;
@@ -144,6 +146,7 @@ export function EvilBarChart<
   data,
   xDataKey,
   yDataKey,
+  ariaLabel,
   className,
   chartProps,
   xAxisProps,
@@ -248,7 +251,8 @@ export function EvilBarChart<
     >
       <LoadingIndicator isLoading={isLoading} />
       <BarChart
-        id="evil-charts-bar-chart"
+        id={`${chartId}-bar-chart`}
+        title={ariaLabel}
         accessibilityLayer
         layout={isHorizontal ? 'vertical' : 'horizontal'}
         data={isLoading ? loadingData : displayData}
