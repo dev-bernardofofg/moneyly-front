@@ -10,6 +10,46 @@ const CONFIG = { total: { label: 'Total', colors: { light: ['#4D6B00'], dark: ['
 
 afterEach(cleanup);
 
+const TICK_FORMATTER = (value: number | string) => `R$ ${value}`;
+
+const valueTicks = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll('.recharts-cartesian-axis-tick-value')).filter((tick) =>
+    tick.textContent?.startsWith('R$ ')
+  );
+
+describe('EvilBarChart value axis', () => {
+  it('draws the value axis with the formatter of the caller', () => {
+    const { container } = render(
+      <EvilBarChart
+        data={DATA}
+        chartConfig={CONFIG}
+        xDataKey="name"
+        ariaLabel="Total por mês"
+        hideLegend
+        yAxisProps={{ tickFormatter: TICK_FORMATTER, width: 80 }}
+      />
+    );
+
+    expect(valueTicks(container).length).toBeGreaterThan(0);
+  });
+
+  it('leaves the value axis out when the caller hides it', () => {
+    const { container } = render(
+      <EvilBarChart
+        data={DATA}
+        chartConfig={CONFIG}
+        xDataKey="name"
+        ariaLabel="Total por mês"
+        hideLegend
+        hideYAxis
+        yAxisProps={{ tickFormatter: TICK_FORMATTER, width: 80 }}
+      />
+    );
+
+    expect(valueTicks(container)).toHaveLength(0);
+  });
+});
+
 describe('EvilBarChart accessible name', () => {
   it('names the chart for assistive technology', () => {
     render(
