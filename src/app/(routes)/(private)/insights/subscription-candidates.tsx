@@ -20,6 +20,7 @@ import type { SubscriptionRowProps } from '@/types/routes-insights.type';
 import { useQueryClient } from '@tanstack/react-query';
 import { Repeat } from 'lucide-react';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 
 const CADENCE_LABEL: Record<SubscriptionCandidate['cadence'], string> = {
   weekly: 'Semanal',
@@ -51,7 +52,7 @@ export const SubscriptionRow = ({ candidate }: SubscriptionRowProps) => {
       // 409 (recorrente ativa com mesmo título) e 400 (categoria inexistente) trazem a
       // mensagem em `error` — getErrorMessage já a extrai.
       onError: (error: CustomAxiosError) => {
-        toast.error(getErrorMessage(error));
+        toastError(getErrorMessage(error));
       },
     },
   });

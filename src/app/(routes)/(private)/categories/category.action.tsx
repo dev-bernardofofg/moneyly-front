@@ -9,6 +9,7 @@ import { CustomAxiosError } from '@/types/error.type';
 import { usePagination } from '@/hooks/use-pagination';
 import { keepPreviousData } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 
 export const useCategoryAction = () => {
   const { paginationParams, setPaginationParams } = usePagination();
@@ -28,7 +29,7 @@ export const useCategoryAction = () => {
       },
       onError: (error: CustomAxiosError) => {
         const errorMessage = getErrorMessage(error);
-        toast.error(errorMessage);
+        toastError(errorMessage);
       },
     },
   });

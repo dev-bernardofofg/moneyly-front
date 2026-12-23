@@ -13,6 +13,7 @@ import { CustomAxiosError } from '@/types/error.type';
 import { DescriptionPopover } from '@/components/elements/description-popover';
 import { PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
 import type { RecurringTransactionTableProps } from '@/types/routes-recurring-transactions.type';
@@ -43,7 +44,7 @@ export const RecurringTransactionTable = ({
         invalidate();
       },
       onError: (error: CustomAxiosError) => {
-        toast.error(getErrorMessage(error));
+        toastError(getErrorMessage(error));
       },
     },
   });
@@ -55,7 +56,7 @@ export const RecurringTransactionTable = ({
         invalidate();
       },
       onError: (error: CustomAxiosError) => {
-        toast.error(getErrorMessage(error));
+        toastError(getErrorMessage(error));
       },
     },
   });
@@ -67,7 +68,7 @@ export const RecurringTransactionTable = ({
         invalidate();
       },
       onError: (error: CustomAxiosError) => {
-        toast.error(getErrorMessage(error));
+        toastError(getErrorMessage(error));
       },
     },
   });

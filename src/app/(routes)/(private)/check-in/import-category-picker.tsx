@@ -22,6 +22,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 
 const NEW_CATEGORY = '__new__';
 
@@ -48,7 +49,7 @@ export const ImportCategoryPicker = ({
         setCreating(false);
         setName('');
       },
-      onError: (error: unknown) => toast.error(getErrorMessage(error as CustomAxiosError)),
+      onError: (error: unknown) => toastError(getErrorMessage(error as CustomAxiosError)),
     },
   });
 

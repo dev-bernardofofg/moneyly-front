@@ -8,6 +8,7 @@ import { getErrorMessage } from '@/lib/errors';
 import type { CustomAxiosError } from '@/types/error.type';
 import { Loader2, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 
 export const ReopenPeriodDialog = () => {
   const refreshPeriods = usePeriodChange();
@@ -17,7 +18,7 @@ export const ReopenPeriodDialog = () => {
         toast.success('Fechamento desfeito');
         void refreshPeriods(response.data?.id);
       },
-      onError: (error) => toast.error(getErrorMessage(error as unknown as CustomAxiosError)),
+      onError: (error) => toastError(getErrorMessage(error as unknown as CustomAxiosError)),
     },
   });
 

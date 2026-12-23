@@ -10,6 +10,7 @@ import { CustomAxiosError } from '@/types/error.type';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 import { QUERY_STALE_TIME_MS } from '@/contexts/query.constant';
 import { getSafeRedirect } from '@/lib/routes';
 import { AUTH_NEXT_PARAM } from './auth.constant';
@@ -39,7 +40,7 @@ export const useAuthActions = <T extends FieldValues>(form: UseFormReturn<T>) =>
         router.push(redirectTo);
       },
       onError: (error: CustomAxiosError) => {
-        toast.error(getErrorMessage(error));
+        toastError(getErrorMessage(error));
         setFormFieldErrors(error, form.setError, ['email', 'password'] as Path<T>[]);
       },
     },
@@ -54,7 +55,7 @@ export const useAuthActions = <T extends FieldValues>(form: UseFormReturn<T>) =>
         router.push(redirectTo);
       },
       onError: (error: CustomAxiosError) => {
-        toast.error(getErrorMessage(error));
+        toastError(getErrorMessage(error));
       },
     },
   });

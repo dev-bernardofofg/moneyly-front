@@ -51,6 +51,7 @@ import { exportOvertimePdf } from './overtime-report.export';
 import { reportFileName } from './overtime-report.helpers';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { BlockError } from '@/components/states/block-error';
 import { OvertimeTable } from './overtime.table';
@@ -70,7 +71,7 @@ const CompaniesManager = () => {
         queryClient.invalidateQueries({ queryKey: getGetCompaniesQueryKey() });
       },
       onError: (error: CustomAxiosError) => {
-        toast.error(getErrorMessage(error));
+        toastError(getErrorMessage(error));
       },
     },
   });
@@ -187,7 +188,7 @@ const OvertimePage = () => {
       URL.revokeObjectURL(url);
       toast.success('CSV exportado com sucesso');
     } catch {
-      toast.error('Falha ao exportar CSV');
+      toastError('Falha ao exportar CSV');
     }
   };
 
@@ -203,7 +204,7 @@ const OvertimePage = () => {
       });
       toast.success('PDF exportado com sucesso');
     } catch {
-      toast.error('Falha ao exportar PDF');
+      toastError('Falha ao exportar PDF');
     } finally {
       setIsExportingPdf(false);
     }

@@ -18,6 +18,7 @@ import {
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 
 export const ExportCsvForm = () => {
   const { periods, selectedPeriodId } = usePeriods();
@@ -46,7 +47,7 @@ export const ExportCsvForm = () => {
       toast.success('CSV exportado com sucesso');
     } catch (err) {
       console.error('[ExportCsv]', err);
-      toast.error(getErrorMessage(err as any) || 'Falha ao exportar CSV');
+      toastError(getErrorMessage(err as any) || 'Falha ao exportar CSV');
     } finally {
       setLoading(false);
     }

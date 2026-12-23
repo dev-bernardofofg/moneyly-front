@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { DescriptionPopover } from '@/components/elements/description-popover';
 import { PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionForm } from '@/forms/upsert-transaction.form';
 import { transactionDataQueryKeys } from '@/api/transaction-data-query-keys';
@@ -43,7 +44,7 @@ export const TransactionTable = ({
       },
       onError: (error: CustomAxiosError) => {
         const errorMessage = getErrorMessage(error);
-        toast.error(errorMessage);
+        toastError(errorMessage);
       },
     },
   });
