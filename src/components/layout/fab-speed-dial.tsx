@@ -52,7 +52,7 @@ export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
           <div
             key={i}
             className={cn(
-              'flex items-center gap-2 transition-[opacity,transform] duration-200',
+              'flex items-center gap-2 transition-[opacity,transform] duration-200 motion-reduce:transition-none',
               open
                 ? 'opacity-100 translate-y-0 pointer-events-auto'
                 : 'opacity-0 translate-y-2 pointer-events-none'
@@ -99,7 +99,7 @@ export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
       {/* Botão FAB */}
       <div
         className={cn(
-          'fixed right-6 z-50 transition-[opacity,transform] duration-200 focus-within:pointer-events-auto focus-within:translate-y-0 focus-within:opacity-100',
+          'fixed right-6 z-50 transition-[opacity,transform] duration-200 motion-reduce:transition-none focus-within:pointer-events-auto focus-within:translate-y-0 focus-within:opacity-100',
           hidden && 'pointer-events-none translate-y-4 opacity-0'
         )}
         style={{ bottom: withPaginationOffset(BTN_BOTTOM) }}
@@ -111,7 +111,12 @@ export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
           aria-label={open ? 'Fechar menu' : 'Abrir menu'}
           aria-expanded={open}
         >
-          <Plus className={cn('size-6 transition-transform duration-200', open && 'rotate-45')} />
+          <Plus
+            className={cn(
+              'size-6 transition-transform duration-200 motion-reduce:transition-none',
+              open && 'rotate-45'
+            )}
+          />
         </Button>
       </div>
     </>
