@@ -82,7 +82,12 @@ export const getUserMe = (signal?: AbortSignal) => {
 };
 
 export const getGetUserMeQueryKey = () => {
-  return [`/user/me`] as const;
+  const queryKey = [`/user/me`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getUserMe>>,
+    GetUserMe400 | GetUserMe401
+  >;
 };
 
 export const getGetUserMeQueryOptions = <
@@ -102,7 +107,7 @@ export const getGetUserMeQueryOptions = <
     Awaited<ReturnType<typeof getUserMe>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserMe>>, TError> };
 };
 
 export type GetUserMeQueryResult = NonNullable<Awaited<ReturnType<typeof getUserMe>>>;
@@ -125,7 +130,9 @@ export function useGetUserMe<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserMe>>, TError>;
+};
 /** @summary Perfil do usuário autenticado */
 export function useGetUserMe<
   TData = Awaited<ReturnType<typeof getUserMe>>,
@@ -143,7 +150,9 @@ export function useGetUserMe<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserMe>>, TError>;
+};
 /** @summary Perfil do usuário autenticado */
 export function useGetUserMe<
   TData = Awaited<ReturnType<typeof getUserMe>>,
@@ -153,7 +162,9 @@ export function useGetUserMe<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserMe>>, TError>;
+};
 /** @summary Perfil do usuário autenticado */
 export function useGetUserMe<
   TData = Awaited<ReturnType<typeof getUserMe>>,
@@ -163,11 +174,13 @@ export function useGetUserMe<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserMe>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserMe>>, TError>;
+} {
   const queryOptions = getGetUserMeQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserMe>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -351,7 +364,12 @@ export const getUserFinancialPeriods = (signal?: AbortSignal) => {
 };
 
 export const getGetUserFinancialPeriodsQueryKey = () => {
-  return [`/user/financial-periods`] as const;
+  const queryKey = [`/user/financial-periods`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getUserFinancialPeriods>>,
+    GetUserFinancialPeriods400 | GetUserFinancialPeriods401
+  >;
 };
 
 export const getGetUserFinancialPeriodsQueryOptions = <
@@ -374,7 +392,7 @@ export const getGetUserFinancialPeriodsQueryOptions = <
     Awaited<ReturnType<typeof getUserFinancialPeriods>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFinancialPeriods>>, TError> };
 };
 
 export type GetUserFinancialPeriodsQueryResult = NonNullable<
@@ -402,7 +420,9 @@ export function useGetUserFinancialPeriods<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFinancialPeriods>>, TError>;
+};
 /** @summary Listar períodos financeiros */
 export function useGetUserFinancialPeriods<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriods>>,
@@ -422,7 +442,9 @@ export function useGetUserFinancialPeriods<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFinancialPeriods>>, TError>;
+};
 /** @summary Listar períodos financeiros */
 export function useGetUserFinancialPeriods<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriods>>,
@@ -434,7 +456,9 @@ export function useGetUserFinancialPeriods<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFinancialPeriods>>, TError>;
+};
 /** @summary Listar períodos financeiros */
 export function useGetUserFinancialPeriods<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriods>>,
@@ -446,11 +470,13 @@ export function useGetUserFinancialPeriods<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFinancialPeriods>>, TError>;
+} {
   const queryOptions = getGetUserFinancialPeriodsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFinancialPeriods>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -805,7 +831,14 @@ export const getUserFinancialPeriodsPeriodId = (periodId: string, signal?: Abort
 };
 
 export const getGetUserFinancialPeriodsPeriodIdQueryKey = (periodId: string) => {
-  return [`/user/financial-periods/${periodId}`] as const;
+  const queryKey = [`/user/financial-periods/${periodId}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>,
+    | GetUserFinancialPeriodsPeriodId400
+    | GetUserFinancialPeriodsPeriodId401
+    | GetUserFinancialPeriodsPeriodId404
+  >;
 };
 
 export const getGetUserFinancialPeriodsPeriodIdQueryOptions = <
@@ -840,7 +873,13 @@ export const getGetUserFinancialPeriodsPeriodIdQueryOptions = <
     Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>,
+      TError
+    >;
+  };
 };
 
 export type GetUserFinancialPeriodsPeriodIdQueryResult = NonNullable<
@@ -874,7 +913,9 @@ export function useGetUserFinancialPeriodsPeriodId<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>, TError>;
+};
 /** @summary Buscar período por ID */
 export function useGetUserFinancialPeriodsPeriodId<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>,
@@ -898,7 +939,9 @@ export function useGetUserFinancialPeriodsPeriodId<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>, TError>;
+};
 /** @summary Buscar período por ID */
 export function useGetUserFinancialPeriodsPeriodId<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>,
@@ -914,7 +957,9 @@ export function useGetUserFinancialPeriodsPeriodId<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>, TError>;
+};
 /** @summary Buscar período por ID */
 export function useGetUserFinancialPeriodsPeriodId<
   TData = Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>,
@@ -930,11 +975,17 @@ export function useGetUserFinancialPeriodsPeriodId<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>, TError>;
+} {
   const queryOptions = getGetUserFinancialPeriodsPeriodIdQueryOptions(periodId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof getUserFinancialPeriodsPeriodId>>,
+      TError
+    >;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

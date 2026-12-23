@@ -148,7 +148,12 @@ export const getCategories = (params?: GetCategoriesParams, signal?: AbortSignal
 };
 
 export const getGetCategoriesQueryKey = (params?: GetCategoriesParams) => {
-  return [`/categories/`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/categories/`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getCategories>>,
+    GetCategories400 | GetCategories401
+  >;
 };
 
 export const getGetCategoriesQueryOptions = <
@@ -171,7 +176,7 @@ export const getGetCategoriesQueryOptions = <
     Awaited<ReturnType<typeof getCategories>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCategories>>, TError> };
 };
 
 export type GetCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof getCategories>>>;
@@ -195,7 +200,9 @@ export function useGetCategories<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCategories>>, TError>;
+};
 /** @summary Listar categorias paginadas (params: page, limit) */
 export function useGetCategories<
   TData = Awaited<ReturnType<typeof getCategories>>,
@@ -214,7 +221,9 @@ export function useGetCategories<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCategories>>, TError>;
+};
 /** @summary Listar categorias paginadas (params: page, limit) */
 export function useGetCategories<
   TData = Awaited<ReturnType<typeof getCategories>>,
@@ -225,7 +234,9 @@ export function useGetCategories<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCategories>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCategories>>, TError>;
+};
 /** @summary Listar categorias paginadas (params: page, limit) */
 export function useGetCategories<
   TData = Awaited<ReturnType<typeof getCategories>>,
@@ -236,11 +247,13 @@ export function useGetCategories<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCategories>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCategories>>, TError>;
+} {
   const queryOptions = getGetCategoriesQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCategories>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
