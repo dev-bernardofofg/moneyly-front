@@ -139,7 +139,12 @@ export const getCompanies = (signal?: AbortSignal) => {
 };
 
 export const getGetCompaniesQueryKey = () => {
-  return [`/companies/`] as const;
+  const queryKey = [`/companies/`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getCompanies>>,
+    GetCompanies400 | GetCompanies401
+  >;
 };
 
 export const getGetCompaniesQueryOptions = <
@@ -159,7 +164,7 @@ export const getGetCompaniesQueryOptions = <
     Awaited<ReturnType<typeof getCompanies>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompanies>>, TError> };
 };
 
 export type GetCompaniesQueryResult = NonNullable<Awaited<ReturnType<typeof getCompanies>>>;
@@ -182,7 +187,9 @@ export function useGetCompanies<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompanies>>, TError>;
+};
 /** @summary Listar empresas ativas */
 export function useGetCompanies<
   TData = Awaited<ReturnType<typeof getCompanies>>,
@@ -200,7 +207,9 @@ export function useGetCompanies<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompanies>>, TError>;
+};
 /** @summary Listar empresas ativas */
 export function useGetCompanies<
   TData = Awaited<ReturnType<typeof getCompanies>>,
@@ -210,7 +219,9 @@ export function useGetCompanies<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanies>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompanies>>, TError>;
+};
 /** @summary Listar empresas ativas */
 export function useGetCompanies<
   TData = Awaited<ReturnType<typeof getCompanies>>,
@@ -220,11 +231,13 @@ export function useGetCompanies<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCompanies>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompanies>>, TError>;
+} {
   const queryOptions = getGetCompaniesQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCompanies>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

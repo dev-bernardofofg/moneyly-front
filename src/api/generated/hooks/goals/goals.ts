@@ -148,7 +148,12 @@ export const getGoals = (signal?: AbortSignal) => {
 };
 
 export const getGetGoalsQueryKey = () => {
-  return [`/goals/`] as const;
+  const queryKey = [`/goals/`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getGoals>>,
+    GetGoals400 | GetGoals401
+  >;
 };
 
 export const getGetGoalsQueryOptions = <
@@ -168,7 +173,7 @@ export const getGetGoalsQueryOptions = <
     Awaited<ReturnType<typeof getGoals>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoals>>, TError> };
 };
 
 export type GetGoalsQueryResult = NonNullable<Awaited<ReturnType<typeof getGoals>>>;
@@ -191,7 +196,9 @@ export function useGetGoals<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoals>>, TError>;
+};
 /** @summary Listar metas */
 export function useGetGoals<
   TData = Awaited<ReturnType<typeof getGoals>>,
@@ -209,7 +216,9 @@ export function useGetGoals<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoals>>, TError>;
+};
 /** @summary Listar metas */
 export function useGetGoals<
   TData = Awaited<ReturnType<typeof getGoals>>,
@@ -219,7 +228,9 @@ export function useGetGoals<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getGoals>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoals>>, TError>;
+};
 /** @summary Listar metas */
 export function useGetGoals<
   TData = Awaited<ReturnType<typeof getGoals>>,
@@ -229,11 +240,13 @@ export function useGetGoals<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getGoals>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoals>>, TError>;
+} {
   const queryOptions = getGetGoalsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoals>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -247,7 +260,12 @@ export const getGoalsId = (id: string, signal?: AbortSignal) => {
 };
 
 export const getGetGoalsIdQueryKey = (id: string) => {
-  return [`/goals/${id}`] as const;
+  const queryKey = [`/goals/${id}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getGoalsId>>,
+    GetGoalsId400 | GetGoalsId401 | GetGoalsId404
+  >;
 };
 
 export const getGetGoalsIdQueryOptions = <
@@ -273,7 +291,7 @@ export const getGetGoalsIdQueryOptions = <
     staleTime: 10000,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getGoalsId>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoalsId>>, TError>;
   };
 };
 
@@ -298,7 +316,9 @@ export function useGetGoalsId<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoalsId>>, TError>;
+};
 /** @summary Detalhe da meta */
 export function useGetGoalsId<
   TData = Awaited<ReturnType<typeof getGoalsId>>,
@@ -317,7 +337,9 @@ export function useGetGoalsId<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoalsId>>, TError>;
+};
 /** @summary Detalhe da meta */
 export function useGetGoalsId<
   TData = Awaited<ReturnType<typeof getGoalsId>>,
@@ -328,7 +350,9 @@ export function useGetGoalsId<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getGoalsId>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoalsId>>, TError>;
+};
 /** @summary Detalhe da meta */
 export function useGetGoalsId<
   TData = Awaited<ReturnType<typeof getGoalsId>>,
@@ -339,11 +363,13 @@ export function useGetGoalsId<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getGoalsId>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoalsId>>, TError>;
+} {
   const queryOptions = getGetGoalsIdQueryOptions(id, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGoalsId>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

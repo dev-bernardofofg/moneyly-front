@@ -61,7 +61,12 @@ export const getTransfers = (params?: GetTransfersParams, signal?: AbortSignal) 
 };
 
 export const getGetTransfersQueryKey = (params?: GetTransfersParams) => {
-  return [`/transfers/`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/transfers/`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getTransfers>>,
+    GetTransfers400 | GetTransfers401
+  >;
 };
 
 export const getGetTransfersQueryOptions = <
@@ -84,7 +89,7 @@ export const getGetTransfersQueryOptions = <
     Awaited<ReturnType<typeof getTransfers>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTransfers>>, TError> };
 };
 
 export type GetTransfersQueryResult = NonNullable<Awaited<ReturnType<typeof getTransfers>>>;
@@ -108,7 +113,9 @@ export function useGetTransfers<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTransfers>>, TError>;
+};
 /** @summary Listar transferências do período (padrão: período atual) */
 export function useGetTransfers<
   TData = Awaited<ReturnType<typeof getTransfers>>,
@@ -127,7 +134,9 @@ export function useGetTransfers<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTransfers>>, TError>;
+};
 /** @summary Listar transferências do período (padrão: período atual) */
 export function useGetTransfers<
   TData = Awaited<ReturnType<typeof getTransfers>>,
@@ -138,7 +147,9 @@ export function useGetTransfers<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTransfers>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTransfers>>, TError>;
+};
 /** @summary Listar transferências do período (padrão: período atual) */
 export function useGetTransfers<
   TData = Awaited<ReturnType<typeof getTransfers>>,
@@ -149,11 +160,13 @@ export function useGetTransfers<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTransfers>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTransfers>>, TError>;
+} {
   const queryOptions = getGetTransfersQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTransfers>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
