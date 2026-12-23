@@ -407,6 +407,26 @@ describe('CheckInPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('não bate com o total da fatura');
   });
 
+  it('does not warn when a refund brings the bill to its total', async () => {
+    const items = [
+      item({ externalId: 'bill:1', amount: 50000 }),
+      item({ externalId: 'bill:2', type: 'income', amount: 50000 }),
+      item({ externalId: 'bill:3', amount: 1234 }),
+      item({ externalId: 'bill:4', type: 'income', amount: 5000, status: 'bill_payment' }),
+    ];
+    previewByFile = {
+      'fatura.pdf': async () => ({
+        data: previewOf(items, { bill: { dueDate: '2026-11-10T03:00:00.000Z', total: 1234 } }),
+      }),
+    };
+    renderPage();
+
+    upload('fatura.pdf');
+
+    await screen.findByText(/Fatura com vencimento em/);
+    expect(screen.queryByText(/não bate com o total da fatura/)).not.toBeInTheDocument();
+  });
+
   it('falha ao confirmar mantém revisão do arquivo', async () => {
     confirmMutate.mockRejectedValueOnce({ data: { error: 'Servidor indisponível' } });
     previewByFile = {
