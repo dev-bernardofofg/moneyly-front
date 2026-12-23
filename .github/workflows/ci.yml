@@ -30,3 +30,36 @@ jobs:
           # env.ts exige as duas no build; valores fictícios bastam para compilar.
           NEXT_PUBLIC_API_URL: https://api.example.com
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: ci-placeholder
+
+  # Falha se os hooks/tipos versionados divergirem do openapi.json publicado na main do back.
+  # O repo do back é público, então não precisa de segredo. Se virar privado: token read-only
+  # em secret e header Authorization no curl. BACK_REF permite fixar commit/tag.
+  contract:
+    runs-on: ubuntu-latest
+    env:
+      BACK_REPO: dev-bernardofofg/moneyly-back
+      BACK_REF: main
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch back openapi.json
+        # kubb.config.ts e orval.config.ts leem ../moneyly-back/openapi.json.
+        run: |
+          mkdir -p ../moneyly-back
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://raw.githubusercontent.com/${BACK_REPO}/${BACK_REF}/openapi.json" \
+            --output ../moneyly-back/openapi.json
+      - run: pnpm generate-hooks
+      - run: pnpm exec prettier --write src/api/generated
+      - name: Fail on contract drift
+        run: |
+          if [ -n "$(git status --porcelain -- src/api/generated)" ]; then
+            git status --short -- src/api/generated
+            echo "::error::src/api/generated diverge do openapi.json do back. Rode pnpm generate-hooks e commite."
+            exit 1
+          fi

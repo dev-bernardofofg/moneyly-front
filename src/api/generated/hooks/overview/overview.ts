@@ -68,7 +68,12 @@ export const getOverviewPeriods = (signal?: AbortSignal) => {
 };
 
 export const getGetOverviewPeriodsQueryKey = () => {
-  return [`/overview/periods`] as const;
+  const queryKey = [`/overview/periods`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getOverviewPeriods>>,
+    GetOverviewPeriods400 | GetOverviewPeriods401
+  >;
 };
 
 export const getGetOverviewPeriodsQueryOptions = <
@@ -88,7 +93,7 @@ export const getGetOverviewPeriodsQueryOptions = <
     Awaited<ReturnType<typeof getOverviewPeriods>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewPeriods>>, TError> };
 };
 
 export type GetOverviewPeriodsQueryResult = NonNullable<
@@ -113,7 +118,9 @@ export function useGetOverviewPeriods<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewPeriods>>, TError>;
+};
 /** @summary Períodos financeiros disponíveis */
 export function useGetOverviewPeriods<
   TData = Awaited<ReturnType<typeof getOverviewPeriods>>,
@@ -133,7 +140,9 @@ export function useGetOverviewPeriods<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewPeriods>>, TError>;
+};
 /** @summary Períodos financeiros disponíveis */
 export function useGetOverviewPeriods<
   TData = Awaited<ReturnType<typeof getOverviewPeriods>>,
@@ -143,7 +152,9 @@ export function useGetOverviewPeriods<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOverviewPeriods>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewPeriods>>, TError>;
+};
 /** @summary Períodos financeiros disponíveis */
 export function useGetOverviewPeriods<
   TData = Awaited<ReturnType<typeof getOverviewPeriods>>,
@@ -153,11 +164,13 @@ export function useGetOverviewPeriods<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOverviewPeriods>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewPeriods>>, TError>;
+} {
   const queryOptions = getGetOverviewPeriodsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewPeriods>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -176,7 +189,12 @@ export const getOverviewDashboard = (params?: GetOverviewDashboardParams, signal
 };
 
 export const getGetOverviewDashboardQueryKey = (params?: GetOverviewDashboardParams) => {
-  return [`/overview/dashboard`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/overview/dashboard`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getOverviewDashboard>>,
+    GetOverviewDashboard400 | GetOverviewDashboard401
+  >;
 };
 
 export const getGetOverviewDashboardQueryOptions = <
@@ -201,7 +219,7 @@ export const getGetOverviewDashboardQueryOptions = <
     Awaited<ReturnType<typeof getOverviewDashboard>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewDashboard>>, TError> };
 };
 
 export type GetOverviewDashboardQueryResult = NonNullable<
@@ -229,7 +247,9 @@ export function useGetOverviewDashboard<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewDashboard>>, TError>;
+};
 /** @summary Dados do dashboard */
 export function useGetOverviewDashboard<
   TData = Awaited<ReturnType<typeof getOverviewDashboard>>,
@@ -250,7 +270,9 @@ export function useGetOverviewDashboard<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewDashboard>>, TError>;
+};
 /** @summary Dados do dashboard */
 export function useGetOverviewDashboard<
   TData = Awaited<ReturnType<typeof getOverviewDashboard>>,
@@ -263,7 +285,9 @@ export function useGetOverviewDashboard<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewDashboard>>, TError>;
+};
 /** @summary Dados do dashboard */
 export function useGetOverviewDashboard<
   TData = Awaited<ReturnType<typeof getOverviewDashboard>>,
@@ -276,11 +300,13 @@ export function useGetOverviewDashboard<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewDashboard>>, TError>;
+} {
   const queryOptions = getGetOverviewDashboardQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewDashboard>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -299,7 +325,12 @@ export const getOverviewInsights = (params?: GetOverviewInsightsParams, signal?:
 };
 
 export const getGetOverviewInsightsQueryKey = (params?: GetOverviewInsightsParams) => {
-  return [`/overview/insights`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/overview/insights`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getOverviewInsights>>,
+    GetOverviewInsights400 | GetOverviewInsights401
+  >;
 };
 
 export const getGetOverviewInsightsQueryOptions = <
@@ -324,7 +355,7 @@ export const getGetOverviewInsightsQueryOptions = <
     Awaited<ReturnType<typeof getOverviewInsights>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsights>>, TError> };
 };
 
 export type GetOverviewInsightsQueryResult = NonNullable<
@@ -352,7 +383,9 @@ export function useGetOverviewInsights<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsights>>, TError>;
+};
 /** @summary Gastos do período por categoria e comparados aos períodos anteriores */
 export function useGetOverviewInsights<
   TData = Awaited<ReturnType<typeof getOverviewInsights>>,
@@ -373,7 +406,9 @@ export function useGetOverviewInsights<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsights>>, TError>;
+};
 /** @summary Gastos do período por categoria e comparados aos períodos anteriores */
 export function useGetOverviewInsights<
   TData = Awaited<ReturnType<typeof getOverviewInsights>>,
@@ -386,7 +421,9 @@ export function useGetOverviewInsights<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsights>>, TError>;
+};
 /** @summary Gastos do período por categoria e comparados aos períodos anteriores */
 export function useGetOverviewInsights<
   TData = Awaited<ReturnType<typeof getOverviewInsights>>,
@@ -399,11 +436,13 @@ export function useGetOverviewInsights<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsights>>, TError>;
+} {
   const queryOptions = getGetOverviewInsightsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsights>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -421,7 +460,12 @@ export const getOverviewForecast = (signal?: AbortSignal) => {
 };
 
 export const getGetOverviewForecastQueryKey = () => {
-  return [`/overview/forecast`] as const;
+  const queryKey = [`/overview/forecast`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getOverviewForecast>>,
+    GetOverviewForecast400 | GetOverviewForecast401
+  >;
 };
 
 export const getGetOverviewForecastQueryOptions = <
@@ -441,7 +485,7 @@ export const getGetOverviewForecastQueryOptions = <
     Awaited<ReturnType<typeof getOverviewForecast>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewForecast>>, TError> };
 };
 
 export type GetOverviewForecastQueryResult = NonNullable<
@@ -468,7 +512,9 @@ export function useGetOverviewForecast<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewForecast>>, TError>;
+};
 /** @summary Saldo Livre calculado para hoje, até o próximo salário */
 export function useGetOverviewForecast<
   TData = Awaited<ReturnType<typeof getOverviewForecast>>,
@@ -488,7 +534,9 @@ export function useGetOverviewForecast<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewForecast>>, TError>;
+};
 /** @summary Saldo Livre calculado para hoje, até o próximo salário */
 export function useGetOverviewForecast<
   TData = Awaited<ReturnType<typeof getOverviewForecast>>,
@@ -500,7 +548,9 @@ export function useGetOverviewForecast<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewForecast>>, TError>;
+};
 /** @summary Saldo Livre calculado para hoje, até o próximo salário */
 export function useGetOverviewForecast<
   TData = Awaited<ReturnType<typeof getOverviewForecast>>,
@@ -512,11 +562,13 @@ export function useGetOverviewForecast<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewForecast>>, TError>;
+} {
   const queryOptions = getGetOverviewForecastQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewForecast>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -535,7 +587,12 @@ export const getOverviewCardBills = (params?: GetOverviewCardBillsParams, signal
 };
 
 export const getGetOverviewCardBillsQueryKey = (params?: GetOverviewCardBillsParams) => {
-  return [`/overview/card-bills`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/overview/card-bills`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getOverviewCardBills>>,
+    GetOverviewCardBills400 | GetOverviewCardBills401
+  >;
 };
 
 export const getGetOverviewCardBillsQueryOptions = <
@@ -560,7 +617,7 @@ export const getGetOverviewCardBillsQueryOptions = <
     Awaited<ReturnType<typeof getOverviewCardBills>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBills>>, TError> };
 };
 
 export type GetOverviewCardBillsQueryResult = NonNullable<
@@ -588,7 +645,9 @@ export function useGetOverviewCardBills<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBills>>, TError>;
+};
 /** @summary Faturas de cartão: as abertas no período atual, as do período nos demais */
 export function useGetOverviewCardBills<
   TData = Awaited<ReturnType<typeof getOverviewCardBills>>,
@@ -609,7 +668,9 @@ export function useGetOverviewCardBills<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBills>>, TError>;
+};
 /** @summary Faturas de cartão: as abertas no período atual, as do período nos demais */
 export function useGetOverviewCardBills<
   TData = Awaited<ReturnType<typeof getOverviewCardBills>>,
@@ -622,7 +683,9 @@ export function useGetOverviewCardBills<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBills>>, TError>;
+};
 /** @summary Faturas de cartão: as abertas no período atual, as do período nos demais */
 export function useGetOverviewCardBills<
   TData = Awaited<ReturnType<typeof getOverviewCardBills>>,
@@ -635,11 +698,13 @@ export function useGetOverviewCardBills<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBills>>, TError>;
+} {
   const queryOptions = getGetOverviewCardBillsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBills>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -663,7 +728,12 @@ export const getOverviewCardBillsHistory = (
 export const getGetOverviewCardBillsHistoryQueryKey = (
   params?: GetOverviewCardBillsHistoryParams
 ) => {
-  return [`/overview/card-bills/history`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/overview/card-bills/history`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
+    GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401
+  >;
 };
 
 export const getGetOverviewCardBillsHistoryQueryOptions = <
@@ -689,7 +759,9 @@ export const getGetOverviewCardBillsHistoryQueryOptions = <
     Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBillsHistory>>, TError>;
+  };
 };
 
 export type GetOverviewCardBillsHistoryQueryResult = NonNullable<
@@ -718,7 +790,9 @@ export function useGetOverviewCardBillsHistory<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBillsHistory>>, TError>;
+};
 /** @summary Histórico mensal das faturas de um cartão e suas compras parceladas */
 export function useGetOverviewCardBillsHistory<
   TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
@@ -739,7 +813,9 @@ export function useGetOverviewCardBillsHistory<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBillsHistory>>, TError>;
+};
 /** @summary Histórico mensal das faturas de um cartão e suas compras parceladas */
 export function useGetOverviewCardBillsHistory<
   TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
@@ -752,7 +828,9 @@ export function useGetOverviewCardBillsHistory<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBillsHistory>>, TError>;
+};
 /** @summary Histórico mensal das faturas de um cartão e suas compras parceladas */
 export function useGetOverviewCardBillsHistory<
   TData = Awaited<ReturnType<typeof getOverviewCardBillsHistory>>,
@@ -765,11 +843,13 @@ export function useGetOverviewCardBillsHistory<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBillsHistory>>, TError>;
+} {
   const queryOptions = getGetOverviewCardBillsHistoryQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBillsHistory>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

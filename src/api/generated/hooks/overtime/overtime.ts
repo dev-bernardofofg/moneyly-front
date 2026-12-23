@@ -147,7 +147,12 @@ export const getOvertime = (params?: GetOvertimeParams, signal?: AbortSignal) =>
 };
 
 export const getGetOvertimeQueryKey = (params?: GetOvertimeParams) => {
-  return [`/overtime/`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/overtime/`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getOvertime>>,
+    GetOvertime400 | GetOvertime401
+  >;
 };
 
 export const getGetOvertimeQueryOptions = <
@@ -170,7 +175,7 @@ export const getGetOvertimeQueryOptions = <
     Awaited<ReturnType<typeof getOvertime>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertime>>, TError> };
 };
 
 export type GetOvertimeQueryResult = NonNullable<Awaited<ReturnType<typeof getOvertime>>>;
@@ -194,7 +199,9 @@ export function useGetOvertime<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertime>>, TError>;
+};
 /** @summary Listar paginado (filtros: month, year, companyId; params page, limit) */
 export function useGetOvertime<
   TData = Awaited<ReturnType<typeof getOvertime>>,
@@ -213,7 +220,9 @@ export function useGetOvertime<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertime>>, TError>;
+};
 /** @summary Listar paginado (filtros: month, year, companyId; params page, limit) */
 export function useGetOvertime<
   TData = Awaited<ReturnType<typeof getOvertime>>,
@@ -224,7 +233,9 @@ export function useGetOvertime<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOvertime>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertime>>, TError>;
+};
 /** @summary Listar paginado (filtros: month, year, companyId; params page, limit) */
 export function useGetOvertime<
   TData = Awaited<ReturnType<typeof getOvertime>>,
@@ -235,11 +246,13 @@ export function useGetOvertime<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOvertime>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertime>>, TError>;
+} {
   const queryOptions = getGetOvertimeQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertime>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -258,7 +271,12 @@ export const getOvertimeSummary = (params: GetOvertimeSummaryParams, signal?: Ab
 };
 
 export const getGetOvertimeSummaryQueryKey = (params?: GetOvertimeSummaryParams) => {
-  return [`/overtime/summary`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/overtime/summary`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getOvertimeSummary>>,
+    GetOvertimeSummary400 | GetOvertimeSummary401
+  >;
 };
 
 export const getGetOvertimeSummaryQueryOptions = <
@@ -281,7 +299,7 @@ export const getGetOvertimeSummaryQueryOptions = <
     Awaited<ReturnType<typeof getOvertimeSummary>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertimeSummary>>, TError> };
 };
 
 export type GetOvertimeSummaryQueryResult = NonNullable<
@@ -307,7 +325,9 @@ export function useGetOvertimeSummary<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertimeSummary>>, TError>;
+};
 /** @summary Resumo de horas extras por mês civil */
 export function useGetOvertimeSummary<
   TData = Awaited<ReturnType<typeof getOvertimeSummary>>,
@@ -328,7 +348,9 @@ export function useGetOvertimeSummary<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertimeSummary>>, TError>;
+};
 /** @summary Resumo de horas extras por mês civil */
 export function useGetOvertimeSummary<
   TData = Awaited<ReturnType<typeof getOvertimeSummary>>,
@@ -339,7 +361,9 @@ export function useGetOvertimeSummary<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOvertimeSummary>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertimeSummary>>, TError>;
+};
 /** @summary Resumo de horas extras por mês civil */
 export function useGetOvertimeSummary<
   TData = Awaited<ReturnType<typeof getOvertimeSummary>>,
@@ -350,11 +374,13 @@ export function useGetOvertimeSummary<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOvertimeSummary>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertimeSummary>>, TError>;
+} {
   const queryOptions = getGetOvertimeSummaryQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertimeSummary>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -368,7 +394,12 @@ export const getOvertimeExport = (params?: GetOvertimeExportParams, signal?: Abo
 };
 
 export const getGetOvertimeExportQueryKey = (params?: GetOvertimeExportParams) => {
-  return [`/overtime/export`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/overtime/export`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getOvertimeExport>>,
+    GetOvertimeExport400 | GetOvertimeExport401
+  >;
 };
 
 export const getGetOvertimeExportQueryOptions = <
@@ -391,7 +422,7 @@ export const getGetOvertimeExportQueryOptions = <
     Awaited<ReturnType<typeof getOvertimeExport>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertimeExport>>, TError> };
 };
 
 export type GetOvertimeExportQueryResult = NonNullable<
@@ -417,7 +448,9 @@ export function useGetOvertimeExport<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertimeExport>>, TError>;
+};
 /** @summary Exportar horas extras em CSV */
 export function useGetOvertimeExport<
   TData = Awaited<ReturnType<typeof getOvertimeExport>>,
@@ -436,7 +469,9 @@ export function useGetOvertimeExport<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertimeExport>>, TError>;
+};
 /** @summary Exportar horas extras em CSV */
 export function useGetOvertimeExport<
   TData = Awaited<ReturnType<typeof getOvertimeExport>>,
@@ -447,7 +482,9 @@ export function useGetOvertimeExport<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOvertimeExport>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertimeExport>>, TError>;
+};
 /** @summary Exportar horas extras em CSV */
 export function useGetOvertimeExport<
   TData = Awaited<ReturnType<typeof getOvertimeExport>>,
@@ -458,11 +495,13 @@ export function useGetOvertimeExport<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getOvertimeExport>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertimeExport>>, TError>;
+} {
   const queryOptions = getGetOvertimeExportQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOvertimeExport>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

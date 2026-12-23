@@ -140,7 +140,12 @@ export const getBudgets = (params?: GetBudgetsParams, signal?: AbortSignal) => {
 };
 
 export const getGetBudgetsQueryKey = (params?: GetBudgetsParams) => {
-  return [`/budgets/`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/budgets/`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getBudgets>>,
+    GetBudgets400 | GetBudgets401
+  >;
 };
 
 export const getGetBudgetsQueryOptions = <
@@ -163,7 +168,7 @@ export const getGetBudgetsQueryOptions = <
     Awaited<ReturnType<typeof getBudgets>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBudgets>>, TError> };
 };
 
 export type GetBudgetsQueryResult = NonNullable<Awaited<ReturnType<typeof getBudgets>>>;
@@ -187,7 +192,9 @@ export function useGetBudgets<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBudgets>>, TError>;
+};
 /** @summary Listar orçamentos com progresso */
 export function useGetBudgets<
   TData = Awaited<ReturnType<typeof getBudgets>>,
@@ -206,7 +213,9 @@ export function useGetBudgets<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBudgets>>, TError>;
+};
 /** @summary Listar orçamentos com progresso */
 export function useGetBudgets<
   TData = Awaited<ReturnType<typeof getBudgets>>,
@@ -217,7 +226,9 @@ export function useGetBudgets<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getBudgets>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBudgets>>, TError>;
+};
 /** @summary Listar orçamentos com progresso */
 export function useGetBudgets<
   TData = Awaited<ReturnType<typeof getBudgets>>,
@@ -228,11 +239,13 @@ export function useGetBudgets<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getBudgets>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBudgets>>, TError>;
+} {
   const queryOptions = getGetBudgetsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBudgets>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

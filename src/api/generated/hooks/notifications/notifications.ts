@@ -73,7 +73,12 @@ export const getNotifications = (params?: GetNotificationsParams, signal?: Abort
 };
 
 export const getGetNotificationsQueryKey = (params?: GetNotificationsParams) => {
-  return [`/notifications/`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/notifications/`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getNotifications>>,
+    GetNotifications400 | GetNotifications401
+  >;
 };
 
 export const getGetNotificationsQueryOptions = <
@@ -96,7 +101,7 @@ export const getGetNotificationsQueryOptions = <
     Awaited<ReturnType<typeof getNotifications>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNotifications>>, TError> };
 };
 
 export type GetNotificationsQueryResult = NonNullable<Awaited<ReturnType<typeof getNotifications>>>;
@@ -120,7 +125,9 @@ export function useGetNotifications<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNotifications>>, TError>;
+};
 /** @summary Listar notificações (paginado) */
 export function useGetNotifications<
   TData = Awaited<ReturnType<typeof getNotifications>>,
@@ -139,7 +146,9 @@ export function useGetNotifications<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNotifications>>, TError>;
+};
 /** @summary Listar notificações (paginado) */
 export function useGetNotifications<
   TData = Awaited<ReturnType<typeof getNotifications>>,
@@ -150,7 +159,9 @@ export function useGetNotifications<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotifications>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNotifications>>, TError>;
+};
 /** @summary Listar notificações (paginado) */
 export function useGetNotifications<
   TData = Awaited<ReturnType<typeof getNotifications>>,
@@ -161,11 +172,13 @@ export function useGetNotifications<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotifications>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNotifications>>, TError>;
+} {
   const queryOptions = getGetNotificationsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNotifications>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

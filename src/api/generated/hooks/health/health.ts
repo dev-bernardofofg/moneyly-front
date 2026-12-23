@@ -45,7 +45,8 @@ export const getHealth = (signal?: AbortSignal) => {
 };
 
 export const getGetHealthQueryKey = () => {
-  return [`/health`] as const;
+  const queryKey = [`/health`] as const;
+  return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHealth>>, GetHealth400>;
 };
 
 export const getGetHealthQueryOptions = <
@@ -65,7 +66,7 @@ export const getGetHealthQueryOptions = <
     Awaited<ReturnType<typeof getHealth>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError> };
 };
 
 export type GetHealthQueryResult = NonNullable<Awaited<ReturnType<typeof getHealth>>>;
@@ -85,7 +86,9 @@ export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TErr
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
+};
 /** @summary Healthcheck */
 export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TError = GetHealth400>(
   options?: {
@@ -100,25 +103,31 @@ export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TErr
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
+};
 /** @summary Healthcheck */
 export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TError = GetHealth400>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
+};
 /** @summary Healthcheck */
 export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TError = GetHealth400>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
+} {
   const queryOptions = getGetHealthQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

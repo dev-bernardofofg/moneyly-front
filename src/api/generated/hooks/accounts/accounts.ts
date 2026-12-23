@@ -79,7 +79,12 @@ export const getAccounts = (signal?: AbortSignal) => {
 };
 
 export const getGetAccountsQueryKey = () => {
-  return [`/accounts/`] as const;
+  const queryKey = [`/accounts/`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getAccounts>>,
+    GetAccounts400 | GetAccounts401
+  >;
 };
 
 export const getGetAccountsQueryOptions = <
@@ -99,7 +104,7 @@ export const getGetAccountsQueryOptions = <
     Awaited<ReturnType<typeof getAccounts>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAccounts>>, TError> };
 };
 
 export type GetAccountsQueryResult = NonNullable<Awaited<ReturnType<typeof getAccounts>>>;
@@ -122,7 +127,9 @@ export function useGetAccounts<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAccounts>>, TError>;
+};
 /** @summary Listar contas e cartões ativos (cria a conta padrão se faltar) */
 export function useGetAccounts<
   TData = Awaited<ReturnType<typeof getAccounts>>,
@@ -140,7 +147,9 @@ export function useGetAccounts<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAccounts>>, TError>;
+};
 /** @summary Listar contas e cartões ativos (cria a conta padrão se faltar) */
 export function useGetAccounts<
   TData = Awaited<ReturnType<typeof getAccounts>>,
@@ -150,7 +159,9 @@ export function useGetAccounts<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccounts>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAccounts>>, TError>;
+};
 /** @summary Listar contas e cartões ativos (cria a conta padrão se faltar) */
 export function useGetAccounts<
   TData = Awaited<ReturnType<typeof getAccounts>>,
@@ -160,11 +171,13 @@ export function useGetAccounts<
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccounts>>, TError, TData>>;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAccounts>>, TError>;
+} {
   const queryOptions = getGetAccountsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAccounts>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

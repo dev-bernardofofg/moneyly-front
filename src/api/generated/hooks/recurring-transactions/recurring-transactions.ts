@@ -173,7 +173,12 @@ export const getRecurringTransactions = (
 };
 
 export const getGetRecurringTransactionsQueryKey = (params?: GetRecurringTransactionsParams) => {
-  return [`/recurring-transactions/`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/recurring-transactions/`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRecurringTransactions>>,
+    GetRecurringTransactions400 | GetRecurringTransactions401
+  >;
 };
 
 export const getGetRecurringTransactionsQueryOptions = <
@@ -199,7 +204,7 @@ export const getGetRecurringTransactionsQueryOptions = <
     Awaited<ReturnType<typeof getRecurringTransactions>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecurringTransactions>>, TError> };
 };
 
 export type GetRecurringTransactionsQueryResult = NonNullable<
@@ -228,7 +233,9 @@ export function useGetRecurringTransactions<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecurringTransactions>>, TError>;
+};
 /** @summary Listar recorrentes (paginado) */
 export function useGetRecurringTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactions>>,
@@ -249,7 +256,9 @@ export function useGetRecurringTransactions<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecurringTransactions>>, TError>;
+};
 /** @summary Listar recorrentes (paginado) */
 export function useGetRecurringTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactions>>,
@@ -262,7 +271,9 @@ export function useGetRecurringTransactions<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecurringTransactions>>, TError>;
+};
 /** @summary Listar recorrentes (paginado) */
 export function useGetRecurringTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactions>>,
@@ -275,11 +286,13 @@ export function useGetRecurringTransactions<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecurringTransactions>>, TError>;
+} {
   const queryOptions = getGetRecurringTransactionsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecurringTransactions>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -474,7 +487,14 @@ export const getRecurringTransactionsIdTransactions = (id: string, signal?: Abor
 };
 
 export const getGetRecurringTransactionsIdTransactionsQueryKey = (id: string) => {
-  return [`/recurring-transactions/${id}/transactions`] as const;
+  const queryKey = [`/recurring-transactions/${id}/transactions`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
+    | GetRecurringTransactionsIdTransactions400
+    | GetRecurringTransactionsIdTransactions401
+    | GetRecurringTransactionsIdTransactions404
+  >;
 };
 
 export const getGetRecurringTransactionsIdTransactionsQueryOptions = <
@@ -513,7 +533,13 @@ export const getGetRecurringTransactionsIdTransactionsQueryOptions = <
     Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
+      TError
+    >;
+  };
 };
 
 export type GetRecurringTransactionsIdTransactionsQueryResult = NonNullable<
@@ -551,7 +577,13 @@ export function useGetRecurringTransactionsIdTransactions<
       >;
   },
   queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
+    TError
+  >;
+};
 /** @summary Histórico de execuções */
 export function useGetRecurringTransactionsIdTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
@@ -579,7 +611,13 @@ export function useGetRecurringTransactionsIdTransactions<
       >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
+    TError
+  >;
+};
 /** @summary Histórico de execuções */
 export function useGetRecurringTransactionsIdTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
@@ -599,7 +637,13 @@ export function useGetRecurringTransactionsIdTransactions<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
+    TError
+  >;
+};
 /** @summary Histórico de execuções */
 export function useGetRecurringTransactionsIdTransactions<
   TData = Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
@@ -619,11 +663,21 @@ export function useGetRecurringTransactionsIdTransactions<
     >;
   },
   queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
+    TError
+  >;
+} {
   const queryOptions = getGetRecurringTransactionsIdTransactionsQueryOptions(id, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof getRecurringTransactionsIdTransactions>>,
+      TError
+    >;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
