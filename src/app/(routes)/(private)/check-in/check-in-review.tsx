@@ -13,11 +13,14 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import {
   accountIdOf,
+  billRowsTotal,
   describeImportResult,
   hasMissingCategory,
   summarizeImport,
 } from './check-in.helpers';
+import { ACCOUNT_CHANGEABLE } from './check-in.constant';
 import { FileText } from 'lucide-react';
+import { useState } from 'react';
 import type {
   BillSummaryProps,
   CheckInFileCardProps,
@@ -44,9 +47,7 @@ const BillSummary = ({ file }: BillSummaryProps) => {
   const { bill, items } = file.preview!;
   if (!bill) return null;
 
-  const rowsTotal = items
-    .filter((item) => item.type === 'expense')
-    .reduce((total, item) => total + item.amount, 0);
+  const rowsTotal = billRowsTotal(items);
 
   return (
     <div className="rounded-md border p-3 text-sm">
@@ -98,6 +99,24 @@ export const CheckInFileCard = ({
   const name = file.source.name;
   const missingCategory = hasMissingCategory(file);
   const meta = describeFile(file, accountName);
+  const [changingAccount, setChangingAccount] = useState(false);
+  const canChangeAccount = ACCOUNT_CHANGEABLE.includes(status) && accountOptions.length > 1;
+  const needsAccount = status === 'needsAccount';
+  let selectedAccountId = '';
+  if (!needsAccount) selectedAccountId = accountIdOf(file);
+
+  const chooseAccount = (accountId: string) => {
+    setChangingAccount(false);
+    onChooseAccount(accountId);
+  };
+
+  let accountHint = 'Ao trocar, o arquivo é lido de novo e as categorias voltam ao sugerido.';
+  if (needsAccount) {
+    accountHint = 'Conta nova neste arquivo. Depois de importar, o Moneyly a reconhece sozinho.';
+    if (accountOptions.length === 0) {
+      accountHint = 'Nenhuma conta aceita este arquivo. Crie uma em Contas.';
+    }
+  }
 
   return (
     <li aria-label={`Arquivo ${name}`} className="mt-4 space-y-3">
@@ -126,9 +145,22 @@ export const CheckInFileCard = ({
         </p>
       )}
 
-      {status === 'needsAccount' && (
+      {canChangeAccount && (
+        <BaseButton
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={busy}
+          aria-expanded={changingAccount}
+          onClick={() => setChangingAccount((open) => !open)}
+        >
+          Trocar conta
+        </BaseButton>
+      )}
+
+      {(needsAccount || (canChangeAccount && changingAccount)) && (
         <div className="space-y-1">
-          <Select value="" disabled={busy} onValueChange={onChooseAccount}>
+          <Select value={selectedAccountId} disabled={busy} onValueChange={chooseAccount}>
             <SelectTrigger aria-label={`Conta de ${name}`}>
               <SelectValue placeholder="Escolha a conta" />
             </SelectTrigger>
@@ -140,11 +172,7 @@ export const CheckInFileCard = ({
               ))}
             </SelectContent>
           </Select>
-          <p className="text-xs text-muted-foreground">
-            {accountOptions.length > 0
-              ? 'Conta nova neste arquivo. Depois de importar, o Moneyly a reconhece sozinho.'
-              : 'Nenhuma conta aceita este arquivo. Crie uma em Contas.'}
-          </p>
+          <p className="text-xs text-muted-foreground">{accountHint}</p>
         </div>
       )}
 
