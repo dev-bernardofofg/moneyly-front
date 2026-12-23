@@ -7,6 +7,7 @@ import { ChevronRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import { pendingSetupSteps } from './setup-checklist.helpers';
+import { SETUP_CHECKLIST_RECURRING_PARAMS } from './setup-checklist.constant';
 
 const DISMISS_KEY = 'moneyly:setup-checklist-dismissed';
 const listeners = new Set<() => void>();
@@ -43,10 +44,9 @@ export const SetupChecklist = () => {
     () => true
   );
   const { accounts, isLoading: loadingAccounts } = useAccounts();
-  const { data: recurringData, isLoading: loadingRecurring } = useGetRecurringTransactions({
-    page: 1,
-    limit: 100,
-  });
+  const { data: recurringData, isLoading: loadingRecurring } = useGetRecurringTransactions(
+    SETUP_CHECKLIST_RECURRING_PARAMS
+  );
 
   if (dismissed || loadingAccounts || loadingRecurring) return null;
   let recurrences: RecurringTransaction[] = [];

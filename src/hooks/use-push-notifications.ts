@@ -24,6 +24,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import type { PushStatus } from '@/types/hooks.type';
+import { NOTIFICATIONS_QUERY_PARAMS } from '@/components/notifications/notification-bell.constant';
 import { registerMessagingSw } from './use-push-notifications.helpers';
 
 export const usePushNotifications = () => {
@@ -116,7 +117,7 @@ export const usePushNotifications = () => {
         if (title) toast(title, { description: body });
 
         void queryClient.invalidateQueries({
-          queryKey: getGetNotificationsQueryKey({ page: 1, limit: 20 }),
+          queryKey: getGetNotificationsQueryKey(NOTIFICATIONS_QUERY_PARAMS),
         });
       });
     };

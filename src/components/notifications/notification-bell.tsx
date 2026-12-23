@@ -13,6 +13,7 @@ import { usePushNotifications } from '@/hooks/use-push-notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff, BellRing, Check } from 'lucide-react';
 import { useState } from 'react';
+import { NOTIFICATIONS_QUERY_PARAMS } from './notification-bell.constant';
 import { notificationIcon } from './notification-bell.helpers';
 
 export const NotificationBell = () => {
@@ -20,17 +21,16 @@ export const NotificationBell = () => {
   const queryClient = useQueryClient();
   const push = usePushNotifications();
 
-  const { data } = useGetNotifications(
-    { page: 1, limit: 20 },
-    { query: { queryKey: getGetNotificationsQueryKey({ page: 1, limit: 20 }) } }
-  );
+  const { data } = useGetNotifications(NOTIFICATIONS_QUERY_PARAMS, {
+    query: { queryKey: getGetNotificationsQueryKey(NOTIFICATIONS_QUERY_PARAMS) },
+  });
 
   const notifications = data?.data == null ? [] : data.data;
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const invalidate = () =>
     queryClient.invalidateQueries({
-      queryKey: getGetNotificationsQueryKey({ page: 1, limit: 20 }),
+      queryKey: getGetNotificationsQueryKey(NOTIFICATIONS_QUERY_PARAMS),
     });
 
   const { mutate: markRead } = usePatchNotificationsIdRead({

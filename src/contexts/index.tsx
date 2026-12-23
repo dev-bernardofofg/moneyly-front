@@ -4,6 +4,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/contexts/auth-provider';
 import { PeriodProvider } from '@/contexts/period-provider';
+import { QUERY_STALE_TIME_MS } from '@/contexts/query.constant';
 import { ThemeProvider } from '@/contexts/theme-provider';
 import { MotionConfig } from 'motion/react';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
@@ -11,7 +12,7 @@ import { NuqsAdapter } from 'nuqs/adapters/next/app';
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 30_000,
+      staleTime: QUERY_STALE_TIME_MS,
       retry: 1,
     },
   },
