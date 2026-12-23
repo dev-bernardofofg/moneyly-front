@@ -18,9 +18,12 @@ updates:
     labels:
       - 'dependencies'
       - 'automated'
-      - 'auto-merge'
-    # Um PR por semana com todas as minor/patch, em vez de um por pacote.
+    # Um PR por semana com as minor/patch. Os patches de devDependency vão num PR à parte, o único
+    # que o auto-merge aceita; o resto espera revisão.
     groups:
+      dev-patch:
+        dependency-type: 'development'
+        update-types: ['patch']
       minor-and-patch:
         update-types: ['minor', 'patch']
     ignore:
