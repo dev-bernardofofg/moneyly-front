@@ -6,6 +6,17 @@ import axios, {
 } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const pushMocks = vi.hoisted(() => ({
+  getMessagingClient: vi.fn(),
+  unregister: vi.fn(),
+}));
+
+vi.mock('@/lib/firebase', () => ({
+  PUSH_FID_STORAGE_KEY: 'push_fid',
+  getMessagingClient: pushMocks.getMessagingClient,
+}));
+vi.mock('firebase/messaging', () => ({ unregister: pushMocks.unregister }));
+
 const REFRESH_URL = '/auth/refresh';
 
 let routes: Record<
@@ -51,6 +62,9 @@ beforeEach(() => {
   document.cookie = 'auth_token=old-access';
   document.cookie = 'refresh_token=refresh-1';
   localStorage.setItem('auth_user', '{"id":"user-1"}');
+  localStorage.setItem('push_fid', 'device-1');
+  pushMocks.getMessagingClient.mockResolvedValue({ app: 'messaging' });
+  pushMocks.unregister.mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -58,6 +72,7 @@ afterEach(() => {
   document.cookie = 'refresh_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
   localStorage.clear();
   vi.unstubAllGlobals();
+  vi.clearAllMocks();
 });
 
 describe('api request', () => {
@@ -153,6 +168,8 @@ describe('session that cannot be renewed', () => {
     expect(document.cookie).not.toContain('auth_token=old-access');
     expect(document.cookie).not.toContain('refresh_token=refresh-1');
     expect(localStorage.getItem('auth_user')).toBeNull();
+    expect(localStorage.getItem('push_fid')).toBeNull();
+    expect(pushMocks.unregister).toHaveBeenCalledTimes(1);
     expect(locationStub.href).toBe('/auth');
   };
 
