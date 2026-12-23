@@ -89,6 +89,7 @@ const previewOf = (
   from: null,
   through: '2026-11-01T03:00:00.000Z',
   bill: null,
+  discardedRows: 0,
   items,
   ...overrides,
 });
@@ -405,6 +406,19 @@ describe('CheckInPage', () => {
 
     expect(await screen.findByText(/Fatura com vencimento em/)).toHaveTextContent('10/11/2026');
     expect(screen.getByRole('alert')).toHaveTextContent('não bate com o total da fatura');
+  });
+
+  it('says how many rows of the file were left out', async () => {
+    previewByFile = {
+      'extrato.ofx': async () => ({ data: previewOf([CATEGORIZED], { discardedRows: 2 }) }),
+    };
+    renderPage();
+
+    upload('extrato.ofx');
+
+    expect(
+      await screen.findByText('2 linhas do arquivo ficaram de fora por valor ou data inválidos.')
+    ).toBeInTheDocument();
   });
 
   it('does not warn when a refund brings the bill to its total', async () => {

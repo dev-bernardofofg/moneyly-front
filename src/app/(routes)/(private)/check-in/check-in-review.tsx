@@ -14,6 +14,7 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import {
   accountIdOf,
   billRowsTotal,
+  describeDiscardedRows,
   describeImportResult,
   hasMissingCategory,
   summarizeImport,
@@ -177,6 +178,12 @@ export const CheckInFileCard = ({
       )}
 
       {preview?.bill && status !== 'done' && <BillSummary file={file} />}
+
+      {preview != null && preview.discardedRows > 0 && status !== 'done' && (
+        <p className="text-sm text-muted-foreground">
+          {describeDiscardedRows(preview.discardedRows)}
+        </p>
+      )}
 
       {result && <p className="text-sm text-muted-foreground">{describeImportResult(result)}</p>}
 

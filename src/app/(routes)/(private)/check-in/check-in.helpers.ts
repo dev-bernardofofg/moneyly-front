@@ -482,6 +482,11 @@ export const describePreview = (items: ImportPreviewItem[]) => {
   );
 };
 
+export const describeDiscardedRows = (count: number) => {
+  if (count === 1) return '1 linha do arquivo ficou de fora por valor ou data inválidos.';
+  return `${count} linhas do arquivo ficaram de fora por valor ou data inválidos.`;
+};
+
 export const describeImportResult = ({
   created,
   skipped,
