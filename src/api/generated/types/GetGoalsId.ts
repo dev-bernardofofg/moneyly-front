@@ -92,10 +92,54 @@ export type GetGoalsId404 = {
   details?: any | null;
 };
 
+export const getGoalsId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetGoalsId429SuccessEnumKey =
+  (typeof getGoalsId429SuccessEnum)[keyof typeof getGoalsId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetGoalsId429 = {
+  /**
+   * @type boolean
+   */
+  success: GetGoalsId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getGoalsId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetGoalsId500SuccessEnumKey =
+  (typeof getGoalsId500SuccessEnum)[keyof typeof getGoalsId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetGoalsId500 = {
+  /**
+   * @type boolean
+   */
+  success: GetGoalsId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetGoalsIdQueryResponse = GetGoalsId200;
 
 export type GetGoalsIdQuery = {
   Response: GetGoalsId200;
   PathParams: GetGoalsIdPathParams;
-  Errors: GetGoalsId400 | GetGoalsId401 | GetGoalsId404;
+  Errors: GetGoalsId400 | GetGoalsId401 | GetGoalsId404 | GetGoalsId429 | GetGoalsId500;
 };

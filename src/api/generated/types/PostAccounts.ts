@@ -63,6 +63,72 @@ export type PostAccounts401 = {
   details?: any | null;
 };
 
+export const postAccounts409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAccounts409SuccessEnumKey =
+  (typeof postAccounts409SuccessEnum)[keyof typeof postAccounts409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PostAccounts409 = {
+  /**
+   * @type boolean
+   */
+  success: PostAccounts409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postAccounts429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAccounts429SuccessEnumKey =
+  (typeof postAccounts429SuccessEnum)[keyof typeof postAccounts429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostAccounts429 = {
+  /**
+   * @type boolean
+   */
+  success: PostAccounts429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postAccounts500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAccounts500SuccessEnumKey =
+  (typeof postAccounts500SuccessEnum)[keyof typeof postAccounts500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostAccounts500 = {
+  /**
+   * @type boolean
+   */
+  success: PostAccounts500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export const postAccountsMutationRequestTypeEnum = {
   checking: 'checking',
 } as const;
@@ -172,5 +238,5 @@ export type PostAccountsMutationResponse = PostAccounts201;
 export type PostAccountsMutation = {
   Response: PostAccounts201;
   Request: PostAccountsMutationRequest;
-  Errors: PostAccounts400 | PostAccounts401;
+  Errors: PostAccounts400 | PostAccounts401 | PostAccounts409 | PostAccounts429 | PostAccounts500;
 };

@@ -13,15 +13,18 @@ export type MonthlySummaryItem = {
    */
   label: string;
   /**
-   * @type number
+   * @description Valor em centavos
+   * @type integer
    */
   income: number;
   /**
-   * @type number
+   * @description Valor em centavos
+   * @type integer
    */
   expense: number;
   /**
-   * @type number
+   * @description Valor em centavos
+   * @type integer
    */
   balance: number;
 };

@@ -63,6 +63,50 @@ export type PostTransfers401 = {
   details?: any | null;
 };
 
+export const postTransfers429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostTransfers429SuccessEnumKey =
+  (typeof postTransfers429SuccessEnum)[keyof typeof postTransfers429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostTransfers429 = {
+  /**
+   * @type boolean
+   */
+  success: PostTransfers429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postTransfers500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostTransfers500SuccessEnumKey =
+  (typeof postTransfers500SuccessEnum)[keyof typeof postTransfers500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostTransfers500 = {
+  /**
+   * @type boolean
+   */
+  success: PostTransfers500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostTransfersMutationRequest = {
   /**
    * @type string, uuid
@@ -94,5 +138,5 @@ export type PostTransfersMutationResponse = PostTransfers201;
 export type PostTransfersMutation = {
   Response: PostTransfers201;
   Request: PostTransfersMutationRequest;
-  Errors: PostTransfers400 | PostTransfers401;
+  Errors: PostTransfers400 | PostTransfers401 | PostTransfers429 | PostTransfers500;
 };

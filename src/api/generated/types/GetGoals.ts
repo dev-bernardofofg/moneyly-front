@@ -63,9 +63,53 @@ export type GetGoals401 = {
   details?: any | null;
 };
 
+export const getGoals429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetGoals429SuccessEnumKey =
+  (typeof getGoals429SuccessEnum)[keyof typeof getGoals429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetGoals429 = {
+  /**
+   * @type boolean
+   */
+  success: GetGoals429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getGoals500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetGoals500SuccessEnumKey =
+  (typeof getGoals500SuccessEnum)[keyof typeof getGoals500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetGoals500 = {
+  /**
+   * @type boolean
+   */
+  success: GetGoals500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetGoalsQueryResponse = GetGoals200;
 
 export type GetGoalsQuery = {
   Response: GetGoals200;
-  Errors: GetGoals400 | GetGoals401;
+  Errors: GetGoals400 | GetGoals401 | GetGoals429 | GetGoals500;
 };

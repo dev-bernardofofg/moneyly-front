@@ -92,6 +92,50 @@ export type GetRecurringTransactionsIdTransactions404 = {
   details?: any | null;
 };
 
+export const getRecurringTransactionsIdTransactions429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetRecurringTransactionsIdTransactions429SuccessEnumKey =
+  (typeof getRecurringTransactionsIdTransactions429SuccessEnum)[keyof typeof getRecurringTransactionsIdTransactions429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetRecurringTransactionsIdTransactions429 = {
+  /**
+   * @type boolean
+   */
+  success: GetRecurringTransactionsIdTransactions429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getRecurringTransactionsIdTransactions500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetRecurringTransactionsIdTransactions500SuccessEnumKey =
+  (typeof getRecurringTransactionsIdTransactions500SuccessEnum)[keyof typeof getRecurringTransactionsIdTransactions500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetRecurringTransactionsIdTransactions500 = {
+  /**
+   * @type boolean
+   */
+  success: GetRecurringTransactionsIdTransactions500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetRecurringTransactionsIdTransactionsQueryResponse =
   GetRecurringTransactionsIdTransactions200;
 
@@ -101,5 +145,7 @@ export type GetRecurringTransactionsIdTransactionsQuery = {
   Errors:
     | GetRecurringTransactionsIdTransactions400
     | GetRecurringTransactionsIdTransactions401
-    | GetRecurringTransactionsIdTransactions404;
+    | GetRecurringTransactionsIdTransactions404
+    | GetRecurringTransactionsIdTransactions429
+    | GetRecurringTransactionsIdTransactions500;
 };

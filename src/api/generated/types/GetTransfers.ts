@@ -70,10 +70,54 @@ export type GetTransfers401 = {
   details?: any | null;
 };
 
+export const getTransfers429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransfers429SuccessEnumKey =
+  (typeof getTransfers429SuccessEnum)[keyof typeof getTransfers429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetTransfers429 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransfers429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getTransfers500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransfers500SuccessEnumKey =
+  (typeof getTransfers500SuccessEnum)[keyof typeof getTransfers500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetTransfers500 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransfers500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetTransfersQueryResponse = GetTransfers200;
 
 export type GetTransfersQuery = {
   Response: GetTransfers200;
   QueryParams: GetTransfersQueryParams;
-  Errors: GetTransfers400 | GetTransfers401;
+  Errors: GetTransfers400 | GetTransfers401 | GetTransfers429 | GetTransfers500;
 };

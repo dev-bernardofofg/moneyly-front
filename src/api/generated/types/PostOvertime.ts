@@ -63,6 +63,50 @@ export type PostOvertime401 = {
   details?: any | null;
 };
 
+export const postOvertime429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostOvertime429SuccessEnumKey =
+  (typeof postOvertime429SuccessEnum)[keyof typeof postOvertime429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostOvertime429 = {
+  /**
+   * @type boolean
+   */
+  success: PostOvertime429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postOvertime500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostOvertime500SuccessEnumKey =
+  (typeof postOvertime500SuccessEnum)[keyof typeof postOvertime500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostOvertime500 = {
+  /**
+   * @type boolean
+   */
+  success: PostOvertime500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostOvertimeMutationRequest = {
   /**
    * @type string, uuid
@@ -88,5 +132,5 @@ export type PostOvertimeMutationResponse = PostOvertime200;
 export type PostOvertimeMutation = {
   Response: PostOvertime200;
   Request: PostOvertimeMutationRequest;
-  Errors: PostOvertime400 | PostOvertime401;
+  Errors: PostOvertime400 | PostOvertime401 | PostOvertime429 | PostOvertime500;
 };

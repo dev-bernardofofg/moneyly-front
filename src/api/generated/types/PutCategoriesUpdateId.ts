@@ -92,6 +92,50 @@ export type PutCategoriesUpdateId404 = {
   details?: any | null;
 };
 
+export const putCategoriesUpdateId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutCategoriesUpdateId429SuccessEnumKey =
+  (typeof putCategoriesUpdateId429SuccessEnum)[keyof typeof putCategoriesUpdateId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PutCategoriesUpdateId429 = {
+  /**
+   * @type boolean
+   */
+  success: PutCategoriesUpdateId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putCategoriesUpdateId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutCategoriesUpdateId500SuccessEnumKey =
+  (typeof putCategoriesUpdateId500SuccessEnum)[keyof typeof putCategoriesUpdateId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PutCategoriesUpdateId500 = {
+  /**
+   * @type boolean
+   */
+  success: PutCategoriesUpdateId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PutCategoriesUpdateIdMutationRequest = {
   /**
    * @minLength 1
@@ -106,5 +150,10 @@ export type PutCategoriesUpdateIdMutation = {
   Response: PutCategoriesUpdateId200;
   Request: PutCategoriesUpdateIdMutationRequest;
   PathParams: PutCategoriesUpdateIdPathParams;
-  Errors: PutCategoriesUpdateId400 | PutCategoriesUpdateId401 | PutCategoriesUpdateId404;
+  Errors:
+    | PutCategoriesUpdateId400
+    | PutCategoriesUpdateId401
+    | PutCategoriesUpdateId404
+    | PutCategoriesUpdateId429
+    | PutCategoriesUpdateId500;
 };

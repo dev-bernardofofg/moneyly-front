@@ -63,17 +63,61 @@ export type PutUserFinancialPeriod401 = {
   details?: any | null;
 };
 
+export const putUserFinancialPeriod429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutUserFinancialPeriod429SuccessEnumKey =
+  (typeof putUserFinancialPeriod429SuccessEnum)[keyof typeof putUserFinancialPeriod429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PutUserFinancialPeriod429 = {
+  /**
+   * @type boolean
+   */
+  success: PutUserFinancialPeriod429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putUserFinancialPeriod500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutUserFinancialPeriod500SuccessEnumKey =
+  (typeof putUserFinancialPeriod500SuccessEnum)[keyof typeof putUserFinancialPeriod500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PutUserFinancialPeriod500 = {
+  /**
+   * @type boolean
+   */
+  success: PutUserFinancialPeriod500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PutUserFinancialPeriodMutationRequest = {
   /**
    * @minLength 1
    * @maxLength 31
-   * @type number
+   * @type integer
    */
   financialDayStart: number;
   /**
    * @minLength 1
    * @maxLength 31
-   * @type number
+   * @type integer
    */
   financialDayEnd: number;
 };
@@ -83,5 +127,9 @@ export type PutUserFinancialPeriodMutationResponse = PutUserFinancialPeriod200;
 export type PutUserFinancialPeriodMutation = {
   Response: PutUserFinancialPeriod200;
   Request: PutUserFinancialPeriodMutationRequest;
-  Errors: PutUserFinancialPeriod400 | PutUserFinancialPeriod401;
+  Errors:
+    | PutUserFinancialPeriod400
+    | PutUserFinancialPeriod401
+    | PutUserFinancialPeriod429
+    | PutUserFinancialPeriod500;
 };

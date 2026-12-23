@@ -66,9 +66,57 @@ export type PatchNotificationsReadAll401 = {
   details?: any | null;
 };
 
+export const patchNotificationsReadAll429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PatchNotificationsReadAll429SuccessEnumKey =
+  (typeof patchNotificationsReadAll429SuccessEnum)[keyof typeof patchNotificationsReadAll429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PatchNotificationsReadAll429 = {
+  /**
+   * @type boolean
+   */
+  success: PatchNotificationsReadAll429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const patchNotificationsReadAll500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PatchNotificationsReadAll500SuccessEnumKey =
+  (typeof patchNotificationsReadAll500SuccessEnum)[keyof typeof patchNotificationsReadAll500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PatchNotificationsReadAll500 = {
+  /**
+   * @type boolean
+   */
+  success: PatchNotificationsReadAll500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PatchNotificationsReadAllMutationResponse = PatchNotificationsReadAll200;
 
 export type PatchNotificationsReadAllMutation = {
   Response: PatchNotificationsReadAll200;
-  Errors: PatchNotificationsReadAll400 | PatchNotificationsReadAll401;
+  Errors:
+    | PatchNotificationsReadAll400
+    | PatchNotificationsReadAll401
+    | PatchNotificationsReadAll429
+    | PatchNotificationsReadAll500;
 };

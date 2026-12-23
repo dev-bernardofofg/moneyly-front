@@ -63,6 +63,50 @@ export type PostTransactionsCreate401 = {
   details?: any | null;
 };
 
+export const postTransactionsCreate429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostTransactionsCreate429SuccessEnumKey =
+  (typeof postTransactionsCreate429SuccessEnum)[keyof typeof postTransactionsCreate429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostTransactionsCreate429 = {
+  /**
+   * @type boolean
+   */
+  success: PostTransactionsCreate429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postTransactionsCreate500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostTransactionsCreate500SuccessEnumKey =
+  (typeof postTransactionsCreate500SuccessEnum)[keyof typeof postTransactionsCreate500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostTransactionsCreate500 = {
+  /**
+   * @type boolean
+   */
+  success: PostTransactionsCreate500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export const postTransactionsCreateMutationRequestTypeEnum = {
   income: 'income',
   expense: 'expense',
@@ -82,6 +126,9 @@ export type PostTransactionsCreateMutationRequest = {
    * @type string
    */
   title: string;
+  /**
+   * @description Valor em centavos: inteiro positivo até 999999999. Texto só com dígitos também é aceito.
+   */
   amount: string | number;
   /**
    * @minLength 1
@@ -112,5 +159,9 @@ export type PostTransactionsCreateMutationResponse = PostTransactionsCreate201;
 export type PostTransactionsCreateMutation = {
   Response: PostTransactionsCreate201;
   Request: PostTransactionsCreateMutationRequest;
-  Errors: PostTransactionsCreate400 | PostTransactionsCreate401;
+  Errors:
+    | PostTransactionsCreate400
+    | PostTransactionsCreate401
+    | PostTransactionsCreate429
+    | PostTransactionsCreate500;
 };

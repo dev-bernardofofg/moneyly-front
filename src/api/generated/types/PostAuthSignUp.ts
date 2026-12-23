@@ -41,6 +41,94 @@ export type PostAuthSignUp400 = {
   details?: any | null;
 };
 
+export const postAuthSignUp403SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthSignUp403SuccessEnumKey =
+  (typeof postAuthSignUp403SuccessEnum)[keyof typeof postAuthSignUp403SuccessEnum];
+
+/**
+ * @description Acesso negado
+ */
+export type PostAuthSignUp403 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthSignUp403SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postAuthSignUp409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthSignUp409SuccessEnumKey =
+  (typeof postAuthSignUp409SuccessEnum)[keyof typeof postAuthSignUp409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PostAuthSignUp409 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthSignUp409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postAuthSignUp429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthSignUp429SuccessEnumKey =
+  (typeof postAuthSignUp429SuccessEnum)[keyof typeof postAuthSignUp429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostAuthSignUp429 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthSignUp429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postAuthSignUp500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostAuthSignUp500SuccessEnumKey =
+  (typeof postAuthSignUp500SuccessEnum)[keyof typeof postAuthSignUp500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostAuthSignUp500 = {
+  /**
+   * @type boolean
+   */
+  success: PostAuthSignUp500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostAuthSignUpMutationRequest = {
   /**
    * @minLength 1
@@ -66,5 +154,10 @@ export type PostAuthSignUpMutationResponse = PostAuthSignUp201;
 export type PostAuthSignUpMutation = {
   Response: PostAuthSignUp201;
   Request: PostAuthSignUpMutationRequest;
-  Errors: PostAuthSignUp400;
+  Errors:
+    | PostAuthSignUp400
+    | PostAuthSignUp403
+    | PostAuthSignUp409
+    | PostAuthSignUp429
+    | PostAuthSignUp500;
 };

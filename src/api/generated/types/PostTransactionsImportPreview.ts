@@ -63,10 +63,54 @@ export type PostTransactionsImportPreview401 = {
   details?: any | null;
 };
 
+export const postTransactionsImportPreview429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostTransactionsImportPreview429SuccessEnumKey =
+  (typeof postTransactionsImportPreview429SuccessEnum)[keyof typeof postTransactionsImportPreview429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostTransactionsImportPreview429 = {
+  /**
+   * @type boolean
+   */
+  success: PostTransactionsImportPreview429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postTransactionsImportPreview500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostTransactionsImportPreview500SuccessEnumKey =
+  (typeof postTransactionsImportPreview500SuccessEnum)[keyof typeof postTransactionsImportPreview500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostTransactionsImportPreview500 = {
+  /**
+   * @type boolean
+   */
+  success: PostTransactionsImportPreview500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostTransactionsImportPreviewMutationRequest = {
   /**
    * @minLength 1
-   * @maxLength 7000000
+   * @maxLength 4000000
    * @pattern ^[A-Za-z0-9_-]+$
    * @type string
    */
@@ -82,5 +126,9 @@ export type PostTransactionsImportPreviewMutationResponse = PostTransactionsImpo
 export type PostTransactionsImportPreviewMutation = {
   Response: PostTransactionsImportPreview200;
   Request: PostTransactionsImportPreviewMutationRequest;
-  Errors: PostTransactionsImportPreview400 | PostTransactionsImportPreview401;
+  Errors:
+    | PostTransactionsImportPreview400
+    | PostTransactionsImportPreview401
+    | PostTransactionsImportPreview429
+    | PostTransactionsImportPreview500;
 };

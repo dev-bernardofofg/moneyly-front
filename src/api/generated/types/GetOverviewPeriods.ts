@@ -63,9 +63,54 @@ export type GetOverviewPeriods401 = {
   details?: any | null;
 };
 
+export const getOverviewPeriods429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewPeriods429SuccessEnumKey =
+  (typeof getOverviewPeriods429SuccessEnum)[keyof typeof getOverviewPeriods429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetOverviewPeriods429 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewPeriods429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getOverviewPeriods500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewPeriods500SuccessEnumKey =
+  (typeof getOverviewPeriods500SuccessEnum)[keyof typeof getOverviewPeriods500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetOverviewPeriods500 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewPeriods500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetOverviewPeriodsQueryResponse = GetOverviewPeriods200;
 
 export type GetOverviewPeriodsQuery = {
   Response: GetOverviewPeriods200;
-  Errors: GetOverviewPeriods400 | GetOverviewPeriods401;
+  Errors:
+    GetOverviewPeriods400 | GetOverviewPeriods401 | GetOverviewPeriods429 | GetOverviewPeriods500;
 };

@@ -63,9 +63,53 @@ export type GetAccounts401 = {
   details?: any | null;
 };
 
+export const getAccounts429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetAccounts429SuccessEnumKey =
+  (typeof getAccounts429SuccessEnum)[keyof typeof getAccounts429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetAccounts429 = {
+  /**
+   * @type boolean
+   */
+  success: GetAccounts429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getAccounts500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetAccounts500SuccessEnumKey =
+  (typeof getAccounts500SuccessEnum)[keyof typeof getAccounts500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetAccounts500 = {
+  /**
+   * @type boolean
+   */
+  success: GetAccounts500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetAccountsQueryResponse = GetAccounts200;
 
 export type GetAccountsQuery = {
   Response: GetAccounts200;
-  Errors: GetAccounts400 | GetAccounts401;
+  Errors: GetAccounts400 | GetAccounts401 | GetAccounts429 | GetAccounts500;
 };

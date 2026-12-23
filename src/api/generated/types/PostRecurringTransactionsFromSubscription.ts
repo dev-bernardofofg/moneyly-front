@@ -63,6 +63,72 @@ export type PostRecurringTransactionsFromSubscription401 = {
   details?: any | null;
 };
 
+export const postRecurringTransactionsFromSubscription409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostRecurringTransactionsFromSubscription409SuccessEnumKey =
+  (typeof postRecurringTransactionsFromSubscription409SuccessEnum)[keyof typeof postRecurringTransactionsFromSubscription409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PostRecurringTransactionsFromSubscription409 = {
+  /**
+   * @type boolean
+   */
+  success: PostRecurringTransactionsFromSubscription409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postRecurringTransactionsFromSubscription429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostRecurringTransactionsFromSubscription429SuccessEnumKey =
+  (typeof postRecurringTransactionsFromSubscription429SuccessEnum)[keyof typeof postRecurringTransactionsFromSubscription429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostRecurringTransactionsFromSubscription429 = {
+  /**
+   * @type boolean
+   */
+  success: PostRecurringTransactionsFromSubscription429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postRecurringTransactionsFromSubscription500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostRecurringTransactionsFromSubscription500SuccessEnumKey =
+  (typeof postRecurringTransactionsFromSubscription500SuccessEnum)[keyof typeof postRecurringTransactionsFromSubscription500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostRecurringTransactionsFromSubscription500 = {
+  /**
+   * @type boolean
+   */
+  success: PostRecurringTransactionsFromSubscription500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export const postRecurringTransactionsFromSubscriptionMutationRequestCadenceEnum = {
   weekly: 'weekly',
   monthly: 'monthly',
@@ -106,5 +172,9 @@ export type PostRecurringTransactionsFromSubscriptionMutation = {
   Response: PostRecurringTransactionsFromSubscription201;
   Request: PostRecurringTransactionsFromSubscriptionMutationRequest;
   Errors:
-    PostRecurringTransactionsFromSubscription400 | PostRecurringTransactionsFromSubscription401;
+    | PostRecurringTransactionsFromSubscription400
+    | PostRecurringTransactionsFromSubscription401
+    | PostRecurringTransactionsFromSubscription409
+    | PostRecurringTransactionsFromSubscription429
+    | PostRecurringTransactionsFromSubscription500;
 };

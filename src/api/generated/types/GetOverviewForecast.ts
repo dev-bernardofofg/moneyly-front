@@ -63,9 +63,57 @@ export type GetOverviewForecast401 = {
   details?: any | null;
 };
 
+export const getOverviewForecast429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewForecast429SuccessEnumKey =
+  (typeof getOverviewForecast429SuccessEnum)[keyof typeof getOverviewForecast429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetOverviewForecast429 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewForecast429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getOverviewForecast500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewForecast500SuccessEnumKey =
+  (typeof getOverviewForecast500SuccessEnum)[keyof typeof getOverviewForecast500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetOverviewForecast500 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewForecast500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetOverviewForecastQueryResponse = GetOverviewForecast200;
 
 export type GetOverviewForecastQuery = {
   Response: GetOverviewForecast200;
-  Errors: GetOverviewForecast400 | GetOverviewForecast401;
+  Errors:
+    | GetOverviewForecast400
+    | GetOverviewForecast401
+    | GetOverviewForecast429
+    | GetOverviewForecast500;
 };

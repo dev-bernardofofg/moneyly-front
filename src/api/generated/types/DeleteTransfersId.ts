@@ -87,10 +87,59 @@ export type DeleteTransfersId404 = {
   details?: any | null;
 };
 
+export const deleteTransfersId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteTransfersId429SuccessEnumKey =
+  (typeof deleteTransfersId429SuccessEnum)[keyof typeof deleteTransfersId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type DeleteTransfersId429 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteTransfersId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const deleteTransfersId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteTransfersId500SuccessEnumKey =
+  (typeof deleteTransfersId500SuccessEnum)[keyof typeof deleteTransfersId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type DeleteTransfersId500 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteTransfersId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type DeleteTransfersIdMutationResponse = DeleteTransfersId200;
 
 export type DeleteTransfersIdMutation = {
   Response: DeleteTransfersId200;
   PathParams: DeleteTransfersIdPathParams;
-  Errors: DeleteTransfersId400 | DeleteTransfersId401 | DeleteTransfersId404;
+  Errors:
+    | DeleteTransfersId400
+    | DeleteTransfersId401
+    | DeleteTransfersId404
+    | DeleteTransfersId429
+    | DeleteTransfersId500;
 };

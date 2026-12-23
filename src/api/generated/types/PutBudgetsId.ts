@@ -92,6 +92,50 @@ export type PutBudgetsId404 = {
   details?: any | null;
 };
 
+export const putBudgetsId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutBudgetsId429SuccessEnumKey =
+  (typeof putBudgetsId429SuccessEnum)[keyof typeof putBudgetsId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PutBudgetsId429 = {
+  /**
+   * @type boolean
+   */
+  success: PutBudgetsId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putBudgetsId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutBudgetsId500SuccessEnumKey =
+  (typeof putBudgetsId500SuccessEnum)[keyof typeof putBudgetsId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PutBudgetsId500 = {
+  /**
+   * @type boolean
+   */
+  success: PutBudgetsId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PutBudgetsIdMutationRequest = {
   monthlyLimit: string | number;
 };
@@ -102,5 +146,5 @@ export type PutBudgetsIdMutation = {
   Response: PutBudgetsId200;
   Request: PutBudgetsIdMutationRequest;
   PathParams: PutBudgetsIdPathParams;
-  Errors: PutBudgetsId400 | PutBudgetsId401 | PutBudgetsId404;
+  Errors: PutBudgetsId400 | PutBudgetsId401 | PutBudgetsId404 | PutBudgetsId429 | PutBudgetsId500;
 };

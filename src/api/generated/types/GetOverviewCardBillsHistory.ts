@@ -70,10 +70,58 @@ export type GetOverviewCardBillsHistory401 = {
   details?: any | null;
 };
 
+export const getOverviewCardBillsHistory429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewCardBillsHistory429SuccessEnumKey =
+  (typeof getOverviewCardBillsHistory429SuccessEnum)[keyof typeof getOverviewCardBillsHistory429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetOverviewCardBillsHistory429 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewCardBillsHistory429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getOverviewCardBillsHistory500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewCardBillsHistory500SuccessEnumKey =
+  (typeof getOverviewCardBillsHistory500SuccessEnum)[keyof typeof getOverviewCardBillsHistory500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetOverviewCardBillsHistory500 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewCardBillsHistory500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetOverviewCardBillsHistoryQueryResponse = GetOverviewCardBillsHistory200;
 
 export type GetOverviewCardBillsHistoryQuery = {
   Response: GetOverviewCardBillsHistory200;
   QueryParams: GetOverviewCardBillsHistoryQueryParams;
-  Errors: GetOverviewCardBillsHistory400 | GetOverviewCardBillsHistory401;
+  Errors:
+    | GetOverviewCardBillsHistory400
+    | GetOverviewCardBillsHistory401
+    | GetOverviewCardBillsHistory429
+    | GetOverviewCardBillsHistory500;
 };

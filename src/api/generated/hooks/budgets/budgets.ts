@@ -26,18 +26,27 @@ import type {
   DeleteBudgetsId400,
   DeleteBudgetsId401,
   DeleteBudgetsId404,
+  DeleteBudgetsId429,
+  DeleteBudgetsId500,
   GetBudgets200,
   GetBudgets400,
   GetBudgets401,
+  GetBudgets429,
+  GetBudgets500,
   GetBudgetsParams,
   PostBudgets201,
   PostBudgets400,
   PostBudgets401,
+  PostBudgets409,
+  PostBudgets429,
+  PostBudgets500,
   PostBudgetsBody,
   PutBudgetsId200,
   PutBudgetsId400,
   PutBudgetsId401,
   PutBudgetsId404,
+  PutBudgetsId429,
+  PutBudgetsId500,
   PutBudgetsIdBody,
 } from '../moneylyAPI.schemas.ts';
 
@@ -74,7 +83,7 @@ export const postBudgets = (postBudgetsBody?: PostBudgetsBody, signal?: AbortSig
 export const getPostBudgetsMutationKey = () => ['postBudgets'] as const;
 
 export const getPostBudgetsMutationOptions = <
-  TError = PostBudgets400 | PostBudgets401,
+  TError = PostBudgets400 | PostBudgets401 | PostBudgets409 | PostBudgets429 | PostBudgets500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -110,11 +119,15 @@ export const getPostBudgetsMutationOptions = <
 
 export type PostBudgetsMutationResult = NonNullable<Awaited<ReturnType<typeof postBudgets>>>;
 export type PostBudgetsMutationBody = PostBudgetsBody | undefined;
-export type PostBudgetsMutationError = PostBudgets400 | PostBudgets401;
+export type PostBudgetsMutationError =
+  PostBudgets400 | PostBudgets401 | PostBudgets409 | PostBudgets429 | PostBudgets500;
 export type PostBudgetsMutationVariables = { data?: PostBudgetsBody };
 
 /** @summary Criar orçamento por categoria */
-export const usePostBudgets = <TError = PostBudgets400 | PostBudgets401, TContext = unknown>(
+export const usePostBudgets = <
+  TError = PostBudgets400 | PostBudgets401 | PostBudgets409 | PostBudgets429 | PostBudgets500,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof postBudgets>>,
@@ -144,13 +157,13 @@ export const getGetBudgetsQueryKey = (params?: GetBudgetsParams) => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getBudgets>>,
-    GetBudgets400 | GetBudgets401
+    GetBudgets400 | GetBudgets401 | GetBudgets429 | GetBudgets500
   >;
 };
 
 export const getGetBudgetsQueryOptions = <
   TData = Awaited<ReturnType<typeof getBudgets>>,
-  TError = GetBudgets400 | GetBudgets401,
+  TError = GetBudgets400 | GetBudgets401 | GetBudgets429 | GetBudgets500,
 >(
   params?: GetBudgetsParams,
   options?: {
@@ -172,12 +185,12 @@ export const getGetBudgetsQueryOptions = <
 };
 
 export type GetBudgetsQueryResult = NonNullable<Awaited<ReturnType<typeof getBudgets>>>;
-export type GetBudgetsQueryError = GetBudgets400 | GetBudgets401;
+export type GetBudgetsQueryError = GetBudgets400 | GetBudgets401 | GetBudgets429 | GetBudgets500;
 
 /** @summary Listar orçamentos com progresso */
 export function useGetBudgets<
   TData = Awaited<ReturnType<typeof getBudgets>>,
-  TError = GetBudgets400 | GetBudgets401,
+  TError = GetBudgets400 | GetBudgets401 | GetBudgets429 | GetBudgets500,
 >(
   params: undefined | GetBudgetsParams,
   options: {
@@ -198,7 +211,7 @@ export function useGetBudgets<
 /** @summary Listar orçamentos com progresso */
 export function useGetBudgets<
   TData = Awaited<ReturnType<typeof getBudgets>>,
-  TError = GetBudgets400 | GetBudgets401,
+  TError = GetBudgets400 | GetBudgets401 | GetBudgets429 | GetBudgets500,
 >(
   params?: GetBudgetsParams,
   options?: {
@@ -219,7 +232,7 @@ export function useGetBudgets<
 /** @summary Listar orçamentos com progresso */
 export function useGetBudgets<
   TData = Awaited<ReturnType<typeof getBudgets>>,
-  TError = GetBudgets400 | GetBudgets401,
+  TError = GetBudgets400 | GetBudgets401 | GetBudgets429 | GetBudgets500,
 >(
   params?: GetBudgetsParams,
   options?: {
@@ -232,7 +245,7 @@ export function useGetBudgets<
 /** @summary Listar orçamentos com progresso */
 export function useGetBudgets<
   TData = Awaited<ReturnType<typeof getBudgets>>,
-  TError = GetBudgets400 | GetBudgets401,
+  TError = GetBudgets400 | GetBudgets401 | GetBudgets429 | GetBudgets500,
 >(
   params?: GetBudgetsParams,
   options?: {
@@ -271,7 +284,7 @@ export const putBudgetsId = (
 export const getPutBudgetsIdMutationKey = () => ['putBudgetsId'] as const;
 
 export const getPutBudgetsIdMutationOptions = <
-  TError = PutBudgetsId400 | PutBudgetsId401 | PutBudgetsId404,
+  TError = PutBudgetsId400 | PutBudgetsId401 | PutBudgetsId404 | PutBudgetsId429 | PutBudgetsId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -307,12 +320,13 @@ export const getPutBudgetsIdMutationOptions = <
 
 export type PutBudgetsIdMutationResult = NonNullable<Awaited<ReturnType<typeof putBudgetsId>>>;
 export type PutBudgetsIdMutationBody = PutBudgetsIdBody | undefined;
-export type PutBudgetsIdMutationError = PutBudgetsId400 | PutBudgetsId401 | PutBudgetsId404;
+export type PutBudgetsIdMutationError =
+  PutBudgetsId400 | PutBudgetsId401 | PutBudgetsId404 | PutBudgetsId429 | PutBudgetsId500;
 export type PutBudgetsIdMutationVariables = { id: string; data?: PutBudgetsIdBody };
 
 /** @summary Atualizar orçamento */
 export const usePutBudgetsId = <
-  TError = PutBudgetsId400 | PutBudgetsId401 | PutBudgetsId404,
+  TError = PutBudgetsId400 | PutBudgetsId401 | PutBudgetsId404 | PutBudgetsId429 | PutBudgetsId500,
   TContext = unknown,
 >(
   options?: {
@@ -342,7 +356,12 @@ export const deleteBudgetsId = (id: string, signal?: AbortSignal) => {
 export const getDeleteBudgetsIdMutationKey = () => ['deleteBudgetsId'] as const;
 
 export const getDeleteBudgetsIdMutationOptions = <
-  TError = DeleteBudgetsId400 | DeleteBudgetsId401 | DeleteBudgetsId404,
+  TError =
+    | DeleteBudgetsId400
+    | DeleteBudgetsId401
+    | DeleteBudgetsId404
+    | DeleteBudgetsId429
+    | DeleteBudgetsId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -381,12 +400,21 @@ export type DeleteBudgetsIdMutationResult = NonNullable<
 >;
 
 export type DeleteBudgetsIdMutationError =
-  DeleteBudgetsId400 | DeleteBudgetsId401 | DeleteBudgetsId404;
+  | DeleteBudgetsId400
+  | DeleteBudgetsId401
+  | DeleteBudgetsId404
+  | DeleteBudgetsId429
+  | DeleteBudgetsId500;
 export type DeleteBudgetsIdMutationVariables = { id: string };
 
 /** @summary Deletar orçamento */
 export const useDeleteBudgetsId = <
-  TError = DeleteBudgetsId400 | DeleteBudgetsId401 | DeleteBudgetsId404,
+  TError =
+    | DeleteBudgetsId400
+    | DeleteBudgetsId401
+    | DeleteBudgetsId404
+    | DeleteBudgetsId429
+    | DeleteBudgetsId500,
   TContext = unknown,
 >(
   options?: {

@@ -92,6 +92,50 @@ export type PostGoalsIdAddAmount404 = {
   details?: any | null;
 };
 
+export const postGoalsIdAddAmount429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostGoalsIdAddAmount429SuccessEnumKey =
+  (typeof postGoalsIdAddAmount429SuccessEnum)[keyof typeof postGoalsIdAddAmount429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostGoalsIdAddAmount429 = {
+  /**
+   * @type boolean
+   */
+  success: PostGoalsIdAddAmount429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postGoalsIdAddAmount500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostGoalsIdAddAmount500SuccessEnumKey =
+  (typeof postGoalsIdAddAmount500SuccessEnum)[keyof typeof postGoalsIdAddAmount500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostGoalsIdAddAmount500 = {
+  /**
+   * @type boolean
+   */
+  success: PostGoalsIdAddAmount500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostGoalsIdAddAmountMutationRequest = {
   amount: string | number;
 };
@@ -102,5 +146,10 @@ export type PostGoalsIdAddAmountMutation = {
   Response: PostGoalsIdAddAmount200;
   Request: PostGoalsIdAddAmountMutationRequest;
   PathParams: PostGoalsIdAddAmountPathParams;
-  Errors: PostGoalsIdAddAmount400 | PostGoalsIdAddAmount401 | PostGoalsIdAddAmount404;
+  Errors:
+    | PostGoalsIdAddAmount400
+    | PostGoalsIdAddAmount401
+    | PostGoalsIdAddAmount404
+    | PostGoalsIdAddAmount429
+    | PostGoalsIdAddAmount500;
 };

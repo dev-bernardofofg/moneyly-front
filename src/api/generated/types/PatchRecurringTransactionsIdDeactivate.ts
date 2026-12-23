@@ -87,6 +87,50 @@ export type PatchRecurringTransactionsIdDeactivate404 = {
   details?: any | null;
 };
 
+export const patchRecurringTransactionsIdDeactivate429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PatchRecurringTransactionsIdDeactivate429SuccessEnumKey =
+  (typeof patchRecurringTransactionsIdDeactivate429SuccessEnum)[keyof typeof patchRecurringTransactionsIdDeactivate429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PatchRecurringTransactionsIdDeactivate429 = {
+  /**
+   * @type boolean
+   */
+  success: PatchRecurringTransactionsIdDeactivate429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const patchRecurringTransactionsIdDeactivate500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PatchRecurringTransactionsIdDeactivate500SuccessEnumKey =
+  (typeof patchRecurringTransactionsIdDeactivate500SuccessEnum)[keyof typeof patchRecurringTransactionsIdDeactivate500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PatchRecurringTransactionsIdDeactivate500 = {
+  /**
+   * @type boolean
+   */
+  success: PatchRecurringTransactionsIdDeactivate500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PatchRecurringTransactionsIdDeactivateMutationResponse =
   PatchRecurringTransactionsIdDeactivate200;
 
@@ -96,5 +140,7 @@ export type PatchRecurringTransactionsIdDeactivateMutation = {
   Errors:
     | PatchRecurringTransactionsIdDeactivate400
     | PatchRecurringTransactionsIdDeactivate401
-    | PatchRecurringTransactionsIdDeactivate404;
+    | PatchRecurringTransactionsIdDeactivate404
+    | PatchRecurringTransactionsIdDeactivate429
+    | PatchRecurringTransactionsIdDeactivate500;
 };

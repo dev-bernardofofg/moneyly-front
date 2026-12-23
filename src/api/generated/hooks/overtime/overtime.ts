@@ -26,25 +26,37 @@ import type {
   DeleteOvertimeId400,
   DeleteOvertimeId401,
   DeleteOvertimeId404,
+  DeleteOvertimeId429,
+  DeleteOvertimeId500,
   GetOvertime200,
   GetOvertime400,
   GetOvertime401,
+  GetOvertime429,
+  GetOvertime500,
   GetOvertimeExport400,
   GetOvertimeExport401,
+  GetOvertimeExport429,
+  GetOvertimeExport500,
   GetOvertimeExportParams,
   GetOvertimeParams,
   GetOvertimeSummary200,
   GetOvertimeSummary400,
   GetOvertimeSummary401,
+  GetOvertimeSummary429,
+  GetOvertimeSummary500,
   GetOvertimeSummaryParams,
   PostOvertime200,
   PostOvertime400,
   PostOvertime401,
+  PostOvertime429,
+  PostOvertime500,
   PostOvertimeBody,
   PutOvertimeId200,
   PutOvertimeId400,
   PutOvertimeId401,
   PutOvertimeId404,
+  PutOvertimeId429,
+  PutOvertimeId500,
   PutOvertimeIdBody,
 } from '../moneylyAPI.schemas.ts';
 
@@ -81,7 +93,7 @@ export const postOvertime = (postOvertimeBody?: PostOvertimeBody, signal?: Abort
 export const getPostOvertimeMutationKey = () => ['postOvertime'] as const;
 
 export const getPostOvertimeMutationOptions = <
-  TError = PostOvertime400 | PostOvertime401,
+  TError = PostOvertime400 | PostOvertime401 | PostOvertime429 | PostOvertime500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -117,11 +129,15 @@ export const getPostOvertimeMutationOptions = <
 
 export type PostOvertimeMutationResult = NonNullable<Awaited<ReturnType<typeof postOvertime>>>;
 export type PostOvertimeMutationBody = PostOvertimeBody | undefined;
-export type PostOvertimeMutationError = PostOvertime400 | PostOvertime401;
+export type PostOvertimeMutationError =
+  PostOvertime400 | PostOvertime401 | PostOvertime429 | PostOvertime500;
 export type PostOvertimeMutationVariables = { data?: PostOvertimeBody };
 
 /** @summary Criar registro de hora extra */
-export const usePostOvertime = <TError = PostOvertime400 | PostOvertime401, TContext = unknown>(
+export const usePostOvertime = <
+  TError = PostOvertime400 | PostOvertime401 | PostOvertime429 | PostOvertime500,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof postOvertime>>,
@@ -151,13 +167,13 @@ export const getGetOvertimeQueryKey = (params?: GetOvertimeParams) => {
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getOvertime>>,
-    GetOvertime400 | GetOvertime401
+    GetOvertime400 | GetOvertime401 | GetOvertime429 | GetOvertime500
   >;
 };
 
 export const getGetOvertimeQueryOptions = <
   TData = Awaited<ReturnType<typeof getOvertime>>,
-  TError = GetOvertime400 | GetOvertime401,
+  TError = GetOvertime400 | GetOvertime401 | GetOvertime429 | GetOvertime500,
 >(
   params?: GetOvertimeParams,
   options?: {
@@ -179,12 +195,13 @@ export const getGetOvertimeQueryOptions = <
 };
 
 export type GetOvertimeQueryResult = NonNullable<Awaited<ReturnType<typeof getOvertime>>>;
-export type GetOvertimeQueryError = GetOvertime400 | GetOvertime401;
+export type GetOvertimeQueryError =
+  GetOvertime400 | GetOvertime401 | GetOvertime429 | GetOvertime500;
 
 /** @summary Listar paginado (filtros: month, year, companyId; params page, limit) */
 export function useGetOvertime<
   TData = Awaited<ReturnType<typeof getOvertime>>,
-  TError = GetOvertime400 | GetOvertime401,
+  TError = GetOvertime400 | GetOvertime401 | GetOvertime429 | GetOvertime500,
 >(
   params: undefined | GetOvertimeParams,
   options: {
@@ -205,7 +222,7 @@ export function useGetOvertime<
 /** @summary Listar paginado (filtros: month, year, companyId; params page, limit) */
 export function useGetOvertime<
   TData = Awaited<ReturnType<typeof getOvertime>>,
-  TError = GetOvertime400 | GetOvertime401,
+  TError = GetOvertime400 | GetOvertime401 | GetOvertime429 | GetOvertime500,
 >(
   params?: GetOvertimeParams,
   options?: {
@@ -226,7 +243,7 @@ export function useGetOvertime<
 /** @summary Listar paginado (filtros: month, year, companyId; params page, limit) */
 export function useGetOvertime<
   TData = Awaited<ReturnType<typeof getOvertime>>,
-  TError = GetOvertime400 | GetOvertime401,
+  TError = GetOvertime400 | GetOvertime401 | GetOvertime429 | GetOvertime500,
 >(
   params?: GetOvertimeParams,
   options?: {
@@ -239,7 +256,7 @@ export function useGetOvertime<
 /** @summary Listar paginado (filtros: month, year, companyId; params page, limit) */
 export function useGetOvertime<
   TData = Awaited<ReturnType<typeof getOvertime>>,
-  TError = GetOvertime400 | GetOvertime401,
+  TError = GetOvertime400 | GetOvertime401 | GetOvertime429 | GetOvertime500,
 >(
   params?: GetOvertimeParams,
   options?: {
@@ -275,13 +292,14 @@ export const getGetOvertimeSummaryQueryKey = (params?: GetOvertimeSummaryParams)
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getOvertimeSummary>>,
-    GetOvertimeSummary400 | GetOvertimeSummary401
+    GetOvertimeSummary400 | GetOvertimeSummary401 | GetOvertimeSummary429 | GetOvertimeSummary500
   >;
 };
 
 export const getGetOvertimeSummaryQueryOptions = <
   TData = Awaited<ReturnType<typeof getOvertimeSummary>>,
-  TError = GetOvertimeSummary400 | GetOvertimeSummary401,
+  TError =
+    GetOvertimeSummary400 | GetOvertimeSummary401 | GetOvertimeSummary429 | GetOvertimeSummary500,
 >(
   params: GetOvertimeSummaryParams,
   options?: {
@@ -305,12 +323,14 @@ export const getGetOvertimeSummaryQueryOptions = <
 export type GetOvertimeSummaryQueryResult = NonNullable<
   Awaited<ReturnType<typeof getOvertimeSummary>>
 >;
-export type GetOvertimeSummaryQueryError = GetOvertimeSummary400 | GetOvertimeSummary401;
+export type GetOvertimeSummaryQueryError =
+  GetOvertimeSummary400 | GetOvertimeSummary401 | GetOvertimeSummary429 | GetOvertimeSummary500;
 
 /** @summary Resumo de horas extras por mês civil */
 export function useGetOvertimeSummary<
   TData = Awaited<ReturnType<typeof getOvertimeSummary>>,
-  TError = GetOvertimeSummary400 | GetOvertimeSummary401,
+  TError =
+    GetOvertimeSummary400 | GetOvertimeSummary401 | GetOvertimeSummary429 | GetOvertimeSummary500,
 >(
   params: GetOvertimeSummaryParams,
   options: {
@@ -331,7 +351,8 @@ export function useGetOvertimeSummary<
 /** @summary Resumo de horas extras por mês civil */
 export function useGetOvertimeSummary<
   TData = Awaited<ReturnType<typeof getOvertimeSummary>>,
-  TError = GetOvertimeSummary400 | GetOvertimeSummary401,
+  TError =
+    GetOvertimeSummary400 | GetOvertimeSummary401 | GetOvertimeSummary429 | GetOvertimeSummary500,
 >(
   params: GetOvertimeSummaryParams,
   options?: {
@@ -354,7 +375,8 @@ export function useGetOvertimeSummary<
 /** @summary Resumo de horas extras por mês civil */
 export function useGetOvertimeSummary<
   TData = Awaited<ReturnType<typeof getOvertimeSummary>>,
-  TError = GetOvertimeSummary400 | GetOvertimeSummary401,
+  TError =
+    GetOvertimeSummary400 | GetOvertimeSummary401 | GetOvertimeSummary429 | GetOvertimeSummary500,
 >(
   params: GetOvertimeSummaryParams,
   options?: {
@@ -367,7 +389,8 @@ export function useGetOvertimeSummary<
 /** @summary Resumo de horas extras por mês civil */
 export function useGetOvertimeSummary<
   TData = Awaited<ReturnType<typeof getOvertimeSummary>>,
-  TError = GetOvertimeSummary400 | GetOvertimeSummary401,
+  TError =
+    GetOvertimeSummary400 | GetOvertimeSummary401 | GetOvertimeSummary429 | GetOvertimeSummary500,
 >(
   params: GetOvertimeSummaryParams,
   options?: {
@@ -398,13 +421,14 @@ export const getGetOvertimeExportQueryKey = (params?: GetOvertimeExportParams) =
   return queryKey as DataTag<
     typeof queryKey,
     Awaited<ReturnType<typeof getOvertimeExport>>,
-    GetOvertimeExport400 | GetOvertimeExport401
+    GetOvertimeExport400 | GetOvertimeExport401 | GetOvertimeExport429 | GetOvertimeExport500
   >;
 };
 
 export const getGetOvertimeExportQueryOptions = <
   TData = Awaited<ReturnType<typeof getOvertimeExport>>,
-  TError = GetOvertimeExport400 | GetOvertimeExport401,
+  TError =
+    GetOvertimeExport400 | GetOvertimeExport401 | GetOvertimeExport429 | GetOvertimeExport500,
 >(
   params?: GetOvertimeExportParams,
   options?: {
@@ -428,12 +452,14 @@ export const getGetOvertimeExportQueryOptions = <
 export type GetOvertimeExportQueryResult = NonNullable<
   Awaited<ReturnType<typeof getOvertimeExport>>
 >;
-export type GetOvertimeExportQueryError = GetOvertimeExport400 | GetOvertimeExport401;
+export type GetOvertimeExportQueryError =
+  GetOvertimeExport400 | GetOvertimeExport401 | GetOvertimeExport429 | GetOvertimeExport500;
 
 /** @summary Exportar horas extras em CSV */
 export function useGetOvertimeExport<
   TData = Awaited<ReturnType<typeof getOvertimeExport>>,
-  TError = GetOvertimeExport400 | GetOvertimeExport401,
+  TError =
+    GetOvertimeExport400 | GetOvertimeExport401 | GetOvertimeExport429 | GetOvertimeExport500,
 >(
   params: undefined | GetOvertimeExportParams,
   options: {
@@ -454,7 +480,8 @@ export function useGetOvertimeExport<
 /** @summary Exportar horas extras em CSV */
 export function useGetOvertimeExport<
   TData = Awaited<ReturnType<typeof getOvertimeExport>>,
-  TError = GetOvertimeExport400 | GetOvertimeExport401,
+  TError =
+    GetOvertimeExport400 | GetOvertimeExport401 | GetOvertimeExport429 | GetOvertimeExport500,
 >(
   params?: GetOvertimeExportParams,
   options?: {
@@ -475,7 +502,8 @@ export function useGetOvertimeExport<
 /** @summary Exportar horas extras em CSV */
 export function useGetOvertimeExport<
   TData = Awaited<ReturnType<typeof getOvertimeExport>>,
-  TError = GetOvertimeExport400 | GetOvertimeExport401,
+  TError =
+    GetOvertimeExport400 | GetOvertimeExport401 | GetOvertimeExport429 | GetOvertimeExport500,
 >(
   params?: GetOvertimeExportParams,
   options?: {
@@ -488,7 +516,8 @@ export function useGetOvertimeExport<
 /** @summary Exportar horas extras em CSV */
 export function useGetOvertimeExport<
   TData = Awaited<ReturnType<typeof getOvertimeExport>>,
-  TError = GetOvertimeExport400 | GetOvertimeExport401,
+  TError =
+    GetOvertimeExport400 | GetOvertimeExport401 | GetOvertimeExport429 | GetOvertimeExport500,
 >(
   params?: GetOvertimeExportParams,
   options?: {
@@ -527,7 +556,8 @@ export const putOvertimeId = (
 export const getPutOvertimeIdMutationKey = () => ['putOvertimeId'] as const;
 
 export const getPutOvertimeIdMutationOptions = <
-  TError = PutOvertimeId400 | PutOvertimeId401 | PutOvertimeId404,
+  TError =
+    PutOvertimeId400 | PutOvertimeId401 | PutOvertimeId404 | PutOvertimeId429 | PutOvertimeId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -563,12 +593,14 @@ export const getPutOvertimeIdMutationOptions = <
 
 export type PutOvertimeIdMutationResult = NonNullable<Awaited<ReturnType<typeof putOvertimeId>>>;
 export type PutOvertimeIdMutationBody = PutOvertimeIdBody | undefined;
-export type PutOvertimeIdMutationError = PutOvertimeId400 | PutOvertimeId401 | PutOvertimeId404;
+export type PutOvertimeIdMutationError =
+  PutOvertimeId400 | PutOvertimeId401 | PutOvertimeId404 | PutOvertimeId429 | PutOvertimeId500;
 export type PutOvertimeIdMutationVariables = { id: string; data?: PutOvertimeIdBody };
 
 /** @summary Editar registro de hora extra */
 export const usePutOvertimeId = <
-  TError = PutOvertimeId400 | PutOvertimeId401 | PutOvertimeId404,
+  TError =
+    PutOvertimeId400 | PutOvertimeId401 | PutOvertimeId404 | PutOvertimeId429 | PutOvertimeId500,
   TContext = unknown,
 >(
   options?: {
@@ -598,7 +630,12 @@ export const deleteOvertimeId = (id: string, signal?: AbortSignal) => {
 export const getDeleteOvertimeIdMutationKey = () => ['deleteOvertimeId'] as const;
 
 export const getDeleteOvertimeIdMutationOptions = <
-  TError = DeleteOvertimeId400 | DeleteOvertimeId401 | DeleteOvertimeId404,
+  TError =
+    | DeleteOvertimeId400
+    | DeleteOvertimeId401
+    | DeleteOvertimeId404
+    | DeleteOvertimeId429
+    | DeleteOvertimeId500,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -637,12 +674,21 @@ export type DeleteOvertimeIdMutationResult = NonNullable<
 >;
 
 export type DeleteOvertimeIdMutationError =
-  DeleteOvertimeId400 | DeleteOvertimeId401 | DeleteOvertimeId404;
+  | DeleteOvertimeId400
+  | DeleteOvertimeId401
+  | DeleteOvertimeId404
+  | DeleteOvertimeId429
+  | DeleteOvertimeId500;
 export type DeleteOvertimeIdMutationVariables = { id: string };
 
 /** @summary Deletar registro de hora extra */
 export const useDeleteOvertimeId = <
-  TError = DeleteOvertimeId400 | DeleteOvertimeId401 | DeleteOvertimeId404,
+  TError =
+    | DeleteOvertimeId400
+    | DeleteOvertimeId401
+    | DeleteOvertimeId404
+    | DeleteOvertimeId429
+    | DeleteOvertimeId500,
   TContext = unknown,
 >(
   options?: {

@@ -118,10 +118,58 @@ export type GetRecurringTransactions401 = {
   details?: any | null;
 };
 
+export const getRecurringTransactions429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetRecurringTransactions429SuccessEnumKey =
+  (typeof getRecurringTransactions429SuccessEnum)[keyof typeof getRecurringTransactions429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetRecurringTransactions429 = {
+  /**
+   * @type boolean
+   */
+  success: GetRecurringTransactions429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getRecurringTransactions500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetRecurringTransactions500SuccessEnumKey =
+  (typeof getRecurringTransactions500SuccessEnum)[keyof typeof getRecurringTransactions500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetRecurringTransactions500 = {
+  /**
+   * @type boolean
+   */
+  success: GetRecurringTransactions500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetRecurringTransactionsQueryResponse = GetRecurringTransactions200;
 
 export type GetRecurringTransactionsQuery = {
   Response: GetRecurringTransactions200;
   QueryParams: GetRecurringTransactionsQueryParams;
-  Errors: GetRecurringTransactions400 | GetRecurringTransactions401;
+  Errors:
+    | GetRecurringTransactions400
+    | GetRecurringTransactions401
+    | GetRecurringTransactions429
+    | GetRecurringTransactions500;
 };

@@ -92,6 +92,50 @@ export type PutCompaniesId404 = {
   details?: any | null;
 };
 
+export const putCompaniesId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutCompaniesId429SuccessEnumKey =
+  (typeof putCompaniesId429SuccessEnum)[keyof typeof putCompaniesId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PutCompaniesId429 = {
+  /**
+   * @type boolean
+   */
+  success: PutCompaniesId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const putCompaniesId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PutCompaniesId500SuccessEnumKey =
+  (typeof putCompaniesId500SuccessEnum)[keyof typeof putCompaniesId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PutCompaniesId500 = {
+  /**
+   * @type boolean
+   */
+  success: PutCompaniesId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PutCompaniesIdMutationRequest = {
   /**
    * @minLength 1
@@ -100,6 +144,7 @@ export type PutCompaniesIdMutationRequest = {
    */
   name?: string;
   /**
+   * @maxLength 999999999
    * @type integer | undefined
    */
   hourlyRate?: number;
@@ -111,5 +156,10 @@ export type PutCompaniesIdMutation = {
   Response: PutCompaniesId200;
   Request: PutCompaniesIdMutationRequest;
   PathParams: PutCompaniesIdPathParams;
-  Errors: PutCompaniesId400 | PutCompaniesId401 | PutCompaniesId404;
+  Errors:
+    | PutCompaniesId400
+    | PutCompaniesId401
+    | PutCompaniesId404
+    | PutCompaniesId429
+    | PutCompaniesId500;
 };

@@ -4,11 +4,19 @@
     "stats": {
       "type": "object",
       "properties": {
-        "totalIncome": { "type": "number" },
-        "totalExpense": { "type": "number" },
-        "balance": { "type": "number" },
+        "totalIncome": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+        "totalExpense": {
+          "type": "integer",
+          "description": "Valor em centavos",
+          "example": 123450
+        },
+        "balance": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
         "percentUsed": { "type": "number", "nullable": true },
-        "remainingBudget": { "type": "number" }
+        "remainingBudget": {
+          "type": "integer",
+          "description": "Valor em centavos",
+          "example": 123450
+        }
       },
       "required": ["totalIncome", "totalExpense", "balance", "percentUsed", "remainingBudget"],
       "x-readme-ref-name": "DashboardStats"
@@ -52,8 +60,16 @@
             "type": "object",
             "properties": {
               "name": { "type": "string" },
-              "income": { "type": "number" },
-              "expense": { "type": "number" }
+              "income": {
+                "type": "integer",
+                "description": "Valor em centavos",
+                "example": 123450
+              },
+              "expense": {
+                "type": "integer",
+                "description": "Valor em centavos",
+                "example": 123450
+              }
             },
             "required": ["name", "income", "expense"]
           }
@@ -76,7 +92,7 @@
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "type": { "type": "string", "enum": ["income", "expense"] },
-          "amount": { "type": "number" },
+          "amount": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
           "date": { "type": "string", "description": "dd/MM/yyyy", "example": "17/05/2026" },
           "category": { "type": "string" },
           "description": { "type": "string" }

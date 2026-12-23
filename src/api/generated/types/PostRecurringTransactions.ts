@@ -63,6 +63,50 @@ export type PostRecurringTransactions401 = {
   details?: any | null;
 };
 
+export const postRecurringTransactions429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostRecurringTransactions429SuccessEnumKey =
+  (typeof postRecurringTransactions429SuccessEnum)[keyof typeof postRecurringTransactions429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostRecurringTransactions429 = {
+  /**
+   * @type boolean
+   */
+  success: PostRecurringTransactions429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postRecurringTransactions500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostRecurringTransactions500SuccessEnumKey =
+  (typeof postRecurringTransactions500SuccessEnum)[keyof typeof postRecurringTransactions500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostRecurringTransactions500 = {
+  /**
+   * @type boolean
+   */
+  success: PostRecurringTransactions500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export const postRecurringTransactionsMutationRequestTypeEnum = {
   income: 'income',
   expense: 'expense',
@@ -129,7 +173,7 @@ export type PostRecurringTransactionsMutationRequest = {
    */
   totalInstallments?: number;
   /**
-   * @type string | undefined, date-time
+   * @type string | undefined
    */
   startDate?: string;
 };
@@ -139,5 +183,9 @@ export type PostRecurringTransactionsMutationResponse = PostRecurringTransaction
 export type PostRecurringTransactionsMutation = {
   Response: PostRecurringTransactions201;
   Request: PostRecurringTransactionsMutationRequest;
-  Errors: PostRecurringTransactions400 | PostRecurringTransactions401;
+  Errors:
+    | PostRecurringTransactions400
+    | PostRecurringTransactions401
+    | PostRecurringTransactions429
+    | PostRecurringTransactions500;
 };

@@ -63,6 +63,72 @@ export type PostUserFinancialPeriodsStart401 = {
   details?: any | null;
 };
 
+export const postUserFinancialPeriodsStart409SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostUserFinancialPeriodsStart409SuccessEnumKey =
+  (typeof postUserFinancialPeriodsStart409SuccessEnum)[keyof typeof postUserFinancialPeriodsStart409SuccessEnum];
+
+/**
+ * @description Conflito com o estado atual
+ */
+export type PostUserFinancialPeriodsStart409 = {
+  /**
+   * @type boolean
+   */
+  success: PostUserFinancialPeriodsStart409SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postUserFinancialPeriodsStart429SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostUserFinancialPeriodsStart429SuccessEnumKey =
+  (typeof postUserFinancialPeriodsStart429SuccessEnum)[keyof typeof postUserFinancialPeriodsStart429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type PostUserFinancialPeriodsStart429 = {
+  /**
+   * @type boolean
+   */
+  success: PostUserFinancialPeriodsStart429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const postUserFinancialPeriodsStart500SuccessEnum = {
+  false: false,
+} as const;
+
+export type PostUserFinancialPeriodsStart500SuccessEnumKey =
+  (typeof postUserFinancialPeriodsStart500SuccessEnum)[keyof typeof postUserFinancialPeriodsStart500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type PostUserFinancialPeriodsStart500 = {
+  /**
+   * @type boolean
+   */
+  success: PostUserFinancialPeriodsStart500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type PostUserFinancialPeriodsStartMutationRequest = {
   /**
    * @pattern ^\d{4}-\d{2}-\d{2}$
@@ -81,5 +147,10 @@ export type PostUserFinancialPeriodsStartMutationResponse = PostUserFinancialPer
 export type PostUserFinancialPeriodsStartMutation = {
   Response: PostUserFinancialPeriodsStart200;
   Request: PostUserFinancialPeriodsStartMutationRequest;
-  Errors: PostUserFinancialPeriodsStart400 | PostUserFinancialPeriodsStart401;
+  Errors:
+    | PostUserFinancialPeriodsStart400
+    | PostUserFinancialPeriodsStart401
+    | PostUserFinancialPeriodsStart409
+    | PostUserFinancialPeriodsStart429
+    | PostUserFinancialPeriodsStart500;
 };

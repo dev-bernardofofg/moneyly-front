@@ -63,9 +63,53 @@ export type GetCompanies401 = {
   details?: any | null;
 };
 
+export const getCompanies429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetCompanies429SuccessEnumKey =
+  (typeof getCompanies429SuccessEnum)[keyof typeof getCompanies429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetCompanies429 = {
+  /**
+   * @type boolean
+   */
+  success: GetCompanies429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getCompanies500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetCompanies500SuccessEnumKey =
+  (typeof getCompanies500SuccessEnum)[keyof typeof getCompanies500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetCompanies500 = {
+  /**
+   * @type boolean
+   */
+  success: GetCompanies500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetCompaniesQueryResponse = GetCompanies200;
 
 export type GetCompaniesQuery = {
   Response: GetCompanies200;
-  Errors: GetCompanies400 | GetCompanies401;
+  Errors: GetCompanies400 | GetCompanies401 | GetCompanies429 | GetCompanies500;
 };

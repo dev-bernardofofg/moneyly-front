@@ -63,10 +63,58 @@ export type GetTransactionsSummaryCurrentPeriod401 = {
   details?: any | null;
 };
 
+export const getTransactionsSummaryCurrentPeriod429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransactionsSummaryCurrentPeriod429SuccessEnumKey =
+  (typeof getTransactionsSummaryCurrentPeriod429SuccessEnum)[keyof typeof getTransactionsSummaryCurrentPeriod429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetTransactionsSummaryCurrentPeriod429 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransactionsSummaryCurrentPeriod429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getTransactionsSummaryCurrentPeriod500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetTransactionsSummaryCurrentPeriod500SuccessEnumKey =
+  (typeof getTransactionsSummaryCurrentPeriod500SuccessEnum)[keyof typeof getTransactionsSummaryCurrentPeriod500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetTransactionsSummaryCurrentPeriod500 = {
+  /**
+   * @type boolean
+   */
+  success: GetTransactionsSummaryCurrentPeriod500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetTransactionsSummaryCurrentPeriodQueryResponse =
   GetTransactionsSummaryCurrentPeriod200;
 
 export type GetTransactionsSummaryCurrentPeriodQuery = {
   Response: GetTransactionsSummaryCurrentPeriod200;
-  Errors: GetTransactionsSummaryCurrentPeriod400 | GetTransactionsSummaryCurrentPeriod401;
+  Errors:
+    | GetTransactionsSummaryCurrentPeriod400
+    | GetTransactionsSummaryCurrentPeriod401
+    | GetTransactionsSummaryCurrentPeriod429
+    | GetTransactionsSummaryCurrentPeriod500;
 };

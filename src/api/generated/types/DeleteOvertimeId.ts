@@ -87,10 +87,59 @@ export type DeleteOvertimeId404 = {
   details?: any | null;
 };
 
+export const deleteOvertimeId429SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteOvertimeId429SuccessEnumKey =
+  (typeof deleteOvertimeId429SuccessEnum)[keyof typeof deleteOvertimeId429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type DeleteOvertimeId429 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteOvertimeId429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const deleteOvertimeId500SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteOvertimeId500SuccessEnumKey =
+  (typeof deleteOvertimeId500SuccessEnum)[keyof typeof deleteOvertimeId500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type DeleteOvertimeId500 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteOvertimeId500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type DeleteOvertimeIdMutationResponse = DeleteOvertimeId200;
 
 export type DeleteOvertimeIdMutation = {
   Response: DeleteOvertimeId200;
   PathParams: DeleteOvertimeIdPathParams;
-  Errors: DeleteOvertimeId400 | DeleteOvertimeId401 | DeleteOvertimeId404;
+  Errors:
+    | DeleteOvertimeId400
+    | DeleteOvertimeId401
+    | DeleteOvertimeId404
+    | DeleteOvertimeId429
+    | DeleteOvertimeId500;
 };

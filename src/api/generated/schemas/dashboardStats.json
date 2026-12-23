@@ -1,11 +1,11 @@
 {
   "type": "object",
   "properties": {
-    "totalIncome": { "type": "number" },
-    "totalExpense": { "type": "number" },
-    "balance": { "type": "number" },
+    "totalIncome": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+    "totalExpense": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+    "balance": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
     "percentUsed": { "type": "number", "nullable": true },
-    "remainingBudget": { "type": "number" }
+    "remainingBudget": { "type": "integer", "description": "Valor em centavos", "example": 123450 }
   },
   "required": ["totalIncome", "totalExpense", "balance", "percentUsed", "remainingBudget"],
   "x-readme-ref-name": "DashboardStats"

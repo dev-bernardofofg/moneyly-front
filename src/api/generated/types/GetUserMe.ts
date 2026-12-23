@@ -63,9 +63,53 @@ export type GetUserMe401 = {
   details?: any | null;
 };
 
+export const getUserMe429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetUserMe429SuccessEnumKey =
+  (typeof getUserMe429SuccessEnum)[keyof typeof getUserMe429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetUserMe429 = {
+  /**
+   * @type boolean
+   */
+  success: GetUserMe429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getUserMe500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetUserMe500SuccessEnumKey =
+  (typeof getUserMe500SuccessEnum)[keyof typeof getUserMe500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetUserMe500 = {
+  /**
+   * @type boolean
+   */
+  success: GetUserMe500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetUserMeQueryResponse = GetUserMe200;
 
 export type GetUserMeQuery = {
   Response: GetUserMe200;
-  Errors: GetUserMe400 | GetUserMe401;
+  Errors: GetUserMe400 | GetUserMe401 | GetUserMe429 | GetUserMe500;
 };

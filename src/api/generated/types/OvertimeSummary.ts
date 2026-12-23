@@ -17,7 +17,8 @@ export type OvertimeSummary = {
    */
   totalHours: number;
   /**
-   * @type number
+   * @description Valor em centavos
+   * @type integer
    */
   totalAmount: number;
   /**

@@ -70,10 +70,58 @@ export type GetOverviewInsights401 = {
   details?: any | null;
 };
 
+export const getOverviewInsights429SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewInsights429SuccessEnumKey =
+  (typeof getOverviewInsights429SuccessEnum)[keyof typeof getOverviewInsights429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type GetOverviewInsights429 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewInsights429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const getOverviewInsights500SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewInsights500SuccessEnumKey =
+  (typeof getOverviewInsights500SuccessEnum)[keyof typeof getOverviewInsights500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type GetOverviewInsights500 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewInsights500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type GetOverviewInsightsQueryResponse = GetOverviewInsights200;
 
 export type GetOverviewInsightsQuery = {
   Response: GetOverviewInsights200;
   QueryParams: GetOverviewInsightsQueryParams;
-  Errors: GetOverviewInsights400 | GetOverviewInsights401;
+  Errors:
+    | GetOverviewInsights400
+    | GetOverviewInsights401
+    | GetOverviewInsights429
+    | GetOverviewInsights500;
 };

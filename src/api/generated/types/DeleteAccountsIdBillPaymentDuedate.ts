@@ -92,6 +92,50 @@ export type DeleteAccountsIdBillPaymentDuedate404 = {
   details?: any | null;
 };
 
+export const deleteAccountsIdBillPaymentDuedate429SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteAccountsIdBillPaymentDuedate429SuccessEnumKey =
+  (typeof deleteAccountsIdBillPaymentDuedate429SuccessEnum)[keyof typeof deleteAccountsIdBillPaymentDuedate429SuccessEnum];
+
+/**
+ * @description Limite de requisições excedido
+ */
+export type DeleteAccountsIdBillPaymentDuedate429 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteAccountsIdBillPaymentDuedate429SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
+export const deleteAccountsIdBillPaymentDuedate500SuccessEnum = {
+  false: false,
+} as const;
+
+export type DeleteAccountsIdBillPaymentDuedate500SuccessEnumKey =
+  (typeof deleteAccountsIdBillPaymentDuedate500SuccessEnum)[keyof typeof deleteAccountsIdBillPaymentDuedate500SuccessEnum];
+
+/**
+ * @description Erro interno do servidor
+ */
+export type DeleteAccountsIdBillPaymentDuedate500 = {
+  /**
+   * @type boolean
+   */
+  success: DeleteAccountsIdBillPaymentDuedate500SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export type DeleteAccountsIdBillPaymentDuedateMutationResponse =
   DeleteAccountsIdBillPaymentDuedate200;
 
@@ -101,5 +145,7 @@ export type DeleteAccountsIdBillPaymentDuedateMutation = {
   Errors:
     | DeleteAccountsIdBillPaymentDuedate400
     | DeleteAccountsIdBillPaymentDuedate401
-    | DeleteAccountsIdBillPaymentDuedate404;
+    | DeleteAccountsIdBillPaymentDuedate404
+    | DeleteAccountsIdBillPaymentDuedate429
+    | DeleteAccountsIdBillPaymentDuedate500;
 };
