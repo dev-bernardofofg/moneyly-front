@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { FAB_HIDE_SCROLL_THRESHOLD } from '@/components/layout/fab-speed-dial.constant';
 import { useHideOnScroll } from '@/hooks/use-hide-on-scroll';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FabSpeedDialProps } from '@/types/components-layout.type';
 
 // celular: nav de 68px + gap de 8px; tablet não tem nav
@@ -28,12 +28,23 @@ export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
   const BTN_BOTTOM = isMobile ? BTN_BOTTOM_WITH_NAV : BTN_BOTTOM_NO_NAV;
   const ITEMS_BOTTOM = BTN_BOTTOM + BTN_SIZE_AND_GAP;
 
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [open]);
+
   return (
     <>
       {open && <div className="fixed inset-0 z-40 bg-black/20" onClick={() => setOpen(false)} />}
 
       {/* Itens — container ancorado acima do botão, abre pra cima */}
       <div
+        data-testid="fab-actions"
+        inert={!open}
         className="fixed right-6 z-50 flex flex-col-reverse items-end gap-3"
         style={{ bottom: withPaginationOffset(ITEMS_BOTTOM) }}
       >
@@ -71,6 +82,7 @@ export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
                     size="icon"
                     variant="secondary"
                     className="size-12 rounded-full shadow-md"
+                    aria-label={action.label}
                     onClick={() => setOpen(false)}
                   >
                     <action.icon className="size-5" />
@@ -97,6 +109,7 @@ export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
           className="size-14 rounded-full shadow-lg"
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={open}
         >
           <Plus className={cn('size-6 transition-transform duration-200', open && 'rotate-45')} />
         </Button>
