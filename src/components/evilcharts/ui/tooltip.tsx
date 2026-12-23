@@ -168,7 +168,7 @@ function ChartTooltipContent({
                                 : String(item.value)
                             )
                           : typeof item.value === 'number'
-                            ? item.value.toLocaleString()
+                            ? item.value.toLocaleString('pt-BR')
                             : String(item.value)}
                       </span>
                     )}
