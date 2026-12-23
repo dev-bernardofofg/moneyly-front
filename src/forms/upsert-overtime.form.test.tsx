@@ -1,6 +1,6 @@
 import { getGetOverviewForecastQueryKey } from '@/api/generated/hooks/overview/overview';
 import { Dialog } from '@/components/ui/dialog';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UpsertOvertimeForm } from './upsert-overtime.form';
 
@@ -45,5 +45,15 @@ describe('UpsertOvertimeForm', () => {
     );
 
     expect(captured.invalidateKeys).toContainEqual(getGetOverviewForecastQueryKey());
+  });
+
+  it('does not offer a category the API ignores', () => {
+    render(
+      <Dialog>
+        <UpsertOvertimeForm />
+      </Dialog>
+    );
+
+    expect(screen.queryByText(/categoria/i)).toBeNull();
   });
 });
