@@ -57,8 +57,9 @@ moneyly-back (código) → openapi.json → [Kubb] tipos+Zod → [Orval] hooks R
 ```
 
 - Configs: `kubb.config.ts` (input → `src/api/generated/{types,schemas}`), `orval.config.ts` (mode `tags-split`, client react-query, mutator = `customInstance`, `staleTime: 10000`).
-- **Os dois configs apontam `../moneyly-back/openapi.json`** (repo irmão, arquivo gitignored no back) — gerar fresh com `pnpm openapi:gen` no back antes de regenerar aqui. Não existe mais cópia local commitada.
-- Regeneração: `pnpm generate-hooks` (kubb + orval). ⚠️ **Gotcha de versão:** o lockfile resolve orval 8.14.x, mas o baseline versionado em `(generated)` foi gerado com **8.5.3** — rodar orval novo reformata todos os hooks (5k+ linhas de churn). Fluxo limpo: `git checkout -- "src/api/generated"` → kubb → `npx --yes orval@8.5.3 --config orval.config.ts` → prettier no dir gerado. Diff colapsa só nos endpoints que mudaram (último regen: `5620216`).
+- **Os dois configs apontam `../moneyly-back/openapi.json`** (repo irmão, arquivo gitignored no back). Local: gerar com `pnpm openapi:gen` no back antes de regenerar aqui. No CI, o job `contract` baixa o `openapi.json` da `main` do back (raw do GitHub, repo público), roda `pnpm generate-hooks` + prettier e falha se `src/api/generated` mudar.
+- Regeneração: `pnpm generate-hooks` e `pnpm exec prettier --write src/api/generated` (kubb + orval nas versões do lockfile; o CI usa o mesmo fluxo, então rodar com outra versão do orval gera diff e quebra o job).
+- **Ordem de deploy:** mudança aditiva no contrato sobe o back antes do front (o front novo chama endpoint que precisa existir em produção). O job `contract` só enxerga a `main` do back: com o back ainda não mergeado ele não acusa, e depois do merge do back ele falha até os hooks serem regenerados.
 - `@kubb/plugin-zod` foi removido do `kubb.config.ts` (zod gerado não consumido + quebrava em `allOf:[{$ref},{nullable:true}]`) — forms usam `src/schemas` à mão.
 
 ## Infraestrutura
