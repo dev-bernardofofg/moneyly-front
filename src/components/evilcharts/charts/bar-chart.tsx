@@ -97,6 +97,7 @@ type EvilBarChartProps<
   hideTooltip?: boolean;
   hideCartesianGrid?: boolean;
   hideLegend?: boolean;
+  hideYAxis?: boolean;
   // Tooltip
   tooltipRoundness?: TooltipRoundness;
   tooltipVariant?: TooltipVariant;
@@ -164,6 +165,7 @@ export function EvilBarChart<
   hideTooltip = false,
   hideCartesianGrid = false,
   hideLegend = false,
+  hideYAxis = false,
   tooltipRoundness,
   tooltipVariant,
   tooltipDefaultIndex,
@@ -221,6 +223,8 @@ export function EvilBarChart<
 
   const isStacked = stackType === 'stacked' || stackType === 'percent';
   const isHorizontal = layout === 'horizontal';
+  // O eixo de valores não precisa de dataKey; só o de categorias (layout horizontal) precisa.
+  const showYAxis = !hideYAxis && !isLoading && (!isHorizontal || Boolean(xDataKey));
 
   return (
     <ChartContainer
@@ -303,7 +307,7 @@ export function EvilBarChart<
             {...xAxisProps}
           />
         )}
-        {(isHorizontal ? xDataKey : yDataKey) && !isLoading && (
+        {showYAxis && (
           <YAxis
             dataKey={isHorizontal ? xDataKey : yDataKey}
             type={isHorizontal ? 'category' : 'number'}

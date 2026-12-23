@@ -25,7 +25,6 @@ export const BillHistoryChart = ({ bills, loading = false }: BillHistoryChartPro
         stackType="stacked"
         legendAlign="left"
         legendVariant="circle"
-        showHoverBounds
         isLoading={loading}
         tooltipValueFormatter={(value) => money(Number(value))}
         yAxisProps={{
