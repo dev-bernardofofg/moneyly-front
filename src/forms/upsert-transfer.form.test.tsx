@@ -1,14 +1,20 @@
 import type { Account } from '@/api/generated/types/Account';
 import { Dialog } from '@/components/ui/dialog';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UpsertTransferForm } from './upsert-transfer.form';
 
-const { createMutate } = vi.hoisted(() => ({ createMutate: vi.fn() }));
+const { createMutate, mutationOptions } = vi.hoisted(() => ({
+  createMutate: vi.fn(),
+  mutationOptions: { current: undefined as { mutation?: { onSuccess?: () => void } } | undefined },
+}));
 
 vi.mock('@/api/generated/hooks/transfers/transfers', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  usePostTransfers: () => ({ isPending: false, mutate: createMutate }),
+  usePostTransfers: (options: { mutation?: { onSuccess?: () => void } }) => {
+    mutationOptions.current = options;
+    return { isPending: false, mutate: createMutate };
+  },
 }));
 vi.mock('@/hooks/use-accounts', () => ({
   accountLabel: (account: Pick<Account, 'name'>) => account.name,
@@ -82,5 +88,62 @@ describe('UpsertTransferForm', () => {
 
     expect(await screen.findByText('Escolha contas diferentes')).toBeInTheDocument();
     expect(createMutate).not.toHaveBeenCalled();
+  });
+
+  describe('idempotency key', () => {
+    const submit = async (calls: number) => {
+      fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
+      await waitFor(() => expect(createMutate).toHaveBeenCalledTimes(calls));
+      return createMutate.mock.calls[calls - 1]![0].data.idempotencyKey as string;
+    };
+
+    const fillValid = () => {
+      fillAmount();
+      choose('De', 'Inter');
+      choose('Para', 'Caixinha');
+    };
+
+    it('sends a key with the transfer', async () => {
+      renderForm();
+      fillValid();
+
+      const key = await submit(1);
+
+      expect(key.length).toBeGreaterThan(0);
+    });
+
+    it('sends the same key when the same values are submitted again after a failure', async () => {
+      renderForm();
+      fillValid();
+
+      const first = await submit(1);
+      const retry = await submit(2);
+
+      expect(retry).toBe(first);
+    });
+
+    it('sends a new key when a value changes', async () => {
+      renderForm();
+      fillValid();
+      const first = await submit(1);
+
+      fireEvent.change(screen.getByLabelText('Valor'), { target: { value: '99900' } });
+      const edited = await submit(2);
+
+      expect(edited).not.toBe(first);
+    });
+
+    it('sends a new key for the same values once the transfer was saved', async () => {
+      renderForm();
+      fillValid();
+      const first = await submit(1);
+
+      act(() => mutationOptions.current?.mutation?.onSuccess?.());
+      // O sucesso limpa o formulário: o usuário lança os mesmos valores de novo.
+      fillValid();
+      const again = await submit(2);
+
+      expect(again).not.toBe(first);
+    });
   });
 });
