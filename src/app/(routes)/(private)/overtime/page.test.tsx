@@ -6,6 +6,8 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OvertimePage from './page';
 
+const state = vi.hoisted(() => ({ summary: undefined as object | undefined }));
+
 const mocks = vi.hoisted(() => ({
   exportCsv: vi.fn(),
   exportPdf: vi.fn(),
@@ -69,7 +71,7 @@ vi.mock('@/api/generated/hooks/overtime/overtime', async (importOriginal) => ({
     };
   },
   useGetOvertimeSummary: () => ({
-    data: undefined,
+    data: state.summary && { data: state.summary },
     isLoading: false,
     isLoadingError: mocks.summaryFails,
     refetch: mocks.refetchSummary,
@@ -95,6 +97,7 @@ afterEach(() => {
   });
   mocks.listFails = false;
   mocks.summaryFails = false;
+  state.summary = undefined;
 });
 
 const renderPage = () =>
@@ -172,5 +175,20 @@ describe('OvertimePage when a request fails', () => {
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByText('tabela de horas')).toBeInTheDocument();
+  });
+});
+
+describe('OvertimePage total hours', () => {
+  it('rounds a float sum to whole minutes instead of showing 1h 60min', () => {
+    state.summary = {
+      totalHours: 1.9999999999999998,
+      totalAmount: 0,
+      totalRecords: 3,
+      byCompany: [],
+    };
+    renderPage();
+
+    expect(screen.getByText('2h')).toBeInTheDocument();
+    expect(screen.queryByText(/60min/)).not.toBeInTheDocument();
   });
 });
