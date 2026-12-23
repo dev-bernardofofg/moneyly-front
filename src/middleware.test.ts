@@ -34,6 +34,17 @@ describe('signed-out visitor', () => {
     expect(redirectTarget(run('/'))).toBe('/auth');
   });
 
+  it('is sent to sign-in from a page that is not on any list, so new pages start private', () => {
+    expect(redirectTarget(run('/brand-new-page'))).toContain('/auth?next=');
+  });
+
+  it.each(['/manifest.json', '/sw.js', '/firebase-messaging-sw.js', '/browserconfig.xml'])(
+    'can still fetch the public file %s',
+    (path) => {
+      expect(redirectTarget(run(path))).toBeNull();
+    }
+  );
+
   it('can open the sign-in page', () => {
     expect(redirectTarget(run('/auth'))).toBeNull();
   });
