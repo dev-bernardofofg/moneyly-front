@@ -7,8 +7,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/copy-firebase-sw-sdk.js && next dev",
+    "build": "node scripts/copy-firebase-sw-sdk.js && next build",
     "start": "next start",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
