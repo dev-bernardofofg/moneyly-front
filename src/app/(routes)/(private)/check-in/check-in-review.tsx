@@ -13,6 +13,7 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import {
   accountIdOf,
+  billRowsTotal,
   describeImportResult,
   hasMissingCategory,
   summarizeImport,
@@ -44,9 +45,7 @@ const BillSummary = ({ file }: BillSummaryProps) => {
   const { bill, items } = file.preview!;
   if (!bill) return null;
 
-  const rowsTotal = items
-    .filter((item) => item.type === 'expense')
-    .reduce((total, item) => total + item.amount, 0);
+  const rowsTotal = billRowsTotal(items);
 
   return (
     <div className="rounded-md border p-3 text-sm">

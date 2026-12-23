@@ -36,6 +36,14 @@ export const accountIdOf = (file: CheckInFile) => {
 
 export const isSupportedFile = (name: string) => /\.(ofx|pdf)$/i.test(name);
 
+// Estorno abate a fatura. O pagamento da fatura anterior não entra na conta.
+export const billRowsTotal = (items: ImportPreviewItem[]) =>
+  items.reduce((total, item) => {
+    if (item.type === 'expense') return total + item.amount;
+    if (item.status === 'bill_payment') return total;
+    return total - item.amount;
+  }, 0);
+
 export const isException = (item: ImportPreviewItem, row: ImportRowState) =>
   item.status === 'possible_duplicate' ||
   item.status === 'transfer' ||
