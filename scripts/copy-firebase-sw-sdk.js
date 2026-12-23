@@ -3,6 +3,7 @@
  * firebase-messaging-sw.js importa. Assim o service worker usa a mesma versão do pacote do app,
  * sem depender de CDN (service worker não aceita SRI em importScripts).
  */
+/* eslint-disable @typescript-eslint/no-require-imports */
 const fs = require('fs');
 const path = require('path');
 
