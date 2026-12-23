@@ -309,9 +309,9 @@
 
 /* Wrappers do Shadcn entram e saem com animate-in/out do tailwindcss-animate, que ignora a preferência do sistema. */
 @media (prefers-reduced-motion: reduce) {
-  .animate-in,
-  .animate-out,
-  .animate-pulse {
+  [class*='animate-in'],
+  [class*='animate-out'],
+  [class*='animate-pulse'] {
     animation: none;
   }
 }
