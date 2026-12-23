@@ -397,7 +397,7 @@ export function EvilBarChart<
               />
             );
           })}
-        {/* ======== AVERAGE LINES (no inline labels — rendered via Customized) ======== */}
+        {/* ======== AVERAGE LINES (sem rótulos inline) ======== */}
         {showAverageLine &&
           Object.entries(averageByKey).map(
             ([key, avg]) =>
