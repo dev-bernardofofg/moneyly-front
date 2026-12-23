@@ -2,7 +2,7 @@
 
 import { PERIOD_STORAGE_KEY } from '@/contexts/period.constant';
 import { effectivePeriodId } from '@/hooks/use-periods.helpers';
-import { Period } from '@/types/period.type';
+import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeriodSummary';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { PeriodContextType, PeriodProviderProps } from '@/types/contexts.type';
 
@@ -16,7 +16,7 @@ export const PeriodProvider = ({ children }: PeriodProviderProps) => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (stored) setSelectedPeriodIdState(stored);
   }, []);
-  const [periods, setPeriods] = useState<Period[]>([]);
+  const [periods, setPeriods] = useState<FinancialPeriodSummary[]>([]);
   const [loading, setLoading] = useState(false);
 
   // Persistir período selecionado no localStorage

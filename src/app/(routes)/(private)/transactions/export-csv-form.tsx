@@ -2,7 +2,7 @@
 
 import { BaseButton } from '@/components/clickable/base-button';
 import { usePeriods } from '@/hooks/use-periods';
-import { Period } from '@/types/period.type';
+import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeriodSummary';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { getErrorMessage } from '@/lib/errors';
 import { getTransactionsExport } from '@/api/generated/hooks/transactions/transactions';
@@ -62,7 +62,7 @@ export const ExportCsvForm = () => {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos os períodos</SelectItem>
-            {periods.map((p: Period) => (
+            {periods.map((p: FinancialPeriodSummary) => (
               <SelectItem key={p.id} value={p.id}>
                 {p.label}
               </SelectItem>

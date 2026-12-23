@@ -24,17 +24,6 @@ export interface RetriableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
-export interface RefreshData {
-  user?: any;
-  accessToken?: string;
-}
-
-export interface RefreshResponse {
-  data?: RefreshData;
-  message?: string;
-  error?: string;
-}
-
 export interface ErrorWithMessage {
   message: string;
 }

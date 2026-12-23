@@ -38,12 +38,15 @@ describe('signed-out visitor', () => {
     expect(redirectTarget(run('/brand-new-page'))).toContain('/auth?next=');
   });
 
-  it.each(['/manifest.json', '/sw.js', '/firebase-messaging-sw.js', '/browserconfig.xml'])(
-    'can still fetch the public file %s',
-    (path) => {
-      expect(redirectTarget(run(path))).toBeNull();
-    }
-  );
+  it.each([
+    '/manifest.json',
+    '/sw.js',
+    '/firebase-messaging-sw.js',
+    '/firebase-sdk/firebase-app-compat.js',
+    '/browserconfig.xml',
+  ])('can still fetch the public file %s', (path) => {
+    expect(redirectTarget(run(path))).toBeNull();
+  });
 
   it('can open the sign-in page', () => {
     expect(redirectTarget(run('/auth'))).toBeNull();

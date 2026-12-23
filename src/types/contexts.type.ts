@@ -1,5 +1,5 @@
 import type { PostAuthSignIn200, User } from '@/api/generated';
-import type { Period } from '@/types/period.type';
+import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeriodSummary';
 
 export type AuthSuccessResponse = PostAuthSignIn200;
 
@@ -14,8 +14,8 @@ export interface AuthContextProps {
 export interface PeriodContextType {
   selectedPeriodId: string | null;
   setSelectedPeriodId: (periodId: string) => void;
-  periods: Period[];
-  setPeriods: (periods: Period[]) => void;
+  periods: FinancialPeriodSummary[];
+  setPeriods: (periods: FinancialPeriodSummary[]) => void;
   loading: boolean;
   setLoading: (loading: boolean) => void;
 }

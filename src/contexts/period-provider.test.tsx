@@ -1,11 +1,11 @@
-import type { Period } from '@/types/period.type';
+import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeriodSummary';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PeriodProvider, usePeriod } from './period-provider';
 
 const STORAGE_KEY = 'moneyly_selected_period';
 
-const period = (id: string, isCurrent: boolean): Period => ({
+const period = (id: string, isCurrent: boolean): FinancialPeriodSummary => ({
   id,
   label: id,
   startDate: '2026-12-05T03:00:00.000Z',
