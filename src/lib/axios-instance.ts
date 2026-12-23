@@ -2,6 +2,7 @@ import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 import { extractApiErrorMessage } from '@/lib/errors';
 import { getCookie, setCookie } from '@/lib/cookies';
 import { endExpiredSession } from '@/lib/session';
+import { SIGN_IN_URLS } from '@/lib/session.constant';
 import type { FailedQueueItem, RefreshResponse, RetriableRequestConfig } from '@/types/lib.type';
 
 const api = axios.create({
@@ -50,8 +51,10 @@ api.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as RetriableRequestConfig;
 
-    // Se o erro não for 401 ou se já tentamos fazer refresh, retorna erro formatado
-    if (error.response?.status !== 401 || originalRequest._retry) {
+    const isSignIn = SIGN_IN_URLS.some((url) => originalRequest.url?.includes(url));
+
+    // Se o erro não for 401, se já tentamos fazer refresh ou se é o próprio login, retorna erro formatado
+    if (error.response?.status !== 401 || originalRequest._retry || isSignIn) {
       const status = error.response?.status;
       const message = extractApiErrorMessage(error.response?.data);
 
