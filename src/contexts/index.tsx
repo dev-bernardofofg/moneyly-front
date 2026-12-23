@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/contexts/auth-provider';
 import { PeriodProvider } from '@/contexts/period-provider';
 import { ThemeProvider } from '@/contexts/theme-provider';
-import { MotionConfig } from 'framer-motion';
+import { MotionConfig } from 'motion/react';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 export const queryClient = new QueryClient({

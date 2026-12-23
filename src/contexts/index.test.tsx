@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { MotionConfigContext } from 'framer-motion';
+import { MotionConfigContext } from 'motion/react';
 import { useContext } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Contexts } from './index';

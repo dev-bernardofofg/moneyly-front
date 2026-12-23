@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { cn, mergeRefs } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import React, { forwardRef, useRef, useState } from 'react';
 import { FieldValues } from 'react-hook-form';

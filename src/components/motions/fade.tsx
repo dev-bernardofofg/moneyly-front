@@ -2,7 +2,7 @@
 
 import { useSidebar } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import type { FadeProps } from '@/types/components-motions.type';
 
 export const Fade = ({

@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import { Fragment } from 'react';
 import { Loader2, Table2Icon } from 'lucide-react';
 import Link from 'next/link';
