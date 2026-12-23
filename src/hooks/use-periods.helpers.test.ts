@@ -1,40 +1,14 @@
 import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeriodSummary';
-import type { Period } from '@/types/period.type';
 import { describe, expect, it } from 'vitest';
-import { effectivePeriodId, toPeriod } from './use-periods.helpers';
+import { effectivePeriodId } from './use-periods.helpers';
 
-const period = (id: string, isCurrent = false): Period => ({
+const period = (id: string, isCurrent = false): FinancialPeriodSummary => ({
   id,
   label: id,
   startDate: '2026-12-05T03:00:00.000Z',
   endDate: '2027-01-05T03:00:00.000Z',
   transactionCount: 0,
   isCurrent,
-});
-
-describe('toPeriod', () => {
-  it('keeps what the API sent', () => {
-    const summary = {
-      id: 'p1',
-      label: 'Dezembro',
-      startDate: '2026-12-05T03:00:00.000Z',
-      endDate: '2027-01-05T03:00:00.000Z',
-      transactionCount: 7,
-      isCurrent: true,
-    } as FinancialPeriodSummary;
-
-    expect(toPeriod(summary)).toEqual(summary);
-  });
-
-  it('fills the optional fields the API left out', () => {
-    const summary = {
-      id: 'p1',
-      startDate: '2026-12-05T03:00:00.000Z',
-      endDate: '2027-01-05T03:00:00.000Z',
-    } as FinancialPeriodSummary;
-
-    expect(toPeriod(summary)).toMatchObject({ label: '', transactionCount: 0, isCurrent: false });
-  });
 });
 
 describe('effectivePeriodId', () => {
