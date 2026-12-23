@@ -6,6 +6,7 @@ import { BaseForm } from '@/components/forms/base-form';
 import { BaseInput } from '@/components/forms/base-input';
 import { BaseSelect } from '@/components/forms/base-select';
 import { useAccounts } from '@/hooks/use-accounts';
+import { changedAccountId } from './account-field.helpers';
 import { DialogFormFooter } from '@/components/forms/dialog-form-footer';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { FN_UTILS_DATE } from '@/lib/date';
@@ -105,7 +106,7 @@ export const UpsertTransactionRecurringForm = ({
   const frequency = form.watch('frequency');
 
   const { data: categories, isLoading: isLoadingCategories } = useGetCategories();
-  const { options: accountOptions, isLoading: isLoadingAccounts } = useAccounts();
+  const { postableOptions: accountOptions, isLoading: isLoadingAccounts } = useAccounts();
 
   const { mutate: createRecurring, isPending: isCreating } = usePostRecurringTransactions({
     mutation: {
@@ -135,7 +136,13 @@ export const UpsertTransactionRecurringForm = ({
     };
 
     if (recurringTransaction) {
-      updateRecurring({ id: recurringTransaction.id, data: sharedPayload });
+      updateRecurring({
+        id: recurringTransaction.id,
+        data: {
+          ...sharedPayload,
+          accountId: changedAccountId(data.accountId, recurringTransaction.accountId),
+        },
+      });
     } else {
       createRecurring({
         data: {

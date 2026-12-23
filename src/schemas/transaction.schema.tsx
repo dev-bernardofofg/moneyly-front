@@ -26,7 +26,7 @@ export const UpsertTransactionSchema = z.object({
   date: z.string().min(1, 'Data é obrigatória'),
 });
 
-export const UpsertTransactionDefaultValues = {
+export const getUpsertTransactionDefaultValues = () => ({
   title: '',
   type: 'income' as const,
   amount: '',
@@ -34,7 +34,7 @@ export const UpsertTransactionDefaultValues = {
   accountId: '',
   description: '',
   date: FN_UTILS_DATE.today(),
-};
+});
 
 export const UpsertTransactionRecurringSchema = z
   .object({

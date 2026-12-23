@@ -52,17 +52,18 @@ export const useUpsertDialog = <TForm extends FieldValues>({
     else closeRef.current?.click();
   };
 
+  // reset() sem argumento volta ao default do mount: a data padrão ficaria a do dia em que abriu.
   const onCreated = () => {
     toast.success(successMessage.create);
     invalidate();
-    form.reset();
+    form.reset(defaultValues);
     close();
   };
 
   const onUpdated = () => {
     toast.success(successMessage.update);
     invalidate();
-    form.reset();
+    form.reset(defaultValues);
     close();
   };
 

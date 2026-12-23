@@ -6,6 +6,7 @@ import { BaseInput } from '@/components/forms/base-input';
 import { BaseSelect } from '@/components/forms/base-select';
 import { BaseTextarea } from '@/components/forms/base-textarea';
 import { useAccounts } from '@/hooks/use-accounts';
+import { changedAccountId } from './account-field.helpers';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { FN_UTILS_STRING } from '@/lib/string';
 import { Form } from '@/components/ui/form';
@@ -17,17 +18,13 @@ import { Category, type RecurringTransaction } from '@/api/generated';
 import type { PutTransactionsIdBody } from '@/api/generated/hooks/moneylyAPI.schemas';
 import { useGetRecurringTransactions } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { useGetCategories } from '@/api/generated/hooks/categories/categories';
-import { getGetOverviewInsightsQueryKey } from '@/api/generated/hooks/overview/overview';
-import { getGetUserFinancialPeriodsQueryKey } from '@/api/generated/hooks/user/user';
-import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
+import { transactionDataQueryKeys } from '@/api/transaction-data-query-keys';
 import {
-  getGetTransactionsQueryKey,
-  getGetTransactionsSummaryQueryKey,
   usePostTransactionsCreate,
   usePutTransactionsId,
 } from '@/api/generated/hooks/transactions/transactions';
 import {
-  UpsertTransactionDefaultValues,
+  getUpsertTransactionDefaultValues,
   UpsertTransactionSchema,
 } from '@/schemas/transaction.schema';
 import type { SalaryChoiceState, UpsertTransactionFormProps } from '@/types/forms.type';
@@ -46,15 +43,8 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
       schema: UpsertTransactionSchema,
       defaultValues: transaction
         ? transactionToFormValues(transaction)
-        : UpsertTransactionDefaultValues,
-      invalidateKeys: [
-        getGetTransactionsQueryKey(),
-        getGetTransactionsSummaryQueryKey(),
-        // Marcar o salário muda a transação de período: gastos e a lista de períodos também mudam.
-        getGetOverviewInsightsQueryKey(),
-        getGetUserFinancialPeriodsQueryKey(),
-        ...freeBalanceQueryKeys(),
-      ],
+        : getUpsertTransactionDefaultValues(),
+      invalidateKeys: transactionDataQueryKeys(),
       errorFields: ['title', 'amount', 'type', 'category', 'date', 'description'],
       successMessage: {
         create: 'Transação criada com sucesso',
@@ -63,7 +53,7 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
     });
 
   const { data: categories, isLoading: isLoadingCategories } = useGetCategories();
-  const { options: accountOptions, isLoading: isLoadingAccounts } = useAccounts();
+  const { postableOptions: accountOptions, isLoading: isLoadingAccounts } = useAccounts();
 
   // Só na edição: marcar o salário muda o período de uma entrada que já existe.
   const { data: recurringData } = useGetRecurringTransactions(RECURRING_FOR_SALARY, {
@@ -102,7 +92,10 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
       date: data.date,
     };
     if (transaction) {
-      const update: PutTransactionsIdBody = payload;
+      const update: PutTransactionsIdBody = {
+        ...payload,
+        accountId: changedAccountId(data.accountId, transaction.accountId) || undefined,
+      };
       const salaryLink = salaryLinkOf({ type: data.type, isSalary }, transaction, salaryId);
       if (salaryLink !== undefined) update.recurringTransactionId = salaryLink;
       updateTransaction({ id: transaction.id, data: update });

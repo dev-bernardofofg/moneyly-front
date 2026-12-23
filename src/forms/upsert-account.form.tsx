@@ -8,13 +8,8 @@ import { BaseSelect } from '@/components/forms/base-select';
 import { DialogFormFooter } from '@/components/forms/dialog-form-footer';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { Form } from '@/components/ui/form';
-import {
-  getGetAccountsQueryKey,
-  usePostAccounts,
-  usePutAccountsId,
-} from '@/api/generated/hooks/accounts/accounts';
-import { getGetTransactionsQueryKey } from '@/api/generated/hooks/transactions/transactions';
-import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
+import { usePostAccounts, usePutAccountsId } from '@/api/generated/hooks/accounts/accounts';
+import { transactionDataQueryKeys } from '@/api/transaction-data-query-keys';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_STRING } from '@/lib/string';
 import { AccountDefaultValues, AccountSchema } from '@/schemas/account.schema';
@@ -51,12 +46,8 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
             cdiPercent: account.cdiPercent != null ? String(account.cdiPercent) : '',
           }
         : AccountDefaultValues,
-      // Mudar fechamento/vencimento move compras de período: Saldo Livre e lista mudam.
-      invalidateKeys: [
-        getGetAccountsQueryKey(),
-        getGetTransactionsQueryKey(),
-        ...freeBalanceQueryKeys(),
-      ],
+      // Mudar fechamento/vencimento move compras entre faturas e períodos.
+      invalidateKeys: transactionDataQueryKeys(),
       errorFields: [
         'name',
         'closingDay',

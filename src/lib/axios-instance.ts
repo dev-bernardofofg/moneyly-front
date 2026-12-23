@@ -1,6 +1,7 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 import { extractApiErrorMessage } from '@/lib/errors';
-import { deleteCookie, getCookie, setCookie } from '@/lib/cookies';
+import { getCookie, setCookie } from '@/lib/cookies';
+import { endExpiredSession } from '@/lib/session';
 import type { FailedQueueItem, RefreshResponse, RetriableRequestConfig } from '@/types/lib.type';
 
 const api = axios.create({
@@ -64,14 +65,7 @@ api.interceptors.response.use(
     // Se está tentando fazer refresh na própria rota de refresh, retorna erro
     if (originalRequest.url?.includes('/auth/refresh')) {
       // Refresh token inválido ou expirado - fazer logout
-      deleteCookie('auth_token');
-      deleteCookie('refresh_token');
-      localStorage.removeItem('auth_user');
-
-      // Se estiver no browser, redirecionar para login
-      if (typeof window !== 'undefined') {
-        window.location.href = '/auth';
-      }
+      if (typeof window !== 'undefined') await endExpiredSession();
 
       return Promise.reject({
         status: 401,
@@ -107,13 +101,7 @@ api.interceptors.response.use(
       processQueue(new Error('Refresh token não encontrado'), null);
       isRefreshing = false;
 
-      deleteCookie('auth_token');
-      deleteCookie('refresh_token');
-      localStorage.removeItem('auth_user');
-
-      if (typeof window !== 'undefined') {
-        window.location.href = '/auth';
-      }
+      if (typeof window !== 'undefined') await endExpiredSession();
 
       return Promise.reject({
         status: 401,
@@ -165,10 +153,6 @@ api.interceptors.response.use(
       // Erro ao fazer refresh - fazer logout
       processQueue(refreshError, null);
 
-      deleteCookie('auth_token');
-      deleteCookie('refresh_token');
-      localStorage.removeItem('auth_user');
-
       let errorMessage = 'Sessão expirada. Faça login novamente.';
       if (refreshError?.response?.data) {
         errorMessage = extractApiErrorMessage(refreshError.response.data);
@@ -176,9 +160,7 @@ api.interceptors.response.use(
         errorMessage = refreshError.message;
       }
 
-      if (typeof window !== 'undefined') {
-        window.location.href = '/auth';
-      }
+      if (typeof window !== 'undefined') await endExpiredSession();
 
       return Promise.reject({
         status: 401,
