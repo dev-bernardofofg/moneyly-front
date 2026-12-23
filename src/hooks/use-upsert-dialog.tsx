@@ -9,6 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 import type { ZodType } from 'zod';
 import type { UseUpsertDialogOptions, ZodDefWithTypeName } from '@/types/hooks.type';
 
@@ -68,7 +69,7 @@ export const useUpsertDialog = <TForm extends FieldValues>({
   };
 
   const onError = (error: CustomAxiosError) => {
-    toast.error(getErrorMessage(error));
+    toastError(getErrorMessage(error));
     setFormFieldErrors(error, form.setError, errorFields);
   };
 

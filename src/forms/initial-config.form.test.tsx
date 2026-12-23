@@ -119,7 +119,10 @@ describe('InitialConfigForm', () => {
     fillAndSubmit();
 
     await waitFor(() =>
-      expect(toastError).toHaveBeenCalledWith('O período mudou durante a operação.')
+      expect(toastError).toHaveBeenCalledWith(
+        'O período mudou durante a operação.',
+        expect.anything()
+      )
     );
     expect(onSuccess).not.toHaveBeenCalled();
   });

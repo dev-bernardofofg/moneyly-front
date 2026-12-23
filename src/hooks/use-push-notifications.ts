@@ -23,6 +23,7 @@ import {
 } from 'firebase/messaging';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 import type { PushStatus } from '@/types/hooks.type';
 import { NOTIFICATIONS_QUERY_PARAMS } from '@/components/notifications/notification-bell.constant';
 import { registerMessagingSw } from './use-push-notifications.helpers';
@@ -141,7 +142,7 @@ export const usePushNotifications = () => {
 
       if (permission !== 'granted') {
         if (permission === 'denied') {
-          toast.error('Notificações bloqueadas', {
+          toastError('Notificações bloqueadas', {
             description: 'Libere as notificações nas configurações do navegador para este site.',
           });
         }
@@ -154,7 +155,7 @@ export const usePushNotifications = () => {
       toast.success('Notificações ativadas');
     } catch (error) {
       console.error('[push] falha ao ativar notificações', error);
-      toast.error('Não foi possível ativar as notificações');
+      toastError('Não foi possível ativar as notificações');
     } finally {
       setIsLoading(false);
     }
@@ -179,7 +180,7 @@ export const usePushNotifications = () => {
       toast.success('Notificações desativadas neste dispositivo');
     } catch (error) {
       console.error('[push] falha ao desativar notificações', error);
-      toast.error('Não foi possível desativar as notificações');
+      toastError('Não foi possível desativar as notificações');
     } finally {
       setIsLoading(false);
     }

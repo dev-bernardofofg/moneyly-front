@@ -22,6 +22,7 @@ import type { CustomAxiosError } from '@/types/error.type';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeftRight, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 
 export const TransfersSection = () => {
   const queryClient = useQueryClient();
@@ -40,7 +41,7 @@ export const TransfersSection = () => {
           (queryKey) => queryClient.invalidateQueries({ queryKey })
         );
       },
-      onError: (error: unknown) => toast.error(getErrorMessage(error as CustomAxiosError)),
+      onError: (error: unknown) => toastError(getErrorMessage(error as CustomAxiosError)),
     },
   });
 

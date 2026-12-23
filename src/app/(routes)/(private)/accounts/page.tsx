@@ -25,6 +25,7 @@ import { AccountPeriodSummary } from './account-period-summary';
 import { SavingsYieldNote } from './savings-yield-note';
 import { TransfersSection } from './transfers-section';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 
 const AccountsPage = () => {
   const queryClient = useQueryClient();
@@ -45,7 +46,7 @@ const AccountsPage = () => {
         toast.success('Conta removida');
         freeBalanceQueryKeys().forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
       },
-      onError: (error: unknown) => toast.error(getErrorMessage(error as CustomAxiosError)),
+      onError: (error: unknown) => toastError(getErrorMessage(error as CustomAxiosError)),
     },
   });
 

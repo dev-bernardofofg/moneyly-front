@@ -12,6 +12,7 @@ import { CustomAxiosError } from '@/types/error.type';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertOvertimeForm } from '@/forms/upsert-overtime.form';
 import type { OvertimeTableProps } from '@/types/routes-overtime.type';
@@ -47,7 +48,7 @@ export const OvertimeTable = ({
         invalidate();
       },
       onError: (error: CustomAxiosError) => {
-        toast.error(getErrorMessage(error));
+        toastError(getErrorMessage(error));
       },
     },
   });

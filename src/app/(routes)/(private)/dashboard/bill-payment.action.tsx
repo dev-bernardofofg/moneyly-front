@@ -12,7 +12,7 @@ import {
 import { getErrorMessage } from '@/lib/errors';
 import type { CustomAxiosError } from '@/types/error.type';
 import { useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 
 export const useBillPaymentAction = () => {
   const queryClient = useQueryClient();
@@ -24,7 +24,7 @@ export const useBillPaymentAction = () => {
         getGetOverviewCardBillsHistoryQueryKey(),
         ...freeBalanceQueryKeys(),
       ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey })),
-    onError: (error: unknown) => toast.error(getErrorMessage(error as CustomAxiosError)),
+    onError: (error: unknown) => toastError(getErrorMessage(error as CustomAxiosError)),
   };
   const markMutation = usePostAccountsIdBillPayment({ mutation });
   const unmarkMutation = useDeleteAccountsIdBillPaymentDueDate({ mutation });

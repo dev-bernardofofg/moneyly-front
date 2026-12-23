@@ -17,6 +17,7 @@ import { Calendar, Info } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
+import { toastError } from '@/lib/toast';
 import { getUserMe, usePostUserFinancialPeriodsStart } from '@/api/generated/hooks/user/user';
 import { usePeriodChange } from '@/hooks/use-period-change';
 import type { CustomAxiosError } from '@/types/error.type';
@@ -62,7 +63,7 @@ export const InitialConfigForm = ({ onSuccess }: InitialConfigFormProps) => {
           const user = await refreshUser().catch(() => undefined);
           if (user?.firstAccess === false) return finish();
         }
-        toast.error(getErrorMessage(apiError));
+        toastError(getErrorMessage(apiError));
       },
     },
   });
