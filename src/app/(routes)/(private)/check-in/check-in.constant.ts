@@ -1,4 +1,7 @@
-import type { CheckInStage } from '@/types/routes-check-in.type';
+import type { CheckInStage, CheckInStatus } from '@/types/routes-check-in.type';
+
+// Depois de gravar (ou falhar gravando) a conta não muda mais: parte das linhas pode já existir.
+export const ACCOUNT_CHANGEABLE: CheckInStatus[] = ['ready', 'review'];
 
 export const CHECK_IN_STEPS = ['Enviar extratos', 'Revisar exceções', 'Confirmar'] as const;
 
