@@ -1,6 +1,7 @@
 'use client';
 
 import { BaseButton } from '@/components/clickable/base-button';
+import { useIdempotencyKey } from '@/hooks/use-idempotency-key';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { getErrorMessage } from '@/lib/errors';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
@@ -29,9 +30,11 @@ const CADENCE_LABEL: Record<SubscriptionCandidate['cadence'], string> = {
 export const SubscriptionRow = ({ candidate }: SubscriptionRowProps) => {
   const queryClient = useQueryClient();
 
+  const idempotency = useIdempotencyKey();
   const { mutate: convert, isPending } = usePostRecurringTransactionsFromSubscription({
     mutation: {
       onSuccess: (res) => {
+        idempotency.renew();
         toast.success(
           `Recorrente criada. Próxima cobrança em ${FN_UTILS_DATE.formatInBusinessTZ(
             res.data.nextExecution,
@@ -54,15 +57,14 @@ export const SubscriptionRow = ({ candidate }: SubscriptionRowProps) => {
   });
 
   const handleConvert = () => {
-    convert({
-      data: {
-        title: candidate.title,
-        amount: candidate.averageAmount,
-        categoryId: candidate.categoryId,
-        cadence: candidate.cadence,
-        nextEstimatedDate: candidate.nextEstimatedDate,
-      },
-    });
+    const payload = {
+      title: candidate.title,
+      amount: candidate.averageAmount,
+      categoryId: candidate.categoryId,
+      cadence: candidate.cadence,
+      nextEstimatedDate: candidate.nextEstimatedDate,
+    };
+    convert({ data: { ...payload, idempotencyKey: idempotency.keyFor(payload) } });
   };
 
   return (
