@@ -1,7 +1,14 @@
 import { motion } from 'framer-motion';
 import type { FieldValues } from 'react-hook-form';
 
-import { FormControl, FormDescription, FormField, FormItem, FormLabel } from '@/components/ui/form';
+import {
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import {
   Select,
   SelectContent,
@@ -48,11 +55,7 @@ export const BaseSelect = <T extends FieldValues>({
               className="flex items-center justify-between"
             >
               <FormLabel className={cn(fieldState.error && 'text-destructive')}>{label}</FormLabel>
-              {fieldState.error && (
-                <span className="text-xs font-medium text-destructive">
-                  {fieldState.error.message}
-                </span>
-              )}
+              <FormMessage className="text-xs" />
             </motion.div>
           )}
 

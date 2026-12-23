@@ -1,4 +1,11 @@
-import { FormControl, FormDescription, FormField, FormItem, FormLabel } from '@/components/ui/form';
+import {
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { cn, mergeRefs } from '@/lib/utils';
 import { motion } from 'framer-motion';
@@ -74,11 +81,7 @@ function BaseInputInner<T extends FieldValues>(
                   <FormLabel className={cn(fieldState.error && showError && 'text-destructive')}>
                     {label}
                   </FormLabel>
-                  {fieldState.error && showError && (
-                    <span className="text-xs font-medium text-destructive">
-                      {fieldState.error.message}
-                    </span>
-                  )}
+                  {showError && <FormMessage className="text-xs" />}
                 </div>
               )}
               {/* FormControl no <input>: é ele que recebe o id do <label> e o aria-invalid. */}

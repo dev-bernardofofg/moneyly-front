@@ -9,7 +9,14 @@ import { FieldValues, useFormContext } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
-import { FormControl, FormDescription, FormField, FormItem, FormLabel } from '@/components/ui/form';
+import {
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select,
@@ -66,7 +73,7 @@ export function BaseDatePicker<T extends FieldValues>({
     <FormField
       control={finalControl}
       name={name}
-      render={({ field, fieldState }) => (
+      render={({ field }) => (
         <FormItem className="relative w-full">
           {label && (
             <motion.div
@@ -75,11 +82,8 @@ export function BaseDatePicker<T extends FieldValues>({
               transition={{ duration: 0.2 }}
               className="flex items-center justify-between"
             >
-              {fieldState.error ? (
-                <FormLabel className="text-destructive">{fieldState.error.message}</FormLabel>
-              ) : (
-                <FormLabel>{label}</FormLabel>
-              )}
+              <FormLabel>{label}</FormLabel>
+              <FormMessage className="text-xs" />
             </motion.div>
           )}
 
@@ -93,7 +97,7 @@ export function BaseDatePicker<T extends FieldValues>({
                     !field.value && 'text-muted-foreground'
                   )}
                   disabled={isDisabled && !isDateDisabled}
-                  aria-label={datePickerName(field.value, fieldState.error?.message || label)}
+                  aria-label={datePickerName(field.value, label)}
                 >
                   <CalendarIcon className="mr-2 size-4" />
                   {field.value ? pickedDayLabel(field.value) : <span>{placeholder}</span>}
