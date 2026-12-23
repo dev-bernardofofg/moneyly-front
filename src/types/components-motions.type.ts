@@ -1,6 +1,5 @@
 import type React from 'react';
 import type { ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
 
 export interface FadeProps {
   children: React.ReactNode;

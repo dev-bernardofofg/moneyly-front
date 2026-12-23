@@ -86,6 +86,11 @@ function ChartTooltipContent({
     return <span className="p-4" />;
   }
 
+  const shownItems = payload.filter((item) => item.type !== 'none');
+  const nonZeroItems = shownItems.filter((item) => item.value !== 0);
+  // Série zerada só entra no tooltip quando todas estão zeradas; senão o balão fica vazio.
+  const visibleItems = nonZeroItems.length > 0 ? nonZeroItems : shownItems;
+
   const nestLabel = payload.length === 1 && indicator !== 'dot';
 
   return (
@@ -99,82 +104,80 @@ function ChartTooltipContent({
     >
       {!nestLabel ? tooltipLabel : null}
       <div className="grid gap-1.5">
-        {payload
-          .filter((item) => item.type !== 'none')
-          .map((item, index) => {
-            // For pie charts, item.name contains the sector name (e.g., "chrome")
-            // For radial charts, the name is in item.payload[nameKey]
-            // For other charts, item.name or item.dataKey contains the series name
-            const payloadName =
-              nameKey && item.payload
-                ? (item.payload as Record<string, unknown>)[nameKey]
-                : undefined;
-            const key = `${payloadName ?? item.name ?? item.dataKey ?? 'value'}`;
-            const itemConfig = getPayloadConfigFromPayload(config, item, key);
+        {visibleItems.map((item, index) => {
+          // For pie charts, item.name contains the sector name (e.g., "chrome")
+          // For radial charts, the name is in item.payload[nameKey]
+          // For other charts, item.name or item.dataKey contains the series name
+          const payloadName =
+            nameKey && item.payload
+              ? (item.payload as Record<string, unknown>)[nameKey]
+              : undefined;
+          const key = `${payloadName ?? item.name ?? item.dataKey ?? 'value'}`;
+          const itemConfig = getPayloadConfigFromPayload(config, item, key);
 
-            // Get colors count for this item to determine gradient vs solid
-            const colorsCount = itemConfig ? getColorsCount(itemConfig) : 1;
+          // Get colors count for this item to determine gradient vs solid
+          const colorsCount = itemConfig ? getColorsCount(itemConfig) : 1;
 
-            return (
-              <div
-                key={index}
-                className={cn(
-                  '[&>svg]:text-muted-foreground flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5',
-                  indicator === 'dot' && 'items-center',
-                  selected != null && selected !== item.dataKey && 'opacity-30'
-                )}
-              >
-                {formatter && item?.value !== undefined && item.name ? (
-                  formatter(item.value, item.name, item, index, item.payload)
-                ) : (
-                  <>
-                    {itemConfig?.icon ? (
-                      <itemConfig.icon />
-                    ) : (
-                      !hideIndicator && (
-                        <div
-                          className={cn('shrink-0 rounded-[2px]', {
-                            'h-2.5 w-2.5': indicator === 'dot',
-                            'w-1': indicator === 'line',
-                            'w-0 border-[1.5px] border-dashed bg-transparent!':
-                              indicator === 'dashed',
-                            'my-0.5': nestLabel && indicator === 'dashed',
-                          })}
-                          style={getIndicatorColorStyle(key, colorsCount)}
-                        />
-                      )
+          return (
+            <div
+              key={index}
+              className={cn(
+                '[&>svg]:text-muted-foreground flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5',
+                indicator === 'dot' && 'items-center',
+                selected != null && selected !== item.dataKey && 'opacity-30'
+              )}
+            >
+              {formatter && item?.value !== undefined && item.name ? (
+                formatter(item.value, item.name, item, index, item.payload)
+              ) : (
+                <>
+                  {itemConfig?.icon ? (
+                    <itemConfig.icon />
+                  ) : (
+                    !hideIndicator && (
+                      <div
+                        className={cn('shrink-0 rounded-[2px]', {
+                          'h-2.5 w-2.5': indicator === 'dot',
+                          'w-1': indicator === 'line',
+                          'w-0 border-[1.5px] border-dashed bg-transparent!':
+                            indicator === 'dashed',
+                          'my-0.5': nestLabel && indicator === 'dashed',
+                        })}
+                        style={getIndicatorColorStyle(key, colorsCount)}
+                      />
+                    )
+                  )}
+                  <div
+                    className={cn(
+                      'flex flex-1 justify-between gap-4 leading-none',
+                      nestLabel ? 'items-end' : 'items-center'
                     )}
-                    <div
-                      className={cn(
-                        'flex flex-1 justify-between gap-4 leading-none',
-                        nestLabel ? 'items-end' : 'items-center'
-                      )}
-                    >
-                      <div className="grid gap-1.5">
-                        {nestLabel ? tooltipLabel : null}
-                        <span className="text-muted-foreground">
-                          {itemConfig?.label ?? item.name}
-                        </span>
-                      </div>
-                      {item.value != null && (
-                        <span className="text-foreground font-mono font-medium tabular-nums">
-                          {valueFormatter
-                            ? valueFormatter(
-                                typeof item.value === 'number' || typeof item.value === 'string'
-                                  ? item.value
-                                  : String(item.value)
-                              )
-                            : typeof item.value === 'number'
-                              ? item.value.toLocaleString()
-                              : String(item.value)}
-                        </span>
-                      )}
+                  >
+                    <div className="grid gap-1.5">
+                      {nestLabel ? tooltipLabel : null}
+                      <span className="text-muted-foreground">
+                        {itemConfig?.label ?? item.name}
+                      </span>
                     </div>
-                  </>
-                )}
-              </div>
-            );
-          })}
+                    {item.value != null && (
+                      <span className="text-foreground font-mono font-medium tabular-nums">
+                        {valueFormatter
+                          ? valueFormatter(
+                              typeof item.value === 'number' || typeof item.value === 'string'
+                                ? item.value
+                                : String(item.value)
+                            )
+                          : typeof item.value === 'number'
+                            ? item.value.toLocaleString('pt-BR')
+                            : String(item.value)}
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

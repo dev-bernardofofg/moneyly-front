@@ -2,11 +2,28 @@
 
 import * as React from 'react';
 
+import { useIsScrollable } from '@/hooks/use-is-scrollable';
 import { cn } from '@/lib/utils';
 
 function Table({ className, ...props }: React.ComponentProps<'table'>) {
+  const [containerRef, scrollable] = useIsScrollable<HTMLDivElement>();
+  const label = props['aria-label'];
+  const scrollProps: React.ComponentProps<'div'> = {};
+  if (scrollable) {
+    scrollProps.tabIndex = 0;
+    if (label) {
+      scrollProps.role = 'region';
+      scrollProps['aria-label'] = label;
+    }
+  }
+
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div
+      ref={containerRef}
+      data-slot="table-container"
+      className="relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
+      {...scrollProps}
+    >
       <table
         data-slot="table"
         className={cn('w-full caption-bottom text-sm', className)}

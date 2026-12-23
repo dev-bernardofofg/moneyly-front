@@ -69,27 +69,31 @@ function ChartLegendContent({
           // Get colors count for this item to determine gradient vs solid
           const colorsCount = itemConfig ? getColorsCount(itemConfig) : 1;
 
+          const Item = (isClickable ? 'button' : 'div') as React.ElementType;
+          const clickableProps: React.ButtonHTMLAttributes<HTMLButtonElement> = {};
+          if (isClickable) {
+            clickableProps.type = 'button';
+            clickableProps['aria-pressed'] = selected === key;
+            clickableProps.onClick = () => onSelectChange?.(selected === key ? null : key);
+          }
+
           return (
-            <div
+            <Item
               key={key}
               className={cn(
                 '[&>svg]:text-muted-foreground flex items-center gap-1.5 transition-opacity [&>svg]:h-3 [&>svg]:w-3',
                 !isSelected && 'opacity-30',
                 isClickable && 'cursor-pointer'
               )}
-              onClick={() => {
-                if (!isClickable) return;
-
-                onSelectChange?.(selected === key ? null : key);
-              }}
+              {...clickableProps}
             >
               {itemConfig?.icon && !hideIcon ? (
                 <itemConfig.icon />
               ) : (
                 <LegendIndicator variant={variant} dataKey={key} colorsCount={colorsCount} />
               )}
-              {itemConfig?.label}
-            </div>
+              {itemConfig?.label ?? item.value}
+            </Item>
           );
         })}
     </div>

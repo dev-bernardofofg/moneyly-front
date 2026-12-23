@@ -1,5 +1,5 @@
 import type { Control, FieldValues, Path } from 'react-hook-form';
-import type { MotionProps } from 'framer-motion';
+import type { MotionProps } from 'motion/react';
 import type React from 'react';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 

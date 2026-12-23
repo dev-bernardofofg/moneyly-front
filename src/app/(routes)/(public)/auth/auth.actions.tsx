@@ -10,6 +10,7 @@ import { CustomAxiosError } from '@/types/error.type';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { toast } from 'sonner';
+import { QUERY_STALE_TIME_MS } from '@/contexts/query.constant';
 import { getSafeRedirect } from '@/lib/routes';
 import { AUTH_NEXT_PARAM } from './auth.constant';
 
@@ -17,7 +18,7 @@ const prefetchDashboard = () => {
   queryClient.prefetchQuery({
     queryKey: getGetOverviewDashboardQueryKey(),
     queryFn: ({ signal }) => getOverviewDashboard(undefined, signal),
-    staleTime: 30_000,
+    staleTime: QUERY_STALE_TIME_MS,
   });
 };
 

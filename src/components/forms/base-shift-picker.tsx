@@ -4,7 +4,14 @@ import { BaseButton } from '@/components/clickable/base-button';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
@@ -223,6 +230,9 @@ export function BaseShiftPicker<T extends FieldValues>({
           <SheetContent side="bottom" className="max-h-[85dvh] p-0">
             <SheetHeader className="sr-only">
               <SheetTitle>{label}</SheetTitle>
+              <SheetDescription>
+                Escolha o dia, a hora de início e a hora de fim do turno.
+              </SheetDescription>
             </SheetHeader>
             {body}
           </SheetContent>
