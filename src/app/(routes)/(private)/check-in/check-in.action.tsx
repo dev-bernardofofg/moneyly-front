@@ -51,6 +51,7 @@ import {
   sortCardsFirst,
 } from './check-in.helpers';
 import { toast } from 'sonner';
+import { MAX_STATEMENT_BYTES, STATEMENT_TOO_LARGE_MESSAGE } from './check-in-upload.constant';
 import { PENDING_VALUES_WARNING } from './check-in-pending.constant';
 import { toBase64Url } from './import-statement.helpers';
 
@@ -101,6 +102,10 @@ export const useCheckInAction = () => {
   const previewFile = async ({ id, source, content }: CheckInFile, accountId?: string) => {
     if (!isSupportedFile(source.name)) {
       dispatch({ type: 'previewFailed', id, error: 'Envie um arquivo .ofx ou .pdf.' });
+      return;
+    }
+    if (content == null && source.size > MAX_STATEMENT_BYTES) {
+      dispatch({ type: 'previewFailed', id, error: STATEMENT_TOO_LARGE_MESSAGE });
       return;
     }
     try {
