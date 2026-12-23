@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   isFetching: false,
   isLoadingError: false,
   refetch: vi.fn(),
-  rows: [] as { id: string; title: string; date: string }[],
+  rows: [] as { id: string; title: string; date: string; description?: string }[],
 }));
 
 vi.mock('@/components/layout/header', () => ({
@@ -86,6 +86,15 @@ describe('TransactionsPage card amount without entries', () => {
 
     expect(screen.getAllByText('Mercado').length).toBeGreaterThan(0);
     expect(screen.getByText(LINE).parentElement).toHaveTextContent('R$ 200,00');
+  });
+
+  it('shows the description of a row in the phone card, where the popover is not reachable', () => {
+    mocks.rows = [
+      { id: '1', title: 'Mercado', date: '2026-12-10T03:00:00.000Z', description: 'Compra do mês' },
+    ];
+    render(<TransactionsPage />, { wrapper });
+
+    expect(screen.getByText('Compra do mês')).toBeInTheDocument();
   });
 
   it('hides the line when everything is already posted', () => {
