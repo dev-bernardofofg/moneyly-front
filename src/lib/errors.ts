@@ -49,3 +49,9 @@ export const getFieldError = (error: CustomAxiosError, fieldName: string) => {
   }
   return null;
 };
+
+// A mensagem de um erro de runtime é interna (nomes de propriedade, texto de lib): só o digest vai à tela.
+export const describeBoundaryError = (fallback: string, digest?: string): string => {
+  if (!digest) return fallback;
+  return `${fallback} Código de suporte: ${digest}`;
+};
