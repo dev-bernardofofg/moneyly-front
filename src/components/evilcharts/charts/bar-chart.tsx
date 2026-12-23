@@ -36,7 +36,7 @@ import {
 import { ChartBackground, type BackgroundVariant } from '@/components/evilcharts/ui/background';
 import { RectRadius } from 'recharts/types/shape/Rectangle';
 import { motion } from 'motion/react';
-import { barXOf } from './bar-chart.helpers';
+import { barHeightOf, barXOf } from './bar-chart.helpers';
 
 // Constants
 const DEFAULT_BAR_RADIUS = 2;
@@ -605,7 +605,7 @@ const CustomBar = (props: CustomBarProps) => {
         y={y}
         width={width}
         opacity={fillOpacity}
-        height={Math.max(0, height - 3)}
+        height={barHeightOf(height)}
         radius={radius}
         fill={getFill()}
         filter={filter}
