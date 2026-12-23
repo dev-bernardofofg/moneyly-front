@@ -7,8 +7,8 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 ## Auth — `/auth`
 
-- `(routes)/(public)/auth/` (`page.tsx`, `(sign-in)/sign-in.form.tsx`, `(sign-up)/sign-up.form.tsx`, `auth.schema.tsx`).
-- Hooks `auth/auth.ts`: sign-in/up, Google, refresh, logout. `AuthProvider.setAuth` grava cookie + `localStorage.auth_user`. Refresh automático no interceptor (fila anti-corrida).
+- `(routes)/(public)/auth/` (`page.tsx`, `(sign-in)/sign-in.form.tsx`, `auth.schema.tsx`).
+- Hooks `auth/auth.ts`: sign-in, Google, refresh, logout. Cadastro fechado no back (`SIGN_UP_ENABLED`), sem tela. `AuthProvider.setAuth` grava cookie + `localStorage.auth_user`. Refresh automático no interceptor (fila anti-corrida).
 
 ## Dashboard — `/dashboard`
 
