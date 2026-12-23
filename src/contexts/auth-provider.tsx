@@ -14,6 +14,11 @@ const AuthContext = createContext<AuthContextProps | undefined>(undefined);
 export const AuthProvider = ({ children }: React.PropsWithChildren) => {
   const [user, setUser] = useState<User | null>(() => {
     if (typeof window === 'undefined') return null;
+    // Os cookies são de sessão: sem eles, o usuário guardado é de quem já fechou o navegador.
+    if (!getCookie('auth_token') && !getCookie('refresh_token')) {
+      localStorage.removeItem('auth_user');
+      return null;
+    }
     try {
       const stored = localStorage.getItem('auth_user');
       return stored ? (JSON.parse(stored) as User) : null;
