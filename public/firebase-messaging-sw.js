@@ -38,7 +38,10 @@ messaging.onBackgroundMessage((payload) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
-  const target = new URL(event.notification.data?.url || '/', self.location.origin).href;
+  // URL absoluta de outra origem viraria open redirect se o payload fosse adulterado.
+  const requested = new URL(event.notification.data?.url || '/', self.location.origin);
+  const target =
+    requested.origin === self.location.origin ? requested.href : self.location.origin + '/';
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
