@@ -11,6 +11,10 @@ const mocks = vi.hoisted(() => ({
   exportPdf: vi.fn(),
   header: vi.fn(),
   listParams: vi.fn(),
+  listFails: false,
+  summaryFails: false,
+  refetchList: vi.fn(),
+  refetchSummary: vi.fn(),
 }));
 
 vi.mock('@/components/layout/header', () => ({
@@ -44,7 +48,7 @@ vi.mock('@/forms/upsert-overtime.form', () => ({ UpsertOvertimeForm: () => null 
 vi.mock('@/forms/confirm-action', () => ({ ConfirmActionForm: () => null }));
 vi.mock('@/contexts', () => ({ queryClient: { invalidateQueries: vi.fn() } }));
 vi.mock('@/contexts/auth-provider', () => ({ useAuth: () => ({ user: { name: 'Bernardo' } }) }));
-vi.mock('./overtime.table', () => ({ OvertimeTable: () => null }));
+vi.mock('./overtime.table', () => ({ OvertimeTable: () => <p>tabela de horas</p> }));
 vi.mock('./overtime-report.export', () => ({ exportOvertimePdf: mocks.exportPdf }));
 vi.mock('@/api/generated/hooks/companies/companies', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -56,9 +60,20 @@ vi.mock('@/api/generated/hooks/overtime/overtime', async (importOriginal) => ({
   getOvertimeExport: mocks.exportCsv,
   useGetOvertime: (params: object) => {
     mocks.listParams(params);
-    return { data: undefined, isLoading: false, isFetching: false };
+    return {
+      data: undefined,
+      isLoading: false,
+      isFetching: false,
+      isLoadingError: mocks.listFails,
+      refetch: mocks.refetchList,
+    };
   },
-  useGetOvertimeSummary: () => ({ data: undefined, isLoading: false }),
+  useGetOvertimeSummary: () => ({
+    data: undefined,
+    isLoading: false,
+    isLoadingError: mocks.summaryFails,
+    refetch: mocks.refetchSummary,
+  }),
 }));
 
 beforeEach(() => {
@@ -75,7 +90,11 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
-  Object.values(mocks).forEach((mock) => mock.mockReset());
+  Object.values(mocks).forEach((mock) => {
+    if (typeof mock === 'function') mock.mockReset();
+  });
+  mocks.listFails = false;
+  mocks.summaryFails = false;
 });
 
 const renderPage = () =>
@@ -123,5 +142,35 @@ describe('OvertimePage month', () => {
         expect.objectContaining({ month: 1, year: 2027 })
       )
     );
+  });
+});
+
+describe('OvertimePage when a request fails', () => {
+  it('shows the error instead of the table when the list fails', () => {
+    mocks.listFails = true;
+    renderPage();
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar as horas extras.'
+    );
+    expect(screen.queryByText('tabela de horas')).not.toBeInTheDocument();
+    expect(screen.getAllByText('indisponível')).toHaveLength(2);
+  });
+
+  it('shows the error when only the summary fails, and retries just that request', () => {
+    mocks.summaryFails = true;
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    expect(mocks.refetchSummary).toHaveBeenCalledTimes(1);
+    expect(mocks.refetchList).not.toHaveBeenCalled();
+  });
+
+  it('shows the table when both requests worked', () => {
+    renderPage();
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('tabela de horas')).toBeInTheDocument();
   });
 });
