@@ -3,6 +3,7 @@
 import { BaseButton } from '@/components/clickable/base-button';
 import { EmptyState } from '@/components/states/empty-state';
 import type { PrivateErrorProps } from '@/types/routes-dashboard.type';
+import { describeBoundaryError } from '@/lib/errors';
 import { TriangleAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -14,7 +15,7 @@ export default function PrivateError({ error, reset }: PrivateErrorProps) {
       <EmptyState
         Icon={TriangleAlert}
         title="Página com erro"
-        description={error.message || 'Não foi possível carregar esta página.'}
+        description={describeBoundaryError('Não foi possível carregar esta página.', error.digest)}
         className="max-w-md"
       >
         <BaseButton variant="outline" onClick={() => router.push('/dashboard')}>

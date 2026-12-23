@@ -2,10 +2,6 @@ import type { IconType } from '@/types/lib.type';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-export interface AuthGuardProps {
-  children: React.ReactNode;
-}
-
 export interface SidebarItemProps {
   href: string;
   title: string;

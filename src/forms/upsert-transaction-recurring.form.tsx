@@ -7,6 +7,7 @@ import { BaseInput } from '@/components/forms/base-input';
 import { BaseSelect } from '@/components/forms/base-select';
 import { useAccounts } from '@/hooks/use-accounts';
 import { changedAccountId } from './account-field.helpers';
+import { buildSharedPayload, installmentsHint } from './upsert-transaction-recurring.form.helpers';
 import { DialogFormFooter } from '@/components/forms/dialog-form-footer';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { FN_UTILS_DATE } from '@/lib/date';
@@ -123,17 +124,7 @@ export const UpsertTransactionRecurringForm = ({
   });
 
   const handleSubmit = (data: UpsertTransactionRecurringFormValues) => {
-    const sharedPayload = {
-      title: data.title,
-      amount: FN_UTILS_STRING.formatMoneyInputToCents(data.amount),
-      categoryId: data.categoryId,
-      accountId: data.accountId || null,
-      frequency: data.frequency,
-      description: data.description || undefined,
-      dayOfWeek: data.frequency === 'weekly' ? Number(data.dayOfWeek) : undefined,
-      dayOfMonth: data.frequency === 'monthly' ? Number(data.dayOfMonth) : undefined,
-      totalInstallments: data.totalInstallments ? Number(data.totalInstallments) : undefined,
-    };
+    const sharedPayload = buildSharedPayload(data, Boolean(recurringTransaction));
 
     if (recurringTransaction) {
       updateRecurring({
@@ -256,7 +247,7 @@ export const UpsertTransactionRecurringForm = ({
               label="Parcelas"
               type="number"
               placeholder="Sem limite"
-              description="Vazio = recorrência sem fim"
+              description={installmentsHint(recurringTransaction)}
             />
           </div>
           {!recurringTransaction && (

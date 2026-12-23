@@ -43,7 +43,6 @@ export const overtimeRange = (date: string, start: string, end: string) => {
 export const UpsertOvertimeSchema = z
   .object({
     companyId: z.string().uuid('Empresa inválida'),
-    categoryId: z.string().optional(),
     description: z
       .string()
       .max(DESCRIPTION_MAX_LENGTH, `Máximo de ${DESCRIPTION_MAX_LENGTH} caracteres`)
@@ -70,7 +69,6 @@ export const UpsertOvertimeSchema = z
 
 export const getUpsertOvertimeDefaultValues = () => ({
   companyId: '',
-  categoryId: '',
   description: '',
   date: FN_UTILS_DATE.today(),
   start: '',

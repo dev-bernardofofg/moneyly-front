@@ -2,6 +2,7 @@
 
 import { BaseButton } from '@/components/clickable/base-button';
 import { EmptyState } from '@/components/states/empty-state';
+import { describeBoundaryError } from '@/lib/errors';
 import { TriangleAlert } from 'lucide-react';
 import type { GlobalErrorProps } from '@/types/app.type';
 
@@ -11,7 +12,10 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
       <EmptyState
         Icon={TriangleAlert}
         title="Algo deu errado"
-        description={error.message || 'Ocorreu um erro inesperado. Tente novamente.'}
+        description={describeBoundaryError(
+          'Ocorreu um erro inesperado. Tente novamente.',
+          error.digest
+        )}
         className="max-w-md"
       >
         <BaseButton onClick={reset}>Tentar novamente</BaseButton>

@@ -35,4 +35,11 @@ describe('AuthPage', () => {
     expect(screen.queryByText('Criar conta')).not.toBeInTheDocument();
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
   });
+
+  it('does not claim end-to-end encryption', () => {
+    render(<AuthPage />);
+
+    expect(screen.queryByText(/ponta a ponta/i)).not.toBeInTheDocument();
+    expect(screen.getByText('Conexão protegida por HTTPS.')).toBeInTheDocument();
+  });
 });

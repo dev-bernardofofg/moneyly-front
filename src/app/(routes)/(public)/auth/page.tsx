@@ -24,7 +24,7 @@ const AuthPage = () => (
         </div>
 
         <p className="mt-6 text-center text-[13px] text-muted-foreground">
-          Seus dados ficam protegidos por criptografia de ponta a ponta.
+          Conexão protegida por HTTPS.
         </p>
       </div>
     </main>
