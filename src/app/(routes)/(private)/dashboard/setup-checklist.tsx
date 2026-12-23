@@ -3,20 +3,20 @@
 import { useGetRecurringTransactions } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import type { RecurringTransaction } from '@/api/generated/types/RecurringTransaction';
 import { useAccounts } from '@/hooks/use-accounts';
+import { SETUP_CHECKLIST_DISMISS_KEY } from '@/lib/session.constant';
 import { ChevronRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import { pendingSetupSteps } from './setup-checklist.helpers';
 import { SETUP_CHECKLIST_RECURRING_PARAMS } from './setup-checklist.constant';
 
-const DISMISS_KEY = 'moneyly:setup-checklist-dismissed';
 const listeners = new Set<() => void>();
 let dismissedInMemory = false;
 
 // Conveniência por navegador: some depois de dispensado, mas não precisa sobreviver a tudo.
 const readDismissed = () => {
   try {
-    return localStorage.getItem(DISMISS_KEY) === '1';
+    return localStorage.getItem(SETUP_CHECKLIST_DISMISS_KEY) === '1';
   } catch {
     return false;
   }
@@ -24,7 +24,7 @@ const readDismissed = () => {
 
 const dismiss = () => {
   try {
-    localStorage.setItem(DISMISS_KEY, '1');
+    localStorage.setItem(SETUP_CHECKLIST_DISMISS_KEY, '1');
   } catch {
     // Storage bloqueado: some só nesta visita.
   }
