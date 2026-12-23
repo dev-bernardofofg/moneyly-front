@@ -51,3 +51,13 @@ export interface MutationMockOptions {
     onError: (error: unknown) => void;
   };
 }
+
+export interface IdempotencyKeyState {
+  key: string;
+  signature: string;
+}
+
+export interface UseIdempotencyKeyReturn {
+  keyFor: (payload: unknown) => string;
+  renew: () => void;
+}
