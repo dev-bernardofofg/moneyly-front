@@ -1,6 +1,9 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import type { HeaderProps } from '@/types/components-layout.type';
+import type { IPeriodSlotProps } from '@/types/period.type';
 import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
+import type { IDateRangeFilterProps } from '@/types/routes-transactions.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
@@ -8,6 +11,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import TransactionsPage from './page';
 
 const mocks = vi.hoisted(() => ({
+  header: vi.fn(),
+  periodRow: vi.fn(),
   cardUnposted: 0,
   isFetching: false,
   isLoadingError: false,
@@ -17,9 +22,24 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/components/layout/header', () => ({
-  Header: ({ title }: { title: string }) => <h1>{title}</h1>,
+  Header: (props: HeaderProps) => {
+    mocks.header(props);
+    return <h1>{props.title}</h1>;
+  },
 }));
-vi.mock('@/components/layout/period-row', () => ({ PeriodRow: () => null }));
+vi.mock('@/components/layout/period-row', () => ({
+  PeriodRow: (props: IPeriodSlotProps) => {
+    mocks.periodRow(props);
+    return null;
+  },
+}));
+vi.mock('./date-range-filter', () => ({
+  DateRangeFilter: ({ onChange }: IDateRangeFilterProps) => (
+    <button onClick={() => onChange({ from: '2026-11-20', to: '2026-12-10' })}>
+      Aplicar datas
+    </button>
+  ),
+}));
 vi.mock('./account-filter', () => ({ AccountFilter: () => null }));
 vi.mock('./export-csv-button', () => ({ ExportCsvButton: () => null }));
 vi.mock('./export-csv-form', () => ({ ExportCsvForm: () => null }));
@@ -71,6 +91,8 @@ const LINE = 'Previsto e informado no cartão, ainda sem lançamento';
 
 afterEach(() => {
   cleanup();
+  mocks.header.mockClear();
+  mocks.periodRow.mockClear();
   mocks.cardUnposted = 0;
   mocks.isFetching = false;
   mocks.isLoadingError = false;
@@ -245,5 +267,44 @@ describe('TransactionsPage empty state', () => {
     fireEvent.click(button('Ver todos os períodos'));
 
     expect(list()).toHaveFocus();
+  });
+});
+
+describe('TransactionsPage date range', () => {
+  const expectPeriodDisabled = (disabled: boolean) => {
+    expect(mocks.header.mock.lastCall?.[0].periodDisabled).toBe(disabled);
+    expect(mocks.periodRow.mock.lastCall?.[0].disabled).toBe(disabled);
+  };
+
+  it('renames the result and disables the period while a range is active', () => {
+    render(<TransactionsPage />, { wrapper });
+    expect(screen.getByText('Resultado do período')).toBeInTheDocument();
+    expectPeriodDisabled(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar datas' }));
+
+    expect(screen.getByText('Resultado do intervalo')).toBeInTheDocument();
+    expectPeriodDisabled(true);
+  });
+
+  it('offers to clear the dates when the range is empty', () => {
+    render(<TransactionsPage />, { wrapper });
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar datas' }));
+
+    expect(
+      screen.getByText('Limpe os filtros de tipo, conta e datas para ver as outras.')
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+
+    expect(screen.getByText('Resultado do período')).toBeInTheDocument();
+    expect(screen.getByText('Nenhuma transação neste período')).toBeInTheDocument();
+  });
+
+  it('disables the period when all periods is on', () => {
+    render(<TransactionsPage />, { wrapper });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Todos os períodos' }));
+
+    expectPeriodDisabled(true);
   });
 });

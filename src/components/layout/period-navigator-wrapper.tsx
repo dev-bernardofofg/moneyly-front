@@ -1,10 +1,11 @@
 'use client';
 
 import { usePeriods } from '@/hooks/use-periods';
+import type { IPeriodSlotProps } from '@/types/period.type';
 import { PeriodActions } from '@/components/layout/period-actions';
 import { PeriodNavigator } from '@/components/layout/period-navigator';
 
-export const PeriodNavigatorWrapper = () => {
+export const PeriodNavigatorWrapper = ({ disabled }: IPeriodSlotProps) => {
   const { periods, selectedPeriodId, onPeriodSelect, loading } = usePeriods();
 
   return (
@@ -15,6 +16,7 @@ export const PeriodNavigatorWrapper = () => {
           selectedPeriodId={selectedPeriodId || ''}
           onPeriodSelect={onPeriodSelect}
           loading={loading}
+          disabled={disabled}
         />
       </div>
       <PeriodActions />

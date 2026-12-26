@@ -19,6 +19,7 @@ export const PeriodNavigator = ({
   selectedPeriodId,
   onPeriodSelect,
   loading = false,
+  disabled = false,
 }: PeriodNavigatorProps) => {
   if (loading) {
     return (
@@ -52,14 +53,14 @@ export const PeriodNavigator = ({
         variant="ghost"
         size="icon"
         className="size-8 shrink-0"
-        disabled={!canGoPrev}
+        disabled={disabled || !canGoPrev}
         onClick={() => onPeriodSelect(chronological[currentIndex - 1].id)}
         aria-label="Período anterior"
       >
         <ChevronLeft className="size-[18px] text-muted-foreground" />
       </Button>
 
-      <Select value={selectedPeriodId} onValueChange={onPeriodSelect}>
+      <Select value={selectedPeriodId} onValueChange={onPeriodSelect} disabled={disabled}>
         <SelectTrigger className="h-8 w-full justify-center gap-3 border-0 bg-transparent px-2 text-sm font-medium shadow-none focus:ring-0">
           <SelectValue />
         </SelectTrigger>
@@ -84,7 +85,7 @@ export const PeriodNavigator = ({
         variant="ghost"
         size="icon"
         className="size-8 shrink-0"
-        disabled={!canGoNext}
+        disabled={disabled || !canGoNext}
         onClick={() => onPeriodSelect(chronological[currentIndex + 1].id)}
         aria-label="Próximo período"
       >

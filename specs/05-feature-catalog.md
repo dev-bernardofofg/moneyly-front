@@ -25,6 +25,7 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 - `page.tsx` + `transaction.table.tsx` + `transaction.utils.ts`; form `src/forms/upsert-transaction.form.tsx` + `transaction.tabs.tsx`.
 - Hooks `transactions/transactions.ts`: `useGetTransactions` (paginado), `usePostTransactionsCreate`, `usePut/DeleteTransactions{id}`, summaries. Schema form `src/schemas/transaction.schema.tsx`. Mutação invalida dashboard+lista+summary. Dinheiro: string→number no submit.
 - Lista vazia: `transaction-empty-state.tsx` diz o motivo (filtro, período ou nenhuma transação) e oferece o próximo passo; página vazia com total > 0 mantém a mensagem padrão.
+- **F38 Intervalo de datas**: `date-range-filter.tsx` + `date-range-filter.helpers.ts`. O intervalo substitui o período (`startDate`/`endDate` sem `periodId`) e desabilita o navegador de período (`Header.periodDisabled`), assim como "Todos os períodos". Calendário em folha inferior até 767 px, popover acima disso. Estado local, some ao recarregar.
 
 ## Recurring Transactions — `/recurring-transactions`
 

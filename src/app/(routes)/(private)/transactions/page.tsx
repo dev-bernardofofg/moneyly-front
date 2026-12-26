@@ -5,7 +5,6 @@ import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseStats } from '@/components/stats/base-stats';
 import { PeriodRow } from '@/components/layout/period-row';
 import { Header } from '@/components/layout/header';
-import { cn } from '@/lib/utils';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { UpsertTransactionForm } from '@/forms/upsert-transaction.form';
@@ -15,6 +14,7 @@ import { TRANSACTION_STATS_INTERATOR, useTransactionsAction } from './transactio
 import { ExportCsvButton } from './export-csv-button';
 import { ExportCsvForm } from './export-csv-form';
 import { AccountFilter } from './account-filter';
+import { DateRangeFilter } from './date-range-filter';
 import { TransactionTypeFilter } from './transaction-type-filter';
 import { CardUnpostedLine } from './card-unposted-line';
 import { BlockError } from '@/components/states/block-error';
@@ -43,6 +43,8 @@ const TransactionsPage = () => {
     hasFilters,
     hasPeriod,
     clearFilters,
+    dateRange,
+    setDateRange,
   } = useTransactionsAction();
   const [isCreateOpen, setCreateOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -75,12 +77,16 @@ const TransactionsPage = () => {
       />
     );
   }
+  const periodDisabled = allPeriods || dateRange != null;
+  let resultName = 'Resultado do período';
+  if (dateRange) resultName = 'Resultado do intervalo';
 
   return (
     <Fade>
       <Header
         title="Transações"
         showPeriod
+        periodDisabled={periodDisabled}
         actions={[
           <ExportCsvButton key="export-csv" />,
           <Link
@@ -127,13 +133,8 @@ const TransactionsPage = () => {
         itemClassNames={['min-w-0 tablet:-mb-3', undefined, undefined, undefined]}
       >
         <div className="flex flex-wrap items-center gap-2">
-          <div
-            className={cn(
-              'min-w-0 flex-1 basis-full sm:basis-0 tablet:hidden',
-              allPeriods && 'pointer-events-none opacity-50'
-            )}
-          >
-            <PeriodRow />
+          <div className="min-w-0 flex-1 basis-full sm:basis-0 tablet:hidden">
+            <PeriodRow disabled={periodDisabled} />
           </div>
         </div>
         <StaggeredFade
@@ -160,7 +161,7 @@ const TransactionsPage = () => {
             );
           })}
           <BaseStats
-            name="Resultado do período"
+            name={resultName}
             value={
               (transactions?.summary?.totalIncome || 0) - (transactions?.summary?.totalExpense || 0)
             }
@@ -172,15 +173,18 @@ const TransactionsPage = () => {
             unavailable={hasError}
           />
         </StaggeredFade>
-        <div className="flex flex-wrap items-center gap-3">
-          <TransactionTypeFilter value={typeFilter} onChange={setTypeFilter} />
+        <div className="grid grid-cols-2 gap-2 tablet:flex tablet:flex-wrap tablet:items-center tablet:gap-3">
+          <div className="col-span-2">
+            <TransactionTypeFilter value={typeFilter} onChange={setTypeFilter} />
+          </div>
+          <DateRangeFilter className="col-span-2" value={dateRange} onChange={setDateRange} />
           <AccountFilter
-            className="h-10 w-auto min-w-44"
+            className="h-10 w-full tablet:w-auto tablet:min-w-44"
             value={accountFilter}
             onChange={setAccountFilter}
           />
           <BaseButton
-            className="ml-auto"
+            className="px-2 tablet:ml-auto tablet:px-4"
             type="button"
             variant={allPeriods ? 'default' : 'outline'}
             aria-pressed={allPeriods}

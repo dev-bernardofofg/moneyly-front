@@ -15,6 +15,7 @@ export const Header = ({
   mobileHeaderActions,
   fabActions,
   showPeriod = false,
+  periodDisabled = false,
 }: HeaderProps) => {
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
@@ -39,7 +40,7 @@ export const Header = ({
               </h1>
               {showPeriod && !isMobile && (
                 <div className="min-w-0 max-w-[520px] flex-1">
-                  <PeriodNavigatorWrapper />
+                  <PeriodNavigatorWrapper disabled={periodDisabled} />
                 </div>
               )}
             </div>

@@ -17,6 +17,8 @@ vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal
   },
 }));
 
+const RANGE = { from: '2026-11-20', to: '2026-12-10' };
+
 const wrapper = ({ children }: { children: ReactNode }) => (
   <NuqsTestingAdapter>{children}</NuqsTestingAdapter>
 );
@@ -101,6 +103,75 @@ describe('useTransactionsAction', () => {
         type: undefined,
         accountId: undefined,
         periodId: 'period-1',
+      })
+    );
+  });
+
+  it('clears the date range with the other filters', async () => {
+    const { result } = await renderOnPage6();
+    expect(result.current.hasFilters).toBe(false);
+
+    act(() => result.current.setDateRange(RANGE));
+    expect(result.current.hasFilters).toBe(true);
+    act(() => result.current.clearFilters());
+
+    expect(result.current.hasFilters).toBe(false);
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ periodId: 'period-1', startDate: undefined, endDate: undefined })
+    );
+  });
+
+  it('swaps the period for the date range and goes back to page 1', async () => {
+    const { result } = await renderOnPage6();
+
+    act(() => result.current.setDateRange(RANGE));
+
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(1));
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        page: 1,
+        periodId: undefined,
+        startDate: '2026-11-20',
+        endDate: '2026-12-10',
+      })
+    );
+  });
+
+  it('goes back to the selected period when the range is cleared', async () => {
+    const { result } = await renderOnPage6();
+
+    act(() => result.current.setDateRange(RANGE));
+    act(() => result.current.setDateRange(undefined));
+
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(1));
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ periodId: 'period-1', startDate: undefined, endDate: undefined })
+    );
+  });
+
+  it('keeps only one of all periods and the date range active', async () => {
+    const { result } = await renderOnPage6();
+
+    act(() => result.current.setAllPeriods(true));
+    act(() => result.current.setDateRange(RANGE));
+    expect(result.current.allPeriods).toBe(false);
+
+    act(() => result.current.setAllPeriods(true));
+    expect(result.current.dateRange).toBeUndefined();
+  });
+
+  it('combines the range with type and account', async () => {
+    const { result } = await renderOnPage6();
+
+    act(() => result.current.setDateRange(RANGE));
+    act(() => result.current.setTypeFilter('expense'));
+    act(() => result.current.setAccountFilter('account-1'));
+
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        startDate: '2026-11-20',
+        type: 'expense',
+        accountId: 'account-1',
       })
     );
   });

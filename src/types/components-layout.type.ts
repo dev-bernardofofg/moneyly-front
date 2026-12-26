@@ -32,6 +32,7 @@ export interface HeaderProps {
   mobileHeaderActions?: React.ReactNode[];
   fabActions?: FabAction[];
   showPeriod?: boolean;
+  periodDisabled?: boolean;
 }
 
 export interface InitialConfigGuardProps {

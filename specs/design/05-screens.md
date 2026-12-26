@@ -34,8 +34,8 @@ e depois (`check-in-review.tsx`; **fluxo pós-upload não capturado**).
 
 ## /transactions — Transações
 
-Header com filtros (tipo "Todos", conta "Todas as contas"), "Exportar CSV", "Fazer check-in" e "Nova transação".
-Navegador de período + botão "Todos os períodos". Cards `Entradas`/`Saídas`. Tabela: Tipo (badge), Título (com ícone
+Header com navegador de período, "Exportar CSV", "Fazer check-in" e "Nova transação". Filtros abaixo dos cards: tipo
+"Todos", "Escolher datas", conta "Todas as contas" e "Todos os períodos" (no celular, em 3 linhas). Cards `Entradas`/`Saídas`. Tabela: Tipo (badge), Título (com ícone
 de info para a descrição), Categoria, Conta (cartões marcados "(cartão)"), Valor, Criado em, Atualizado em, Ações.
 Modal "Nova transação": tabs Comum/Recorrente; Tipo (Entrada | Saída, entrada em verde por padrão), Valor "R$",
 Título, Categoria, Conta ou cartão ("Conta padrão"), "Mais opções", Cancelar / Criar Transação.
