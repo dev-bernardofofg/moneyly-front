@@ -11,6 +11,7 @@ export const CARD_BILLS_HEADING = {
   period: { title: 'Faturas do período', caption: 'Total que fecha neste período' },
 } as const;
 export const CARD_BILLS_NEUTRAL_TITLE = 'Faturas';
+export const BILLS_IN_CALENDAR_CAPTION = 'Inclui as faturas que estão no calendário.';
 export const PREDICTED_CHARGES_LABEL = 'cobranças previstas no cartão';
 export const PREVIOUS_CREDIT_LABEL = 'crédito da fatura anterior';
 export const PENDING_LABEL = 'pendente';

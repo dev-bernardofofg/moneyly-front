@@ -789,6 +789,21 @@ describe('PeriodCalendarSection bills list', () => {
     consoleError.mockRestore();
   });
 
+  it('says the total includes the bills that are in the calendar', () => {
+    renderCalendar({ bills: [bill('card', '2027-01-04'), INTER] });
+
+    expect(screen.getByText('Inclui as faturas que estão no calendário.')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['every bill is listed', { bills }],
+    ['there is no grid', { bills: [bill('card', '2027-01-04'), INTER], transactionsError: true }],
+  ])('adds no calendar caption when %s', (_label, scenario) => {
+    renderCalendar(scenario);
+
+    expect(screen.queryByText(/faturas que estão no calendário/)).not.toBeInTheDocument();
+  });
+
   it('links to the history of the bills', () => {
     renderCalendar({ bills });
 

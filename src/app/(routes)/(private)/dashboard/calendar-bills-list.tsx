@@ -5,7 +5,7 @@ import { ROUTES } from '@/lib/routes';
 import type { ICalendarBillsListProps } from '@/types/routes-dashboard.type';
 import Link from 'next/link';
 import { BillRow } from './bill-row';
-import { CARD_BILLS_NEUTRAL_TITLE } from './card-bills.constant';
+import { BILLS_IN_CALENDAR_CAPTION, CARD_BILLS_NEUTRAL_TITLE } from './card-bills.constant';
 import { billKey, billsHeading } from './card-bills.helpers';
 import { predictedCharges, previousCredit } from './period-calendar.helpers';
 
@@ -56,9 +56,14 @@ export const CalendarBillsList = ({
       ) : (
         <>
           <p className="sr-only">{billsHeading(data.mode).caption}</p>
-          <p className="mb-3 mt-1 text-2xl font-semibold tabular-nums">
-            {FN_UTILS_NUMBERS.formatCurrency(data.total)}
-          </p>
+          <div className="mb-3 mt-1">
+            <p className="text-2xl font-semibold tabular-nums">
+              {FN_UTILS_NUMBERS.formatCurrency(data.total)}
+            </p>
+            {bills.length < data.bills.length && (
+              <p className="text-sm text-muted-foreground">{BILLS_IN_CALENDAR_CAPTION}</p>
+            )}
+          </div>
           {bills.length > 0 && (
             <ul aria-label="Faturas por vencimento">
               {bills.map((bill) => (
