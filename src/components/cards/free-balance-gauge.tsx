@@ -3,7 +3,7 @@ import { GAUGE_STROKE_WIDTH, GAUGE_VIEW_BOX } from './free-balance-gauge.constan
 import { buildGaugeTicks } from './free-balance-gauge.helpers';
 
 export const FreeBalanceGauge = ({ fill, label, children }: IFreeBalanceGaugeProps) => (
-  <div className="@container relative w-full max-w-80">
+  <div className="@container relative w-full max-w-64">
     <svg viewBox={GAUGE_VIEW_BOX} role="img" aria-label={label} className="block h-auto w-full">
       {buildGaugeTicks(fill).map((tick) => (
         <line

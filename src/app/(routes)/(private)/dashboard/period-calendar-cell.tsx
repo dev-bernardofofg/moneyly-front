@@ -13,7 +13,7 @@ import {
 import { describeCell, hasCellContent, sumByFlow } from './period-calendar.helpers';
 
 // No celular só cabem a cor e as marcas: o valor aparece a partir de sm.
-// De lg a xl a célula é a mais estreita do desktop: R$ 15.000 pede recuo e fonte menores.
+// De lg a xl a célula é a mais estreita do desktop: R$ 15.000 só cabe sem o "R$" e menor.
 export const PeriodCalendarCell = ({ cell, onOpen }: IPeriodCalendarCellProps) => {
   const whole = FN_UTILS_NUMBERS.formatWholeAmount;
   const { income, outgoing } = sumByFlow(cell.entries);
@@ -61,7 +61,8 @@ export const PeriodCalendarCell = ({ cell, onOpen }: IPeriodCalendarCellProps) =
         )}
         {cell.spent > 0 && (
           <span className={cn('hidden truncate sm:block', isColored && 'text-foreground')}>
-            R$ {whole(cell.spent)}
+            <span className="lg:hidden xl:inline">R$ </span>
+            {whole(cell.spent)}
           </span>
         )}
         {income > 0 && (

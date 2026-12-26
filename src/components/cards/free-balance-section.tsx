@@ -96,8 +96,7 @@ export const FreeBalanceSection = ({
       className={cn(
         'flex size-full flex-col gap-3 rounded-2xl border p-5 md:p-6',
         surface,
-        // Na coluna de 3/12 entre lg e xl, cada pixel de recuo encolhe o medidor.
-        !compact && 'items-center justify-center text-center lg:p-3 xl:p-6'
+        !compact && 'items-center justify-center text-center lg:p-5'
       )}
     >
       <p className="text-sm text-muted-foreground">

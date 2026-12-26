@@ -90,10 +90,10 @@ const DashboardPage = () => {
         <SubscriptionsNotice subscriptions={subs} />
         <SetupChecklist />
         {/* A ordem do DOM é a do celular: a partir de lg cada bloco tem posição própria. */}
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-12 lg:grid-rows-[1fr_auto_auto_auto]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 tablet:grid-cols-2 lg:grid-cols-12 lg:grid-rows-[auto_1fr_auto_auto]">
           <div
             data-block="free-balance"
-            className="min-w-0 lg:col-span-3 lg:col-start-1 lg:row-start-1"
+            className="min-w-0 tablet:col-span-2 lg:col-span-4 lg:col-start-1 lg:row-start-1"
           >
             <FreeBalanceSection
               forecast={forecast}
@@ -109,7 +109,7 @@ const DashboardPage = () => {
           </div>
           <div
             data-block="calendar"
-            className="min-w-0 lg:col-span-9 lg:col-start-4 lg:row-span-2 lg:row-start-1"
+            className="min-w-0 tablet:col-span-2 lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1"
           >
             <PeriodCalendarSection
               forecast={forecast}
@@ -124,13 +124,13 @@ const DashboardPage = () => {
           </div>
           <div
             data-block="flows"
-            className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-3 lg:self-start"
+            className="min-w-0 tablet:col-span-2 lg:col-span-8 lg:col-start-5 lg:row-start-3"
           >
             <FlowCards stats={stats} samePoint={samePoint} loading={isPostingOverview} />
           </div>
           <div
             data-block="categories"
-            className="min-w-0 lg:col-span-3 lg:col-start-1 lg:row-start-2"
+            className="min-w-0 lg:col-span-4 lg:col-start-1 lg:row-span-2 lg:row-start-2"
           >
             <CategoryBlocksSection
               series={chartSeries}
@@ -142,11 +142,14 @@ const DashboardPage = () => {
           </div>
           <div
             data-block="accounts"
-            className="min-w-0 lg:col-span-5 lg:col-start-8 lg:row-start-3"
+            className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-4 lg:self-start"
           >
             <AccountsOverviewSection cardBills={cardBills} />
           </div>
-          <div data-block="recent" className="min-w-0 lg:col-span-12 lg:row-start-4">
+          <div
+            data-block="recent"
+            className="min-w-0 tablet:col-span-2 lg:col-span-7 lg:col-start-6 lg:row-start-4 lg:self-start"
+          >
             <Section
               title="Transações recentes"
               action={
