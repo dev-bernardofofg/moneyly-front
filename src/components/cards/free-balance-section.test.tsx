@@ -284,6 +284,13 @@ describe('FreeBalanceSection', () => {
     expect(filledTicks()).toHaveLength(0);
   });
 
+  it('does not call a negative balance free to spend', () => {
+    renderSection({ total: -32000 });
+
+    expect(screen.getByText('até 03/12 · faltam 22 dias')).toBeInTheDocument();
+    expect(screen.queryByText(/livre para gastar/)).not.toBeInTheDocument();
+  });
+
   it('leaves the gauge empty without a base, with no shortage warning', () => {
     renderSection({
       total: 0,

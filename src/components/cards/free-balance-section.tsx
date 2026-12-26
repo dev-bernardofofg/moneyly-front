@@ -117,7 +117,9 @@ export const FreeBalanceSection = ({
         </FreeBalanceGauge>
       )}
       <p className="text-[15px]">
-        livre para gastar até {FN_UTILS_DATE.formatInBusinessTZ(freeBalance.until, 'dd/MM')}
+        {/* No medidor o negativo já diz "vai faltar": "livre para gastar" contradiz. */}
+        {!compact && isNegative ? 'até' : 'livre para gastar até'}{' '}
+        {FN_UTILS_DATE.formatInBusinessTZ(freeBalance.until, 'dd/MM')}
         {daysLabel && ` · ${daysLabel}`}
       </p>
 
