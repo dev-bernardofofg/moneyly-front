@@ -80,4 +80,28 @@ describe('useTransactionsAction', () => {
       expect.objectContaining({ page: 1, periodId: 'period-1' })
     );
   });
+
+  it('clears type and account, goes back to page 1 and keeps the period', async () => {
+    const { result } = await renderOnPage6();
+    act(() => result.current.setTypeFilter('expense'));
+    act(() => result.current.setAccountFilter('account-1'));
+    act(() => {
+      void result.current.setPaginationParams({ page: 6 });
+    });
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(6));
+    expect(result.current.hasFilters).toBe(true);
+
+    act(() => result.current.clearFilters());
+
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(1));
+    expect(result.current.hasFilters).toBe(false);
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        page: 1,
+        type: undefined,
+        accountId: undefined,
+        periodId: 'period-1',
+      })
+    );
+  });
 });

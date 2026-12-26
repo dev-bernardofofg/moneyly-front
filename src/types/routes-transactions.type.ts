@@ -11,6 +11,7 @@ export interface AccountFilterProps {
 export interface TransactionTableProps extends BaseTableOptions {
   transactions: Transaction[];
   isLoading: boolean;
+  emptyState?: React.ReactNode;
 }
 
 export interface CardUnpostedLineProps {
@@ -20,4 +21,12 @@ export interface CardUnpostedLineProps {
 export interface TransactionTypeFilterProps {
   value?: GetTransactionsQueryParamsTypeEnumKey;
   onChange: (value?: GetTransactionsQueryParamsTypeEnumKey) => void;
+}
+
+export interface ITransactionEmptyStateProps {
+  hasFilters: boolean;
+  hasPeriod: boolean;
+  onClearFilters: () => void;
+  onShowAllPeriods: () => void;
+  onCreate: () => void;
 }

@@ -2,7 +2,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import TransactionsPage from './page';
@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   isLoadingError: false,
   refetch: vi.fn(),
   rows: [] as { id: string; title: string; date: string; description?: string }[],
+  total: undefined as number | undefined,
 }));
 
 vi.mock('@/components/layout/header', () => ({
@@ -22,6 +23,9 @@ vi.mock('@/components/layout/period-row', () => ({ PeriodRow: () => null }));
 vi.mock('./account-filter', () => ({ AccountFilter: () => null }));
 vi.mock('./export-csv-button', () => ({ ExportCsvButton: () => null }));
 vi.mock('./export-csv-form', () => ({ ExportCsvForm: () => null }));
+vi.mock('@/forms/upsert-transaction.form', () => ({
+  UpsertTransactionForm: () => <p>Formulário de transação</p>,
+}));
 vi.mock('@/contexts/period-provider', () => ({
   usePeriod: () => ({ selectedPeriodId: '11111111-1111-1111-1111-111111111111' }),
 }));
@@ -30,23 +34,27 @@ vi.mock('@/hooks/use-accounts', () => ({
 }));
 vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useGetTransactions: () => ({
-    data: {
-      data: mocks.rows,
-      pagination: { total: mocks.rows.length, totalPages: 1 },
-      summary: {
-        totalExpense: 999900,
-        totalIncome: 0,
-        percentUsed: null,
-        alert: null,
-        cardUnposted: mocks.cardUnposted,
+  useGetTransactions: () => {
+    let total = mocks.rows.length;
+    if (mocks.total != null) total = mocks.total;
+    return {
+      data: {
+        data: mocks.rows,
+        pagination: { total, totalPages: 1 },
+        summary: {
+          totalExpense: 999900,
+          totalIncome: 0,
+          percentUsed: null,
+          alert: null,
+          cardUnposted: mocks.cardUnposted,
+        },
       },
-    },
-    isLoading: false,
-    isFetching: mocks.isFetching,
-    isLoadingError: mocks.isLoadingError,
-    refetch: mocks.refetch,
-  }),
+      isLoading: false,
+      isFetching: mocks.isFetching,
+      isLoadingError: mocks.isLoadingError,
+      refetch: mocks.refetch,
+    };
+  },
 }));
 
 const wrapper = ({ children }: CardBillsTestWrapperProps) => (
@@ -68,6 +76,7 @@ afterEach(() => {
   mocks.isLoadingError = false;
   mocks.refetch.mockClear();
   mocks.rows = [];
+  mocks.total = undefined;
 });
 
 describe('TransactionsPage card amount without entries', () => {
@@ -75,7 +84,7 @@ describe('TransactionsPage card amount without entries', () => {
     mocks.cardUnposted = 233637;
     render(<TransactionsPage />, { wrapper });
 
-    expect(screen.getByText('Nenhuma transação encontrada')).toBeInTheDocument();
+    expect(screen.getByText('Nenhuma transação neste período')).toBeInTheDocument();
     expect(screen.getByText(LINE).parentElement).toHaveTextContent('R$ 2.336,37');
   });
 
@@ -118,7 +127,7 @@ describe('TransactionsPage when the request fails', () => {
     render(<TransactionsPage />, { wrapper });
 
     expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar as transações.');
-    expect(screen.queryByText('Nenhuma transação encontrada')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nenhuma transação neste período')).not.toBeInTheDocument();
     expect(screen.queryByText('R$ 0,00')).not.toBeInTheDocument();
     expect(screen.getAllByText('indisponível')).toHaveLength(3);
   });
@@ -136,6 +145,105 @@ describe('TransactionsPage when the request fails', () => {
     render(<TransactionsPage />, { wrapper });
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Nenhuma transação neste período')).toBeInTheDocument();
+  });
+});
+
+const FILTERS_TITLE = 'Nenhuma transação com esses filtros';
+const PERIOD_TITLE = 'Nenhuma transação neste período';
+const ALL_TITLE = 'Você ainda não tem transações';
+
+const button = (name: string) => screen.getByRole('button', { name });
+const radio = (name: string) => screen.getByRole('radio', { name });
+const list = () => screen.getByRole('region', { name: 'Lista de transações' });
+
+describe('TransactionsPage empty state', () => {
+  it('offers to clear the filters when a filter hides everything', () => {
+    render(<TransactionsPage />, { wrapper });
+
+    fireEvent.click(radio('Saídas'));
+
+    expect(screen.getByText(FILTERS_TITLE)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Nova transação' })).not.toBeInTheDocument();
+
+    fireEvent.click(button('Limpar filtros'));
+
+    expect(radio('Todos')).toBeChecked();
+    expect(screen.getByText(PERIOD_TITLE)).toBeInTheDocument();
+  });
+
+  it('keeps the filter message when all periods is also on', () => {
+    render(<TransactionsPage />, { wrapper });
+
+    fireEvent.click(button('Todos os períodos'));
+    fireEvent.click(radio('Saídas'));
+
+    expect(screen.getByText(FILTERS_TITLE)).toBeInTheDocument();
+  });
+
+  it('offers all periods when the selected period is empty', () => {
+    render(<TransactionsPage />, { wrapper });
+
+    fireEvent.click(button('Ver todos os períodos'));
+
+    expect(button('Todos os períodos')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(ALL_TITLE)).toBeInTheDocument();
+  });
+
+  it('offers the check-in when there is no transaction at all', () => {
+    render(<TransactionsPage />, { wrapper });
+
+    fireEvent.click(button('Todos os períodos'));
+
+    expect(screen.getByRole('link', { name: 'Fazer check-in' })).toHaveAttribute(
+      'href',
+      '/check-in'
+    );
+    expect(button('Nova transação')).toBeInTheDocument();
+  });
+
+  it('keeps the generic message on an empty page of a list with transactions', () => {
+    mocks.total = 20;
+    render(<TransactionsPage />, { wrapper });
+
     expect(screen.getByText('Nenhuma transação encontrada')).toBeInTheDocument();
+    expect(screen.queryByText(PERIOD_TITLE)).not.toBeInTheDocument();
+  });
+
+  it('keeps the new transaction dialog open while the list is fetched again', () => {
+    const { rerender } = render(<TransactionsPage />, { wrapper });
+
+    fireEvent.click(button('Nova transação'));
+    mocks.isFetching = true;
+    rerender(<TransactionsPage />);
+
+    expect(screen.queryByText(PERIOD_TITLE)).not.toBeInTheDocument();
+    expect(screen.getByText('Formulário de transação')).toBeInTheDocument();
+  });
+
+  it('moves focus to the list when the new transaction dialog closes', async () => {
+    render(<TransactionsPage />, { wrapper });
+
+    fireEvent.click(button('Nova transação'));
+    fireEvent.click(button('Fechar'));
+
+    await waitFor(() => expect(list()).toHaveFocus());
+  });
+
+  it('moves focus to the list after the filters are cleared', () => {
+    render(<TransactionsPage />, { wrapper });
+
+    fireEvent.click(radio('Saídas'));
+    fireEvent.click(button('Limpar filtros'));
+
+    expect(list()).toHaveFocus();
+  });
+
+  it('moves focus to the list after all periods are shown', () => {
+    render(<TransactionsPage />, { wrapper });
+
+    fireEvent.click(button('Ver todos os períodos'));
+
+    expect(list()).toHaveFocus();
   });
 });
