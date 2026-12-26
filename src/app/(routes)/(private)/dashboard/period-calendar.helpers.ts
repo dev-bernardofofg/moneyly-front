@@ -268,11 +268,22 @@ export const dayBills = (cell: ICalendarCell, bills: DashboardBill[]): IDayBills
   return { rows: [...rows.values()], unmatched };
 };
 
-export const predictedCharges = (bill: DashboardBill, events: FreeBalanceEvent[]): number => {
-  const counted = events.find(
+const countedEvent = (bill: DashboardBill, events: FreeBalanceEvent[]) =>
+  events.find(
     ({ kind, accountId, date }) =>
       kind === 'card_bill' && isBillDueOn(bill, accountId, FN_UTILS_DATE.businessDay(date))
   );
+
+export const predictedCharges = (bill: DashboardBill, events: FreeBalanceEvent[]): number => {
+  const counted = countedEvent(bill, events);
   if (!counted || counted.amount <= bill.total) return 0;
   return counted.amount - bill.total;
+};
+
+// O Saldo Livre abate o crédito da fatura anterior; o endpoint de faturas, não. Sem evento não dá
+// para saber: paga, fora da janela e crédito cobrindo tudo ficam iguais.
+export const previousCredit = (bill: DashboardBill, events: FreeBalanceEvent[]): number => {
+  const counted = countedEvent(bill, events);
+  if (!counted || counted.amount >= bill.total) return 0;
+  return bill.total - counted.amount;
 };

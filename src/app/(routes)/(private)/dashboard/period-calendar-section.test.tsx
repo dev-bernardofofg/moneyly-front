@@ -477,6 +477,39 @@ describe('PeriodCalendarSection day detail', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('shows the credit of the previous bill when the event is below the bill', () => {
+    renderCalendar({
+      bills: [bill('card', '2027-01-04', 19448)],
+      events: [cardEvent('card', '2027-01-04', 15000)],
+    });
+
+    const dialog = openDay(/4 de janeiro/);
+
+    const line = within(dialog).getByText('crédito da fatura anterior').closest('p');
+    expect(line).toHaveTextContent(/− R\$\s44,48/);
+    expect(screen.queryByText('cobranças previstas no cartão')).not.toBeInTheDocument();
+  });
+
+  it('shows the credit on a bill listed below the grid', () => {
+    renderCalendar({
+      bills: [bill('card', '2026-10-04', 19000)],
+      events: [cardEvent('card', '2026-10-04', 15000)],
+    });
+
+    expect(within(billList()).getByText('crédito da fatura anterior')).toBeInTheDocument();
+  });
+
+  it('says nothing about credit when the event matches the bill or is missing', () => {
+    renderCalendar({
+      bills: [bill('card', '2027-01-04', 19000), bill('other', '2027-01-07', 8000)],
+      events: [cardEvent('card', '2027-01-04', 19000)],
+    });
+
+    openDay(/4 de janeiro/);
+
+    expect(screen.queryByText('crédito da fatura anterior')).not.toBeInTheDocument();
+  });
+
   it('shows the predicted charges on a bill listed below the grid', () => {
     renderCalendar({
       bills: [bill('card', '2026-10-04', 19000)],

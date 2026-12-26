@@ -16,7 +16,12 @@ import { PENDING_LABEL } from './card-bills.constant';
 import { billKey } from './card-bills.helpers';
 import { LastPaidBill } from './last-paid-bill';
 import { DAY_WORDS_PATTERN, SALARY_LABELS, WEEKDAY_NAME_PATTERN } from './period-calendar.constant';
-import { dayBills, formatDayWords, predictedCharges } from './period-calendar.helpers';
+import {
+  dayBills,
+  formatDayWords,
+  predictedCharges,
+  previousCredit,
+} from './period-calendar.helpers';
 
 export const DayDetailDialog = ({
   cell,
@@ -111,6 +116,7 @@ export const DayDetailDialog = ({
                     bill={bill}
                     isPending={isPending}
                     predicted={predictedCharges(bill, events)}
+                    credit={previousCredit(bill, events)}
                   />
                 ))}
                 {unmatched.map((entry) => (

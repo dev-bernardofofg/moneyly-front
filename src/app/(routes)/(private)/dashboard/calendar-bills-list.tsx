@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { BillRow } from './bill-row';
 import { CARD_BILLS_NEUTRAL_TITLE } from './card-bills.constant';
 import { billKey, billsHeading } from './card-bills.helpers';
-import { predictedCharges } from './period-calendar.helpers';
+import { predictedCharges, previousCredit } from './period-calendar.helpers';
 
 export const CalendarBillsList = ({
   data,
@@ -66,6 +66,7 @@ export const CalendarBillsList = ({
                   key={billKey(bill)}
                   bill={bill}
                   predicted={predictedCharges(bill, events)}
+                  credit={previousCredit(bill, events)}
                 />
               ))}
             </ul>

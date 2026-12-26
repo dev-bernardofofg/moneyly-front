@@ -2,11 +2,15 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { BillRowProps } from '@/types/routes-dashboard.type';
 import { ChevronDown } from 'lucide-react';
 import { BillPaymentStatus } from './bill-payment-status';
-import { PENDING_LABEL, PREDICTED_CHARGES_LABEL } from './card-bills.constant';
+import {
+  PENDING_LABEL,
+  PREDICTED_CHARGES_LABEL,
+  PREVIOUS_CREDIT_LABEL,
+} from './card-bills.constant';
 import { billItems, describeDue } from './card-bills.helpers';
 import { LastPaidBill } from './last-paid-bill';
 
-export const BillRow = ({ bill, predicted = 0, isPending = false }: BillRowProps) => {
+export const BillRow = ({ bill, predicted = 0, credit = 0, isPending = false }: BillRowProps) => {
   const money = FN_UTILS_NUMBERS.formatCurrency;
   const items = billItems(bill);
 
@@ -62,6 +66,12 @@ export const BillRow = ({ bill, predicted = 0, isPending = false }: BillRowProps
         <p className="flex items-baseline justify-between gap-3 pb-2 pl-[60px] pr-7 text-sm text-muted-foreground">
           <span>{PREDICTED_CHARGES_LABEL}</span>
           <span className="shrink-0 tabular-nums text-foreground">+ {money(predicted)}</span>
+        </p>
+      )}
+      {credit > 0 && (
+        <p className="flex items-baseline justify-between gap-3 pb-2 pl-[60px] pr-7 text-sm text-muted-foreground">
+          <span>{PREVIOUS_CREDIT_LABEL}</span>
+          <span className="shrink-0 tabular-nums text-foreground">− {money(credit)}</span>
         </p>
       )}
     </li>

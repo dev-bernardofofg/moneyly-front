@@ -95,6 +95,8 @@ export interface BillRowProps {
   bill: DashboardBill;
   // Quanto o Saldo Livre conta acima da fatura mostrada.
   predicted?: number;
+  // Quanto o Saldo Livre conta abaixo dela.
+  credit?: number;
   isPending?: boolean;
 }
 
