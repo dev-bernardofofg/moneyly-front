@@ -1,6 +1,7 @@
 import { Section } from '@/components/cards/section';
 import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useElementSize } from '@/hooks/use-element-size';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import type { CategoryRankingSectionProps } from '@/types/routes-dashboard.type';
@@ -15,8 +16,9 @@ export const CategoryBlocksSection = ({
   error = false,
   onRetry,
 }: CategoryRankingSectionProps) => {
+  const [boxRef, boxSize] = useElementSize<HTMLUListElement>();
   const ranking = rankExpenses(series);
-  const blocks = buildCategoryBlocks(ranking);
+  const blocks = buildCategoryBlocks(ranking, boxSize);
   const unlabelled = blocks.filter((block) => !block.labelled);
   const showTotal = !loading && !error && ranking.length > 0;
 
@@ -51,6 +53,7 @@ export const CategoryBlocksSection = ({
       ) : (
         <>
           <ul
+            ref={boxRef}
             className="relative w-full"
             style={{ aspectRatio: CATEGORY_BLOCKS_ASPECT }}
             aria-label={CATEGORY_BLOCKS_TITLE}

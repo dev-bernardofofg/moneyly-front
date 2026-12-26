@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CategoryBlocksSection } from './category-blocks-section';
 import { rankExpenses } from './category-ranking.helpers';
@@ -105,5 +105,44 @@ describe('CategoryBlocksSection', () => {
 
     expect(screen.getByText('Nenhum gasto neste período.')).toBeInTheDocument();
     expect(screen.queryByText(/R\$/)).not.toBeInTheDocument();
+  });
+});
+
+describe('CategoryBlocksSection with a measured box', () => {
+  const REVIEW = [
+    item('Moradia', 599000),
+    item('Alimentação', 437000),
+    item('Transporte', 245000),
+    item('Saúde', 102000),
+    item('Lazer', 99000),
+    item('Pets', 44000),
+  ];
+  let resize: (width: number, height: number) => void = () => {};
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('labels the largest block once the box turns out to have room for it', () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          resize = (width, height) =>
+            callback(
+              [{ contentRect: { width, height } } as ResizeObserverEntry],
+              {} as ResizeObserver
+            );
+        }
+        observe() {}
+        disconnect() {}
+      }
+    );
+    const { rerender } = render(<CategoryBlocksSection series={REVIEW} loading />);
+    rerender(<CategoryBlocksSection series={REVIEW} loading={false} />);
+    expect(screen.getByRole('img', { name: /^Moradia/ })).toBeEmptyDOMElement();
+
+    act(() => resize(520, 371));
+
+    expect(screen.getByRole('img', { name: /^Moradia/ })).toHaveTextContent('Moradia');
+    expect(screen.getAllByText('Moradia')).toHaveLength(1);
   });
 });

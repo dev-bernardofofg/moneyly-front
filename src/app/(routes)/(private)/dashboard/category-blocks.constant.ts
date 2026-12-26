@@ -1,3 +1,4 @@
+import type { IElementSize } from '@/types/hooks.type';
 import type { IBlockBox } from '@/types/routes-dashboard.type';
 
 export const CATEGORY_BLOCKS_TITLE = 'Para onde foi';
@@ -7,9 +8,9 @@ export const CATEGORY_BLOCKS_ASPECT = 1.4;
 export const CATEGORY_BLOCKS_BOX: IBlockBox = { x: 0, y: 0, width: 100, height: 100 };
 export const MIN_LABELLED_WIDTH = 30;
 export const MIN_LABELLED_HEIGHT = 22;
-// Percentual não garante que o texto cabe: o rótulo também é conferido em px, na menor caixa suportada.
-export const SMALLEST_BOX_WIDTH_PX = 210;
-export const SMALLEST_BOX_HEIGHT_PX = 150;
+// Percentual não garante que o texto cabe: o rótulo também é conferido em px, na caixa medida.
+// Menor caixa suportada: vale antes da primeira medida e onde não há ResizeObserver.
+export const SMALLEST_BOX_SIZE: IElementSize = { width: 210, height: 150 };
 // Duas linhas mais o respiro vertical.
 export const LABEL_HEIGHT_PX = 47;
 // Medidas na fonte do app, para o valor em negrito e o respiro lateral.

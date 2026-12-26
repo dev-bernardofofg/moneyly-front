@@ -72,3 +72,29 @@ describe('buildCategoryBlocks', () => {
     expect(buildCategoryBlocks(rows(99500, 500))[1]!.label).toMatch(/^C1, R\$\s5,00, 1%$/);
   });
 });
+
+describe('buildCategoryBlocks with a measured box', () => {
+  const review = rows(599000, 437000, 245000, 102000, 99000, 44000);
+
+  it('labels the largest block only when the measured box has room for it', () => {
+    expect(buildCategoryBlocks(review, { width: 210, height: 150 })[0]!.labelled).toBe(false);
+    expect(buildCategoryBlocks(review, { width: 520, height: 371 })[0]!.labelled).toBe(true);
+  });
+
+  it.each([
+    [210, 150],
+    [254, 181],
+    [294, 210],
+    [520, 371],
+  ])('only labels blocks whose text fits a %ix%i box', (width, height) => {
+    const labelled = buildCategoryBlocks(review, { width, height }).filter(
+      (block) => block.labelled
+    );
+
+    expect(labelled.length).toBeGreaterThan(0);
+    for (const block of labelled) {
+      expect((block.height / 100) * height).toBeGreaterThanOrEqual(47);
+      expect((block.width / 100) * width).toBeGreaterThanOrEqual(block.amount.length * 7.5 + 18);
+    }
+  });
+});

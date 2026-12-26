@@ -1,4 +1,5 @@
 import { FN_UTILS_NUMBERS } from '@/lib/number';
+import type { IElementSize } from '@/types/hooks.type';
 import type {
   IBlockBox,
   IBlockRect,
@@ -8,15 +9,13 @@ import type {
 import {
   AMOUNT_CHAR_WIDTH_PX,
   BELOW_ONE_PERCENT_LABEL,
-  CATEGORY_BLOCKS_ASPECT,
   CATEGORY_BLOCKS_BOX,
   CATEGORY_BLOCK_TONES,
   LABEL_HEIGHT_PX,
   LABEL_PADDING_PX,
   MIN_LABELLED_HEIGHT,
   MIN_LABELLED_WIDTH,
-  SMALLEST_BOX_HEIGHT_PX,
-  SMALLEST_BOX_WIDTH_PX,
+  SMALLEST_BOX_SIZE,
 } from './category-blocks.constant';
 
 const sumAmounts = (rows: RankedCategory[]) => rows.reduce((total, row) => total + row.amount, 0);
@@ -68,9 +67,9 @@ export const layoutBlocks = (rows: RankedCategory[], aspect: number): IBlockRect
   return splitBox(rows, CATEGORY_BLOCKS_BOX, aspect);
 };
 
-const fitsSmallestBox = (rect: IBlockRect, amount: string) => {
-  const width = (rect.width / CATEGORY_BLOCKS_BOX.width) * SMALLEST_BOX_WIDTH_PX;
-  const height = (rect.height / CATEGORY_BLOCKS_BOX.height) * SMALLEST_BOX_HEIGHT_PX;
+const fitsText = (rect: IBlockRect, amount: string, size: IElementSize) => {
+  const width = (rect.width / CATEGORY_BLOCKS_BOX.width) * size.width;
+  const height = (rect.height / CATEGORY_BLOCKS_BOX.height) * size.height;
   const textWidth = amount.length * AMOUNT_CHAR_WIDTH_PX + LABEL_PADDING_PX;
   return height >= LABEL_HEIGHT_PX && width >= textWidth;
 };
@@ -81,9 +80,12 @@ const formatShare = (amount: number, total: number) => {
   return `${share}%`;
 };
 
-export const buildCategoryBlocks = (rows: RankedCategory[]): ICategoryBlock[] => {
+export const buildCategoryBlocks = (
+  rows: RankedCategory[],
+  size: IElementSize = SMALLEST_BOX_SIZE
+): ICategoryBlock[] => {
   const total = sumAmounts(rows);
-  const rects = layoutBlocks(rows, CATEGORY_BLOCKS_ASPECT);
+  const rects = layoutBlocks(rows, size.width / size.height);
   // O tom segue o valor, não a posição: "Outras" vem por último e pode ser a maior.
   const byAmount = [...rows].sort((a, b) => b.amount - a.amount);
 
@@ -92,7 +94,7 @@ export const buildCategoryBlocks = (rows: RankedCategory[]): ICategoryBlock[] =>
     const amount = FN_UTILS_NUMBERS.formatCurrency(row.amount);
     return {
       ...rect,
-      labelled: rect.labelled && fitsSmallestBox(rect, amount),
+      labelled: rect.labelled && fitsText(rect, amount, size),
       name: row.name,
       amount,
       label: `${row.name}, ${amount}, ${formatShare(row.amount, total)}`,
