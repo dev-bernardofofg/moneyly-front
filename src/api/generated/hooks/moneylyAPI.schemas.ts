@@ -361,6 +361,17 @@ export const FinancialInsightsSpendingSignal = {
   stable: 'stable',
 } as const;
 
+/**
+ * @nullable
+ */
+export type FinancialInsightsSpendingSamePoint = {
+  through: string;
+  /** @nullable */
+  incomeDeltaPct: number | null;
+  /** @nullable */
+  expenseDeltaPct: number | null;
+} | null;
+
 export type FinancialInsightsSpending = {
   income: number;
   expense: number;
@@ -372,6 +383,8 @@ export type FinancialInsightsSpending = {
   deltaPct: number | null;
   signal: FinancialInsightsSpendingSignal;
   periodsCompared: number;
+  /** @nullable */
+  samePoint: FinancialInsightsSpendingSamePoint;
 };
 
 export type FinancialInsightsHistoryItem = {
@@ -868,6 +881,44 @@ export type ForecastResponseFreeBalanceInformedBills = {
   informedAt: string;
 } | null;
 
+export type ForecastResponseFreeBalanceEventsItemKind =
+  (typeof ForecastResponseFreeBalanceEventsItemKind)[keyof typeof ForecastResponseFreeBalanceEventsItemKind];
+
+export const ForecastResponseFreeBalanceEventsItemKind = {
+  income: 'income',
+  recurring_expense: 'recurring_expense',
+  card_bill: 'card_bill',
+} as const;
+
+export type ForecastResponseFreeBalanceEventsItem = {
+  date: string;
+  kind: ForecastResponseFreeBalanceEventsItemKind;
+  name: string;
+  /** Valor em centavos */
+  amount: number;
+  /** @nullable */
+  accountId: string | null;
+};
+
+export type ForecastResponseFreeBalancePreviousConfidence =
+  (typeof ForecastResponseFreeBalancePreviousConfidence)[keyof typeof ForecastResponseFreeBalancePreviousConfidence];
+
+export const ForecastResponseFreeBalancePreviousConfidence = {
+  low: 'low',
+  medium: 'medium',
+  high: 'high',
+} as const;
+
+/**
+ * @nullable
+ */
+export type ForecastResponseFreeBalancePrevious = {
+  date: string;
+  /** Valor em centavos */
+  total: number;
+  confidence: ForecastResponseFreeBalancePreviousConfidence;
+} | null;
+
 export type ForecastResponseFreeBalance = {
   /** Valor em centavos */
   total: number;
@@ -880,6 +931,9 @@ export type ForecastResponseFreeBalance = {
   committedAfter: number;
   /** @nullable */
   informedBills: ForecastResponseFreeBalanceInformedBills;
+  events: ForecastResponseFreeBalanceEventsItem[];
+  /** @nullable */
+  previous: ForecastResponseFreeBalancePrevious;
 };
 
 export interface ForecastResponse {

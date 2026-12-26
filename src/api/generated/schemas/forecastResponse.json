@@ -61,6 +61,34 @@
             "informedAt": { "type": "string", "example": "2026-05-17T00:00:00.000Z" }
           },
           "required": ["amount", "informedAt"]
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+              "kind": { "type": "string", "enum": ["income", "recurring_expense", "card_bill"] },
+              "name": { "type": "string" },
+              "amount": {
+                "type": "integer",
+                "description": "Valor em centavos",
+                "example": 123450
+              },
+              "accountId": { "type": "string", "nullable": true, "format": "uuid" }
+            },
+            "required": ["date", "kind", "name", "amount", "accountId"]
+          }
+        },
+        "previous": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "date": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+            "total": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+            "confidence": { "type": "string", "enum": ["low", "medium", "high"] }
+          },
+          "required": ["date", "total", "confidence"]
         }
       },
       "required": [
@@ -70,7 +98,9 @@
         "components",
         "nextPayment",
         "committedAfter",
-        "informedBills"
+        "informedBills",
+        "events",
+        "previous"
       ]
     }
   },

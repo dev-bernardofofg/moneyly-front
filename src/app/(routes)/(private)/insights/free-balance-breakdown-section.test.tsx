@@ -28,6 +28,8 @@ const makeForecast = (overrides: ForecastOverrides = {}): ForecastResponse => {
       nextPayment: null,
       committedAfter: 0,
       informedBills,
+      events: [],
+      previous: null,
     },
   };
 };

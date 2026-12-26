@@ -205,7 +205,12 @@ export type { FinancialPeriodListItem } from './types/FinancialPeriodListItem.ts
 export type { FinancialPeriodState } from './types/FinancialPeriodState.ts';
 export type { FinancialPeriodSummary } from './types/FinancialPeriodSummary.ts';
 export type { FinancialPeriodUpdate } from './types/FinancialPeriodUpdate.ts';
-export type { ForecastResponse, FreeBalanceConfidenceEnumKey } from './types/ForecastResponse.ts';
+export type {
+  EventsKindEnumKey,
+  ForecastResponse,
+  FreeBalanceConfidenceEnumKey,
+  PreviousConfidenceEnumKey,
+} from './types/ForecastResponse.ts';
 export type {
   GetAccounts200,
   GetAccounts400,
@@ -1349,7 +1354,9 @@ export { deleteTransfersId429SuccessEnum } from './types/DeleteTransfersId.ts';
 export { deleteTransfersId500SuccessEnum } from './types/DeleteTransfersId.ts';
 export { categoriesSignalEnum } from './types/FinancialInsights.ts';
 export { spendingSignalEnum } from './types/FinancialInsights.ts';
+export { eventsKindEnum } from './types/ForecastResponse.ts';
 export { freeBalanceConfidenceEnum } from './types/ForecastResponse.ts';
+export { previousConfidenceEnum } from './types/ForecastResponse.ts';
 export { getAccounts400SuccessEnum } from './types/GetAccounts.ts';
 export { getAccounts401SuccessEnum } from './types/GetAccounts.ts';
 export { getAccounts429SuccessEnum } from './types/GetAccounts.ts';

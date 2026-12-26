@@ -56,6 +56,7 @@ const makeInsights = (
     deltaPct: 58.3,
     signal: 'up',
     periodsCompared: 1,
+    samePoint: null,
     ...overrides,
   },
   history: [
