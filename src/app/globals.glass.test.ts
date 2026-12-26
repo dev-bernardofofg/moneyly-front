@@ -51,12 +51,13 @@ it('paints the glow on the body', () => {
   expect(css).toMatch(/body\s*\{[^}]*radial-gradient\([^;]*hsl\(var\(--glow\)\)/);
 });
 
-it.each(['components/motions/fade.tsx', 'components/layout/header.tsx'])(
-  '%s lets the glow show through',
-  (file) => {
-    expect(read(file)).not.toMatch(/\bbg-background(?![/\w-])/);
-  }
-);
+it.each([
+  'components/motions/fade.tsx',
+  'components/layout/header.tsx',
+  'components/layout/loading-screen.tsx',
+])('%s lets the glow show through', (file) => {
+  expect(read(file)).not.toMatch(/\bbg-background(?![/\w-])/);
+});
 
 describe('highlight panels over the glow', () => {
   it('have a border that stands out from the brightest background', () => {
