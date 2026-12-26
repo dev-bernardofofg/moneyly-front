@@ -185,6 +185,19 @@ Os 23 quadros foram abertos renderizados, em escuro, e conferidos um a um. Corri
 **Ainda não conferido renderizado:** tema claro (só dark foi visto), Check-in original (só a revisão), Início e demais
 telas no tablet.
 
+## Cartões de vidro sobre brilho lima (D16)
+
+Decisão de 2026-12-25, posterior ao canvas: **os cartões são de vidro sobre um brilho lima**. Vale para o cartão
+compartilhado, os cartões de métrica, a tabela e os painéis soltos. Já está no código; medidas em `10-style-guide.md`
+("Cartão de vidro").
+
+- O tema escuro segue o mockup aprovado. No claro, o cartão é quase sólido e o brilho é discreto.
+- O brilho fica no `body`, no canto superior esquerdo. Se um contraste falhar, baixa o brilho, não a cor do texto.
+- Só o painel de fora desfoca e pinta fundo: duas camadas translúcidas reprovam o texto secundário em AA.
+- O bloco de destaque (D8) continua sólido, sem vidro. No escuro ganha borda lima translúcida, porque fundo e borda
+  sumiam no brilho (cerca de 1,1:1).
+- Dentro do vidro escuro, divisores e bordas de linha são brancos translúcidos: `--border` sólido quase sumia.
+
 ## Pendências do redesign
 
 - Aplicar o logo "M" no app: `scripts/generate-pwa-icons.js`, `public/logo-moneyly.svg`, `Logo` (`components/elements/logo.tsx`),

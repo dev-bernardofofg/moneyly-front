@@ -109,7 +109,7 @@ espaço). **Texto:** sentence case; sem ponto final em rótulo, botão e título
 | Segmentado         | Contêiner raio 12, padding 4; item altura 32, raio 9. Filtro: ativo em lima. Tamanho de página: ativo em `hv`.                                                                                                                                                                                                                                                                                                            |
 | Toggle             | 40×22, raio total; ligado em lima com bolinha `#0B0B0B`.                                                                                                                                                                                                                                                                                                                                                                  |
 | Ícones             | Lucide, traço 2, 18 px (22 na barra inferior), herdam a cor. Mapa de ícones por rota em `navigation.ts`.                                                                                                                                                                                                                                                                                                                  |
-| Card               | Raio 16, borda `bd`, sem sombra; padding 22–28. Destaque usa `in`. Card de total: rótulo + valor 28/600.                                                                                                                                                                                                                                                                                                                  |
+| Card               | Raio 16, vidro (utilitário `glass`): borda clara, sombra e desfoque de 18 px (medidas em "Cartão de vidro"); padding 22–28. Destaque usa `in`, sem vidro. Card de total: rótulo + valor 28/600.                                                                                                                                                                                                                           |
 | Tabela             | Cabeçalho 40–44 em caixa alta; linha 52–56; categoria em chip neutro; valor à direita com sinal e cor; ações como ícones sem preenchimento.                                                                                                                                                                                                                                                                               |
 | Sidebar            | 232 px, padding 22/14. Grupos Visão geral, Movimentação e Cadastros com rótulo 12/500 em `mu`, sentence case. Item altura 42, raio 10, ícone 20, texto 15/500. Ativo: fundo `hv`, texto `tx` 600, ícone `bs` e barra de 3 px lima na borda esquerda. Rodapé: card do usuário (avatar, nome, "Perfil e conta", chevron) com borda `bd`; com o Perfil aberto, borda lima e fundo `hv`. Detalhes em `04-layout-patterns.md`. |
 | Barra inferior     | 68 px; ícone 22 + rótulo 11/500; ativo em `bs`.                                                                                                                                                                                                                                                                                                                                                                           |
@@ -122,8 +122,29 @@ espaço). **Texto:** sentence case; sem ponto final em rótulo, botão e título
 | Estado vazio       | Card tracejado, ícone em pastilha `in`, título 17/600, uma linha de apoio, ação primária e secundária.                                                                                                                                                                                                                                                                                                                    |
 | Diálogo            | Raio 20, padding 22–26, fundo escurecido a 60%; título 20–22/600; rodapé Cancelar + ação primária; fecha com confirmação se houver alteração.                                                                                                                                                                                                                                                                             |
 
-**Medidas:** raios 6, 10, 12, 16, 20 e total. Espaçamento 4, 8, 12, 16, 20, 24, 28. Sombra só em elementos flutuantes
-(`0 8px 28px rgba(0,0,0,.35)`) e na barra fixa (`0 -12px 32px rgba(0,0,0,.25)`). Pontos de quebra: 320 (base) e 997
+### Cartão de vidro
+
+Valores do `globals.css`. Decisão D16 (`09-redesign-decisions.md`).
+
+| Medida                           | Claro        | Escuro        | Token                |
+| -------------------------------- | ------------ | ------------- | -------------------- |
+| Fundo                            | branco a 86% | branco a 5,5% | `--glass-bg`         |
+| Borda                            | `bd`         | branco a 14%  | `--glass-border`     |
+| Divisores dentro do vidro        | `bd`         | branco a 10%  | `--glass-divider`    |
+| Sombra interna (`inset 0 1px 0`) | branco a 60% | branco a 12%  | `--glass-shadow`     |
+| Sombra externa (`0 10px 30px`)   | preto a 5%   | preto a 35%   | `--glass-shadow`     |
+| Borda do bloco de destaque       | `bd`         | lima a 22%    | `--highlight-border` |
+| Brilho de fundo                  | lima a 10%   | lima a 12%    | `--glow`             |
+
+- O brilho é `radial-gradient(60rem 40rem at top left, …, transparent 70%)` no `body`. No escuro, acima de 14% o
+  texto de despesa reprova em AA sobre o vidro.
+- Sem `backdrop-filter` ou com `prefers-reduced-transparency`: fundo `--card` sólido, sem desfoque.
+- Vidro dentro de vidro não tem fundo, sombra nem desfoque. Dentro de diálogo, o `glass` é sólido.
+- Nunca em elemento com descendente `position: fixed`: o desfoque prende o filho ao cartão.
+- Diálogos, menus, toasts, campos, sidebar e barra inferior continuam sólidos.
+
+**Medidas:** raios 6, 10, 12, 16, 20 e total. Espaçamento 4, 8, 12, 16, 20, 24, 28. Sombra só no cartão de vidro, em elementos
+flutuantes (`0 8px 28px rgba(0,0,0,.35)`) e na barra fixa (`0 -12px 32px rgba(0,0,0,.25)`). Pontos de quebra: 320 (base) e 997
 (sidebar aparece). Alvo mínimo de toque 40 px.
 
 ## 5. Marca, logo e ícones (alvo)
