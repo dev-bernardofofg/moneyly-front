@@ -15,7 +15,7 @@ import { describeFreshness } from './account-freshness.helpers';
 import { DeltaPill } from './delta-pill';
 import { describeBalanceDelta } from './delta-pill.helpers';
 import { FreeBalanceGauge } from './free-balance-gauge';
-import { gaugeFill } from './free-balance-gauge.helpers';
+import { describeGauge, gaugeFill } from './free-balance-gauge.helpers';
 import {
   buildFreeBalanceStats,
   daysUntilNextPayment,
@@ -76,6 +76,7 @@ export const FreeBalanceSection = ({
   const perDay = describePerDay(freeBalance.total, daysUntilNextPayment(freeBalance.until, today));
   const daysLabel = describeDaysLeft(freeBalance.until, today);
   const pill = describeBalanceDelta(freeBalance, freeBalance.previous);
+  const fill = gaugeFill(freeBalance);
   const amount = (
     <p
       className={cn(
@@ -104,10 +105,7 @@ export const FreeBalanceSection = ({
       {compact ? (
         amount
       ) : (
-        <FreeBalanceGauge
-          fill={gaugeFill(freeBalance)}
-          label={`Saldo Livre: ${money(freeBalance.total)}`}
-        >
+        <FreeBalanceGauge fill={fill} label={describeGauge(freeBalance.total, fill)}>
           {amount}
           {isNegative && <p className="text-sm font-medium text-expense-strong">vai faltar</p>}
         </FreeBalanceGauge>

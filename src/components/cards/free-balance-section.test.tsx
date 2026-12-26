@@ -263,7 +263,9 @@ describe('FreeBalanceSection', () => {
   it('draws the share still free on a gauge labelled with the amount', () => {
     renderSection();
 
-    expect(screen.getByRole('img', { name: /Saldo Livre: R\$\s850,00/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: /Saldo Livre: R\$\s850,00, 85% do dinheiro ainda livre/ })
+    ).toBeInTheDocument();
     // 85.000 de 100.000 em 44 traços.
     expect(filledTicks()).toHaveLength(37);
     expect(screen.queryByText('vai faltar')).not.toBeInTheDocument();

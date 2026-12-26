@@ -1,4 +1,5 @@
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
+import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { IGaugeTick } from '@/types/components-cards.type';
 import { GAUGE_ARC, GAUGE_CENTER, GAUGE_RADIUS, GAUGE_TICKS } from './free-balance-gauge.constant';
 
@@ -8,6 +9,13 @@ export const gaugeFill = (
   const base = balance.components.accountsBalance + balance.components.otherIncome;
   if (base <= 0) return 0;
   return Math.min(Math.max(balance.total / base, 0), 1);
+};
+
+export const describeGauge = (total: number, fill: number): string => {
+  const label = `Saldo Livre: ${FN_UTILS_NUMBERS.formatCurrency(total)}`;
+  const percent = Math.round(fill * 100);
+  if (percent === 0) return label;
+  return `${label}, ${percent}% do dinheiro ainda livre`;
 };
 
 export const buildGaugeTicks = (fill: number): IGaugeTick[] => {
