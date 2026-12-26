@@ -268,6 +268,7 @@
     --glass-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.12), 0 10px 30px hsl(0 0% 0% / 0.35);
     /* Acima de 0.14 o expense-strong reprova em AA sobre o vidro. */
     --glow: 74 90% 58% / 0.12;
+    --highlight-border: 74 90% 58% / 0.22;
   }
 }
 
@@ -302,6 +303,11 @@
 .glass .glass {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* No escuro o bloco de destaque some no brilho. Exige .border: banner, linha e métrica ficam como estão. */
+.dark .bg-highlight.border.border-border {
+  border-color: hsl(var(--highlight-border));
 }
 
 /* Diálogo continua sólido, mesmo com um cartão dentro. */

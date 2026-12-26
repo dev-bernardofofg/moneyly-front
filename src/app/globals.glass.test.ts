@@ -1,10 +1,17 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { alpha, composite, contrast, hsl, themeBlock } from '@/test/color.util';
-import { describe, expect, it } from 'vitest';
+import { compileCss, matching, nest } from '@/test/css.util';
+import type { CompiledRule } from '@/types/app.type';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const read = (file: string) => readFileSync(path.resolve(import.meta.dirname, '..', file), 'utf8');
 const css = read('app/globals.css');
+let rules: CompiledRule[] = [];
+
+beforeAll(async () => {
+  rules = await compileCss(path.resolve(import.meta.dirname, 'globals.css'));
+}, 30_000);
 
 describe.each([
   ['light', ':root'],
@@ -50,3 +57,33 @@ it.each(['components/motions/fade.tsx', 'components/layout/header.tsx'])(
     expect(read(file)).not.toMatch(/\bbg-background(?![/\w-])/);
   }
 );
+
+describe('highlight panels over the glow', () => {
+  it('have a border that stands out from the brightest background', () => {
+    const dark = themeBlock(css, '.dark');
+    const glowing = composite(hsl(dark, 'glow'), alpha(dark, 'glow'), hsl(dark, 'background'));
+    // A borda é pintada por cima do fundo do próprio painel.
+    const edge = composite(
+      hsl(dark, 'highlight-border'),
+      alpha(dark, 'highlight-border'),
+      hsl(dark, 'highlight')
+    );
+
+    expect(contrast(edge, glowing)).toBeGreaterThanOrEqual(1.3);
+  });
+
+  it.each([
+    ['dark', 'border border-border bg-highlight', 1],
+    ['light', 'border border-border bg-highlight', 0],
+    ['dark', 'border border-transparent bg-highlight', 0],
+    ['dark', 'border-t border-border bg-highlight', 0],
+  ])('in the %s theme, "%s" gets the lime border %i time(s)', (theme, classes, times) => {
+    const painted = matching(rules, nest(theme, classes), 'border-color').filter(
+      (rule) => rule.declarations['border-color'] === 'hsl(var(--highlight-border))'
+    );
+
+    expect(painted).toHaveLength(times);
+    // Fora de @layer, senão a utility border-border ganha.
+    expect(painted.flatMap((rule) => rule.atRules)).toEqual([]);
+  });
+});
