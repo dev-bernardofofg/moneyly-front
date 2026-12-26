@@ -7,8 +7,8 @@ import type { ICardEventRowProps } from '@/types/routes-dashboard.type';
 import { useBillPaymentAction } from './bill-payment.action';
 import { DUE_DATE_PATTERN, PENDING_LABEL } from './card-bills.constant';
 
-export const CardEventRow = ({ entry }: ICardEventRowProps) => {
-  const { markPaid, isPending: isSaving } = useBillPaymentAction();
+export const CardEventRow = ({ entry, onPaid }: ICardEventRowProps) => {
+  const { markPaid, isPending: isSaving } = useBillPaymentAction({ onMarkedWithUndo: onPaid });
   const { accountId, name, amount, day, isPending } = entry;
 
   return (

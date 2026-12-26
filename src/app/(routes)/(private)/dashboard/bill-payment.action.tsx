@@ -9,12 +9,16 @@ import {
   getGetOverviewCardBillsHistoryQueryKey,
   getGetOverviewCardBillsQueryKey,
 } from '@/api/generated/hooks/overview/overview';
+import { UNDO_TOAST_DURATION_MS } from '@/constants/toast.constant';
 import { getErrorMessage } from '@/lib/errors';
 import type { CustomAxiosError } from '@/types/error.type';
+import type { IBillPaymentActionInput } from '@/types/routes-dashboard.type';
 import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
+import { BILL_PAID_TOAST } from './card-bills.constant';
 
-export const useBillPaymentAction = () => {
+export const useBillPaymentAction = ({ onMarkedWithUndo }: IBillPaymentActionInput = {}) => {
   const queryClient = useQueryClient();
   const mutation = {
     onSuccess: () =>
@@ -26,8 +30,26 @@ export const useBillPaymentAction = () => {
       ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey })),
     onError: (error: unknown) => toastError(getErrorMessage(error as CustomAxiosError)),
   };
-  const markMutation = usePostAccountsIdBillPayment({ mutation });
   const unmarkMutation = useDeleteAccountsIdBillPaymentDueDate({ mutation });
+  // No hook, não no mutate(): a linha pode sair da tela antes da resposta e o callback se perderia.
+  const markMutation = usePostAccountsIdBillPayment({
+    mutation: {
+      onError: mutation.onError,
+      onSuccess: (_response, variables) => {
+        mutation.onSuccess();
+        if (!onMarkedWithUndo || !variables.data) return;
+        const { id, data } = variables;
+        toast.success(BILL_PAID_TOAST.message, {
+          duration: UNDO_TOAST_DURATION_MS,
+          action: {
+            label: BILL_PAID_TOAST.undo,
+            onClick: () => unmarkMutation.mutate({ id, dueDate: data.dueDate }),
+          },
+        });
+        onMarkedWithUndo();
+      },
+    },
+  });
 
   return {
     markPaid: (accountId: string, dueDate: string) =>

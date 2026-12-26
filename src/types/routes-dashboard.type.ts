@@ -129,6 +129,13 @@ export interface IDayDetailDialogProps {
 
 export interface ICardEventRowProps {
   entry: ICalendarEntry;
+  // Fecha o detalhe: com o diálogo modal aberto o toast não recebe clique nem foco.
+  onPaid: () => void;
+}
+
+export interface IBillPaymentActionInput {
+  // Só quem não tem outro "Desfazer" na tela passa isto.
+  onMarkedWithUndo?: () => void;
 }
 
 export interface ICalendarBillsListProps {

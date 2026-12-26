@@ -114,7 +114,11 @@ export const DayDetailDialog = ({
                   />
                 ))}
                 {unmatched.map((entry) => (
-                  <CardEventRow key={`${entry.accountId}:${entry.day}`} entry={entry} />
+                  <CardEventRow
+                    key={`${entry.accountId}:${entry.day}`}
+                    entry={entry}
+                    onPaid={onClose}
+                  />
                 ))}
                 {cell.paidBills.map((paid) => (
                   <li key={`${paid.accountId}:${paid.lastPaid.dueDate}`} className="py-2.5">
