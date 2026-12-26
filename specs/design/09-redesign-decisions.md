@@ -194,8 +194,8 @@ compartilhado, os cartões de métrica, a tabela e os painéis soltos. Já está
 - O tema escuro segue o mockup aprovado. No claro, o cartão é quase sólido e o brilho é discreto.
 - O brilho fica no `body`, no canto superior esquerdo. Se um contraste falhar, baixa o brilho, não a cor do texto.
 - Só o painel de fora desfoca e pinta fundo: duas camadas translúcidas reprovam o texto secundário em AA.
-- O bloco de destaque (D8) continua sólido, sem vidro. No escuro ganha borda lima translúcida, porque fundo e borda
-  sumiam no brilho (cerca de 1,1:1).
+- O bloco de destaque (D8) continua sólido, sem vidro. Ganha borda translúcida (oliva no claro, lima no escuro),
+  porque fundo e borda sumiam no brilho (cerca de 1,1:1).
 - Dentro do vidro escuro, divisores e bordas de linha são brancos translúcidos: `--border` sólido quase sumia.
 
 ## Pendências do redesign

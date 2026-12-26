@@ -133,7 +133,7 @@ Valores do `globals.css`. Decisão D16 (`09-redesign-decisions.md`).
 | Divisores dentro do vidro        | `bd`         | branco a 10%  | `--glass-divider`    |
 | Sombra interna (`inset 0 1px 0`) | branco a 60% | branco a 12%  | `--glass-shadow`     |
 | Sombra externa (`0 10px 30px`)   | preto a 5%   | preto a 35%   | `--glass-shadow`     |
-| Borda do bloco de destaque       | `bd`         | lima a 22%    | `--highlight-border` |
+| Borda do bloco de destaque       | `bs` a 25%   | lima a 22%    | `--highlight-border` |
 | Brilho de fundo                  | lima a 10%   | lima a 12%    | `--glow`             |
 
 - O brilho é `radial-gradient(60rem 40rem at top left, …, transparent 70%)` no `body`. No escuro, acima de 14% o
