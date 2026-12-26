@@ -2,6 +2,7 @@ import { usePeriod } from '@/contexts/period-provider';
 import { useGetTransactions } from '@/api/generated/hooks/transactions/transactions';
 import { GetTransactionsQueryParamsTypeEnumKey } from '@/api/generated/types/GetTransactions';
 import { usePagination } from '@/hooks/use-pagination';
+import type { IDateRange } from '@/types/routes-transactions.type';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
@@ -36,6 +37,7 @@ export const useTransactionsAction = () => {
   const [accountFilter, setAccountFilterState] = useState<string | undefined>(undefined);
   // Local à tela: o período global continua valendo para dashboard e gastos.
   const [allPeriods, setAllPeriodsState] = useState(false);
+  const [dateRange, setDateRangeState] = useState<IDateRange | undefined>(undefined);
 
   // Resultado menor que a página pedida volta vazio, então todo filtro recomeça na página 1.
   const setTypeFilter = (next: GetTransactionsQueryParamsTypeEnumKey | undefined) => {
@@ -48,6 +50,12 @@ export const useTransactionsAction = () => {
   };
   const setAllPeriods = (next: boolean) => {
     setAllPeriodsState(next);
+    if (next) setDateRangeState(undefined);
+    setPaginationParams({ page: 1 });
+  };
+  const setDateRange = (next: IDateRange | undefined) => {
+    setDateRangeState(next);
+    if (next) setAllPeriodsState(false);
     setPaginationParams({ page: 1 });
   };
   const clearFilters = () => {
@@ -57,7 +65,7 @@ export const useTransactionsAction = () => {
   };
 
   let periodId: string | undefined;
-  if (!allPeriods && selectedPeriodId != null) periodId = selectedPeriodId;
+  if (!allPeriods && !dateRange && selectedPeriodId != null) periodId = selectedPeriodId;
 
   const {
     data,
@@ -73,6 +81,8 @@ export const useTransactionsAction = () => {
       page: paginationParams.page,
       limit: paginationParams.limit,
       periodId,
+      startDate: dateRange?.from,
+      endDate: dateRange?.to,
       type: typeFilter,
       accountId: accountFilter,
     },
@@ -99,5 +109,7 @@ export const useTransactionsAction = () => {
     hasFilters: typeFilter != null || accountFilter != null,
     hasPeriod: periodId != null,
     clearFilters,
+    dateRange,
+    setDateRange,
   };
 };

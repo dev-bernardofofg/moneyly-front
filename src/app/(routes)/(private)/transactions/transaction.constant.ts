@@ -19,3 +19,7 @@ export const NEW_TRANSACTION_DIALOG = {
   title: 'Nova transação',
   description: 'Adicione uma nova transação',
 } as const;
+export const DATE_RANGE_PATTERN = 'dd/MM/yy';
+export const DATE_RANGE_PLACEHOLDER = 'Escolher datas';
+export const PICK_START_LABEL = 'Escolha a data inicial';
+export const PICK_END_LABEL = 'Escolha a data final';
