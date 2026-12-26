@@ -455,6 +455,28 @@ describe('PeriodCalendarSection day detail', () => {
     expect(mocks.markPaid).toHaveBeenCalledWith({ id: 'card', data: { dueDate: '2026-12-20' } });
   });
 
+  it('allows paying a bill with no total when charges are predicted on the card', () => {
+    renderCalendar({
+      bills: [bill('card', '2027-01-04', 0)],
+      events: [cardEvent('card', '2027-01-04', 4500)],
+    });
+
+    const dialog = openDay(/4 de janeiro/);
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Marcar como paga' }));
+    expect(mocks.markPaid).toHaveBeenCalledWith({ id: 'card', data: { dueDate: '2027-01-04' } });
+  });
+
+  it('offers no payment on a bill with nothing to pay', () => {
+    renderCalendar({ bills: [bill('card', '2027-01-04', 0)] });
+
+    const dialog = openDay(/4 de janeiro/);
+
+    expect(
+      within(dialog).queryByRole('button', { name: 'Marcar como paga' })
+    ).not.toBeInTheDocument();
+  });
+
   it('shows the predicted charges on a bill listed below the grid', () => {
     renderCalendar({
       bills: [bill('card', '2026-10-04', 19000)],

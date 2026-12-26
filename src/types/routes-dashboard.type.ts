@@ -233,6 +233,7 @@ export interface AccountsOverviewSectionProps {
 
 export interface BillPaymentStatusProps {
   bill: DashboardBill;
+  predicted?: number;
 }
 
 export type LastPaidBillProps = IPaidBill;

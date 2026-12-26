@@ -6,7 +6,7 @@ import type { BillPaymentStatusProps } from '@/types/routes-dashboard.type';
 import { useBillPaymentAction } from './bill-payment.action';
 import { BILL_DAY_PATTERN } from './card-bills.constant';
 
-export const BillPaymentStatus = ({ bill }: BillPaymentStatusProps) => {
+export const BillPaymentStatus = ({ bill, predicted = 0 }: BillPaymentStatusProps) => {
   const { markPaid, unmarkPaid, isPending } = useBillPaymentAction();
 
   if (!bill.dueDate) return null;
@@ -25,7 +25,8 @@ export const BillPaymentStatus = ({ bill }: BillPaymentStatusProps) => {
     );
   }
 
-  if (bill.total <= 0) return null;
+  // Cobrança só prevista também entra no Saldo Livre: precisa poder ser baixada.
+  if (bill.total <= 0 && predicted <= 0) return null;
   return (
     <BaseButton
       variant="outline"

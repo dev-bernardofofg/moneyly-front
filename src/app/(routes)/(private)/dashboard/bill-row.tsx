@@ -50,7 +50,7 @@ export const BillRow = ({ bill, predicted = 0, isPending = false }: BillRowProps
               Limite disponível: {money(bill.limit.available)} de {money(bill.limit.total)}
             </p>
           )}
-          <BillPaymentStatus bill={bill} />
+          <BillPaymentStatus bill={bill} predicted={predicted} />
           {bill.lastPaid && (
             <LastPaidBill accountId={bill.accountId} name={bill.name} lastPaid={bill.lastPaid} />
           )}
