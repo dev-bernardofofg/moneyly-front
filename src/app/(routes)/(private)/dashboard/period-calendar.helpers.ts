@@ -1,0 +1,173 @@
+import type { Transaction } from '@/api/generated/types/Transaction';
+import { FN_UTILS_DATE } from '@/lib/date';
+import { FN_UTILS_NUMBERS } from '@/lib/number';
+import type {
+  DashboardBill,
+  ICalendar,
+  ICalendarCell,
+  ICalendarEntry,
+  ICalendarInput,
+  ITransactionList,
+} from '@/types/routes-dashboard.type';
+import { format, getISODay, parseISO } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { splitBillsBySalary } from './card-bills.helpers';
+import {
+  CALENDAR_MAX_WEEKS,
+  CELL_WORDS,
+  DAY_WORDS_PATTERN,
+  DAYS_PER_WEEK,
+  SPENT_LEVELS,
+} from './period-calendar.constant';
+
+const sumAmounts = (entries: ICalendarEntry[]) =>
+  entries.reduce((total, entry) => total + entry.amount, 0);
+
+const mondayOf = (day: string) => FN_UTILS_DATE.addDays(day, 1 - getISODay(parseISO(day)));
+
+// Pendente ainda está contado no Saldo Livre: vai para a célula de hoje.
+const entriesByCell = ({ events, today, isCurrent }: ICalendarInput) => {
+  const byDay = new Map<string, ICalendarEntry[]>();
+  if (!isCurrent) return byDay;
+
+  for (const { date, kind, name, amount, accountId } of events) {
+    const day = FN_UTILS_DATE.businessDay(date);
+    const isPending = day < today;
+    let cellDay = day;
+    if (isPending) cellDay = today;
+    const entries = byDay.get(cellDay) || [];
+    entries.push({ kind, name, amount, accountId, day, isPending });
+    byDay.set(cellDay, entries);
+  }
+  return byDay;
+};
+
+// No período atual, hoje e todo item contado precisam de célula. No dia do fechamento o
+// período aberto só começa amanhã.
+const calendarRange = (input: ICalendarInput, entryDays: string[]) => {
+  const starts = [input.periodStart];
+  const ends = [input.periodLastDay];
+  if (input.isCurrent) {
+    starts.push(input.today);
+    ends.push(input.today, ...entryDays);
+    if (input.salaryDay) ends.push(input.salaryDay);
+  }
+  return { start: starts.sort()[0]!, end: ends.sort().at(-1)! };
+};
+
+const gridWeeks = (start: string, end: string, today: string | null) => {
+  const mondays: string[] = [];
+  let monday = mondayOf(start);
+  while (monday <= end) {
+    mondays.push(monday);
+    monday = FN_UTILS_DATE.addDays(monday, DAYS_PER_WEEK);
+  }
+
+  let from = Math.max(mondays.length - CALENDAR_MAX_WEEKS, 0);
+  // O corte não passa da semana de hoje, que carrega os pendentes: salário distante estica a grade.
+  if (today) from = Math.min(from, mondays.indexOf(mondayOf(today)));
+
+  return mondays
+    .slice(from)
+    .map((first) =>
+      Array.from({ length: DAYS_PER_WEEK }, (_, offset) => FN_UTILS_DATE.addDays(first, offset))
+    );
+};
+
+// Terços dos dias com gasto: dias de mesmo valor ficam no mesmo nível.
+const spentLevel = (spent: number, ranked: number[]): ICalendarCell['level'] => {
+  if (spent === 0) return 0;
+  const upToHere = ranked.filter((amount) => amount <= spent).length;
+  return Math.ceil((upToHere * SPENT_LEVELS) / ranked.length) as ICalendarCell['level'];
+};
+
+export const buildCalendar = (input: ICalendarInput): ICalendar => {
+  const { today, isCurrent, coveredThrough } = input;
+  const entries = entriesByCell(input);
+  const { start, end } = calendarRange(input, [...entries.keys()]);
+  const isInRange = (day: string) => day >= start && day <= end;
+  const ranked = [...input.spentByDay]
+    .filter(([day]) => isInRange(day))
+    .map(([, amount]) => amount);
+
+  let currentDay: string | null = null;
+  let payday: string | null = null;
+  if (isCurrent) {
+    currentDay = today;
+    payday = input.salaryDay;
+  }
+
+  // Só ordena: o corte no salário do splitBillsBySalary espera ISO e aqui o dia é yyyy-MM-dd.
+  const bills = splitBillsBySalary(input.bills, null).before;
+  const billCellDay = ({ dueDate }: DashboardBill) => {
+    if (!dueDate) return null;
+    const day = FN_UTILS_DATE.businessDay(dueDate);
+    if (payday && day >= payday) return null;
+    return day;
+  };
+
+  const buildCell = (day: string): ICalendarCell => {
+    const inRange = isInRange(day);
+    let spent = 0;
+    if (inRange) spent = input.spentByDay.get(day) || 0;
+    const isUncovered = coveredThrough !== null && day > coveredThrough && day < today;
+
+    return {
+      day,
+      inRange,
+      isToday: day === currentDay,
+      isFuture: day > today,
+      isPayday: day === payday,
+      isMissing: inRange && isUncovered && spent === 0,
+      spent,
+      level: spentLevel(spent, ranked),
+      entries: entries.get(day) || [],
+      bills: bills.filter((bill) => billCellDay(bill) === day),
+    };
+  };
+
+  const weeks = gridWeeks(start, end, currentDay).map((days) => days.map(buildCell));
+  const placed = new Set(weeks.flat().flatMap((cell) => cell.bills));
+  return { weeks, billsOutside: bills.filter((bill) => !placed.has(bill)) };
+};
+
+// Sem page e limit, a API aninha a lista em data.data; o tipo gerado diz data.
+const listRows = (response: unknown): Transaction[] => {
+  const payload = (response as ITransactionList | undefined)?.data;
+  if (Array.isArray(payload)) return payload;
+  return payload?.data || [];
+};
+
+export const spentByDay = (response: unknown): Map<string, number> => {
+  const totals = new Map<string, number>();
+  for (const { type, amount, date } of listRows(response)) {
+    if (type !== 'expense') continue;
+    const day = FN_UTILS_DATE.businessDay(date);
+    totals.set(day, (totals.get(day) || 0) + amount);
+  }
+  return totals;
+};
+
+const describeBill = ({ name, payment }: DashboardBill) => {
+  if (payment) return `${CELL_WORDS.bill} ${name} ${CELL_WORDS.paid}`;
+  return `${CELL_WORDS.bill} ${name}`;
+};
+
+// O valor de cartão já vem em `entries`: a fatura só entra pelo nome, para não somar duas vezes.
+export const describeCell = (cell: ICalendarCell): string => {
+  const money = FN_UTILS_NUMBERS.formatCurrency;
+  const words = [format(parseISO(cell.day), DAY_WORDS_PATTERN, { locale: ptBR })];
+  if (cell.isToday) words.push(CELL_WORDS.today);
+  if (cell.isPayday) words.push(CELL_WORDS.payday);
+  if (cell.spent > 0) words.push(`${money(cell.spent)} ${CELL_WORDS.spent}`);
+  if (cell.isMissing) words.push(CELL_WORDS.missing);
+
+  const income = cell.entries.filter(({ kind }) => kind === 'income');
+  const outgoing = cell.entries.filter(({ kind }) => kind !== 'income');
+  if (income.length > 0) words.push(`${CELL_WORDS.income} ${money(sumAmounts(income))}`);
+  if (outgoing.length > 0) words.push(`${CELL_WORDS.outgoing} ${money(sumAmounts(outgoing))}`);
+  if (cell.entries.some(({ isPending }) => isPending)) words.push(CELL_WORDS.pending);
+
+  words.push(...cell.bills.map(describeBill));
+  return words.join(', ');
+};

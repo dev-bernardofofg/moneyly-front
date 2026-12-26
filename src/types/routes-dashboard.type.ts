@@ -3,6 +3,7 @@ import type { DashboardOverview } from '@/api/generated/types/DashboardOverview'
 import type { DashboardStats } from '@/api/generated/types/DashboardStats';
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
+import type { Transaction } from '@/api/generated/types/Transaction';
 import type { DeltaFlow, IDeltaPill } from '@/types/components-cards.type';
 import type { ReactNode } from 'react';
 
@@ -17,6 +18,57 @@ export type SamePoint = NonNullable<FinancialInsights['spending']['samePoint']>;
 export type DashboardSubscriptions = DashboardOverview['previews']['subscriptions'];
 
 export type NextPayment = NonNullable<ForecastResponse['freeBalance']['nextPayment']>;
+
+export type FreeBalanceEvent = ForecastResponse['freeBalance']['events'][number];
+
+// Todos os dias são yyyy-MM-dd de São Paulo.
+export interface ICalendarInput {
+  periodStart: string;
+  periodLastDay: string;
+  today: string;
+  salaryDay: string | null;
+  isCurrent: boolean;
+  coveredThrough: string | null;
+  spentByDay: ReadonlyMap<string, number>;
+  events: FreeBalanceEvent[];
+  bills: DashboardBill[];
+}
+
+export interface ICalendarEntry {
+  kind: FreeBalanceEvent['kind'];
+  name: string;
+  amount: number;
+  accountId: string | null;
+  // Vencimento original: o pendente aparece em hoje, mas a fatura se casa por este dia.
+  day: string;
+  isPending: boolean;
+}
+
+export interface ICalendarCell {
+  day: string;
+  inRange: boolean;
+  isToday: boolean;
+  isFuture: boolean;
+  isPayday: boolean;
+  isMissing: boolean;
+  spent: number;
+  level: 0 | 1 | 2 | 3;
+  entries: ICalendarEntry[];
+  bills: DashboardBill[];
+}
+
+export interface ICalendar {
+  weeks: ICalendarCell[][];
+  billsOutside: DashboardBill[];
+}
+
+export interface ITransactionPage {
+  data?: Transaction[];
+}
+
+export interface ITransactionList {
+  data?: Transaction[] | ITransactionPage;
+}
 
 export interface BillItem {
   key: string;
