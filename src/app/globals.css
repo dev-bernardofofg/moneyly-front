@@ -192,6 +192,7 @@
     --glass-border: 60 21% 89% / 1;
     --glass-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.6), 0 10px 30px hsl(0 0% 0% / 0.05);
     --glow: 74 90% 58% / 0.1;
+    --highlight-border: 77 100% 21% / 0.25;
   }
 
   .dark {
@@ -326,8 +327,8 @@
   }
 }
 
-/* No escuro o bloco de destaque some no brilho. Exige .border: banner, linha e métrica ficam como estão. */
-.dark .bg-highlight.border.border-border {
+/* O bloco de destaque some no brilho. Exige .border: banner, linha e métrica ficam como estão. */
+.bg-highlight.border.border-border {
   border-color: hsl(var(--highlight-border));
 }
 

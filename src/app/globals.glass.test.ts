@@ -59,26 +59,28 @@ it.each([
   expect(read(file)).not.toMatch(/\bbg-background(?![/\w-])/);
 });
 
-describe('highlight panels over the glow', () => {
+describe.each([
+  ['light', ':root'],
+  ['dark', '.dark'],
+] as const)('highlight panels over the glow in the %s theme', (theme, selector) => {
   it('have a border that stands out from the brightest background', () => {
-    const dark = themeBlock(css, '.dark');
-    const glowing = composite(hsl(dark, 'glow'), alpha(dark, 'glow'), hsl(dark, 'background'));
+    const block = themeBlock(css, selector);
+    const glowing = composite(hsl(block, 'glow'), alpha(block, 'glow'), hsl(block, 'background'));
     // A borda é pintada por cima do fundo do próprio painel.
     const edge = composite(
-      hsl(dark, 'highlight-border'),
-      alpha(dark, 'highlight-border'),
-      hsl(dark, 'highlight')
+      hsl(block, 'highlight-border'),
+      alpha(block, 'highlight-border'),
+      hsl(block, 'highlight')
     );
 
     expect(contrast(edge, glowing)).toBeGreaterThanOrEqual(1.3);
   });
 
   it.each([
-    ['dark', 'border border-border bg-highlight', 1],
-    ['light', 'border border-border bg-highlight', 0],
-    ['dark', 'border border-transparent bg-highlight', 0],
-    ['dark', 'border-t border-border bg-highlight', 0],
-  ])('in the %s theme, "%s" gets the lime border %i time(s)', (theme, classes, times) => {
+    ['border border-border bg-highlight', 1],
+    ['border border-transparent bg-highlight', 0],
+    ['border-t border-border bg-highlight', 0],
+  ])('"%s" gets the translucent border %i time(s)', (classes, times) => {
     const painted = matching(rules, nest(theme, classes), 'border-color').filter(
       (rule) => rule.declarations['border-color'] === 'hsl(var(--highlight-border))'
     );
