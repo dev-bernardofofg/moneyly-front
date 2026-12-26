@@ -19,6 +19,10 @@ export type RecentTransactionItem = {
   /**
    * @type string
    */
+  title: string;
+  /**
+   * @type string
+   */
   type: RecentTransactionItemTypeEnumKey;
   /**
    * @description Valor em centavos

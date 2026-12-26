@@ -251,6 +251,7 @@ export const RecentTransactionItemType = {
 
 export interface RecentTransactionItem {
   id: string;
+  title: string;
   type: RecentTransactionItemType;
   /** Valor em centavos */
   amount: number;
