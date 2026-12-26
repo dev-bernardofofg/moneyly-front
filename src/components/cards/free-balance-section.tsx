@@ -96,7 +96,8 @@ export const FreeBalanceSection = ({
       className={cn(
         'flex size-full flex-col gap-3 rounded-2xl border p-5 md:p-6',
         surface,
-        !compact && 'items-center justify-center text-center'
+        // Na coluna de 3/12 entre lg e xl, cada pixel de recuo encolhe o medidor.
+        !compact && 'items-center justify-center text-center lg:p-3 xl:p-6'
       )}
     >
       <p className="text-sm text-muted-foreground">
@@ -110,7 +111,7 @@ export const FreeBalanceSection = ({
           {isNegative && <p className="text-sm font-medium text-expense-strong">vai faltar</p>}
           {perDay && (
             // Quebra em duas linhas no medidor estreito, para não passar por cima dos traços.
-            <p className="max-w-[64cqw] text-balance text-[length:clamp(11px,5.5cqw,14px)] leading-tight text-muted-foreground">
+            <p className="max-w-[60cqw] text-balance text-[length:clamp(11px,5.5cqw,14px)] leading-tight text-muted-foreground">
               ≈&nbsp;{money(perDay)} por dia
             </p>
           )}

@@ -19,8 +19,9 @@ export const FreeBalanceGauge = ({ fill, label, children }: IFreeBalanceGaugePro
         />
       ))}
     </svg>
-    {/* Fora do svg: filho de role="img" some para o leitor de tela. 55% é o centro do arco. */}
-    <div className="absolute inset-x-0 top-[55%] flex -translate-y-1/2 flex-col items-center gap-1">
+    {/* Fora do svg: filho de role="img" some para o leitor de tela. 55,5% é o centro do arco. */}
+    {/* O valor fica preso ao centro e o resto cresce para baixo, onde o arco é aberto. */}
+    <div className="absolute inset-x-0 top-[calc(55.5%-7cqw)] flex flex-col items-center gap-1">
       {children}
     </div>
   </div>
