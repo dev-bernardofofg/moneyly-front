@@ -54,7 +54,7 @@ export const FreeBalanceSection = ({
         aria-label="Carregando saldo livre"
       >
         <Skeleton className="h-6 w-40" />
-        <Skeleton className="h-16 w-64" />
+        <Skeleton className="h-16 w-64 max-w-full" />
         <Skeleton className="h-20 w-full" />
       </section>
     );
@@ -145,7 +145,7 @@ export const FreeBalanceSection = ({
           {pill && <DeltaPill pill={pill} />}
           {isPastPeriod && <p className="text-sm text-muted-foreground">Valor de hoje</p>}
           {accountsLoading ? (
-            <Skeleton className="h-5 w-56" aria-label="Carregando contas" />
+            <Skeleton className="h-5 w-56 max-w-full" aria-label="Carregando contas" />
           ) : accountsError ? (
             <p role="alert" className="text-sm text-muted-foreground">
               Não foi possível carregar as contas.

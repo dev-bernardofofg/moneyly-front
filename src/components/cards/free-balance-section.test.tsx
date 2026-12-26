@@ -246,6 +246,17 @@ describe('FreeBalanceSection', () => {
     expect(screen.queryByText('R$ 850,00')).not.toBeInTheDocument();
   });
 
+  it('keeps every skeleton inside the card', () => {
+    const { unmount } = render(<FreeBalanceSection today={today} loading error={false} />);
+
+    expect(screen.getByLabelText('Carregando saldo livre').children[1]).toHaveClass('max-w-full');
+
+    unmount();
+    renderSection({}, { accountsLoading: true });
+
+    expect(screen.getByLabelText('Carregando contas')).toHaveClass('max-w-full');
+  });
+
   it('shows a safe message when the query fails', () => {
     render(<FreeBalanceSection today={today} loading={false} error />);
 
