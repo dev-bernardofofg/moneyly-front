@@ -28,6 +28,7 @@ export const BaseDialog = ({
   description,
   open,
   onOpenChange,
+  onCloseAutoFocus,
 }: BaseDialogProps) => {
   const guardRef = useRef<CloseGuard | null>(null);
   const [internalOpen, setInternalOpen] = useState(false);
@@ -57,7 +58,10 @@ export const BaseDialog = ({
     >
       <Dialog open={actualOpen} onOpenChange={handleOpenChange}>
         <DialogTrigger asChild>{trigger}</DialogTrigger>
-        <DialogContent className="max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] overflow-y-auto">
+        <DialogContent
+          className="max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] overflow-y-auto"
+          onCloseAutoFocus={onCloseAutoFocus}
+        >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description && <DialogDescription>{description}</DialogDescription>}

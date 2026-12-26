@@ -1,1 +1,21 @@
 export const CARD_UNPOSTED_LABEL = 'Previsto e informado no cartão, ainda sem lançamento';
+
+export const TRANSACTION_EMPTY_COPY = {
+  filters: {
+    title: 'Nenhuma transação com esses filtros',
+    description: 'Limpe os filtros de tipo e conta para ver as outras.',
+  },
+  period: {
+    title: 'Nenhuma transação neste período',
+    description: 'Registre uma transação ou veja os outros períodos.',
+  },
+  all: {
+    title: 'Você ainda não tem transações',
+    description: 'Faça o check-in com seu extrato ou registre a primeira.',
+  },
+} as const;
+
+export const NEW_TRANSACTION_DIALOG = {
+  title: 'Nova transação',
+  description: 'Adicione uma nova transação',
+} as const;

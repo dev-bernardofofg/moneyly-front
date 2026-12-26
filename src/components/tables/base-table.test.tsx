@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BaseTable } from './base-table';
-import type { BaseTableProps, Row } from '@/types/components-tables.type';
+import type { BaseTableProps, Column, Row } from '@/types/components-tables.type';
 
 afterEach(cleanup);
 
@@ -69,5 +69,27 @@ describe('BaseTable glass panel', () => {
     expect(container.querySelector('.glass')).toBeNull();
     expect(container.firstElementChild).toHaveClass('md:glass');
     expect(container.firstElementChild).not.toHaveClass('bg-card');
+  });
+});
+
+describe('BaseTable empty state', () => {
+  const columns: Column<Row>[] = [{ header: 'Empresa', accessorKey: 'name' }];
+
+  it('shows the empty message when there is no custom content', () => {
+    render(<BaseTable<Row> data={[]} columns={columns} emptyMessage="Nada aqui" />);
+    expect(screen.getByRole('heading', { name: 'Nada aqui' })).toBeInTheDocument();
+  });
+
+  it('shows the custom content instead of the empty message', () => {
+    render(
+      <BaseTable<Row>
+        data={[]}
+        columns={columns}
+        emptyMessage="Nada aqui"
+        emptyState={<p>Próprio</p>}
+      />
+    );
+    expect(screen.getByText('Próprio')).toBeInTheDocument();
+    expect(screen.queryByText('Nada aqui')).not.toBeInTheDocument();
   });
 });

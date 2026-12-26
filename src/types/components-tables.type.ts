@@ -17,6 +17,7 @@ export interface BaseTableProps<T> {
   title?: string;
   seeMoreLink?: string;
   emptyMessage?: string;
+  emptyState?: React.ReactNode;
   loading?: boolean;
   onPaginationChange?: (value: PaginationType) => void;
   pagination?: PaginationType;

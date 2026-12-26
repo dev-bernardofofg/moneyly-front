@@ -7,6 +7,7 @@ export interface BaseDialogProps {
   description?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 export interface DialogGuardContextValue {

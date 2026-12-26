@@ -33,6 +33,7 @@ export function BaseTable<T>({
   title,
   seeMoreLink,
   emptyMessage = 'Nenhum dado encontrado',
+  emptyState,
   loading = false,
   onPaginationChange,
   pagination,
@@ -44,6 +45,10 @@ export function BaseTable<T>({
   mobileFooter,
 }: BaseTableProps<T>) {
   const hasPagination = Boolean(pagination?.total);
+  let emptyContent: React.ReactNode = (
+    <EmptyState Icon={Table2Icon} title={emptyMessage} className="m-4" />
+  );
+  if (emptyState) emptyContent = emptyState;
   return (
     <>
       <div
@@ -75,7 +80,7 @@ export function BaseTable<T>({
             <p className="text-muted-foreground text-sm">Carregando...</p>
           </div>
         ) : data.length === 0 ? (
-          <EmptyState Icon={Table2Icon} title={emptyMessage} className="m-4" />
+          emptyContent
         ) : (
           <AnimatePresence mode="wait">
             <motion.div

@@ -27,6 +27,7 @@ export const TransactionTable = ({
   tableOptions,
   onPaginationChange,
   isLoading,
+  emptyState,
 }: TransactionTableProps) => {
   const { nameById } = useAccounts();
   const accountNameOf = (accountId: string) => {
@@ -54,6 +55,7 @@ export const TransactionTable = ({
       data={transactions}
       paginationLabel="transações"
       emptyMessage="Nenhuma transação encontrada"
+      emptyState={emptyState}
       pagination={tableOptions.pagination}
       onPaginationChange={onPaginationChange}
       loading={isLoading}
