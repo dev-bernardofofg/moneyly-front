@@ -1,7 +1,7 @@
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { DeltaFlow, IDeltaPill, PreviousBalance } from '@/types/components-cards.type';
-import { MIN_DELTA_PCT } from './delta-pill.constant';
+import { DELTA_AMOUNT_WORDS, MIN_DELTA_PCT } from './delta-pill.constant';
 
 export const describeFlowDelta = (deltaPct: number | null, flow: DeltaFlow): IDeltaPill | null => {
   if (deltaPct === null || Math.abs(deltaPct) < MIN_DELTA_PCT) return null;
@@ -28,11 +28,12 @@ export const describeBalanceDelta = (
   if (diff === 0 || changePct < MIN_DELTA_PCT) return null;
 
   const rose = diff > 0;
-  let amount = FN_UTILS_NUMBERS.formatCurrency(Math.abs(diff));
+  const direction: IDeltaPill['direction'] = rose ? 'up' : 'down';
+  let amount = `${FN_UTILS_NUMBERS.formatCurrency(Math.abs(diff))} ${DELTA_AMOUNT_WORDS[direction]}`;
   if (current.total > 0 && previous.total > 0) amount = `${changePct.toFixed(0)}%`;
 
   return {
-    direction: rose ? 'up' : 'down',
+    direction,
     tone: rose ? 'good' : 'bad',
     text: `${amount} que no período passado`,
   };

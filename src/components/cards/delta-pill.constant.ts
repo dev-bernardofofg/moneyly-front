@@ -7,3 +7,6 @@ export const DELTA_ARROWS = {
 } as const;
 
 export const DELTA_VARIANTS = { good: 'income', bad: 'expense' } as const;
+
+// Em reais a seta sozinha não diz o sentido por escrito.
+export const DELTA_AMOUNT_WORDS = { up: 'a mais', down: 'a menos' } as const;

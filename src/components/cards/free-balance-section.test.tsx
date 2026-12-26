@@ -325,7 +325,7 @@ describe('FreeBalanceSection', () => {
       previous: { date: '2026-11-25T03:00:00.000Z', total: 1234467, confidence: 'high' },
     });
 
-    const pill = screen.getByText(/R\$\s12\.345,67 que no período passado/);
+    const pill = screen.getByText(/R\$\s12\.345,67 a menos que no período passado/);
     expect(pill).toHaveClass('whitespace-normal', 'max-w-full', 'shrink');
     expect(pill).not.toHaveClass('whitespace-nowrap', 'shrink-0');
   });

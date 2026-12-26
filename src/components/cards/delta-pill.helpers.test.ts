@@ -34,8 +34,11 @@ describe('describeBalanceDelta', () => {
     });
   });
 
-  it('uses reais when one side is zero or negative', () => {
-    expect(describeBalanceDelta(current(10000), previous(-5000))?.text).toContain('150,00');
+  it.each([
+    [10000, -5000, /^R\$\s150,00 a mais que no período passado$/],
+    [-5000, 10000, /^R\$\s150,00 a menos que no período passado$/],
+  ])('says in words which way %i went from %i, in reais', (total, before, text) => {
+    expect(describeBalanceDelta(current(total), previous(before))?.text).toMatch(text);
   });
 
   it('stays quiet without a fair comparison', () => {
