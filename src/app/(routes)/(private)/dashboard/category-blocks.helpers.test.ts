@@ -3,7 +3,7 @@ import { CATEGORY_BLOCK_TONES } from './category-blocks.constant';
 import { buildCategoryBlocks, layoutBlocks } from './category-blocks.helpers';
 
 const rows = (...amounts: number[]) =>
-  amounts.map((amount, index) => ({ key: `c${index}`, name: `C${index}`, amount, widthPct: 100 }));
+  amounts.map((amount, index) => ({ key: `c${index}`, name: `C${index}`, amount }));
 
 describe('layoutBlocks', () => {
   it('gives each category an area proportional to its amount', () => {
