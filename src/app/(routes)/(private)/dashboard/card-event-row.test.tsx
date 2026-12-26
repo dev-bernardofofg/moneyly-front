@@ -74,7 +74,7 @@ describe('marking a card event without a bill row', () => {
     );
   });
 
-  it('still offers to undo when the row is gone before the server answers', async () => {
+  it('still offers and runs the undo after the row is gone', async () => {
     let answer = () => {};
     mocks.request.mockImplementationOnce(
       () => new Promise<void>((resolve) => (answer = () => resolve()))
@@ -87,6 +87,11 @@ describe('marking a card event without a bill row', () => {
     await act(async () => answer());
 
     await waitFor(() => expect(mocks.success).toHaveBeenCalledTimes(1));
+    mocks.request.mockResolvedValue({});
+    act(() => mocks.success.mock.calls[0]![1].action.onClick());
+    await waitFor(() =>
+      expect(mocks.request).toHaveBeenLastCalledWith(expect.objectContaining({ method: 'DELETE' }))
+    );
   });
 
   it('closes the day detail, so the toast can be reached', async () => {
