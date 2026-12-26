@@ -1,9 +1,11 @@
+import type { DashboardStats } from '@/api/generated/types/DashboardStats';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { IElementSize } from '@/types/hooks.type';
 import type {
   IBlockBox,
   IBlockRect,
   ICategoryBlock,
+  ISpentSummary,
   RankedCategory,
 } from '@/types/routes-dashboard.type';
 import {
@@ -103,5 +105,14 @@ export const buildCategoryBlocks = (
   });
 };
 
-export const formatTotalSpent = (rows: RankedCategory[]) =>
-  FN_UTILS_NUMBERS.formatCurrency(sumAmounts(rows));
+// Os blocos somam só as categorias acima de zero; o total do período já abate os estornos.
+export const describeSpent = (rows: RankedCategory[], stats?: DashboardStats): ISpentSummary => {
+  const blocksTotal = sumAmounts(rows);
+  let total = blocksTotal;
+  if (stats) total = stats.totalExpense;
+
+  let refund: string | null = null;
+  if (blocksTotal > total) refund = FN_UTILS_NUMBERS.formatCurrency(blocksTotal - total);
+
+  return { total: FN_UTILS_NUMBERS.formatCurrency(total), refund };
+};

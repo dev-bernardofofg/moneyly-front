@@ -1,6 +1,10 @@
+import type { DashboardStats } from '@/api/generated/types/DashboardStats';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
+import type {
+  CardBillsTestWrapperProps,
+  DashboardChartSeries,
+} from '@/types/routes-dashboard.type';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import DashboardPage from './page';
@@ -8,6 +12,8 @@ import DashboardPage from './page';
 const mocks = vi.hoisted(() => ({
   overviewError: false,
   retryOverview: vi.fn(),
+  chartSeries: [] as DashboardChartSeries,
+  stats: undefined as DashboardStats | undefined,
 }));
 
 vi.mock('@/components/layout/header', () => ({
@@ -30,8 +36,8 @@ vi.mock('./dashboard.action', () => ({
       subs: undefined,
       samePoint: null,
       recentTransactions: [],
-      chartSeries: [],
-      stats: undefined,
+      chartSeries: mocks.chartSeries,
+      stats: mocks.stats,
       cardBills: undefined,
     },
     loading: {
@@ -59,6 +65,8 @@ const renderPage = () => render(<DashboardPage />, { wrapper });
 afterEach(() => {
   cleanup();
   mocks.overviewError = false;
+  mocks.chartSeries = [];
+  mocks.stats = undefined;
   mocks.retryOverview.mockClear();
 });
 
@@ -92,6 +100,20 @@ describe('DashboardPage when the overview fails', () => {
 });
 
 describe('DashboardPage composition', () => {
+  it('gives the period total to the category blocks', () => {
+    mocks.chartSeries = [{ name: 'Alimentação', expense: 50000, income: 0 }];
+    mocks.stats = {
+      totalIncome: 0,
+      totalExpense: 30000,
+      balance: 0,
+      percentUsed: null,
+      remainingBudget: 0,
+    };
+    renderPage();
+
+    expect(screen.getByText(/R\$\s200,00 em estornos/)).toBeInTheDocument();
+  });
+
   it('keeps the phone order of the blocks', () => {
     const { container } = renderPage();
 

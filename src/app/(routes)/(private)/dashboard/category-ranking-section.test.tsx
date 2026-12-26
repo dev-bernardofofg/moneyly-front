@@ -1,3 +1,4 @@
+import type { DashboardStats } from '@/api/generated/types/DashboardStats';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CategoryBlocksSection } from './category-blocks-section';
@@ -23,6 +24,14 @@ const SPENDING = [
   item('Saúde', 7738),
   item('Lazer', 1000),
 ];
+
+const stats = (totalExpense: number): DashboardStats => ({
+  totalIncome: 0,
+  totalExpense,
+  balance: 0,
+  percentUsed: null,
+  remainingBudget: 0,
+});
 
 afterEach(cleanup);
 
@@ -59,6 +68,21 @@ describe('CategoryBlocksSection', () => {
       within(list).getByRole('img', { name: /^Alimentação, R\$\s228,62, 23%$/ })
     ).toHaveTextContent('Alimentação');
     expect(screen.getByRole('link', { name: 'Ver gastos' })).toHaveAttribute('href', '/insights');
+  });
+
+  it('totals what the period spent and explains the refunds left out of the blocks', () => {
+    const series = [item('Alimentação', 50000)];
+    render(<CategoryBlocksSection series={series} stats={stats(30000)} loading={false} />);
+
+    expect(screen.getByText(/^R\$\s300,00$/)).toBeInTheDocument();
+    expect(screen.getByText(/^− R\$\s200,00 em estornos$/)).toBeInTheDocument();
+  });
+
+  it('adds no refund line when the blocks match what the period spent', () => {
+    render(<CategoryBlocksSection series={SPENDING} stats={stats(100000)} loading={false} />);
+
+    expect(screen.getByText(/^R\$\s1\.000,00$/)).toBeInTheDocument();
+    expect(screen.queryByText(/estornos/)).not.toBeInTheDocument();
   });
 
   it('lists below the categories that do not fit inside their block', () => {

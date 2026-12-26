@@ -134,6 +134,7 @@ const DashboardPage = () => {
           >
             <CategoryBlocksSection
               series={chartSeries}
+              stats={stats}
               loading={isPostingOverview}
               error={overviewError}
               onRetry={retry.overview}

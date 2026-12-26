@@ -7,11 +7,12 @@ import { cn } from '@/lib/utils';
 import type { CategoryRankingSectionProps } from '@/types/routes-dashboard.type';
 import Link from 'next/link';
 import { CATEGORY_BLOCKS_ASPECT, CATEGORY_BLOCKS_TITLE } from './category-blocks.constant';
-import { buildCategoryBlocks, formatTotalSpent } from './category-blocks.helpers';
+import { buildCategoryBlocks, describeSpent } from './category-blocks.helpers';
 import { rankExpenses } from './category-ranking.helpers';
 
 export const CategoryBlocksSection = ({
   series,
+  stats,
   loading,
   error = false,
   onRetry,
@@ -21,6 +22,7 @@ export const CategoryBlocksSection = ({
   const blocks = buildCategoryBlocks(ranking, boxSize);
   const unlabelled = blocks.filter((block) => !block.labelled);
   const showTotal = !loading && !error && ranking.length > 0;
+  const spent = describeSpent(ranking, stats);
 
   return (
     <Section
@@ -29,9 +31,7 @@ export const CategoryBlocksSection = ({
       action={
         <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3">
           {showTotal && (
-            <span className="text-sm tabular-nums text-muted-foreground">
-              {formatTotalSpent(ranking)}
-            </span>
+            <span className="text-sm tabular-nums text-muted-foreground">{spent.total}</span>
           )}
           <Link
             href={ROUTES.INSIGHTS}
@@ -105,6 +105,11 @@ export const CategoryBlocksSection = ({
                 </li>
               ))}
             </ul>
+          )}
+          {spent.refund && (
+            <p className="mt-3 text-sm tabular-nums text-muted-foreground">
+              − {spent.refund} em estornos
+            </p>
           )}
         </>
       )}

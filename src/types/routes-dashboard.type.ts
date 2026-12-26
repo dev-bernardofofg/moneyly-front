@@ -205,8 +205,15 @@ export interface ICategoryBlock extends IBlockRect {
   tone: string;
 }
 
+// Total do período e o que os blocos somam a mais que ele.
+export interface ISpentSummary {
+  total: string;
+  refund: string | null;
+}
+
 export interface CategoryRankingSectionProps {
   series: DashboardChartSeries;
+  stats?: DashboardStats;
   loading: boolean;
   error?: boolean;
   onRetry?: () => void;
