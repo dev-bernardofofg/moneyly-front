@@ -2,7 +2,8 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { IPeriodCalendarCellProps } from '@/types/routes-dashboard.type';
-import { Check, CreditCard } from 'lucide-react';
+import { Check, Clock, CreditCard } from 'lucide-react';
+import { PENDING_LABEL } from './card-bills.constant';
 import {
   CELL_LEVEL_STYLES,
   CELL_WORDS,
@@ -18,6 +19,7 @@ export const PeriodCalendarCell = ({ cell, onOpen }: IPeriodCalendarCellProps) =
   const isColored = cell.level <= MAX_COLORED_LEVEL;
   const hasOpenBill = cell.bills.some(({ payment }) => !payment);
   const hasPaidBill = cell.paidBills.length > 0 || cell.bills.some(({ payment }) => payment);
+  const hasPending = cell.entries.some(({ isPending }) => isPending);
 
   return (
     <button
@@ -70,6 +72,12 @@ export const PeriodCalendarCell = ({ cell, onOpen }: IPeriodCalendarCellProps) =
           <span className={cn('truncate', isColored && 'text-expense-strong')}>
             −<span className="hidden sm:inline">{whole(outgoing)}</span>
           </span>
+        )}
+        {hasPending && (
+          <>
+            <Clock className="size-2.5 sm:hidden" aria-hidden />
+            <span className="hidden truncate sm:inline">{PENDING_LABEL}</span>
+          </>
         )}
       </span>
     </button>

@@ -389,6 +389,18 @@ describe('PeriodCalendarSection grid', () => {
     expect(cell(/30 de dezembro, sai/)).toHaveTextContent('−266');
   });
 
+  it('shows on the cell that today holds a pending item', () => {
+    renderCalendar({ events: [cardEvent('card', '2026-12-20', 700)] });
+
+    expect(within(cell(/25 de dezembro, hoje/)).getByText('pendente')).toBeInTheDocument();
+  });
+
+  it('adds no pending mark to a day with only upcoming items', () => {
+    renderCalendar({ events: [cardEvent('card', '2026-12-30', 700)] });
+
+    expect(cell(/30 de dezembro, sai/)).not.toHaveTextContent('pendente');
+  });
+
   it('marks the days after the last statement of a checking account', () => {
     renderCalendar({
       accounts: [
