@@ -17,10 +17,10 @@ import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { AccountsOverviewSection } from './accounts-overview-section';
-import { CardBillsSection } from './card-bills-section';
 import { CategoryBlocksSection } from './category-blocks-section';
 import { useDashboardAction } from './dashboard.action';
 import { FlowCards } from './flow-cards';
+import { PeriodCalendarSection } from './period-calendar-section';
 import { SetupChecklist } from './setup-checklist';
 import { SubscriptionsNotice } from './subscriptions-notice';
 
@@ -105,9 +105,12 @@ const DashboardPage = () => {
           <SubscriptionsNotice subscriptions={subs} />
           <SetupChecklist />
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
-            <CardBillsSection
-              data={cardBills}
-              nextPayment={forecast?.freeBalance.nextPayment}
+            <PeriodCalendarSection
+              forecast={forecast}
+              forecastLoading={forecastLoading}
+              forecastError={forecastError}
+              onRetryForecast={retry.forecast}
+              cardBills={cardBills}
               loading={cardBillsLoading}
               error={cardBillsError}
               onRetry={retry.cardBills}

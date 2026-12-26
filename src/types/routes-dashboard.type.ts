@@ -1,7 +1,9 @@
+import type { Account } from '@/api/generated/types/Account';
 import type { CardBills } from '@/api/generated/types/CardBills';
 import type { DashboardOverview } from '@/api/generated/types/DashboardOverview';
 import type { DashboardStats } from '@/api/generated/types/DashboardStats';
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
+import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeriodSummary';
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import type { Transaction } from '@/api/generated/types/Transaction';
 import type { DeltaFlow, IDeltaPill } from '@/types/components-cards.type';
@@ -91,10 +93,62 @@ export interface BillsBySalary {
 
 export interface BillRowProps {
   bill: DashboardBill;
+  // Quanto o Saldo Livre conta acima da fatura mostrada.
+  predicted?: number;
+  isPending?: boolean;
 }
 
-export interface SalaryMarkerProps {
-  nextPayment: NextPayment;
+export interface ICalendarActionInput {
+  forecast?: ForecastResponse;
+  forecastLoading: boolean;
+  cardBills?: CardBills;
+}
+
+export interface IPeriodCalendarSectionProps extends ICalendarActionInput {
+  forecastError: boolean;
+  onRetryForecast?: () => void;
+  loading: boolean;
+  error: boolean;
+  onRetry?: () => void;
+}
+
+export interface IPeriodCalendarCellProps {
+  cell: ICalendarCell;
+  onOpen: (day: string, opener: HTMLButtonElement) => void;
+}
+
+export interface IDayDetailDialogProps {
+  cell: ICalendarCell | null;
+  expenses: Transaction[];
+  bills: DashboardBill[];
+  events: FreeBalanceEvent[];
+  nextPayment: NextPayment | null;
+  onClose: () => void;
+  onCloseAutoFocus: (event: Event) => void;
+}
+
+export interface ICardEventRowProps {
+  entry: ICalendarEntry;
+}
+
+export interface ICalendarBillsListProps {
+  data?: CardBills;
+  bills: DashboardBill[];
+  events: FreeBalanceEvent[];
+  loading: boolean;
+  error: boolean;
+  onRetry?: () => void;
+}
+
+export interface IDayBill {
+  bill: DashboardBill;
+  isPending: boolean;
+}
+
+export interface IDayBills {
+  rows: IDayBill[];
+  // Evento de cartão sem linha no endpoint de faturas.
+  unmatched: ICalendarEntry[];
 }
 
 export interface IFlowCardsProps {
@@ -176,14 +230,6 @@ export interface BillPaymentStatusProps {
 
 export type LastPaidBillProps = IPaidBill;
 
-export interface CardBillsSectionProps {
-  data?: CardBills;
-  nextPayment?: NextPayment | null;
-  loading: boolean;
-  error: boolean;
-  onRetry?: () => void;
-}
-
 export interface CardBillsTestWrapperProps {
   children: ReactNode;
 }
@@ -191,4 +237,22 @@ export interface CardBillsTestWrapperProps {
 export interface PrivateErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
+}
+
+export interface ICalendarScenario {
+  rows?: Transaction[];
+  bills?: DashboardBill[];
+  events?: FreeBalanceEvent[];
+  periods?: FinancialPeriodSummary[];
+  selectedPeriodId?: string | null;
+  accounts?: Account[];
+  mode?: CardBills['mode'] | null;
+  total?: number;
+  transactionsPending?: boolean;
+  transactionsError?: boolean;
+  transactionsPaused?: boolean;
+  forecastLoading?: boolean;
+  forecastError?: boolean;
+  billsLoading?: boolean;
+  billsError?: boolean;
 }

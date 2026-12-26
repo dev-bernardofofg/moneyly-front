@@ -1,20 +1,27 @@
+import type { Account } from '@/api/generated/types/Account';
+import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeriodSummary';
 import type { Transaction } from '@/api/generated/types/Transaction';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type {
   DashboardBill,
+  FreeBalanceEvent,
   ICalendar,
   ICalendarCell,
   ICalendarEntry,
   ICalendarInput,
+  IDayBill,
+  IDayBills,
   IPaidBill,
   ITransactionList,
 } from '@/types/routes-dashboard.type';
 import { format, getISODay, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { splitBillsBySalary } from './card-bills.helpers';
+import { billKey, splitBillsBySalary } from './card-bills.helpers';
+import { DUE_DATE_PATTERN } from './card-bills.constant';
 import {
   CALENDAR_MAX_WEEKS,
+  CALENDAR_TITLE,
   CELL_WORDS,
   DAY_WORDS_PATTERN,
   DAYS_PER_WEEK,
@@ -23,6 +30,11 @@ import {
 
 const sumAmounts = (entries: ICalendarEntry[]) =>
   entries.reduce((total, entry) => total + entry.amount, 0);
+
+export const sumByFlow = (entries: ICalendarEntry[]) => ({
+  income: sumAmounts(entries.filter(({ kind }) => kind === 'income')),
+  outgoing: sumAmounts(entries.filter(({ kind }) => kind !== 'income')),
+});
 
 const mondayOf = (day: string) => FN_UTILS_DATE.addDays(day, 1 - getISODay(parseISO(day)));
 
@@ -177,22 +189,90 @@ const describeBill = (name: string, isPaid: boolean) => {
   return `${CELL_WORDS.bill} ${name}`;
 };
 
+export const formatDayWords = (day: string, pattern: string): string =>
+  format(parseISO(day), pattern, { locale: ptBR });
+
 // O valor de cartão já vem em `entries`: a fatura só entra pelo nome, para não somar duas vezes.
 export const describeCell = (cell: ICalendarCell): string => {
   const money = FN_UTILS_NUMBERS.formatCurrency;
-  const words = [format(parseISO(cell.day), DAY_WORDS_PATTERN, { locale: ptBR })];
+  const words = [formatDayWords(cell.day, DAY_WORDS_PATTERN)];
   if (cell.isToday) words.push(CELL_WORDS.today);
   if (cell.isPayday) words.push(CELL_WORDS.payday);
   if (cell.spent > 0) words.push(`${money(cell.spent)} ${CELL_WORDS.spent}`);
   if (cell.isMissing) words.push(CELL_WORDS.missing);
 
-  const income = cell.entries.filter(({ kind }) => kind === 'income');
-  const outgoing = cell.entries.filter(({ kind }) => kind !== 'income');
-  if (income.length > 0) words.push(`${CELL_WORDS.income} ${money(sumAmounts(income))}`);
-  if (outgoing.length > 0) words.push(`${CELL_WORDS.outgoing} ${money(sumAmounts(outgoing))}`);
+  const { income, outgoing } = sumByFlow(cell.entries);
+  if (income > 0) words.push(`${CELL_WORDS.income} ${money(income)}`);
+  if (outgoing > 0) words.push(`${CELL_WORDS.outgoing} ${money(outgoing)}`);
   if (cell.entries.some(({ isPending }) => isPending)) words.push(CELL_WORDS.pending);
 
   words.push(...cell.bills.map(({ name, payment }) => describeBill(name, Boolean(payment))));
   words.push(...cell.paidBills.map(({ name }) => describeBill(name, true)));
   return words.join(', ');
+};
+
+export const expensesOfDay = (response: unknown, day: string): Transaction[] =>
+  listRows(response).filter(
+    ({ type, date }) => type === 'expense' && FN_UTILS_DATE.businessDay(date) === day
+  );
+
+export const shownPeriod = (periods: FinancialPeriodSummary[], selectedPeriodId: string | null) => {
+  const selected = periods.find(({ id }) => id === selectedPeriodId);
+  if (selected) return selected;
+  return periods.find(({ isCurrent }) => isCurrent);
+};
+
+export const describePeriod = (period: FinancialPeriodSummary | undefined): string => {
+  if (!period) return CALENDAR_TITLE;
+  const first = FN_UTILS_DATE.formatInBusinessTZ(period.startDate, DUE_DATE_PATTERN);
+  const last = FN_UTILS_DATE.formatLastDay(period.endDate, DUE_DATE_PATTERN);
+  return `${CALENDAR_TITLE} · ${first} a ${last}`;
+};
+
+// Até onde há extrato importado em alguma conta corrente.
+export const latestCoveredDay = (accounts: Account[]): string | null => {
+  const days: string[] = [];
+  for (const { type, dataThrough } of accounts) {
+    if (type === 'checking' && dataThrough) days.push(FN_UTILS_DATE.businessDay(dataThrough));
+  }
+  const latest = days.sort().at(-1);
+  if (latest) return latest;
+  return null;
+};
+
+export const gridBounds = ({ weeks }: ICalendar) => ({
+  startDate: weeks[0]![0]!.day,
+  endDate: weeks.at(-1)!.at(-1)!.day,
+});
+
+export const hasCellContent = ({ entries, bills, paidBills }: ICalendarCell): boolean =>
+  entries.length + bills.length + paidBills.length > 0;
+
+const isBillDueOn = (bill: DashboardBill, accountId: string | null, day: string) => {
+  if (!bill.dueDate || bill.accountId !== accountId) return false;
+  return FN_UTILS_DATE.businessDay(bill.dueDate) === day;
+};
+
+// O pendente está na célula de hoje e a fatura no dia original: casa por `entry.day`.
+export const dayBills = (cell: ICalendarCell, bills: DashboardBill[]): IDayBills => {
+  const rows = new Map<string, IDayBill>();
+  for (const bill of cell.bills) rows.set(billKey(bill), { bill, isPending: false });
+
+  const unmatched: ICalendarEntry[] = [];
+  for (const entry of cell.entries) {
+    if (entry.kind !== 'card_bill') continue;
+    const bill = bills.find((candidate) => isBillDueOn(candidate, entry.accountId, entry.day));
+    if (bill) rows.set(billKey(bill), { bill, isPending: entry.isPending });
+    else unmatched.push(entry);
+  }
+  return { rows: [...rows.values()], unmatched };
+};
+
+export const predictedCharges = (bill: DashboardBill, events: FreeBalanceEvent[]): number => {
+  const counted = events.find(
+    ({ kind, accountId, date }) =>
+      kind === 'card_bill' && isBillDueOn(bill, accountId, FN_UTILS_DATE.businessDay(date))
+  );
+  if (!counted || counted.amount <= bill.total) return 0;
+  return counted.amount - bill.total;
 };

@@ -20,6 +20,13 @@ describe('formatCurrency', () => {
   });
 });
 
+describe('formatWholeAmount', () => {
+  it('drops the cents and keeps the thousands separator', () => {
+    expect(FN_UTILS_NUMBERS.formatWholeAmount(124000)).toBe('1.240');
+    expect(FN_UTILS_NUMBERS.formatWholeAmount(4115)).toBe('41');
+  });
+});
+
 describe('formatPercentage', () => {
   it('uses two decimals and a comma', () => {
     expect(FN_UTILS_NUMBERS.formatPercentage(12.5)).toBe('12,50%');
