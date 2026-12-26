@@ -31,6 +31,8 @@ const makeForecast = (
     },
     committedAfter: 30000,
     informedBills: null,
+    events: [],
+    previous: null,
     ...overrides,
   },
 });

@@ -82,6 +82,23 @@ export type FinancialInsights = {
      * @type integer
      */
     periodsCompared: number;
+    /**
+     * @type object
+     */
+    samePoint: {
+      /**
+       * @type string
+       */
+      through: string;
+      /**
+       * @type number
+       */
+      incomeDeltaPct: number | null;
+      /**
+       * @type number
+       */
+      expenseDeltaPct: number | null;
+    } | null;
   };
   /**
    * @type array

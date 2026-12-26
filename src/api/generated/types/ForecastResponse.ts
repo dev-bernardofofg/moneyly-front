@@ -12,6 +12,23 @@ export const freeBalanceConfidenceEnum = {
 export type FreeBalanceConfidenceEnumKey =
   (typeof freeBalanceConfidenceEnum)[keyof typeof freeBalanceConfidenceEnum];
 
+export const eventsKindEnum = {
+  income: 'income',
+  recurring_expense: 'recurring_expense',
+  card_bill: 'card_bill',
+} as const;
+
+export type EventsKindEnumKey = (typeof eventsKindEnum)[keyof typeof eventsKindEnum];
+
+export const previousConfidenceEnum = {
+  low: 'low',
+  medium: 'medium',
+  high: 'high',
+} as const;
+
+export type PreviousConfidenceEnumKey =
+  (typeof previousConfidenceEnum)[keyof typeof previousConfidenceEnum];
+
 export type ForecastResponse = {
   /**
    * @type object
@@ -97,6 +114,50 @@ export type ForecastResponse = {
        * @type string
        */
       informedAt: string;
+    } | null;
+    /**
+     * @type array
+     */
+    events: {
+      /**
+       * @type string
+       */
+      date: string;
+      /**
+       * @type string
+       */
+      kind: EventsKindEnumKey;
+      /**
+       * @type string
+       */
+      name: string;
+      /**
+       * @description Valor em centavos
+       * @type integer
+       */
+      amount: number;
+      /**
+       * @type string, uuid
+       */
+      accountId: string | null;
+    }[];
+    /**
+     * @type object
+     */
+    previous: {
+      /**
+       * @type string
+       */
+      date: string;
+      /**
+       * @description Valor em centavos
+       * @type integer
+       */
+      total: number;
+      /**
+       * @type string
+       */
+      confidence: PreviousConfidenceEnumKey;
     } | null;
   };
 };
