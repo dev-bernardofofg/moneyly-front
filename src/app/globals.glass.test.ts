@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { alpha, composite, contrast, hsl, themeBlock } from '@/test/color.util';
 import { compileCss, matching, nest } from '@/test/css.util';
-import type { CompiledRule } from '@/types/app.type';
+import type { ICompiledRule } from '@/types/app.type';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const read = (file: string) => readFileSync(path.resolve(import.meta.dirname, '..', file), 'utf8');
 const css = read('app/globals.css');
-let rules: CompiledRule[] = [];
+let rules: ICompiledRule[] = [];
 
 beforeAll(async () => {
   rules = await compileCss(path.resolve(import.meta.dirname, 'globals.css'));
@@ -122,15 +122,18 @@ describe('dividers inside a dark glass panel', () => {
 });
 
 describe('nested glass', () => {
+  const resetsOf = (element: Element) =>
+    matching(rules, element, 'background-color').filter((rule) =>
+      ['transparent', '#0000'].includes(rule.declarations['background-color']!)
+    );
+
   it.each([
     ['glass', 'glass', false],
     ['glass', 'md:glass', true],
     ['md:glass', 'glass', true],
     ['md:glass', 'md:glass', true],
   ])('%s > %s: the inner panel has no background and no shadow', (outer, inner, onlyFromMd) => {
-    const resets = matching(rules, nest(outer, inner), 'background-color').filter((rule) =>
-      ['transparent', '#0000'].includes(rule.declarations['background-color']!)
-    );
+    const resets = resetsOf(nest(outer, inner));
 
     expect(resets).toHaveLength(1);
     expect(resets[0]!.declarations['box-shadow']).toBe('none');
@@ -141,9 +144,7 @@ describe('nested glass', () => {
   });
 
   it.each(['glass', 'md:glass'])('leaves a %s panel on its own painted', (className) => {
-    const resets = matching(rules, nest(className), 'background-color').filter((rule) =>
-      ['transparent', '#0000'].includes(rule.declarations['background-color']!)
-    );
+    const resets = resetsOf(nest(className));
 
     expect(resets).toEqual([]);
   });

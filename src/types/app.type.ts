@@ -1,6 +1,6 @@
 export type Rgb = [number, number, number];
 
-export interface CompiledRule {
+export interface ICompiledRule {
   selector: string;
   atRules: string[];
   declarations: Record<string, string>;

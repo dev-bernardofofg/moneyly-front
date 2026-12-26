@@ -1,16 +1,16 @@
 import { readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/postcss';
 import postcss from 'postcss';
-import type { CompiledRule } from '@/types/app.type';
+import type { ICompiledRule } from '@/types/app.type';
 
 // Compila com o plugin do projeto: o que vale é a cascata que sai, não o texto do globals.css.
 export const compileCss = async (file: string) => {
   const compiler = postcss([tailwindcss({ optimize: { minify: false } })]);
   const output = await compiler.process(readFileSync(file, 'utf8'), { from: file });
-  const rules: CompiledRule[] = [];
+  const rules: ICompiledRule[] = [];
 
   postcss.parse(output.css).walkRules((rule) => {
-    const declarations: CompiledRule['declarations'] = {};
+    const declarations: ICompiledRule['declarations'] = {};
     for (const node of rule.nodes) {
       if (node.type === 'decl') declarations[node.prop] = node.value;
     }
@@ -41,7 +41,7 @@ export const nest = (...classNames: string[]) => {
 };
 
 // O jsdom não avalia @media nem @layer: casa o seletor, e o teste confere os at-rules à parte.
-export const matching = (rules: CompiledRule[], element: Element, property: string) =>
+export const matching = (rules: ICompiledRule[], element: Element, property: string) =>
   rules.filter(
     (rule) =>
       /glass|bg-highlight/.test(rule.selector) &&
