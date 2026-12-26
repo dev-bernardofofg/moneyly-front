@@ -5,6 +5,11 @@ export interface PeriodNavigatorProps {
   selectedPeriodId: string;
   onPeriodSelect: (periodId: string) => void;
   loading?: boolean;
+  disabled?: boolean;
+}
+
+export interface IPeriodSlotProps {
+  disabled?: boolean;
 }
 
 export interface PeriodParams {
