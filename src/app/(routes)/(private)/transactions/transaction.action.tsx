@@ -61,6 +61,7 @@ export const useTransactionsAction = () => {
   const clearFilters = () => {
     setTypeFilterState(undefined);
     setAccountFilterState(undefined);
+    setDateRangeState(undefined);
     setPaginationParams({ page: 1 });
   };
 
@@ -106,7 +107,7 @@ export const useTransactionsAction = () => {
     setAccountFilter,
     allPeriods,
     setAllPeriods,
-    hasFilters: typeFilter != null || accountFilter != null,
+    hasFilters: typeFilter != null || accountFilter != null || dateRange != null,
     hasPeriod: periodId != null,
     clearFilters,
     dateRange,

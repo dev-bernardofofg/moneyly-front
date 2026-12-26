@@ -3,7 +3,7 @@ export const CARD_UNPOSTED_LABEL = 'Previsto e informado no cartão, ainda sem l
 export const TRANSACTION_EMPTY_COPY = {
   filters: {
     title: 'Nenhuma transação com esses filtros',
-    description: 'Limpe os filtros de tipo e conta para ver as outras.',
+    description: 'Limpe os filtros de tipo, conta e datas para ver as outras.',
   },
   period: {
     title: 'Nenhuma transação neste período',
