@@ -17,7 +17,8 @@ export const buildFlowCards = (
     expense.amount = FN_UTILS_NUMBERS.formatCurrency(stats.totalExpense);
   }
 
-  if (samePoint) {
+  // Overview e insights são queries separadas: pílula sem o valor ao lado não diz nada.
+  if (stats && samePoint) {
     const through = FN_UTILS_DATE.formatInBusinessTZ(samePoint.through, 'dd/MM');
     income.through = through;
     income.pill = describeFlowDelta(samePoint.incomeDeltaPct, income.flow);

@@ -42,4 +42,20 @@ describe('FlowCards', () => {
     expect(screen.getAllByText('—')).toHaveLength(2);
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
+
+  it('shows no pill next to a dash when only the comparison arrived', () => {
+    render(
+      <FlowCards
+        loading={false}
+        samePoint={{
+          through: '2026-12-09T03:00:00.000Z',
+          incomeDeltaPct: 4,
+          expenseDeltaPct: -32,
+        }}
+      />
+    );
+
+    expect(screen.getAllByText('—')).toHaveLength(2);
+    expect(screen.queryByText(/%|até/)).not.toBeInTheDocument();
+  });
 });
