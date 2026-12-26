@@ -18,9 +18,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { AccountsOverviewSection } from './accounts-overview-section';
 import { CardBillsSection } from './card-bills-section';
-import { CashFlowSection } from './cash-flow-section';
 import { CategoryRankingSection } from './category-ranking-section';
 import { useDashboardAction } from './dashboard.action';
+import { FlowCards } from './flow-cards';
 import { SetupChecklist } from './setup-checklist';
 import { SubscriptionsNotice } from './subscriptions-notice';
 
@@ -28,7 +28,8 @@ const DashboardPage = () => {
   const { data, loading, retry } = useDashboardAction();
   // Estável durante a vida da página: new Date() no render quebraria a pureza.
   const [today] = useState(() => new Date());
-  const { forecast, accounts, subs, cmp, recentTransactions, chartSeries, stats, cardBills } = data;
+  const { forecast, accounts, subs, samePoint, recentTransactions, chartSeries, stats, cardBills } =
+    data;
   const {
     isPostingOverview,
     overviewError,
@@ -88,7 +89,7 @@ const DashboardPage = () => {
             error={forecastError}
             onRetry={retry.forecast}
           />
-          <CashFlowSection stats={stats} comparison={cmp} loading={isPostingOverview} />
+          <FlowCards stats={stats} samePoint={samePoint} loading={isPostingOverview} />
         </div>
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
           <SubscriptionsNotice subscriptions={subs} />

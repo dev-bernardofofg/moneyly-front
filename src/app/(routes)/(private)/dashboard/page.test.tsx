@@ -19,7 +19,7 @@ vi.mock('@/components/portals/base-dialog', () => ({ BaseDialog: () => null }));
 vi.mock('@/forms/transaction.tabs', () => ({ TransactionTabs: () => null }));
 vi.mock('./accounts-overview-section', () => ({ AccountsOverviewSection: () => null }));
 vi.mock('./card-bills-section', () => ({ CardBillsSection: () => null }));
-vi.mock('./cash-flow-section', () => ({ CashFlowSection: () => null }));
+vi.mock('./flow-cards', () => ({ FlowCards: () => null }));
 vi.mock('./setup-checklist', () => ({ SetupChecklist: () => null }));
 vi.mock('./subscriptions-notice', () => ({ SubscriptionsNotice: () => null }));
 vi.mock('./dashboard.action', () => ({
@@ -28,7 +28,7 @@ vi.mock('./dashboard.action', () => ({
       forecast: undefined,
       accounts: [],
       subs: undefined,
-      cmp: undefined,
+      samePoint: null,
       recentTransactions: [],
       chartSeries: [],
       stats: undefined,

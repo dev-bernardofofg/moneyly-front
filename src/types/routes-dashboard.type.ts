@@ -3,6 +3,7 @@ import type { DashboardOverview } from '@/api/generated/types/DashboardOverview'
 import type { DashboardStats } from '@/api/generated/types/DashboardStats';
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
+import type { DeltaFlow, IDeltaPill } from '@/types/components-cards.type';
 import type { ReactNode } from 'react';
 
 export type DashboardBill = CardBills['bills'][number];
@@ -11,8 +12,7 @@ export type DashboardBillLimit = NonNullable<DashboardBill['limit']>;
 
 export type DashboardChartSeries = DashboardOverview['chart']['data'];
 
-// A mesma comparação da tela Gastos: a das prévias do dashboard agrupa pela data da compra.
-export type DashboardComparison = Pick<FinancialInsights['spending'], 'signal' | 'deltaPct'>;
+export type SamePoint = NonNullable<FinancialInsights['spending']['samePoint']>;
 
 export type DashboardSubscriptions = DashboardOverview['previews']['subscriptions'];
 
@@ -37,15 +37,18 @@ export interface SalaryMarkerProps {
   nextPayment: NextPayment;
 }
 
-export interface CashFlowSectionProps {
+export interface IFlowCardsProps {
   stats?: DashboardStats;
-  comparison?: DashboardComparison;
+  samePoint: SamePoint | null;
   loading: boolean;
 }
 
-export interface ComparisonSummary {
-  text: string;
-  isAbove: boolean;
+export interface IFlowCard {
+  flow: DeltaFlow;
+  label: string;
+  amount: string;
+  pill: IDeltaPill | null;
+  through?: string;
 }
 
 export interface RankedCategory {

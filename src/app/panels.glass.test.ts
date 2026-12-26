@@ -10,7 +10,7 @@ const PANELS = [
   'app/(routes)/(private)/check-in/check-in-salary.tsx',
   'app/(routes)/(private)/check-in/check-in-savings.tsx',
   'app/(routes)/(private)/check-in/check-in-summary.tsx',
-  'app/(routes)/(private)/dashboard/cash-flow-section.tsx',
+  'app/(routes)/(private)/dashboard/flow-cards.tsx',
   'app/(routes)/(private)/dashboard/setup-checklist.tsx',
   'app/(routes)/(private)/overtime/page.tsx',
   'app/(routes)/(private)/recurring-transactions/recurring-summary.tsx',

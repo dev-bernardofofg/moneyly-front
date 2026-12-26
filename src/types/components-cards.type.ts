@@ -40,6 +40,20 @@ export interface FreeBalanceStat {
   action: FreeBalanceStatAction | null;
 }
 
+export type PreviousBalance = NonNullable<ForecastResponse['freeBalance']['previous']>;
+
+export type DeltaFlow = 'income' | 'expense';
+
+export interface IDeltaPill {
+  direction: 'up' | 'down';
+  tone: 'good' | 'bad';
+  text: string;
+}
+
+export interface IDeltaPillProps {
+  pill: IDeltaPill;
+}
+
 export interface SectionProps {
   Icon?: LucideIcon;
   title: string;

@@ -7,7 +7,7 @@ import {
   useGetOverviewInsights,
 } from '@/api/generated/hooks/overview/overview';
 import type { RecentTransactionItem } from '@/api/generated';
-import type { DashboardChartSeries } from '@/types/routes-dashboard.type';
+import type { DashboardChartSeries, SamePoint } from '@/types/routes-dashboard.type';
 
 export const useDashboardAction = () => {
   const { selectedPeriodId } = usePeriod();
@@ -42,7 +42,8 @@ export const useDashboardAction = () => {
   const forecast = forecastData?.data;
   const previews = overviewData?.data?.previews;
   const subs = previews?.subscriptions;
-  const cmp = insightsData?.data?.spending;
+  let samePoint: SamePoint | null = null;
+  if (insightsData?.data?.spending?.samePoint) samePoint = insightsData.data.spending.samePoint;
   let recentTransactions: RecentTransactionItem[] = [];
   if (overviewData?.data?.recentTransactions != null) {
     recentTransactions = overviewData.data.recentTransactions;
@@ -56,7 +57,7 @@ export const useDashboardAction = () => {
       forecast,
       accounts,
       subs,
-      cmp,
+      samePoint,
       recentTransactions,
       chartSeries,
       stats,
