@@ -353,7 +353,7 @@ const OvertimePage = () => {
           </div>
         )}
 
-        <div className="flex flex-col gap-2 overflow-y-hidden size-full">
+        <div className="flex flex-col gap-2 size-full">
           {companies.length > 1 && (
             <div className="flex items-center gap-2 px-0.5">
               <span className="text-sm text-muted-foreground shrink-0">Empresa</span>
