@@ -15,6 +15,7 @@ import { describeFreshness } from './account-freshness.helpers';
 import { DeltaPill } from './delta-pill';
 import { describeBalanceDelta } from './delta-pill.helpers';
 import { FreeBalanceGauge } from './free-balance-gauge';
+import { GAUGE_LONG_AMOUNT_LENGTH } from './free-balance-gauge.constant';
 import { describeGauge, gaugeFill } from './free-balance-gauge.helpers';
 import {
   buildFreeBalanceStats,
@@ -77,17 +78,20 @@ export const FreeBalanceSection = ({
   const daysLabel = describeDaysLeft(freeBalance.until, today);
   const pill = describeBalanceDelta(freeBalance, freeBalance.previous);
   const fill = gaugeFill(freeBalance);
+  const amountText = money(freeBalance.total);
+  let gaugeTextSize = 'text-[10cqw]';
+  if (amountText.length >= GAUGE_LONG_AMOUNT_LENGTH) gaugeTextSize = 'text-[8.5cqw]';
   const amount = (
     <p
       className={cn(
         'font-semibold tracking-[-0.02em] tabular-nums',
         // No medidor o valor acompanha a largura do arco, para não passar por cima dos traços.
         // leading-none vem depois do tamanho: antes dele o tailwind-merge descarta.
-        compact ? 'text-[44px]' : 'text-[10cqw] leading-none',
+        compact ? 'text-[44px]' : [gaugeTextSize, 'leading-none'],
         isNegative ? 'text-expense-strong' : 'text-foreground'
       )}
     >
-      {money(freeBalance.total)}
+      {amountText}
     </p>
   );
 

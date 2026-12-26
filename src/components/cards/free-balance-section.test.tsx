@@ -291,6 +291,15 @@ describe('FreeBalanceSection', () => {
     expect(screen.queryByText(/livre para gastar/)).not.toBeInTheDocument();
   });
 
+  it.each([
+    [1234567, /^R\$\s12\.345,67$/, 'text-[10cqw]'],
+    [-1234567, /^−R\$\s12\.345,67$/, 'text-[8.5cqw]'],
+  ])('sizes a balance of %i cents to stay off the ticks', (total, text, size) => {
+    renderSection({ total });
+
+    expect(screen.getByText(text)).toHaveClass(size, 'leading-none');
+  });
+
   it('leaves the gauge empty without a base, with no shortage warning', () => {
     renderSection({
       total: 0,
