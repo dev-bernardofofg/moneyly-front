@@ -160,7 +160,7 @@ describe('glass inside a dialog', () => {
     [['glass', 'md:glass'], true],
   ])('%j ends up solid and without shadow', (classNames, onlyFromMd) => {
     const panel = nest('', ...classNames);
-    let dialog = panel;
+    let dialog: HTMLElement = panel;
     for (let level = 0; level < classNames.length; level += 1) dialog = dialog.parentElement!;
     dialog.setAttribute('role', 'dialog');
 
