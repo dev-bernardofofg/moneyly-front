@@ -1,7 +1,7 @@
 import type { Account } from '@/api/generated/types/Account';
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import type { FreeBalanceSectionProps } from '@/types/components-cards.type';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FreeBalanceSection } from './free-balance-section';
 
@@ -95,18 +95,12 @@ describe('FreeBalanceSection', () => {
     expect(screen.getByText(/confiança alta/)).toBeInTheDocument();
   });
 
-  it('shows the daily amount next to the days left and leaves the other numbers out', () => {
-    render(
-      <FreeBalanceSection
-        forecast={makeForecast()}
-        accounts={accounts}
-        today={today}
-        loading={false}
-        error={false}
-      />
-    );
+  it('shows the daily amount inside the gauge and leaves the other numbers out', () => {
+    renderSection();
 
-    expect(screen.getByText(/faltam 22 dias · ≈ R\$\s38,64 por dia/)).toBeInTheDocument();
+    const gauge = screen.getByRole('img', { name: /Saldo Livre/ }).parentElement!;
+    expect(within(gauge).getByText(/^≈\sR\$\s38,64 por dia$/)).toBeInTheDocument();
+    expect(screen.getByText(/faltam 22 dias/)).not.toHaveTextContent('por dia');
     expect(screen.queryByText('Próximo pagamento')).not.toBeInTheDocument();
     expect(screen.queryByText('Faturas depois de 03/12')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Cadastrar salário' })).not.toBeInTheDocument();

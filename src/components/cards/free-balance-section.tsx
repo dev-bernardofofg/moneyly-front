@@ -108,12 +108,17 @@ export const FreeBalanceSection = ({
         <FreeBalanceGauge fill={fill} label={describeGauge(freeBalance.total, fill)}>
           {amount}
           {isNegative && <p className="text-sm font-medium text-expense-strong">vai faltar</p>}
+          {perDay && (
+            // Quebra em duas linhas no medidor estreito, para não passar por cima dos traços.
+            <p className="max-w-[64cqw] text-balance text-[length:clamp(11px,5.5cqw,14px)] leading-tight text-muted-foreground">
+              ≈&nbsp;{money(perDay)} por dia
+            </p>
+          )}
         </FreeBalanceGauge>
       )}
       <p className="text-[15px]">
         livre para gastar até {FN_UTILS_DATE.formatInBusinessTZ(freeBalance.until, 'dd/MM')}
         {daysLabel && ` · ${daysLabel}`}
-        {!compact && perDay && ` · ≈\u00A0${money(perDay)} por dia`}
       </p>
 
       {compact ? (
