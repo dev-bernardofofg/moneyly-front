@@ -38,6 +38,12 @@ const dueOn = (accountId: string, day: string) => bill(accountId, `${day}T03:00:
 const allEntries = (calendar: ICalendar) => calendar.weeks.flat().flatMap((c) => c.entries);
 const cellBills = (calendar: ICalendar) => calendar.weeks.flat().flatMap((c) => c.bills);
 const ids = (bills: DashboardBill[]) => bills.map((b) => b.accountId);
+const paidOn = (day: string) => ({
+  dueDate: `${day}T03:00:00.000Z`,
+  total: 5000,
+  payment: { paidAt: `${day}T12:00:00.000Z`, source: 'manual' as const },
+});
+const paidBills = (calendar: ICalendar) => calendar.weeks.flat().flatMap((c) => c.paidBills);
 
 describe('buildCalendar', () => {
   it('covers whole weeks from monday until the salary day', () => {
@@ -230,6 +236,70 @@ describe('buildCalendar', () => {
     expect(allEntries(calendar).map((entry) => entry.amount)).toEqual([700, 100, 200]);
     expect(ids(calendar.billsOutside)).toEqual(['old']);
   });
+
+  it('shows a paid bill on its due day, from the lastPaid of the next one', () => {
+    const lastPaid = paidOn('2026-12-10');
+    const calendar = buildCalendar(
+      input({ bills: [{ ...dueOn('card', '2027-01-10'), lastPaid }] })
+    );
+    const day = cell(calendar, '2026-12-10');
+
+    expect(day.paidBills).toEqual([{ accountId: 'card', name: 'card', lastPaid }]);
+    expect(day.bills).toEqual([]);
+    expect(ids(calendar.billsOutside)).toEqual(['card']);
+    expect(describeCell(day)).toBe('10 de dezembro, sem extrato, fatura card paga');
+  });
+
+  it('does not repeat a payment already returned on the bill of the same card', () => {
+    const paid = { ...dueOn('card', '2026-12-10'), payment: paidOn('2026-12-10').payment };
+    const next = { ...dueOn('card', '2027-01-04'), lastPaid: paidOn('2026-12-10') };
+    const other = { ...dueOn('other', '2027-01-10'), lastPaid: paidOn('2026-12-10') };
+    const calendar = buildCalendar(input({ bills: [next, other, paid] }));
+    const day = cell(calendar, '2026-12-10');
+
+    expect(ids(day.bills)).toEqual(['card']);
+    expect(day.paidBills.map((item) => item.accountId)).toEqual(['other']);
+  });
+
+  it('adds nothing for a payment due outside the grid', () => {
+    const next = { ...dueOn('card', '2027-01-04'), lastPaid: paidOn('2026-10-10') };
+    const calendar = buildCalendar(input({ bills: [next] }));
+
+    expect(paidBills(calendar)).toEqual([]);
+    expect(ids(cell(calendar, '2027-01-04').bills)).toEqual(['card']);
+  });
+
+  it('places two bills of the same card once each', () => {
+    const bills = [dueOn('card', '2026-12-10'), dueOn('card', '2027-01-10')];
+    const calendar = buildCalendar(input({ bills }));
+
+    expect(cellBills(calendar)).toEqual([bills[0]]);
+    expect(calendar.billsOutside).toEqual([bills[1]]);
+  });
+
+  it('reads an instant near midnight as the day in São Paulo', () => {
+    const calendar = buildCalendar(
+      input({
+        bills: [
+          bill('late', '2027-01-05T02:59:00.000Z'),
+          bill('salary', '2027-01-05T03:00:00.000Z'),
+        ],
+        events: [{ ...event('2026-12-30', 100), date: '2026-12-31T02:00:00.000Z' }],
+      })
+    );
+
+    expect(ids(cell(calendar, '2027-01-04').bills)).toEqual(['late']);
+    expect(ids(calendar.billsOutside)).toEqual(['salary']);
+    expect(cell(calendar, '2026-12-30').entries).toMatchObject([{ amount: 100 }]);
+  });
+
+  it('starts the grid on the monday before a period that begins on a sunday', () => {
+    const calendar = buildCalendar(input({ periodStart: '2026-12-06' }));
+
+    expect(calendar.weeks[0]![0]!.day).toBe('2026-11-30');
+    expect(calendar.weeks[0]![6]).toMatchObject({ day: '2026-12-06', inRange: true });
+    expect(cell(calendar, '2026-12-05').inRange).toBe(false);
+  });
 });
 
 describe('spentByDay', () => {
@@ -243,6 +313,12 @@ describe('spentByDay', () => {
     expect(spentByDay({ data: { data: rows } }).get('2026-12-07')).toBe(150);
     expect(spentByDay({ data: rows }).get('2026-12-07')).toBe(150);
     expect(spentByDay(undefined).size).toBe(0);
+  });
+
+  it('counts a purchase near midnight on the day in São Paulo', () => {
+    const rows = [{ type: 'expense', amount: 10, date: '2026-12-08T02:00:00.000Z' }];
+
+    expect(spentByDay({ data: rows }).get('2026-12-07')).toBe(10);
   });
 });
 

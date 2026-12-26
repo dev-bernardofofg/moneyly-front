@@ -55,6 +55,14 @@ export interface ICalendarCell {
   level: 0 | 1 | 2 | 3;
   entries: ICalendarEntry[];
   bills: DashboardBill[];
+  paidBills: IPaidBill[];
+}
+
+// Paga que o endpoint só devolve no `lastPaid` da fatura seguinte.
+export interface IPaidBill {
+  accountId: string;
+  name: string;
+  lastPaid: NonNullable<DashboardBill['lastPaid']>;
 }
 
 export interface ICalendar {
@@ -166,11 +174,7 @@ export interface BillPaymentStatusProps {
   bill: DashboardBill;
 }
 
-export interface LastPaidBillProps {
-  accountId: string;
-  name: string;
-  lastPaid: NonNullable<DashboardBill['lastPaid']>;
-}
+export type LastPaidBillProps = IPaidBill;
 
 export interface CardBillsSectionProps {
   data?: CardBills;

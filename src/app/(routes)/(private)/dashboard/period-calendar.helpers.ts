@@ -7,6 +7,7 @@ import type {
   ICalendarCell,
   ICalendarEntry,
   ICalendarInput,
+  IPaidBill,
   ITransactionList,
 } from '@/types/routes-dashboard.type';
 import { format, getISODay, parseISO } from 'date-fns';
@@ -25,6 +26,12 @@ const sumAmounts = (entries: ICalendarEntry[]) =>
 
 const mondayOf = (day: string) => FN_UTILS_DATE.addDays(day, 1 - getISODay(parseISO(day)));
 
+const addToDay = <T>(byDay: Map<string, T[]>, day: string, item: T) => {
+  const items = byDay.get(day) || [];
+  items.push(item);
+  byDay.set(day, items);
+};
+
 // Pendente ainda está contado no Saldo Livre: vai para a célula de hoje.
 const entriesByCell = ({ events, today, isCurrent }: ICalendarInput) => {
   const byDay = new Map<string, ICalendarEntry[]>();
@@ -35,11 +42,32 @@ const entriesByCell = ({ events, today, isCurrent }: ICalendarInput) => {
     const isPending = day < today;
     let cellDay = day;
     if (isPending) cellDay = today;
-    const entries = byDay.get(cellDay) || [];
-    entries.push({ kind, name, amount, accountId, day, isPending });
-    byDay.set(cellDay, entries);
+    addToDay(byDay, cellDay, { kind, name, amount, accountId, day, isPending });
   }
   return byDay;
+};
+
+// No período atual a paga sai da lista do endpoint e só aparece no `lastPaid` da seguinte.
+const billsByCell = (bills: DashboardBill[], payday: string | null) => {
+  const due = new Map<string, DashboardBill[]>();
+  const paid = new Map<string, IPaidBill[]>();
+  const returnedAsPaid = new Set<string>();
+
+  for (const bill of bills) {
+    if (!bill.dueDate) continue;
+    const day = FN_UTILS_DATE.businessDay(bill.dueDate);
+    if (bill.payment) returnedAsPaid.add(`${bill.accountId}:${day}`);
+    // Do salário em diante fica na lista, como no Saldo Livre.
+    if (!payday || day < payday) addToDay(due, day, bill);
+  }
+
+  for (const { accountId, name, lastPaid } of bills) {
+    if (!lastPaid) continue;
+    const day = FN_UTILS_DATE.businessDay(lastPaid.dueDate);
+    if (returnedAsPaid.has(`${accountId}:${day}`)) continue;
+    addToDay(paid, day, { accountId, name, lastPaid });
+  }
+  return { due, paid };
 };
 
 // No período atual, hoje e todo item contado precisam de célula. No dia do fechamento o
@@ -99,12 +127,7 @@ export const buildCalendar = (input: ICalendarInput): ICalendar => {
 
   // Só ordena: o corte no salário do splitBillsBySalary espera ISO e aqui o dia é yyyy-MM-dd.
   const bills = splitBillsBySalary(input.bills, null).before;
-  const billCellDay = ({ dueDate }: DashboardBill) => {
-    if (!dueDate) return null;
-    const day = FN_UTILS_DATE.businessDay(dueDate);
-    if (payday && day >= payday) return null;
-    return day;
-  };
+  const billCells = billsByCell(bills, payday);
 
   const buildCell = (day: string): ICalendarCell => {
     const inRange = isInRange(day);
@@ -122,7 +145,8 @@ export const buildCalendar = (input: ICalendarInput): ICalendar => {
       spent,
       level: spentLevel(spent, ranked),
       entries: entries.get(day) || [],
-      bills: bills.filter((bill) => billCellDay(bill) === day),
+      bills: billCells.due.get(day) || [],
+      paidBills: billCells.paid.get(day) || [],
     };
   };
 
@@ -148,8 +172,8 @@ export const spentByDay = (response: unknown): Map<string, number> => {
   return totals;
 };
 
-const describeBill = ({ name, payment }: DashboardBill) => {
-  if (payment) return `${CELL_WORDS.bill} ${name} ${CELL_WORDS.paid}`;
+const describeBill = (name: string, isPaid: boolean) => {
+  if (isPaid) return `${CELL_WORDS.bill} ${name} ${CELL_WORDS.paid}`;
   return `${CELL_WORDS.bill} ${name}`;
 };
 
@@ -168,6 +192,7 @@ export const describeCell = (cell: ICalendarCell): string => {
   if (outgoing.length > 0) words.push(`${CELL_WORDS.outgoing} ${money(sumAmounts(outgoing))}`);
   if (cell.entries.some(({ isPending }) => isPending)) words.push(CELL_WORDS.pending);
 
-  words.push(...cell.bills.map(describeBill));
+  words.push(...cell.bills.map(({ name, payment }) => describeBill(name, Boolean(payment))));
+  words.push(...cell.paidBills.map(({ name }) => describeBill(name, true)));
   return words.join(', ');
 };
