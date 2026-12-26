@@ -13,7 +13,7 @@ export const CashFlowSection = ({ stats, comparison, loading }: CashFlowSectionP
   return (
     <section
       aria-label="Entradas e saídas"
-      className="grid size-full grid-cols-2 content-center gap-5 rounded-2xl border border-border bg-card p-5 lg:grid-cols-1 lg:p-6"
+      className="grid size-full grid-cols-2 content-center gap-5 rounded-2xl border glass p-5 lg:grid-cols-1 lg:p-6"
     >
       <div className="min-w-0">
         <p className="text-sm text-muted-foreground">Entradas</p>

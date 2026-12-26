@@ -55,10 +55,7 @@ export const SetupChecklist = () => {
   if (steps.length === 0) return null;
 
   return (
-    <section
-      aria-labelledby="setup-checklist-title"
-      className="rounded-2xl border border-border bg-card px-5 py-4"
-    >
+    <section aria-labelledby="setup-checklist-title" className="rounded-2xl border glass px-5 py-4">
       <div className="flex items-center gap-2">
         <h2 id="setup-checklist-title" className="flex-1 text-[15px] font-medium">
           Deixe o Moneyly completo
