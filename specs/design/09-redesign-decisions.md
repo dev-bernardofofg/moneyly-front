@@ -1,8 +1,8 @@
 # 09 — Redesign: decisões e telas
 
 Registro do redesign de 2026-12-09, feito em um canvas de Design (12 telas, claro e escuro) sobre a paleta alvo
-`08-target-palette.md`. O canvas é a referência visual; este arquivo é a referência de decisão. Nada disto está no
-código do app.
+`08-target-palette.md`. O canvas é a referência visual; este arquivo é a referência de decisão. Na data do canvas, nada disto estava no
+código do app; os cartões de vidro (D16) já estão.
 
 - **Canvas:** [Moneyly — redesign das telas](https://claude.ai/artifact/QPFEX4fNS4K9GxkGYxCzZX)
 - **Telas:** Início, Check-in, Transações, Gastos, Horas extras, Recorrentes, Contas e cartões, Categorias, Perfil,
@@ -184,6 +184,19 @@ Os 23 quadros foram abertos renderizados, em escuro, e conferidos um a um. Corri
 
 **Ainda não conferido renderizado:** tema claro (só dark foi visto), Check-in original (só a revisão), Início e demais
 telas no tablet.
+
+## Cartões de vidro sobre brilho lima (D16)
+
+Decisão de 2026-12-25, posterior ao canvas: **os cartões são de vidro sobre um brilho lima**. Vale para o cartão
+compartilhado, os cartões de métrica, a tabela e os painéis soltos. Já está no código; medidas em `10-style-guide.md`
+("Cartão de vidro").
+
+- O tema escuro segue o mockup aprovado. No claro, o cartão é quase sólido e o brilho é discreto.
+- O brilho fica no `body`, no canto superior esquerdo. Se um contraste falhar, baixa o brilho, não a cor do texto.
+- Só o painel de fora desfoca e pinta fundo: duas camadas translúcidas reprovam o texto secundário em AA.
+- O bloco de destaque (D8) continua sólido, sem vidro. Ganha borda translúcida (oliva no claro, lima no escuro),
+  porque fundo e borda sumiam no brilho (cerca de 1,1:1).
+- Dentro do vidro escuro, divisores e bordas de linha são brancos translúcidos: `--border` sólido quase sumia.
 
 ## Pendências do redesign
 

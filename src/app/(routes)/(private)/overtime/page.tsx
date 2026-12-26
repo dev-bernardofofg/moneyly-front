@@ -337,7 +337,7 @@ const OvertimePage = () => {
         </StaggeredFade>
 
         {byCompany.length > 1 && (
-          <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4">
+          <div className="flex flex-col gap-2 rounded-2xl border glass p-4">
             <span className="text-[13px] font-medium text-muted-foreground">Por empresa</span>
             {byCompany.map((item) => (
               <div key={item.companyId} className="flex items-center justify-between text-sm">
@@ -353,7 +353,7 @@ const OvertimePage = () => {
           </div>
         )}
 
-        <div className="flex flex-col gap-2 overflow-y-hidden size-full">
+        <div className="flex flex-col gap-2 size-full">
           {companies.length > 1 && (
             <div className="flex items-center gap-2 px-0.5">
               <span className="text-sm text-muted-foreground shrink-0">Empresa</span>

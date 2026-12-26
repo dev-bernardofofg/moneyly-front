@@ -18,7 +18,7 @@ export const RecurringSummary = ({
 
   return (
     <div className="grid grid-cols-2 gap-3">
-      <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <section className="rounded-2xl border glass p-4 sm:p-5">
         <p className="text-[13px] font-medium text-muted-foreground">
           Entradas<span className="sm:hidden">/mês</span>
           <span className="hidden sm:inline"> previstas por mês</span>
@@ -31,7 +31,7 @@ export const RecurringSummary = ({
           </p>
         )}
       </section>
-      <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <section className="rounded-2xl border glass p-4 sm:p-5">
         <p className="text-[13px] font-medium text-muted-foreground">
           Saídas<span className="sm:hidden">/mês</span>
           <span className="hidden sm:inline"> previstas por mês</span>

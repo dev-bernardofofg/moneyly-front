@@ -18,7 +18,7 @@ export const ExceptionsCard = ({
   const exceptions = listExceptions(files);
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5">
+    <section className="rounded-2xl border glass p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-semibold">Revisar exceções</h2>
         <span className="inline-flex h-6 items-center rounded-full bg-muted px-2.5 text-xs font-medium text-muted-foreground">

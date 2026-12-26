@@ -1,44 +1,15 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Rgb } from '@/types/app.type';
+import { contrast, hsl, themeBlock } from '@/test/color.util';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(path.resolve(import.meta.dirname, 'globals.css'), 'utf8');
-
-const themeBlock = (selector: ':root' | '.dark') => {
-  const start = css.indexOf(`${selector} {`);
-  return css.slice(start, css.indexOf('\n  }', start));
-};
-
-const hsl = (block: string, token: string): Rgb => {
-  const match = block.match(new RegExp(`--${token}:\\s*([\\d.]+) ([\\d.]+)% ([\\d.]+)%`));
-  if (!match) throw new Error(`token ausente: ${token}`);
-  const [h, s, l] = [Number(match[1]), Number(match[2]) / 100, Number(match[3]) / 100];
-  const channel = (n: number) => {
-    const k = (n + h / 30) % 12;
-    return l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-  };
-  return [channel(0) * 255, channel(8) * 255, channel(4) * 255];
-};
-
-const luminance = (color: Rgb) => {
-  const [r, g, b] = color.map((value) => {
-    const c = value / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  }) as Rgb;
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-
-const contrast = (a: Rgb, b: Rgb) => {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-  return (light + 0.05) / (dark + 0.05);
-};
 
 describe.each([
   ['claro', ':root'],
   ['escuro', '.dark'],
 ] as const)('contraste no tema %s', (_name, selector) => {
-  const block = themeBlock(selector);
+  const block = themeBlock(css, selector);
   const card = hsl(block, 'card');
   const background = hsl(block, 'background');
   const highlight = hsl(block, 'highlight');
@@ -111,7 +82,7 @@ describe.each([
 });
 
 it('o lima como texto ou foco reprova sobre o card claro (por isso existe o primary-strong)', () => {
-  const light = themeBlock(':root');
+  const light = themeBlock(css, ':root');
 
   expect(contrast(hsl(light, 'primary'), hsl(light, 'card'))).toBeLessThan(3);
 });

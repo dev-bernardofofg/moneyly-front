@@ -38,7 +38,7 @@ export const CheckInSummary = ({
   return (
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div className="space-y-3">
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="rounded-2xl border glass p-5">
           <p className="text-[13px] font-medium text-muted-foreground">Resumo da importação</p>
           <p className="mt-1 text-[28px] font-semibold">
             {summary.read} {summary.read === 1 ? 'lançamento lido' : 'lançamentos lidos'}
@@ -57,7 +57,7 @@ export const CheckInSummary = ({
           </ul>
         </section>
 
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="rounded-2xl border glass p-5">
           <h2 className="text-[17px] font-semibold">Por conta</h2>
           <ul>
             {summary.byAccount.map((account) => (
@@ -93,7 +93,7 @@ export const CheckInSummary = ({
         {openBills.cards.length > 0 && <CheckInOpenBills {...openBills} disabled={importing} />}
 
         {summary.ignored > 0 && (
-          <section className="rounded-2xl border border-border bg-card px-5 py-4">
+          <section className="rounded-2xl border glass px-5 py-4">
             <p className="text-[15px] font-medium">
               {summary.ignored}{' '}
               {summary.ignored === 1 ? 'duplicado ignorado' : 'duplicados ignorados'}

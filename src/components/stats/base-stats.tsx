@@ -6,20 +6,17 @@ import { cva } from 'class-variance-authority';
 import { AnimatePresence, motion } from 'motion/react';
 import type { BaseStatsProps } from '@/types/components-stats.type';
 
-const variantsStats = cva(
-  'rounded-2xl bg-card border border-border h-full transition-colors duration-300',
-  {
-    variants: {
-      variant: {
-        default: 'text-card-foreground',
-        secondary: 'bg-secondary text-secondary-foreground',
-        destructive: 'text-card-foreground',
-        neutral: 'text-card-foreground',
-        highlight: 'border-transparent bg-highlight text-card-foreground',
-      },
+const variantsStats = cva('rounded-2xl border h-full transition-colors duration-300', {
+  variants: {
+    variant: {
+      default: 'glass text-card-foreground',
+      secondary: 'border-border bg-secondary text-secondary-foreground',
+      destructive: 'glass text-card-foreground',
+      neutral: 'glass text-card-foreground',
+      highlight: 'border-transparent bg-highlight text-card-foreground',
     },
-  }
-);
+  },
+});
 
 const variantsText = cva(
   'text-lg sm:text-[22px] md:text-[28px] font-semibold tabular-nums leading-tight',

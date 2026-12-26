@@ -1,9 +1,18 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BaseTable } from './base-table';
-import type { Column, Row } from '@/types/components-tables.type';
+import type { BaseTableProps, Column, Row } from '@/types/components-tables.type';
 
 afterEach(cleanup);
+
+const renderTable = (props: Partial<BaseTableProps<Row>>) =>
+  render(
+    <BaseTable<Row>
+      data={[{ name: 'Acme', hours: '2h', amount: 'R$ 70,00' }]}
+      columns={[{ header: 'Empresa', accessorKey: 'name' }]}
+      {...props}
+    />
+  );
 
 describe('BaseTable', () => {
   it('aligns the footer cells with their columns', () => {
@@ -42,6 +51,24 @@ describe('BaseTable mobile cards', () => {
       'aria-haspopup',
       'dialog'
     );
+  });
+});
+
+describe('BaseTable glass panel', () => {
+  it('keeps the pagination outside the glass panel', () => {
+    const { container } = renderTable({ pagination: { page: 1, limit: 10, total: 30 } });
+
+    expect(container.querySelector('.glass')).not.toBeNull();
+    expect(container.querySelector('.fixed')).not.toBeNull();
+    expect(container.querySelector('.glass .fixed')).toBeNull();
+  });
+
+  it('has no panel around the mobile cards', () => {
+    const { container } = renderTable({ mobileCard: () => <span /> });
+
+    expect(container.querySelector('.glass')).toBeNull();
+    expect(container.firstElementChild).toHaveClass('md:glass');
+    expect(container.firstElementChild).not.toHaveClass('bg-card');
   });
 });
 
