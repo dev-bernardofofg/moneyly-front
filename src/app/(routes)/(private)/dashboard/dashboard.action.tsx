@@ -1,5 +1,6 @@
 import { useAccounts } from '@/hooks/use-accounts';
 import { usePeriod } from '@/contexts/period-provider';
+import { isPastPeriod } from '@/hooks/use-periods.helpers';
 import {
   useGetOverviewCardBills,
   useGetOverviewDashboard,
@@ -10,7 +11,7 @@ import type { RecentTransactionItem } from '@/api/generated';
 import type { DashboardChartSeries, SamePoint } from '@/types/routes-dashboard.type';
 
 export const useDashboardAction = () => {
-  const { selectedPeriodId } = usePeriod();
+  const { selectedPeriodId, periods } = usePeriod();
   const {
     data: overviewData,
     isPending: isPostingOverview,
@@ -62,6 +63,7 @@ export const useDashboardAction = () => {
       chartSeries,
       stats,
       cardBills: cardBillsData?.data,
+      isPastPeriod: isPastPeriod(periods, selectedPeriodId),
     },
     loading: {
       isPostingOverview,

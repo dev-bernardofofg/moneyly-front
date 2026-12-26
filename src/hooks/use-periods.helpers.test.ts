@@ -1,6 +1,6 @@
 import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeriodSummary';
 import { describe, expect, it } from 'vitest';
-import { effectivePeriodId } from './use-periods.helpers';
+import { effectivePeriodId, isPastPeriod } from './use-periods.helpers';
 
 const period = (id: string, isCurrent = false): FinancialPeriodSummary => ({
   id,
@@ -28,5 +28,17 @@ describe('effectivePeriodId', () => {
   it('keeps the stored choice while the list is still empty', () => {
     expect(effectivePeriodId([], 'a')).toBe('a');
     expect(effectivePeriodId([], null)).toBeNull();
+  });
+});
+
+describe('isPastPeriod', () => {
+  it('is true only for a known period that is not the current one', () => {
+    expect(isPastPeriod([period('a'), period('b', true)], 'a')).toBe(true);
+    expect(isPastPeriod([period('a'), period('b', true)], 'b')).toBe(false);
+  });
+
+  it('is false while the selected period is unknown', () => {
+    expect(isPastPeriod([], 'a')).toBe(false);
+    expect(isPastPeriod([period('a')], null)).toBe(false);
   });
 });

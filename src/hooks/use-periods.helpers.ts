@@ -10,3 +10,6 @@ export const effectivePeriodId = (
   if (current != null) return current.id;
   return periods[0].id;
 };
+
+export const isPastPeriod = (periods: FinancialPeriodSummary[], periodId: string | null): boolean =>
+  periods.some((p) => p.id === periodId && !p.isCurrent);

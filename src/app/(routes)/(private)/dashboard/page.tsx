@@ -28,8 +28,17 @@ const DashboardPage = () => {
   const { data, loading, retry } = useDashboardAction();
   // Estável durante a vida da página: new Date() no render quebraria a pureza.
   const [today] = useState(() => new Date());
-  const { forecast, accounts, subs, samePoint, recentTransactions, chartSeries, stats, cardBills } =
-    data;
+  const {
+    forecast,
+    accounts,
+    subs,
+    samePoint,
+    recentTransactions,
+    chartSeries,
+    stats,
+    cardBills,
+    isPastPeriod,
+  } = data;
   const {
     isPostingOverview,
     overviewError,
@@ -88,6 +97,7 @@ const DashboardPage = () => {
             loading={forecastLoading}
             error={forecastError}
             onRetry={retry.forecast}
+            isPastPeriod={isPastPeriod}
           />
           <FlowCards stats={stats} samePoint={samePoint} loading={isPostingOverview} />
         </div>

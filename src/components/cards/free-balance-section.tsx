@@ -12,6 +12,10 @@ import { WalletCards } from 'lucide-react';
 import Link from 'next/link';
 import { BlockError } from '@/components/states/block-error';
 import { describeFreshness } from './account-freshness.helpers';
+import { DeltaPill } from './delta-pill';
+import { describeBalanceDelta } from './delta-pill.helpers';
+import { FreeBalanceGauge } from './free-balance-gauge';
+import { gaugeFill } from './free-balance-gauge.helpers';
 import {
   buildFreeBalanceStats,
   daysUntilNextPayment,
@@ -38,11 +42,15 @@ export const FreeBalanceSection = ({
   error,
   onRetry,
   compact = false,
+  isPastPeriod = false,
 }: FreeBalanceSectionProps) => {
+  // O onboarding (compact) continua no bloco tingido; no Início o cartão é de vidro.
+  const surface = compact ? 'border-border bg-highlight' : 'glass';
+
   if (loading) {
     return (
       <section
-        className="flex size-full flex-col gap-3 rounded-2xl border border-border bg-highlight p-5 md:p-6"
+        className={cn('flex size-full flex-col gap-3 rounded-2xl border p-5 md:p-6', surface)}
         aria-label="Carregando saldo livre"
       >
         <Skeleton className="h-6 w-40" />
@@ -67,21 +75,43 @@ export const FreeBalanceSection = ({
   const isNegative = freeBalance.total < 0;
   const perDay = describePerDay(freeBalance.total, daysUntilNextPayment(freeBalance.until, today));
   const daysLabel = describeDaysLeft(freeBalance.until, today);
+  const pill = describeBalanceDelta(freeBalance, freeBalance.previous);
+  const amount = (
+    <p
+      className={cn(
+        'font-semibold tracking-[-0.02em] tabular-nums',
+        // No medidor o valor acompanha a largura do arco, para não passar por cima dos traços.
+        // leading-none vem depois do tamanho: antes dele o tailwind-merge descarta.
+        compact ? 'text-[44px]' : 'text-[10cqw] leading-none',
+        isNegative ? 'text-expense-strong' : 'text-foreground'
+      )}
+    >
+      {money(freeBalance.total)}
+    </p>
+  );
 
   return (
-    <section className="flex size-full flex-col gap-3 rounded-2xl border border-border bg-highlight p-5 md:p-6">
+    <section
+      className={cn(
+        'flex size-full flex-col gap-3 rounded-2xl border p-5 md:p-6',
+        surface,
+        !compact && 'items-center justify-center text-center'
+      )}
+    >
       <p className="text-sm text-muted-foreground">
         Saldo Livre · confiança {confidenceLabel[freeBalance.confidence]}
       </p>
-      <p
-        className={cn(
-          'font-semibold leading-none tracking-[-0.02em] tabular-nums',
-          compact ? 'text-[44px]' : 'text-[44px] md:text-[64px]',
-          isNegative ? 'text-expense-strong' : 'text-foreground'
-        )}
-      >
-        {money(freeBalance.total)}
-      </p>
+      {compact ? (
+        amount
+      ) : (
+        <FreeBalanceGauge
+          fill={gaugeFill(freeBalance)}
+          label={`Saldo Livre: ${money(freeBalance.total)}`}
+        >
+          {amount}
+          {isNegative && <p className="text-sm font-medium text-expense-strong">vai faltar</p>}
+        </FreeBalanceGauge>
+      )}
       <p className="text-[15px]">
         livre para gastar até {FN_UTILS_DATE.formatInBusinessTZ(freeBalance.until, 'dd/MM')}
         {daysLabel && ` · ${daysLabel}`}
@@ -109,6 +139,8 @@ export const FreeBalanceSection = ({
         </dl>
       ) : (
         <>
+          {pill && <DeltaPill pill={pill} />}
+          {isPastPeriod && <p className="text-sm text-muted-foreground">Valor de hoje</p>}
           {accountsLoading ? (
             <Skeleton className="h-5 w-56" aria-label="Carregando contas" />
           ) : accountsError ? (
@@ -134,7 +166,12 @@ export const FreeBalanceSection = ({
         </>
       )}
 
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
+      <div
+        className={cn(
+          'flex flex-wrap items-center gap-2 pt-2',
+          compact ? 'mt-auto' : 'justify-center self-stretch'
+        )}
+      >
         {!compact && (
           <>
             <Link
@@ -165,7 +202,10 @@ export const FreeBalanceSection = ({
         {/* O detalhamento (contas, entradas, recorrentes, faturas) mora em /insights. */}
         <Link
           href={ROUTES.INSIGHTS}
-          className="inline-flex min-h-6 w-full items-center justify-center text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline sm:ml-auto sm:w-auto"
+          className={cn(
+            'inline-flex min-h-6 w-full items-center justify-center text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline',
+            compact && 'sm:ml-auto sm:w-auto'
+          )}
         >
           Ver como é calculado
         </Link>

@@ -24,6 +24,22 @@ export interface FreeBalanceSectionProps {
   onRetry?: () => void;
   // Sem frescor nem ações: usado onde só o valor importa (onboarding).
   compact?: boolean;
+  isPastPeriod?: boolean;
+}
+
+export interface IGaugeTick {
+  index: number;
+  filled: boolean;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+export interface IFreeBalanceGaugeProps {
+  fill: number;
+  label: string;
+  children: React.ReactNode;
 }
 
 export interface FreeBalanceStatAction {
