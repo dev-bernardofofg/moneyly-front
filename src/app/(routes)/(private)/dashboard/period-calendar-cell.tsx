@@ -13,6 +13,7 @@ import {
 import { describeCell, hasCellContent, sumByFlow } from './period-calendar.helpers';
 
 // No celular só cabem a cor e as marcas: o valor aparece a partir de sm.
+// De lg a xl a célula é a mais estreita do desktop: R$ 15.000 pede recuo e fonte menores.
 export const PeriodCalendarCell = ({ cell, onOpen }: IPeriodCalendarCellProps) => {
   const whole = FN_UTILS_NUMBERS.formatWholeAmount;
   const { income, outgoing } = sumByFlow(cell.entries);
@@ -28,7 +29,7 @@ export const PeriodCalendarCell = ({ cell, onOpen }: IPeriodCalendarCellProps) =
       disabled={!cell.inRange && !hasCellContent(cell)}
       onClick={(event) => onOpen(cell.day, event.currentTarget)}
       className={cn(
-        'flex min-h-[52px] min-w-0 flex-col justify-between rounded-[10px] border border-transparent px-0.5 py-1 text-left text-[10px] leading-tight sm:px-1.5',
+        'flex min-h-[52px] min-w-0 flex-col justify-between rounded-[10px] border border-transparent px-0.5 py-1 text-left text-[10px] leading-tight sm:px-1.5 lg:px-1 xl:px-1.5',
         'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring enabled:cursor-pointer enabled:hover:ring-1 enabled:hover:ring-muted-foreground',
         cell.inRange && !cell.isMissing && CELL_LEVEL_STYLES[cell.level],
         cell.isMissing && 'border-dashed border-muted-foreground/50 text-muted-foreground',
@@ -53,7 +54,7 @@ export const PeriodCalendarCell = ({ cell, onOpen }: IPeriodCalendarCellProps) =
         )}
       </span>
 
-      <span className="flex w-full min-w-0 flex-col font-semibold tabular-nums sm:text-xs">
+      <span className="flex w-full min-w-0 flex-col font-semibold tabular-nums sm:text-xs lg:text-[11px] xl:text-xs">
         {cell.isToday && <span>{CELL_WORDS.today}</span>}
         {cell.isPayday && (
           <span className={cn(isColored && 'text-primary-strong')}>{CELL_WORDS.payday}</span>
