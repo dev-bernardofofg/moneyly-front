@@ -325,12 +325,22 @@ describe('PeriodCalendarSection grid', () => {
   it.each([
     ['the transactions fail', { transactionsError: true }],
     ['the transactions are paused offline', { transactionsPaused: true }],
-    ['the transactions are loading', { transactionsPending: true }],
-    ['the period is unknown', { periods: [] }],
   ])('lists the bills of the grid too when %s', (_label, scenario) => {
     renderCalendar({ ...scenario, bills: [bill('card', '2027-01-04')] });
 
     expect(within(billList()).getByText('Crédito Nubank')).toBeInTheDocument();
+  });
+
+  // Listar antes faria as faturas pularem da lista para as células.
+  it.each([
+    ['the transactions are loading', { transactionsPending: true }],
+    ['the forecast is loading', { forecastLoading: true, transactionsPending: true }],
+    ['the period is unknown', { periods: [] }],
+  ])('holds the bill list back while %s', (_label, scenario) => {
+    renderCalendar({ ...scenario, bills: [bill('card', '2027-01-04')] });
+
+    expect(screen.getByLabelText('Carregando faturas')).toBeInTheDocument();
+    expect(screen.queryByText('Crédito Nubank')).not.toBeInTheDocument();
   });
 
   it('asks the transactions again when the user retries', () => {

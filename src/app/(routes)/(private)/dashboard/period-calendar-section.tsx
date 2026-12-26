@@ -45,6 +45,8 @@ export const PeriodCalendarSection = ({
   const cells = calendar ? calendar.weeks.flat() : [];
   const selected = cells.find(({ day }) => day === selectedDay);
   const showsGrid = !isLoadingGrid && !hasGridError;
+  // Com a grade a caminho a lista espera, senão as faturas pulam dela para as células.
+  const isPlacingBills = isLoadingGrid && !hasGridError;
 
   // Sem grade nenhuma fatura está numa célula: todas vão para a lista.
   let listed = splitBillsBySalary(bills, null).before;
@@ -120,7 +122,7 @@ export const PeriodCalendarSection = ({
         data={cardBills}
         bills={listed}
         events={events}
-        loading={loading}
+        loading={loading || isPlacingBills}
         error={error}
         onRetry={onRetry}
       />
