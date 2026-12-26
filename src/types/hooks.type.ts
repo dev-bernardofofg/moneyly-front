@@ -61,3 +61,8 @@ export interface UseIdempotencyKeyReturn {
   keyFor: (payload: unknown) => string;
   renew: () => void;
 }
+
+export interface IElementSize {
+  width: number;
+  height: number;
+}

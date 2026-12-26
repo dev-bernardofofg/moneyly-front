@@ -16,6 +16,10 @@ import {
   UNDETAILED_LABEL,
 } from './card-bills.constant';
 
+// `dueDay` já é o dia em São Paulo (yyyy-MM-dd).
+export const describePaidBill = (name: string, dueDay: string): string =>
+  `${name}, vencimento ${FN_UTILS_DATE.formatDay(dueDay, DUE_DATE_PATTERN)}`;
+
 export const billItems = (bill: DashboardBill): BillItem[] => {
   const ranked = [...bill.categories].sort((a, b) => b.amount - a.amount);
   const items: BillItem[] = ranked.slice(0, MAX_BILL_CATEGORIES).map((category) => ({

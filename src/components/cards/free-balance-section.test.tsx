@@ -1,6 +1,7 @@
 import type { Account } from '@/api/generated/types/Account';
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
-import { cleanup, render, screen } from '@testing-library/react';
+import type { FreeBalanceSectionProps } from '@/types/components-cards.type';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FreeBalanceSection } from './free-balance-section';
 
@@ -56,6 +57,24 @@ const accounts = [
   },
 ] as Account[];
 
+const renderSection = (
+  overrides: Partial<ForecastResponse['freeBalance']> = {},
+  props: Partial<FreeBalanceSectionProps> = {}
+) =>
+  render(
+    <FreeBalanceSection
+      forecast={makeForecast(overrides)}
+      accounts={accounts}
+      today={today}
+      loading={false}
+      error={false}
+      {...props}
+    />
+  );
+
+const filledTicks = () =>
+  screen.getByRole('img', { name: /Saldo Livre/ }).querySelectorAll('[data-filled="true"]');
+
 afterEach(cleanup);
 
 describe('FreeBalanceSection', () => {
@@ -76,18 +95,12 @@ describe('FreeBalanceSection', () => {
     expect(screen.getByText(/confiança alta/)).toBeInTheDocument();
   });
 
-  it('shows the daily amount next to the days left and leaves the other numbers out', () => {
-    render(
-      <FreeBalanceSection
-        forecast={makeForecast()}
-        accounts={accounts}
-        today={today}
-        loading={false}
-        error={false}
-      />
-    );
+  it('shows the daily amount inside the gauge and leaves the other numbers out', () => {
+    renderSection();
 
-    expect(screen.getByText(/faltam 22 dias · ≈ R\$\s38,64 por dia/)).toBeInTheDocument();
+    const gauge = screen.getByRole('img', { name: /Saldo Livre/ }).parentElement!;
+    expect(within(gauge).getByText(/^≈\sR\$\s38,64 por dia$/)).toBeInTheDocument();
+    expect(screen.getByText(/faltam 22 dias/)).not.toHaveTextContent('por dia');
     expect(screen.queryByText('Próximo pagamento')).not.toBeInTheDocument();
     expect(screen.queryByText('Faturas depois de 03/12')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Cadastrar salário' })).not.toBeInTheDocument();
@@ -108,6 +121,8 @@ describe('FreeBalanceSection', () => {
     expect(screen.getByText('Próximo pagamento')).toBeInTheDocument();
     expect(screen.getByText('Faturas depois de 03/12')).toBeInTheDocument();
     expect(screen.getByText('R$ 300,00')).toBeInTheDocument();
+    expect(screen.getByText('R$ 850,00').closest('section')).toHaveClass('bg-highlight');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
   it('asks for the salary when there is none', () => {
@@ -149,7 +164,7 @@ describe('FreeBalanceSection', () => {
     );
   });
 
-  it('uses text colors that pass WCAG over the tinted block', () => {
+  it('uses text colors that pass WCAG over the glass card', () => {
     const { rerender } = render(
       <FreeBalanceSection
         forecast={makeForecast()}
@@ -160,6 +175,8 @@ describe('FreeBalanceSection', () => {
       />
     );
 
+    expect(screen.getByText('R$ 850,00').closest('section')).toHaveClass('glass');
+    expect(screen.getByText('R$ 850,00').closest('section')).not.toHaveClass('bg-highlight');
     expect(screen.getByText('R$ 850,00')).toHaveClass('text-foreground');
     expect(screen.getByText(/confiança alta/)).toHaveClass('text-muted-foreground');
 
@@ -229,11 +246,93 @@ describe('FreeBalanceSection', () => {
     expect(screen.queryByText('R$ 850,00')).not.toBeInTheDocument();
   });
 
+  it('keeps every skeleton inside the card', () => {
+    const { unmount } = render(<FreeBalanceSection today={today} loading error={false} />);
+
+    expect(screen.getByLabelText('Carregando saldo livre').children[1]).toHaveClass('max-w-full');
+
+    unmount();
+    renderSection({}, { accountsLoading: true });
+
+    expect(screen.getByLabelText('Carregando contas')).toHaveClass('max-w-full');
+  });
+
   it('shows a safe message when the query fails', () => {
     render(<FreeBalanceSection today={today} loading={false} error />);
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Não foi possível calcular quanto está livre para gastar.'
     );
+  });
+
+  it('draws the share still free on a gauge labelled with the amount', () => {
+    renderSection();
+
+    expect(
+      screen.getByRole('img', { name: /Saldo Livre: R\$\s850,00, 85% do dinheiro ainda livre/ })
+    ).toBeInTheDocument();
+    // 85.000 de 100.000 em 44 traços.
+    expect(filledTicks()).toHaveLength(37);
+    expect(screen.queryByText('vai faltar')).not.toBeInTheDocument();
+    expect(screen.queryByText('Valor de hoje')).not.toBeInTheDocument();
+  });
+
+  it('warns when money will run out', () => {
+    renderSection({ total: -32000 });
+
+    expect(screen.getByText('vai faltar')).toBeInTheDocument();
+    expect(filledTicks()).toHaveLength(0);
+  });
+
+  it('does not call a negative balance free to spend', () => {
+    renderSection({ total: -32000 });
+
+    expect(screen.getByText('até 03/12 · faltam 22 dias')).toBeInTheDocument();
+    expect(screen.queryByText(/livre para gastar/)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [1234567, /^R\$\s12\.345,67$/, 'text-[10cqw]'],
+    [-1234567, /^−R\$\s12\.345,67$/, 'text-[8.5cqw]'],
+  ])('sizes a balance of %i cents to stay off the ticks', (total, text, size) => {
+    renderSection({ total });
+
+    expect(screen.getByText(text)).toHaveClass(size, 'leading-none');
+  });
+
+  it('leaves the gauge empty without a base, with no shortage warning', () => {
+    renderSection({
+      total: 0,
+      components: { accountsBalance: 0, otherIncome: 0, recurringExpense: 0, cardBills: 0 },
+    });
+
+    expect(filledTicks()).toHaveLength(0);
+    expect(screen.queryByText('vai faltar')).not.toBeInTheDocument();
+  });
+
+  it('shows how it compares to the previous period', () => {
+    renderSection({
+      total: 124000,
+      previous: { date: '2026-11-25T03:00:00.000Z', total: 105000, confidence: 'high' },
+    });
+
+    expect(screen.getByText('18% que no período passado')).toBeInTheDocument();
+  });
+
+  it('lets a change in reais wrap instead of overflowing the narrow column', () => {
+    renderSection({
+      total: -100,
+      previous: { date: '2026-11-25T03:00:00.000Z', total: 1234467, confidence: 'high' },
+    });
+
+    const pill = screen.getByText(/R\$\s12\.345,67 a menos que no período passado/);
+    expect(pill).toHaveClass('whitespace-normal', 'max-w-full', 'shrink');
+    expect(pill).not.toHaveClass('whitespace-nowrap', 'shrink-0');
+  });
+
+  it('says the value is from today on a past period', () => {
+    renderSection({}, { isPastPeriod: true });
+
+    expect(screen.getByText('Valor de hoje')).toBeInTheDocument();
   });
 });

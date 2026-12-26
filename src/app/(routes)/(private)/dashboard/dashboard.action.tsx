@@ -1,5 +1,6 @@
 import { useAccounts } from '@/hooks/use-accounts';
 import { usePeriod } from '@/contexts/period-provider';
+import { isPastPeriod } from '@/hooks/use-periods.helpers';
 import {
   useGetOverviewCardBills,
   useGetOverviewDashboard,
@@ -7,10 +8,10 @@ import {
   useGetOverviewInsights,
 } from '@/api/generated/hooks/overview/overview';
 import type { RecentTransactionItem } from '@/api/generated';
-import type { DashboardChartSeries } from '@/types/routes-dashboard.type';
+import type { DashboardChartSeries, SamePoint } from '@/types/routes-dashboard.type';
 
 export const useDashboardAction = () => {
-  const { selectedPeriodId } = usePeriod();
+  const { selectedPeriodId, periods } = usePeriod();
   const {
     data: overviewData,
     isPending: isPostingOverview,
@@ -42,7 +43,8 @@ export const useDashboardAction = () => {
   const forecast = forecastData?.data;
   const previews = overviewData?.data?.previews;
   const subs = previews?.subscriptions;
-  const cmp = insightsData?.data?.spending;
+  let samePoint: SamePoint | null = null;
+  if (insightsData?.data?.spending?.samePoint) samePoint = insightsData.data.spending.samePoint;
   let recentTransactions: RecentTransactionItem[] = [];
   if (overviewData?.data?.recentTransactions != null) {
     recentTransactions = overviewData.data.recentTransactions;
@@ -56,11 +58,12 @@ export const useDashboardAction = () => {
       forecast,
       accounts,
       subs,
-      cmp,
+      samePoint,
       recentTransactions,
       chartSeries,
       stats,
       cardBills: cardBillsData?.data,
+      isPastPeriod: isPastPeriod(periods, selectedPeriodId),
     },
     loading: {
       isPostingOverview,

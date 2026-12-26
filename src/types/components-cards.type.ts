@@ -24,6 +24,22 @@ export interface FreeBalanceSectionProps {
   onRetry?: () => void;
   // Sem frescor nem ações: usado onde só o valor importa (onboarding).
   compact?: boolean;
+  isPastPeriod?: boolean;
+}
+
+export interface IGaugeTick {
+  index: number;
+  filled: boolean;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+export interface IFreeBalanceGaugeProps {
+  fill: number;
+  label: string;
+  children: React.ReactNode;
 }
 
 export interface FreeBalanceStatAction {
@@ -38,6 +54,20 @@ export interface FreeBalanceStat {
   value: string | null;
   caption: string | null;
   action: FreeBalanceStatAction | null;
+}
+
+export type PreviousBalance = NonNullable<ForecastResponse['freeBalance']['previous']>;
+
+export type DeltaFlow = 'income' | 'expense';
+
+export interface IDeltaPill {
+  direction: 'up' | 'down';
+  tone: 'good' | 'bad';
+  text: string;
+}
+
+export interface IDeltaPillProps {
+  pill: IDeltaPill;
 }
 
 export interface SectionProps {

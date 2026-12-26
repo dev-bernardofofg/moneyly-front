@@ -18,12 +18,5 @@ export const rankExpenses = (series: DashboardChartSeries): RankedCategory[] => 
   if (other > 0)
     rows.push({ key: OTHER_CATEGORIES_KEY, name: OTHER_CATEGORIES_LABEL, amount: other });
 
-  // "Outras" pode passar da maior categoria: a régua é o maior valor mostrado.
-  const widest = Math.max(...rows.map((row) => row.amount));
-  return rows.map(({ key, name, amount }) => ({
-    key,
-    name,
-    amount,
-    widthPct: (amount / widest) * 100,
-  }));
+  return rows;
 };

@@ -12,8 +12,11 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 ## Dashboard — `/dashboard`
 
-- `(routes)/(private)/dashboard/page.tsx` + `cash-flow-section.tsx` + `card-bills-section.tsx` (`bill-row.tsx`, `salary-marker.tsx`) + `accounts-overview-section.tsx` + `category-ranking-section.tsx` + `src/components/cards/free-balance-section.tsx` e `account-freshness.helpers.ts`.
-- Hooks `overview/overview.ts` (`useGetOverviewForecast`, `useGetOverviewDashboard`, `useGetOverviewCardBills`) + `accounts` + `transactions` (`summary-by-month`). Saldo Livre com frescor das contas, "Fazer check-in" e "Registrar horas" (dialog); próximo pagamento na linha do salário das faturas; entradas e saídas, transações recentes e ranking de gastos por categoria.
+- `(routes)/(private)/dashboard/page.tsx`: uma grade só, com o DOM na ordem do celular (Saldo Livre, calendário do período, Entrou e Saiu, Para onde foi, Suas contas, Transações recentes). A partir de `lg` são 12 colunas: Saldo Livre e Para onde foi à esquerda, calendário com Entrou e Saiu à direita, Suas contas e Transações recentes dividindo a última linha. De `tablet` até `lg`, Para onde foi e Suas contas ficam lado a lado.
+- Saldo Livre: `src/components/cards/free-balance-section.tsx`, `free-balance-gauge.tsx` (medidor de traços), `delta-pill.tsx` (comparação com o período anterior) e `account-freshness.helpers.ts`. Tem "Fazer check-in" e "Registrar horas" (dialog).
+- Calendário do período: `period-calendar-section.tsx`, `period-calendar-cell.tsx`, `day-detail-dialog.tsx` e `calendar-bills-list.tsx` (`bill-row.tsx`, `card-event-row.tsx`, `last-paid-bill.tsx`, `bill-payment.action.tsx`); regras em `period-calendar.helpers.ts`. Gasto do dia pela data da compra; itens futuros vêm de `freeBalance.events`.
+- Demais blocos: `flow-cards.tsx` (Entrou e Saiu contra `spending.samePoint`), `category-blocks-section.tsx` (blocos proporcionais e a linha de estornos quando eles somam mais que o "Saiu"), `accounts-overview-section.tsx`, `subscriptions-notice.tsx` e `setup-checklist.tsx`.
+- Hooks: `overview/overview.ts` (`useGetOverviewForecast`, `useGetOverviewDashboard`, `useGetOverviewCardBills`, `useGetOverviewInsights`), `accounts` (inclui marcar e desfazer pagamento de fatura), `useGetTransactions`, `useGetUserFinancialPeriods` e `useGetRecurringTransactions` (checklist).
 
 ## Check-in — `/check-in` (F21)
 
@@ -84,7 +87,7 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 - **F3 Assinaturas**: `insights/subscription-candidates.tsx` (`useGetTransactionsSubscriptions`), exibido em `insights/adjustments-section.tsx`, + CTA recorrente. Detalhe: `specs/features/03-subscription-detector.md`.
 - **F4 Comparativo**: seção removida em 2026-10-26. Comparativo vs média vem de `useGetOverviewInsights` em `insights/spending-by-category-section.tsx` e `insights/adjustments-section.tsx`. Detalhe: `specs/features/04-comparative-insights.md`.
 
-- **F5 Prévias dashboard**: `dashboard/subscriptions-notice.tsx` e `cash-flow-section.tsx` mostram `previews.subscriptions`/`comparison` do `useGetOverviewDashboard`, clicáveis → `/insights`. Detalhe: `specs/features/05-dashboard-previews.md`.
+- **F5 Prévias dashboard**: `dashboard/subscriptions-notice.tsx` mostra `previews.subscriptions` do `useGetOverviewDashboard`, clicável → `/insights`. A prévia do comparativo saiu do Início. Detalhe: `specs/features/05-dashboard-previews.md`.
 
 ## F7 — Done
 
