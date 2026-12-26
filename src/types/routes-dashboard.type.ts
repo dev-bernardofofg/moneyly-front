@@ -125,7 +125,7 @@ export interface IDayDetailDialogProps {
   bills: DashboardBill[];
   events: FreeBalanceEvent[];
   nextPayment: NextPayment | null;
-  onClose: () => void;
+  onClose: (day: string) => void;
   onCloseAutoFocus: (event: Event) => void;
 }
 

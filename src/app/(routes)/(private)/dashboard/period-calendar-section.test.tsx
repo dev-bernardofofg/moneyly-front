@@ -10,7 +10,7 @@ import type {
   ICalendarScenario,
 } from '@/types/routes-dashboard.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PeriodCalendarSection } from './period-calendar-section';
 
@@ -29,6 +29,7 @@ const mocks = vi.hoisted(() => ({
   refetchPeriods: vi.fn(),
   markPaid: vi.fn(),
   unmarkPaid: vi.fn(),
+  markOptions: vi.fn(),
 }));
 
 vi.mock('@/contexts/period-provider', () => ({
@@ -56,7 +57,10 @@ vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal
 }));
 vi.mock('@/api/generated/hooks/accounts/accounts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  usePostAccountsIdBillPayment: () => ({ mutate: mocks.markPaid, isPending: false }),
+  usePostAccountsIdBillPayment: (options: unknown) => {
+    mocks.markOptions(options);
+    return { mutate: mocks.markPaid, isPending: false };
+  },
   useDeleteAccountsIdBillPaymentDueDate: () => ({ mutate: mocks.unmarkPaid, isPending: false }),
 }));
 
@@ -450,6 +454,25 @@ describe('PeriodCalendarSection day detail', () => {
     expect(within(dialog).getByText('pendente')).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Marcar como paga' }));
     expect(mocks.markPaid).toHaveBeenCalledWith({ id: 'card', data: { dueDate: '2026-12-20' } });
+  });
+
+  it.each([
+    ['closes the day that asked for the payment', /30 de dezembro/, false],
+    ['keeps another day open', /^8 de dezembro/, true],
+  ])('%s when the answer arrives', (_label, dayOnScreen, staysOpen) => {
+    renderCalendar({ events: [cardEvent('card', '2026-12-30', 700)] });
+    const first = openDay(/30 de dezembro/);
+    fireEvent.click(within(first).getByRole('button', { name: 'Marcar como paga' }));
+    // O callback é o da linha do dia 30: é ele que responde, qualquer que seja o dia na tela.
+    const [options] = mocks.markOptions.mock.lastCall!;
+    fireEvent.keyDown(first, { key: 'Escape' });
+    openDay(dayOnScreen);
+
+    act(() =>
+      options.mutation.onSuccess(undefined, { id: 'card', data: { dueDate: '2026-12-30' } })
+    );
+
+    expect(screen.queryByRole('dialog') !== null).toBe(staysOpen);
   });
 
   it('matches a pending card event to the bill of its original day', () => {

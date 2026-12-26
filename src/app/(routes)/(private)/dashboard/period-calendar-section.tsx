@@ -55,6 +55,13 @@ export const PeriodCalendarSection = ({
     setSelectedDay(day);
   };
 
+  // O pagamento pode responder com outro dia já aberto: só fecha o dia que pediu.
+  const closeDay = (day: string) =>
+    setSelectedDay((current) => {
+      if (current === day) return null;
+      return current;
+    });
+
   // Sem DialogTrigger o Radix não sabe para onde devolver o foco.
   const returnFocus = (event: Event) => {
     event.preventDefault();
@@ -122,7 +129,7 @@ export const PeriodCalendarSection = ({
         bills={bills}
         events={events}
         nextPayment={nextPayment}
-        onClose={() => setSelectedDay(null)}
+        onClose={closeDay}
         onCloseAutoFocus={returnFocus}
       />
     </Section>

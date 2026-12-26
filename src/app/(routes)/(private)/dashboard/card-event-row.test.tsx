@@ -113,6 +113,7 @@ describe('marking a card event without a bill row', () => {
     markAsPaid();
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(onClose).toHaveBeenCalledWith(CELL.day);
   });
 
   it('keeps the row and offers nothing when marking fails', async () => {

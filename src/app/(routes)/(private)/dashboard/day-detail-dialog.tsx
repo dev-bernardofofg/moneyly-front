@@ -40,12 +40,13 @@ export const DayDetailDialog = ({
   const hasBills = rows.length + unmatched.length + cell.paidBills.length > 0;
   const isEmpty =
     !hasBills && !cell.isPayday && !cell.isMissing && expenses.length + others.length === 0;
+  const close = () => onClose(cell.day);
 
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open) close();
       }}
     >
       <DialogContent className="max-h-[85dvh] overflow-y-auto" onCloseAutoFocus={onCloseAutoFocus}>
@@ -123,7 +124,7 @@ export const DayDetailDialog = ({
                   <CardEventRow
                     key={`${entry.accountId}:${entry.day}`}
                     entry={entry}
-                    onPaid={onClose}
+                    onPaid={close}
                   />
                 ))}
                 {cell.paidBills.map((paid) => (
