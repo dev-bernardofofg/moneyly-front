@@ -122,7 +122,10 @@ const DashboardPage = () => {
               onRetry={retry.cardBills}
             />
           </div>
-          <div data-block="flows" className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-3">
+          <div
+            data-block="flows"
+            className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-3 lg:self-start"
+          >
             <FlowCards stats={stats} samePoint={samePoint} loading={isPostingOverview} />
           </div>
           <div

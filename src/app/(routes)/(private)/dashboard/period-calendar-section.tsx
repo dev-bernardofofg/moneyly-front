@@ -72,8 +72,10 @@ export const PeriodCalendarSection = ({
     <Section
       title={describePeriod(period)}
       classNameHeader="flex-wrap gap-x-3 gap-y-1 px-3 sm:px-5"
+      // Quando a coluna ao lado é mais alta, as semanas crescem em vez de sobrar card vazio.
+      classNameContent="flex flex-col"
       // No celular cada pixel conta para as 7 colunas.
-      className="px-3 sm:px-5"
+      className="flex flex-1 flex-col px-3 sm:px-5"
       action={
         salaryDay && (
           <span className="ml-auto text-sm text-muted-foreground">
@@ -97,7 +99,7 @@ export const PeriodCalendarSection = ({
           <Skeleton className="h-72 w-full" />
         </div>
       ) : (
-        <div className="grid grid-cols-7 gap-1 sm:gap-[5px]">
+        <div className="grid flex-1 grid-cols-7 grid-rows-[max-content] gap-1 sm:gap-[5px]">
           {WEEKDAY_LABELS.map((label) => (
             // O rótulo de cada célula já diz a data por extenso.
             <span
