@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { layoutBlocks } from './category-blocks.helpers';
+import { CATEGORY_BLOCK_TONES } from './category-blocks.constant';
+import { buildCategoryBlocks, layoutBlocks } from './category-blocks.helpers';
 
 const rows = (...amounts: number[]) =>
   amounts.map((amount, index) => ({ key: `c${index}`, name: `C${index}`, amount, widthPct: 100 }));
@@ -41,5 +42,33 @@ describe('layoutBlocks', () => {
     ]);
     expect(layoutBlocks(rows(990, 10), 1.4)[1]!.labelled).toBe(false);
     expect(layoutBlocks([], 1.4)).toEqual([]);
+  });
+});
+
+describe('buildCategoryBlocks', () => {
+  it('only labels a block whose text fits the smallest supported box, of 210 x 150px', () => {
+    const blocks = buildCategoryBlocks(rows(599000, 437000, 245000, 102000, 99000, 44000));
+    const labelled = blocks.filter((block) => block.labelled);
+
+    expect(labelled.length).toBeGreaterThan(0);
+    for (const block of labelled) {
+      expect((block.height / 100) * 150).toBeGreaterThanOrEqual(47);
+      expect((block.width / 100) * 210).toBeGreaterThanOrEqual(block.amount.length * 7.5 + 18);
+    }
+  });
+
+  it('gives the strongest shade to the biggest amount, wherever it comes in the list', () => {
+    const blocks = buildCategoryBlocks(rows(30000, 10000, 90000));
+
+    expect(blocks.map(({ tone }) => tone)).toEqual([
+      CATEGORY_BLOCK_TONES[1],
+      CATEGORY_BLOCK_TONES[2],
+      CATEGORY_BLOCK_TONES[0],
+    ]);
+  });
+
+  it('never reads a real expense as 0%', () => {
+    expect(buildCategoryBlocks(rows(100000, 400))[1]!.label).toMatch(/^C1, R\$\s4,00, <1%$/);
+    expect(buildCategoryBlocks(rows(99500, 500))[1]!.label).toMatch(/^C1, R\$\s5,00, 1%$/);
   });
 });

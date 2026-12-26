@@ -69,6 +69,7 @@ export const CategoryBlocksSection = ({
                 <div
                   role="img"
                   aria-label={block.label}
+                  title={block.label}
                   className={cn(
                     'flex size-full flex-col justify-end overflow-hidden rounded-md',
                     block.labelled && 'px-2 py-1.5',

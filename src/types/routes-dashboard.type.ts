@@ -55,7 +55,6 @@ export interface RankedCategory {
   key: string;
   name: string;
   amount: number;
-  widthPct: number;
 }
 
 export interface IBlockBox {

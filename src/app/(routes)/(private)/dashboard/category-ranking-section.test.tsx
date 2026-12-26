@@ -38,20 +38,12 @@ describe('rankExpenses', () => {
       ['E', 3000],
       ['Outras', 3000],
     ]);
-    expect(ranking[0]!.widthPct).toBe(100);
-    expect(ranking[1]!.widthPct).toBe(50);
   });
 
   it('keeps a category named Outras apart from the folded ones', () => {
     const ranking = rankExpenses([...SERIES, item('Outras', 50000)]);
 
     expect(new Set(ranking.map(({ key }) => key)).size).toBe(ranking.length);
-  });
-
-  it('never draws a bar wider than the track when Outras is the biggest', () => {
-    const even = Array.from({ length: 12 }, (_, index) => item(`Categoria ${index}`, 1000));
-
-    expect(Math.max(...rankExpenses(even).map(({ widthPct }) => widthPct))).toBe(100);
   });
 });
 
@@ -76,6 +68,16 @@ describe('CategoryBlocksSection', () => {
     expect(small).toBeEmptyDOMElement();
     expect(screen.getByText('Lazer').closest('li')).toHaveTextContent(/R\$\s10,00/);
     expect(screen.getAllByText('Alimentação')).toHaveLength(1);
+  });
+
+  it('keeps the full name and the amount of a block in its title', () => {
+    const name = 'Assinaturas e serviços de streaming';
+    render(<CategoryBlocksSection series={[item(name, 22862)]} loading={false} />);
+
+    expect(screen.getByRole('img')).toHaveAttribute(
+      'title',
+      expect.stringMatching(/^Assinaturas e serviços de streaming, R\$\s228,62/)
+    );
   });
 
   it('shows the loading state without total or empty message', () => {
