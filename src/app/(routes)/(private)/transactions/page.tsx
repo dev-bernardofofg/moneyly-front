@@ -22,6 +22,9 @@ import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/lib/routes';
 import { Download, FileUp, Plus, Scale } from 'lucide-react';
 import Link from 'next/link';
+import { useRef, useState } from 'react';
+import { TransactionEmptyState } from './transaction-empty-state';
+import { NEW_TRANSACTION_DIALOG } from './transaction.constant';
 
 const TransactionsPage = () => {
   const {
@@ -37,7 +40,14 @@ const TransactionsPage = () => {
     setAccountFilter,
     allPeriods,
     setAllPeriods,
+    hasFilters,
+    hasPeriod,
+    clearFilters,
   } = useTransactionsAction();
+  const [isCreateOpen, setCreateOpen] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  // O botão clicado no estado vazio some no refetch: o foco vai para a lista, que permanece.
+  const focusList = () => listRef.current?.focus();
   let items: Transaction[] = [];
   if (transactions?.data != null) items = transactions.data;
   let total = 0;
@@ -46,6 +56,25 @@ const TransactionsPage = () => {
   if (transactions?.pagination?.totalPages != null) totalPages = transactions.pagination.totalPages;
   let cardUnposted = 0;
   if (transactions?.summary?.cardUnposted != null) cardUnposted = transactions.summary.cardUnposted;
+  // Com total > 0 a página vazia fica com a mensagem padrão da tabela: há itens em outra página.
+  let emptyState: React.ReactNode;
+  if (total === 0) {
+    emptyState = (
+      <TransactionEmptyState
+        hasFilters={hasFilters}
+        hasPeriod={hasPeriod}
+        onClearFilters={() => {
+          clearFilters();
+          focusList();
+        }}
+        onShowAllPeriods={() => {
+          setAllPeriods(true);
+          focusList();
+        }}
+        onCreate={() => setCreateOpen(true)}
+      />
+    );
+  }
 
   return (
     <Fade>
@@ -63,8 +92,8 @@ const TransactionsPage = () => {
           </Link>,
           <BaseDialog
             key="new-transaction-dialog"
-            title="Nova transação"
-            description="Adicione uma nova transação"
+            title={NEW_TRANSACTION_DIALOG.title}
+            description={NEW_TRANSACTION_DIALOG.description}
             trigger={<BaseButton clickAction="create">Nova transação</BaseButton>}
           >
             <UpsertTransactionForm />
@@ -86,8 +115,8 @@ const TransactionsPage = () => {
           {
             icon: Plus,
             label: 'Nova transação',
-            dialogTitle: 'Nova transação',
-            dialogDescription: 'Adicione uma nova transação',
+            dialogTitle: NEW_TRANSACTION_DIALOG.title,
+            dialogDescription: NEW_TRANSACTION_DIALOG.description,
             children: <UpsertTransactionForm />,
           },
         ]}
@@ -161,7 +190,13 @@ const TransactionsPage = () => {
           </BaseButton>
         </div>
         {/* Um filho só: o grid tem 4 linhas fixas e a da tabela é a 1fr. */}
-        <div className="flex min-w-0 flex-col gap-3">
+        <div
+          ref={listRef}
+          tabIndex={-1}
+          role="region"
+          aria-label="Lista de transações"
+          className="flex min-w-0 flex-col gap-3 rounded-2xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
           {!isLoading && !hasError && cardUnposted > 0 && (
             <CardUnpostedLine amount={cardUnposted} />
           )}
@@ -179,10 +214,22 @@ const TransactionsPage = () => {
                 },
               }}
               onPaginationChange={setPaginationParams}
+              emptyState={emptyState}
             />
           )}
         </div>
       </StaggeredFade>
+      {/* Fora do estado vazio: o refetch no foco da janela o desmonta e levaria o form junto. */}
+      <BaseDialog
+        title={NEW_TRANSACTION_DIALOG.title}
+        description={NEW_TRANSACTION_DIALOG.description}
+        open={isCreateOpen}
+        onOpenChange={setCreateOpen}
+        onCloseAutoFocus={focusList}
+        trigger={null}
+      >
+        <UpsertTransactionForm />
+      </BaseDialog>
     </Fade>
   );
 };

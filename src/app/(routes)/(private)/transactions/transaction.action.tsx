@@ -50,11 +50,25 @@ export const useTransactionsAction = () => {
     setAllPeriodsState(next);
     setPaginationParams({ page: 1 });
   };
+  const clearFilters = () => {
+    setTypeFilterState(undefined);
+    setAccountFilterState(undefined);
+    setPaginationParams({ page: 1 });
+  };
 
   let periodId: string | undefined;
   if (!allPeriods && selectedPeriodId != null) periodId = selectedPeriodId;
 
-  const { data, isLoading, isFetching, isLoadingError, refetch } = useGetTransactions(
+  const {
+    data,
+    isLoading,
+    isFetching,
+    isLoadingError,
+    isPending,
+    isPlaceholderData,
+    fetchStatus,
+    refetch,
+  } = useGetTransactions(
     {
       page: paginationParams.page,
       limit: paginationParams.limit,
@@ -65,11 +79,14 @@ export const useTransactionsAction = () => {
     { query: { placeholderData: keepPreviousData } }
   );
 
+  // Offline o request fica pausado: sem loading nem erro, e sem resposta para estes filtros.
+  const isUnanswered = fetchStatus === 'paused' && (isPending || isPlaceholderData);
+
   return {
     data,
     isLoading: isLoading || isFetching,
-    // Só sem dado: um refetch que falha mantém a lista que já está na tela.
-    hasError: isLoadingError,
+    // Só sem resposta para os filtros atuais: um refetch que falha ou pausa mantém a lista na tela.
+    hasError: isLoadingError || isUnanswered,
     retry: () => refetch(),
     paginationParams,
     setPaginationParams,
@@ -79,5 +96,8 @@ export const useTransactionsAction = () => {
     setAccountFilter,
     allPeriods,
     setAllPeriods,
+    hasFilters: typeFilter != null || accountFilter != null,
+    hasPeriod: periodId != null,
+    clearFilters,
   };
 };

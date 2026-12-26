@@ -24,6 +24,7 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 - `page.tsx` + `transaction.table.tsx` + `transaction.utils.ts`; form `src/forms/upsert-transaction.form.tsx` + `transaction.tabs.tsx`.
 - Hooks `transactions/transactions.ts`: `useGetTransactions` (paginado), `usePostTransactionsCreate`, `usePut/DeleteTransactions{id}`, summaries. Schema form `src/schemas/transaction.schema.tsx`. Mutação invalida dashboard+lista+summary. Dinheiro: string→number no submit.
+- Lista vazia: `transaction-empty-state.tsx` diz o motivo (filtro, período ou nenhuma transação) e oferece o próximo passo; página vazia com total > 0 mantém a mensagem padrão.
 
 ## Recurring Transactions — `/recurring-transactions`
 
