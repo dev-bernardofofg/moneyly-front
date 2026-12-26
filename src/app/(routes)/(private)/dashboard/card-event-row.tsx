@@ -8,8 +8,10 @@ import { useBillPaymentAction } from './bill-payment.action';
 import { DUE_DATE_PATTERN, PENDING_LABEL } from './card-bills.constant';
 
 export const CardEventRow = ({ entry, onPaid }: ICardEventRowProps) => {
-  const { markPaid, isPending: isSaving } = useBillPaymentAction({ onMarkedWithUndo: onPaid });
   const { accountId, name, amount, day, isPending } = entry;
+  const { markPaid, isPending: isSaving } = useBillPaymentAction({
+    undo: { billName: name, onOffered: onPaid },
+  });
 
   return (
     <li className="space-y-2 py-2.5">

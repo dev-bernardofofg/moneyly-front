@@ -135,9 +135,15 @@ export interface ICardEventRowProps {
   onPaid: () => void;
 }
 
+export interface IBillPaymentUndo {
+  // Vai no aviso: com várias faturas, o "Desfazer" precisa dizer de qual é.
+  billName: string;
+  onOffered: () => void;
+}
+
 export interface IBillPaymentActionInput {
   // Só quem não tem outro "Desfazer" na tela passa isto.
-  onMarkedWithUndo?: () => void;
+  undo?: IBillPaymentUndo;
 }
 
 export interface ICalendarBillsListProps {

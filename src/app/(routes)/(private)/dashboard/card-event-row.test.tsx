@@ -61,6 +61,7 @@ describe('marking a card event without a bill row', () => {
     await waitFor(() => expect(mocks.success).toHaveBeenCalledTimes(1));
     const [message, options] = mocks.success.mock.calls[0]!;
     expect(message).toBe('Fatura marcada como paga');
+    expect(options.description).toBe('Crédito Nubank, vencimento 20/12');
     expect(options.action.label).toBe('Desfazer');
     expect(options.duration).toBeGreaterThan(4000);
     act(() => options.action.onClick());

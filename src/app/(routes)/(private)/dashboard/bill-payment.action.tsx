@@ -17,8 +17,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
 import { BILL_PAID_TOAST } from './card-bills.constant';
+import { describePaidBill } from './card-bills.helpers';
 
-export const useBillPaymentAction = ({ onMarkedWithUndo }: IBillPaymentActionInput = {}) => {
+export const useBillPaymentAction = ({ undo }: IBillPaymentActionInput = {}) => {
   const queryClient = useQueryClient();
   const mutation = {
     onSuccess: () =>
@@ -37,16 +38,17 @@ export const useBillPaymentAction = ({ onMarkedWithUndo }: IBillPaymentActionInp
       onError: mutation.onError,
       onSuccess: (_response, variables) => {
         mutation.onSuccess();
-        if (!onMarkedWithUndo || !variables.data) return;
+        if (!undo || !variables.data) return;
         const { id, data } = variables;
         toast.success(BILL_PAID_TOAST.message, {
+          description: describePaidBill(undo.billName, data.dueDate),
           duration: UNDO_TOAST_DURATION_MS,
           action: {
             label: BILL_PAID_TOAST.undo,
             onClick: () => unmarkMutation.mutate({ id, dueDate: data.dueDate }),
           },
         });
-        onMarkedWithUndo();
+        undo.onOffered();
       },
     },
   });
