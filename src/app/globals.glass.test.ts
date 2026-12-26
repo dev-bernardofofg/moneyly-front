@@ -151,3 +151,28 @@ describe('nested glass', () => {
     expect(resets).toEqual([]);
   });
 });
+
+describe('glass inside a dialog', () => {
+  it.each([
+    [['glass'], false],
+    [['glass', 'glass'], false],
+    [['md:glass'], true],
+    [['glass', 'md:glass'], true],
+  ])('%j ends up solid and without shadow', (classNames, onlyFromMd) => {
+    const panel = nest('', ...classNames);
+    let dialog = panel;
+    for (let level = 0; level < classNames.length; level += 1) dialog = dialog.parentElement!;
+    dialog.setAttribute('role', 'dialog');
+
+    // Fora de @layer e com a mesma especificidade: vence a última, inclusive sobre o reset aninhado.
+    const winner = matching(rules, panel, 'background-color')
+      .filter((rule) => !rule.atRules.some((atRule) => atRule.startsWith('@layer')))
+      .at(-1);
+
+    expect(winner?.declarations).toMatchObject({
+      'background-color': 'hsl(var(--card))',
+      'box-shadow': 'none',
+    });
+    expect(winner?.atRules.some((atRule) => atRule.includes('997px'))).toBe(onlyFromMd);
+  });
+});

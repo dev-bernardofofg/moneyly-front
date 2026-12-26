@@ -340,6 +340,16 @@
   backdrop-filter: none;
 }
 
+/* O mesmo para md:glass. */
+@media (width >= theme(--breakpoint-md)) {
+  [role='dialog'] .md\:glass {
+    background-color: hsl(var(--card));
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
