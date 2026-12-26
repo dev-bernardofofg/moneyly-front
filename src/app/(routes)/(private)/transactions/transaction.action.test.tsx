@@ -107,6 +107,20 @@ describe('useTransactionsAction', () => {
     );
   });
 
+  it('clears the date range with the other filters', async () => {
+    const { result } = await renderOnPage6();
+    expect(result.current.hasFilters).toBe(false);
+
+    act(() => result.current.setDateRange(RANGE));
+    expect(result.current.hasFilters).toBe(true);
+    act(() => result.current.clearFilters());
+
+    expect(result.current.hasFilters).toBe(false);
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ periodId: 'period-1', startDate: undefined, endDate: undefined })
+    );
+  });
+
   it('swaps the period for the date range and goes back to page 1', async () => {
     const { result } = await renderOnPage6();
 

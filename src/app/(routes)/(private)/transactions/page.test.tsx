@@ -287,6 +287,19 @@ describe('TransactionsPage date range', () => {
     expectPeriodDisabled(true);
   });
 
+  it('offers to clear the dates when the range is empty', () => {
+    render(<TransactionsPage />, { wrapper });
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar datas' }));
+
+    expect(
+      screen.getByText('Limpe os filtros de tipo, conta e datas para ver as outras.')
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
+
+    expect(screen.getByText('Resultado do período')).toBeInTheDocument();
+    expect(screen.getByText('Nenhuma transação neste período')).toBeInTheDocument();
+  });
+
   it('disables the period when all periods is on', () => {
     render(<TransactionsPage />, { wrapper });
 
