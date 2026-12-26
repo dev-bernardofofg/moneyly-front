@@ -36,6 +36,16 @@ describe('FlowCards', () => {
     expect(screen.getAllByText(/até 09\/12/)).toHaveLength(2);
   });
 
+  it('stacks on a very narrow box so a five digit value is never cut', () => {
+    render(<FlowCards loading={false} stats={stats(1234567, 9876543)} samePoint={null} />);
+
+    const amount = screen.getByText(/R\$\s12\.345,67/);
+    expect(amount).not.toHaveClass('truncate');
+    const section = screen.getByRole('region', { name: 'Entradas e saídas' });
+    expect(section).toHaveClass('@container');
+    expect(section.firstElementChild).toHaveClass('grid-cols-1', '@xs:grid-cols-2');
+  });
+
   it('shows a dash and no pill without data', () => {
     render(<FlowCards loading={false} samePoint={null} />);
 
