@@ -18,7 +18,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { AccountsOverviewSection } from './accounts-overview-section';
 import { CardBillsSection } from './card-bills-section';
-import { CategoryRankingSection } from './category-ranking-section';
+import { CategoryBlocksSection } from './category-blocks-section';
 import { useDashboardAction } from './dashboard.action';
 import { FlowCards } from './flow-cards';
 import { SetupChecklist } from './setup-checklist';
@@ -148,7 +148,7 @@ const DashboardPage = () => {
               </ul>
             )}
           </Section>
-          <CategoryRankingSection
+          <CategoryBlocksSection
             series={chartSeries}
             loading={isPostingOverview}
             error={overviewError}

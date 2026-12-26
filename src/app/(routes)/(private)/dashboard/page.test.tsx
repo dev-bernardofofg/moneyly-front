@@ -64,12 +64,13 @@ describe('DashboardPage when the overview fails', () => {
   it('keeps the empty states when the overview worked and has nothing', () => {
     render(<DashboardPage />, { wrapper });
 
+    expect(screen.getByRole('heading', { name: 'Para onde foi' })).toBeInTheDocument();
     expect(screen.getByText('Nenhuma transação neste período.')).toBeInTheDocument();
     expect(screen.getByText('Nenhum gasto neste período.')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('shows the error in the recent transactions and in the ranking, not the empty states', () => {
+  it('shows the error in the recent transactions and in the blocks, not the empty states', () => {
     mocks.overviewError = true;
     render(<DashboardPage />, { wrapper });
 

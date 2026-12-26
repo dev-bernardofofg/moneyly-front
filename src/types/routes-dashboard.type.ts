@@ -58,6 +58,25 @@ export interface RankedCategory {
   widthPct: number;
 }
 
+export interface IBlockBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface IBlockRect extends IBlockBox {
+  key: string;
+  labelled: boolean;
+}
+
+export interface ICategoryBlock extends IBlockRect {
+  name: string;
+  amount: string;
+  label: string;
+  tone: string;
+}
+
 export interface CategoryRankingSectionProps {
   series: DashboardChartSeries;
   loading: boolean;

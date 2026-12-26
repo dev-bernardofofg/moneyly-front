@@ -1,6 +1,6 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { CategoryRankingSection } from './category-ranking-section';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CategoryBlocksSection } from './category-blocks-section';
 import { rankExpenses } from './category-ranking.helpers';
 
 const item = (name: string, expense: number, income = 0) => ({ name, expense, income });
@@ -14,6 +14,14 @@ const SERIES = [
   item('E', 3000),
   item('F', 2000),
   item('G', 1000),
+];
+
+const SPENDING = [
+  item('Moradia', 51800),
+  item('Alimentação', 22862),
+  item('Transporte', 16600),
+  item('Saúde', 7738),
+  item('Lazer', 1000),
 ];
 
 afterEach(cleanup);
@@ -47,19 +55,53 @@ describe('rankExpenses', () => {
   });
 });
 
-describe('CategoryRankingSection', () => {
-  it('lists the categories with their amounts', () => {
-    render(<CategoryRankingSection series={SERIES} loading={false} />);
+describe('CategoryBlocksSection', () => {
+  it('shows the title, the period total and one labelled block per category', () => {
+    render(<CategoryBlocksSection series={SPENDING} loading={false} />);
 
-    const list = screen.getByRole('list', { name: 'Gastos por categoria' });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(6);
-    expect(within(list).getByText(/R\$\s600,00/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Para onde foi' })).toBeInTheDocument();
+    expect(screen.getByText(/R\$\s1\.000,00/)).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Para onde foi' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(5);
+    expect(
+      within(list).getByRole('img', { name: /^Alimentação, R\$\s228,62, 23%$/ })
+    ).toHaveTextContent('Alimentação');
     expect(screen.getByRole('link', { name: 'Ver gastos' })).toHaveAttribute('href', '/insights');
   });
 
+  it('lists below the categories that do not fit inside their block', () => {
+    render(<CategoryBlocksSection series={SPENDING} loading={false} />);
+
+    const small = screen.getByRole('img', { name: /^Lazer, R\$\s10,00, 1%$/ });
+    expect(small).toBeEmptyDOMElement();
+    expect(screen.getByText('Lazer').closest('li')).toHaveTextContent(/R\$\s10,00/);
+    expect(screen.getAllByText('Alimentação')).toHaveLength(1);
+  });
+
+  it('shows the loading state without total or empty message', () => {
+    render(<CategoryBlocksSection series={SPENDING} loading />);
+
+    expect(screen.getByLabelText('Carregando gastos por categoria')).toBeInTheDocument();
+    expect(screen.queryByText(/R\$/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Nenhum gasto neste período.')).not.toBeInTheDocument();
+  });
+
+  it('offers to try again when the spending fails to load', () => {
+    const onRetry = vi.fn();
+    render(<CategoryBlocksSection series={SPENDING} loading={false} error onRetry={onRetry} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar os gastos.');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.queryByText(/R\$/)).not.toBeInTheDocument();
+  });
+
   it('says there is no spending when the period only has income', () => {
-    render(<CategoryRankingSection series={[item('Salário', 0, 486000)]} loading={false} />);
+    render(<CategoryBlocksSection series={[item('Salário', 0, 486000)]} loading={false} />);
 
     expect(screen.getByText('Nenhum gasto neste período.')).toBeInTheDocument();
+    expect(screen.queryByText(/R\$/)).not.toBeInTheDocument();
   });
 });
