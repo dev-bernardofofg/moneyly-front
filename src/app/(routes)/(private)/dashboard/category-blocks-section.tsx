@@ -27,7 +27,7 @@ export const CategoryBlocksSection = ({
       title={CATEGORY_BLOCKS_TITLE}
       classNameHeader="flex-wrap gap-x-3 gap-y-1"
       action={
-        <div className="ml-auto flex items-center gap-x-3">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3">
           {showTotal && (
             <span className="text-sm tabular-nums text-muted-foreground">
               {formatTotalSpent(ranking)}
@@ -95,12 +95,13 @@ export const CategoryBlocksSection = ({
             // O rótulo de cada bloco já é lido: a lista é só para quem enxerga.
             <ul aria-hidden className="mt-3 space-y-1 text-sm">
               {unlabelled.map((block) => (
-                <li key={block.key} className="flex items-center justify-between gap-3">
+                // Na coluna estreita o valor desce, para o nome não virar uma letra.
+                <li key={block.key} className="flex flex-wrap items-center justify-between gap-x-3">
                   <span className="flex min-w-0 items-center gap-2">
                     <span className={cn('size-2.5 shrink-0 rounded-sm', block.tone)} />
                     <span className="truncate">{block.name}</span>
                   </span>
-                  <span className="shrink-0 tabular-nums">{block.amount}</span>
+                  <span className="ml-auto shrink-0 tabular-nums">{block.amount}</span>
                 </li>
               ))}
             </ul>
