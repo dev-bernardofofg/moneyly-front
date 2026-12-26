@@ -87,3 +87,35 @@ describe('highlight panels over the glow', () => {
     expect(painted.flatMap((rule) => rule.atRules)).toEqual([]);
   });
 });
+
+describe('dividers inside a dark glass panel', () => {
+  it.each([
+    ['glass', false],
+    ['md:glass', true],
+  ])('are redrawn by a %s panel', (className, onlyFromMd) => {
+    const overrides = matching(rules, nest('dark', className), '--color-border');
+
+    expect(overrides).toHaveLength(1);
+    expect(overrides[0]!.declarations).toEqual({
+      // --border vale para divide-y e border-t sem cor; --color-border, para border-border.
+      '--border': 'var(--glass-divider)',
+      '--color-border': 'hsl(var(--border))',
+    });
+    expect(overrides[0]!.atRules.some((atRule) => atRule.includes('997px'))).toBe(onlyFromMd);
+    expect(matching(rules, nest('light', className), '--color-border')).toEqual([]);
+  });
+
+  it('are at least as visible as on the solid card', () => {
+    const dark = themeBlock(css, '.dark');
+    const background = hsl(dark, 'background');
+    const glowing = composite(hsl(dark, 'glow'), alpha(dark, 'glow'), background);
+    const onSolidCard = contrast(hsl(dark, 'border'), hsl(dark, 'card'));
+
+    for (const under of [background, glowing]) {
+      const panel = composite(hsl(dark, 'glass-bg'), alpha(dark, 'glass-bg'), under);
+      const divider = composite(hsl(dark, 'glass-divider'), alpha(dark, 'glass-divider'), panel);
+
+      expect(contrast(divider, panel)).toBeGreaterThanOrEqual(onSolidCard);
+    }
+  });
+});

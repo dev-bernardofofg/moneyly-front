@@ -269,6 +269,7 @@
     /* Acima de 0.14 o expense-strong reprova em AA sobre o vidro. */
     --glow: 74 90% 58% / 0.12;
     --highlight-border: 74 90% 58% / 0.22;
+    --glass-divider: 0 0% 100% / 0.1;
   }
 }
 
@@ -296,6 +297,12 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+  }
+
+  /* --color-border é resolvido no :root: trocar só --border não muda border-border. */
+  @variant dark {
+    --border: var(--glass-divider);
+    --color-border: hsl(var(--border));
   }
 }
 
