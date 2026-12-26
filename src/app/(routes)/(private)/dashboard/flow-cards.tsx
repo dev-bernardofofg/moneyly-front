@@ -4,10 +4,7 @@ import type { IFlowCardsProps } from '@/types/routes-dashboard.type';
 import { buildFlowCards } from './flow-cards.helpers';
 
 export const FlowCards = ({ stats, samePoint, loading }: IFlowCardsProps) => (
-  <section
-    aria-label="Entradas e saídas"
-    className="grid size-full grid-cols-2 gap-3 lg:grid-cols-1"
-  >
+  <section aria-label="Entradas e saídas" className="grid size-full grid-cols-2 gap-3">
     {buildFlowCards(stats, samePoint).map((card) => (
       <div
         key={card.flow}

@@ -54,6 +54,8 @@ const wrapper = ({ children }: CardBillsTestWrapperProps) => (
   </SidebarProvider>
 );
 
+const renderPage = () => render(<DashboardPage />, { wrapper });
+
 afterEach(() => {
   cleanup();
   mocks.overviewError = false;
@@ -86,5 +88,23 @@ describe('DashboardPage when the overview fails', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Tentar de novo' })[0]);
 
     expect(mocks.retryOverview).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('DashboardPage composition', () => {
+  it('keeps the phone order of the blocks', () => {
+    const { container } = renderPage();
+
+    const order = [...container.querySelectorAll('[data-block]')].map((el) =>
+      el.getAttribute('data-block')
+    );
+    expect(order).toEqual([
+      'free-balance',
+      'calendar',
+      'flows',
+      'categories',
+      'accounts',
+      'recent',
+    ]);
   });
 });
