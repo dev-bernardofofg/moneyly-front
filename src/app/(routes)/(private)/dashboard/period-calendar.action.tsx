@@ -1,6 +1,7 @@
 'use client';
 
 import { useGetTransactions } from '@/api/generated/hooks/transactions/transactions';
+import { useGetUserFinancialPeriods } from '@/api/generated/hooks/user/user';
 import { usePeriod } from '@/contexts/period-provider';
 import { useAccounts } from '@/hooks/use-accounts';
 import { FN_UTILS_DATE } from '@/lib/date';
@@ -13,6 +14,7 @@ import type {
   NextPayment,
 } from '@/types/routes-dashboard.type';
 import { useState } from 'react';
+import { CALENDAR_ERRORS } from './period-calendar.constant';
 import {
   buildCalendar,
   gridBounds,
@@ -28,6 +30,13 @@ export const useCalendarAction = ({
 }: ICalendarActionInput) => {
   const { selectedPeriodId, periods } = usePeriod();
   const { accounts } = useAccounts();
+  // Mesma query do seletor do header: daqui só sai o estado, o período vem do contexto.
+  const {
+    isPending: isPeriodsPending,
+    isLoadingError: hasPeriodsLoadingError,
+    fetchStatus: periodsFetchStatus,
+    refetch: refetchPeriods,
+  } = useGetUserFinancialPeriods();
   // Ler o relógio a cada render quebraria a pureza: o dia vale enquanto a tela está montada.
   const [today] = useState(() => FN_UTILS_DATE.today());
 
@@ -77,6 +86,16 @@ export const useCalendarAction = ({
   let calendar: ICalendar | null = null;
   if (input) calendar = buildCalendar({ ...input, spentByDay: spentByDay(data) });
 
+  // Sem período não há grade: sem este aviso, a falha da lista deixaria o esqueleto para sempre.
+  const isPeriodUnavailable =
+    !period && (hasPeriodsLoadingError || (isPeriodsPending && periodsFetchStatus === 'paused'));
+  let errorMessage: string = CALENDAR_ERRORS.spending;
+  let retry: () => unknown = () => refetch();
+  if (isPeriodUnavailable) {
+    errorMessage = CALENDAR_ERRORS.period;
+    retry = () => refetchPeriods();
+  }
+
   return {
     period,
     isCurrent,
@@ -88,7 +107,8 @@ export const useCalendarAction = ({
     transactions: data,
     loading: input === null || isWaitingForecast || isPending,
     // Pausada offline não pode aparecer como um período sem gasto.
-    error: isLoadingError || (isPending && fetchStatus === 'paused'),
-    retry: () => refetch(),
+    error: isPeriodUnavailable || isLoadingError || (isPending && fetchStatus === 'paused'),
+    errorMessage,
+    retry,
   };
 };

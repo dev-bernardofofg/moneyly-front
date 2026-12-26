@@ -16,6 +16,10 @@ export const CELL_WORDS = {
 } as const;
 
 export const CALENDAR_TITLE = 'Seu período';
+export const CALENDAR_ERRORS = {
+  period: 'Não foi possível carregar o período.',
+  spending: 'Não foi possível carregar os gastos do período.',
+} as const;
 export const WEEKDAY_LABELS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'] as const;
 export const DAY_NUMBER_PATTERN = 'd';
 export const WEEKDAY_NAME_PATTERN = 'EEEE';

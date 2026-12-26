@@ -36,6 +36,7 @@ export const PeriodCalendarSection = ({
     transactions,
     loading: isLoadingGrid,
     error: hasGridError,
+    errorMessage: gridErrorMessage,
     retry: retryGrid,
   } = useCalendarAction({ forecast, forecastLoading, cardBills });
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -83,7 +84,7 @@ export const PeriodCalendarSection = ({
       )}
 
       {hasGridError ? (
-        <BlockError message="Não foi possível carregar os gastos do período." onRetry={retryGrid} />
+        <BlockError message={gridErrorMessage} onRetry={retryGrid} />
       ) : isLoadingGrid ? (
         <div aria-label="Carregando calendário">
           <Skeleton className="h-72 w-full" />

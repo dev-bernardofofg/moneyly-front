@@ -24,6 +24,9 @@ const mocks = vi.hoisted(() => ({
   fetchStatus: 'idle',
   transactionsCall: vi.fn(),
   refetch: vi.fn(),
+  isPeriodsError: false,
+  periodsFetchStatus: 'idle',
+  refetchPeriods: vi.fn(),
   markPaid: vi.fn(),
   unmarkPaid: vi.fn(),
 }));
@@ -32,6 +35,15 @@ vi.mock('@/contexts/period-provider', () => ({
   usePeriod: () => ({ selectedPeriodId: mocks.selectedPeriodId, periods: mocks.periods }),
 }));
 vi.mock('@/hooks/use-accounts', () => ({ useAccounts: () => ({ accounts: mocks.accounts }) }));
+vi.mock('@/api/generated/hooks/user/user', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useGetUserFinancialPeriods: () => ({
+    isPending: mocks.periodsFetchStatus === 'paused',
+    isLoadingError: mocks.isPeriodsError,
+    fetchStatus: mocks.periodsFetchStatus,
+    refetch: mocks.refetchPeriods,
+  }),
+}));
 vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useGetTransactions: (params: unknown, options: unknown) => {
@@ -166,6 +178,8 @@ const renderCalendar = (scenario: ICalendarScenario = {}) => {
     transactionsPending = false,
     transactionsError = false,
     transactionsPaused = false,
+    periodsError = false,
+    periodsPaused = false,
     forecastLoading = false,
     forecastError = false,
     billsLoading = false,
@@ -178,6 +192,8 @@ const renderCalendar = (scenario: ICalendarScenario = {}) => {
   mocks.isPending = transactionsPending || transactionsPaused;
   mocks.isLoadingError = transactionsError;
   mocks.fetchStatus = transactionsPaused ? 'paused' : 'idle';
+  mocks.isPeriodsError = periodsError;
+  mocks.periodsFetchStatus = periodsPaused ? 'paused' : 'idle';
 
   const onRetryForecast = vi.fn();
   const onRetry = vi.fn();
@@ -274,6 +290,32 @@ describe('PeriodCalendarSection grid', () => {
     renderCalendar({ periods: [] });
 
     expect(screen.getByLabelText('Carregando calendário')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['fails', { periodsError: true }],
+    ['is paused offline', { periodsPaused: true }],
+  ])('shows the error instead of the skeleton when the periods query %s', (_label, scenario) => {
+    renderCalendar({
+      ...scenario,
+      periods: [],
+      transactionsPending: true,
+      bills: [bill('card', '2027-01-04')],
+    });
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar o período');
+    expect(screen.queryByLabelText('Carregando calendário')).not.toBeInTheDocument();
+    expect(within(billList()).getByText('Crédito Nubank')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /tentar/i }));
+    expect(mocks.refetchPeriods).toHaveBeenCalledTimes(1);
+    expect(mocks.refetch).not.toHaveBeenCalled();
+  });
+
+  it('keeps the grid when the periods query fails but the period is already known', () => {
+    renderCalendar({ periodsError: true });
+
+    expect(cell(/25 de dezembro, hoje/)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it.each([

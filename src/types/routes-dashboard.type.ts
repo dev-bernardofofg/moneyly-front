@@ -251,6 +251,8 @@ export interface ICalendarScenario {
   transactionsPending?: boolean;
   transactionsError?: boolean;
   transactionsPaused?: boolean;
+  periodsError?: boolean;
+  periodsPaused?: boolean;
   forecastLoading?: boolean;
   forecastError?: boolean;
   billsLoading?: boolean;
