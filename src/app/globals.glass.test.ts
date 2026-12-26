@@ -119,3 +119,31 @@ describe('dividers inside a dark glass panel', () => {
     }
   });
 });
+
+describe('nested glass', () => {
+  it.each([
+    ['glass', 'glass', false],
+    ['glass', 'md:glass', true],
+    ['md:glass', 'glass', true],
+    ['md:glass', 'md:glass', true],
+  ])('%s > %s: the inner panel has no background and no shadow', (outer, inner, onlyFromMd) => {
+    const resets = matching(rules, nest(outer, inner), 'background-color').filter((rule) =>
+      ['transparent', '#0000'].includes(rule.declarations['background-color']!)
+    );
+
+    expect(resets).toHaveLength(1);
+    expect(resets[0]!.declarations['box-shadow']).toBe('none');
+    // Fora de @layer para ganhar da utility; md:glass só vira painel a partir do md.
+    expect(resets[0]!.atRules.map((atRule) => atRule.includes('997px'))).toEqual(
+      onlyFromMd ? [true] : []
+    );
+  });
+
+  it.each(['glass', 'md:glass'])('leaves a %s panel on its own painted', (className) => {
+    const resets = matching(rules, nest(className), 'background-color').filter((rule) =>
+      ['transparent', '#0000'].includes(rule.declarations['background-color']!)
+    );
+
+    expect(resets).toEqual([]);
+  });
+});

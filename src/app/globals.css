@@ -306,10 +306,24 @@
   }
 }
 
-/* Desfoque só no painel de fora. */
+/* Só o painel de fora desfoca, pinta fundo e projeta sombra: vidro empilhado reprova em AA. */
 .glass .glass {
+  background-color: transparent;
+  box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* O mesmo para md:glass, que só é painel a partir do md. */
+@media (width >= theme(--breakpoint-md)) {
+  .glass .md\:glass,
+  .md\:glass .glass,
+  .md\:glass .md\:glass {
+    background-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* No escuro o bloco de destaque some no brilho. Exige .border: banner, linha e métrica ficam como estão. */
