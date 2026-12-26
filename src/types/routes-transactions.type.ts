@@ -2,6 +2,12 @@ import type { Transaction } from '@/api/generated';
 import type { GetTransactionsQueryParamsTypeEnumKey } from '@/api/generated/types/GetTransactions';
 import type { BaseTableOptions } from '@/types/components-tables.type';
 
+// Dias yyyy-MM-dd, os dois inclusivos.
+export interface IDateRange {
+  from: string;
+  to: string;
+}
+
 export interface AccountFilterProps {
   value?: string;
   onChange: (accountId: string | undefined) => void;
@@ -29,4 +35,10 @@ export interface ITransactionEmptyStateProps {
   onClearFilters: () => void;
   onShowAllPeriods: () => void;
   onCreate: () => void;
+}
+
+export interface IDateRangeFilterProps {
+  value?: IDateRange;
+  onChange: (value: IDateRange | undefined) => void;
+  className?: string;
 }

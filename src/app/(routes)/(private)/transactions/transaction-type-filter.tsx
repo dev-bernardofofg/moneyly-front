@@ -23,7 +23,7 @@ export const TransactionTypeFilter = ({ value, onChange }: TransactionTypeFilter
         aria-checked={option.value === value}
         onClick={() => onChange(option.value)}
         className={cn(
-          'h-8 rounded-[9px] px-4 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+          'h-8 flex-1 rounded-[9px] tablet:flex-none px-4 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
           option.value === value
             ? 'bg-primary text-primary-foreground'
             : 'text-muted-foreground hover:text-foreground'
