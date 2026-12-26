@@ -3,7 +3,7 @@
 Versão em texto do manual visual do canvas. **Fonte visual:** quadros "Manual: …" do canvas
 [Moneyly — redesign das telas](https://claude.ai/artifact/QPFEX4fNS4K9GxkGYxCzZX) (cores, tipografia, componentes 1 de 2
 e 2 de 2; todos com o tweak `mode` claro/escuro). Este arquivo é a referência para escrever código. Estado: **alvo**,
-nada aplicado no app. Contexto e justificativas: `08-target-palette.md` e `09-redesign-decisions.md`.
+já aplicado só o vidro dos cartões (D16). Contexto e justificativas: `08-target-palette.md` e `09-redesign-decisions.md`.
 
 Os tokens do canvas usam siglas curtas (`--bg`, `--card`, `--in`…). A tabela mostra o equivalente no `globals.css`.
 

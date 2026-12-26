@@ -1,8 +1,8 @@
 # 09 — Redesign: decisões e telas
 
 Registro do redesign de 2026-12-09, feito em um canvas de Design (12 telas, claro e escuro) sobre a paleta alvo
-`08-target-palette.md`. O canvas é a referência visual; este arquivo é a referência de decisão. Nada disto está no
-código do app.
+`08-target-palette.md`. O canvas é a referência visual; este arquivo é a referência de decisão. Na data do canvas, nada disto estava no
+código do app; os cartões de vidro (D16) já estão.
 
 - **Canvas:** [Moneyly — redesign das telas](https://claude.ai/artifact/QPFEX4fNS4K9GxkGYxCzZX)
 - **Telas:** Início, Check-in, Transações, Gastos, Horas extras, Recorrentes, Contas e cartões, Categorias, Perfil,
