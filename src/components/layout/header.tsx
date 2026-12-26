@@ -27,7 +27,7 @@ export const Header = ({
     <>
       {/* Um só elemento: o layout da página é um grid com a primeira linha para o cabeçalho. */}
       <div className="min-w-0">
-        <header className="h-14 min-w-0 overflow-x-auto scrollbar-hide border-b border-border bg-background">
+        <header className="h-14 min-w-0 overflow-x-auto scrollbar-hide border-b border-border">
           {/* Celular: colunas laterais iguais deixam a logo no centro exato. Desktop: a logo já está na
             barra lateral, então o header volta a ser título à esquerda e ações à direita. */}
           <div className="grid h-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3 tablet:flex tablet:justify-between tablet:px-5">
