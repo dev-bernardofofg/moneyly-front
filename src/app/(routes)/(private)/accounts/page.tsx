@@ -114,7 +114,7 @@ const AccountsPage = () => {
           <AccountTiles
             accounts={holdings}
             openId={openId}
-            disabled={!moneyFlow.flow}
+            disabled={!moneyFlow.flow || moneyFlow.isStale}
             isRemoving={isRemoving}
             onOpen={openAccount}
             onRemove={remove}

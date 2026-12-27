@@ -92,17 +92,22 @@ export const answerWith =
 export const createClient = () =>
   new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
+export const pageTree = (
+  client: QueryClient,
+  searchParams?: string,
+  onUrlUpdate?: OnUrlUpdateFunction
+) => (
+  <NuqsTestingAdapter hasMemory searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
+    <QueryClientProvider client={client}>
+      <SidebarProvider>
+        <AccountsPage />
+      </SidebarProvider>
+    </QueryClientProvider>
+  </NuqsTestingAdapter>
+);
+
 export const renderPage = (
   client: QueryClient,
   searchParams?: string,
   onUrlUpdate?: OnUrlUpdateFunction
-) =>
-  render(
-    <NuqsTestingAdapter hasMemory searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
-      <QueryClientProvider client={client}>
-        <SidebarProvider>
-          <AccountsPage />
-        </SidebarProvider>
-      </QueryClientProvider>
-    </NuqsTestingAdapter>
-  );
+) => render(pageTree(client, searchParams, onUrlUpdate));

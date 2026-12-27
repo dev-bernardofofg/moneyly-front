@@ -2,17 +2,17 @@ import { onlineManager, type QueryClient } from '@tanstack/react-query';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AxiosRequestConfig } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { answerWith, createClient, DAILY, renderPage } from './page.fixtures';
+import { answerWith, createClient, DAILY, pageTree, renderPage } from './page.fixtures';
 import { stubChartSize } from './money-flow-section.test-utils';
 import { rememberTrail } from './money-flow-trail.memory';
 
-const mocks = vi.hoisted(() => ({ request: vi.fn() }));
+const mocks = vi.hoisted(() => ({ request: vi.fn(), periodId: 'period-now' }));
 
 // Só o HTTP é falso: erro, pausa e placeholder são os do TanStack.
 vi.mock('@/lib/axios-instance', () => ({ customInstance: mocks.request }));
 vi.mock('@/contexts/period-provider', () => ({
   usePeriod: () => ({
-    selectedPeriodId: 'period-now',
+    selectedPeriodId: mocks.periodId,
     periods: [{ id: 'period-now', isCurrent: true }],
   }),
 }));
@@ -41,6 +41,7 @@ const failing = (url: string) => {
 beforeEach(() => {
   client = createClient();
   rememberTrail([]);
+  mocks.periodId = 'period-now';
   stubChartSize();
   mocks.request.mockImplementation(answerWith());
   window.matchMedia = vi.fn().mockReturnValue({
@@ -133,6 +134,24 @@ describe('AccountsPage with one block failing', () => {
 
     expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument();
     expect(onUrlUpdate).not.toHaveBeenCalled();
+  });
+
+  it('takes no tap on a tile while another period is loading', async () => {
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.params?.periodId === 'period-old') return new Promise(() => {});
+      return answerWith()(config);
+    });
+    const view = renderPage(client);
+    const tile = async () =>
+      within(await screen.findByRole('list', { name: 'Contas' })).getByRole('button', {
+        name: /^Principal/,
+      });
+    await waitFor(async () => expect(await tile()).toBeEnabled());
+
+    mocks.periodId = 'period-old';
+    view.rerender(pageTree(client));
+
+    await waitFor(async () => expect(await tile()).toBeDisabled());
   });
 
   it('keeps the cards usable, without amounts, when the bills fail', async () => {
