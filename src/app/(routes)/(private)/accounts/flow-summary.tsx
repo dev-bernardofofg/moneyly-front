@@ -1,8 +1,5 @@
-import { useGetTransfers } from '@/api/generated/hooks/transfers/transfers';
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
-import { BlockError } from '@/components/states/block-error';
-import { Skeleton } from '@/components/ui/skeleton';
 import { UpsertAccountForm } from '@/forms/upsert-account.form';
 import { UpsertTransferForm } from '@/forms/upsert-transfer.form';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
@@ -26,11 +23,10 @@ import {
   SURPLUS_LABEL,
   TRANSFER_LABEL,
   transferCountLabel,
-  TRANSFERS_ERROR_MESSAGE,
 } from './accounts.constant';
 import { FlowPaths } from './flow-paths';
 import { flowTotals } from './money-flow.helpers';
-import { dayMonth, levelTitle } from './money-flow-panel.helpers';
+import { dayMonth, levelTitle, transferCount } from './money-flow-panel.helpers';
 import { SavingsYieldNote } from './savings-yield-note';
 
 export const FlowSummary = ({
@@ -41,12 +37,7 @@ export const FlowSummary = ({
   onSelect,
   onListTransfers,
 }: IFlowSummaryProps) => {
-  const transfers = useGetTransfers(
-    { periodId: flow.periodId },
-    { query: { enabled: level.kind === 'all' } }
-  );
-  const count = transfers.data?.data.length;
-
+  const count = transferCount(flow);
   const hasTwoSides = level.kind === 'all' || level.kind === 'account';
   const totals = flowTotals(flow, level);
   let incomeLabel = INCOME_TOTAL_ALL;
@@ -132,16 +123,8 @@ export const FlowSummary = ({
       )}
       {level.kind === 'all' && (
         <>
-          {transfers.isError && count === undefined && (
-            <BlockError
-              message={TRANSFERS_ERROR_MESSAGE}
-              onRetry={() => transfers.refetch()}
-              className="py-0"
-            />
-          )}
-          {transfers.isLoading && <Skeleton className="h-9 w-full" />}
           {count === 0 && <p className="text-sm text-muted-foreground">{NO_TRANSFERS_MESSAGE}</p>}
-          {count !== undefined && count > 0 && (
+          {count > 0 && (
             <button
               type="button"
               className="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg border border-border px-3 text-sm font-medium transition-colors hover:bg-muted md:min-h-9"

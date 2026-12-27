@@ -125,8 +125,8 @@ describe('money flow in "Tudo"', () => {
 
   it('says when there is no transfer', async () => {
     mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
-      if (config.url === '/transfers/') return { data: [] };
-      return answer(config);
+      if (config.url !== '/overview/money-flow') return answer(config);
+      return { data: { ...flow, transfers: [] } };
     });
     await open();
 

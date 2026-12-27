@@ -362,14 +362,14 @@ describe('money flow with a failing network', () => {
     expect(await inPanel().findByRole('list', { name: 'Lançamentos' })).toBeInTheDocument();
   });
 
-  it('tries the transfers again', async () => {
+  it('tries the list of transfers again', async () => {
     let fail = true;
     mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
       if (config.url === '/transfers/' && fail) throw new Error('falhou');
       return answer(config);
     });
     renderBlock(client);
-    await chart();
+    await click('4 transferências no período');
 
     expect(
       await inPanel().findByText('Não foi possível carregar as transferências.')
@@ -377,8 +377,17 @@ describe('money flow with a failing network', () => {
     fail = false;
     fireEvent.click(inPanel().getByRole('button', { name: 'Tentar de novo' }));
 
+    expect(await inPanel().findByRole('list', { name: 'Transferências' })).toBeInTheDocument();
+  });
+
+  it('counts the transfers from the flow, without asking for the list', async () => {
+    renderBlock(client);
+    await chart();
+    await act(async () => {});
+
     expect(
-      await inPanel().findByRole('button', { name: /transferências no período/ })
-    ).toBeVisible();
+      inPanel().getByRole('button', { name: '4 transferências no período' })
+    ).toBeInTheDocument();
+    expect(requestsTo('/transfers/')).toHaveLength(0);
   });
 });

@@ -37,6 +37,9 @@ export const levelTitle = (flow: MoneyFlow, level: FlowLevel, accounts: Account[
   return accountInfo(flow, level.accountId).name;
 };
 
+export const transferCount = (flow: MoneyFlow): number =>
+  flow.transfers.reduce((total, { count }) => total + count, 0);
+
 export const transfersOf = (
   transfers: Transfer[],
   path: IFlowTransferPath | undefined,
