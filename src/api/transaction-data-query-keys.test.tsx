@@ -3,6 +3,7 @@ import {
   getGetOverviewCardBillsHistoryQueryKey,
   getGetOverviewCardBillsQueryKey,
   getGetOverviewInsightsQueryKey,
+  getGetOverviewMoneyFlowQueryKey,
 } from '@/api/generated/hooks/overview/overview';
 import {
   getGetTransactionsQueryKey,
@@ -70,6 +71,7 @@ const EVERY_KEY = [
   getGetUserFinancialPeriodsQueryKey(),
   getGetOverviewCardBillsQueryKey(),
   getGetOverviewCardBillsHistoryQueryKey(),
+  getGetOverviewMoneyFlowQueryKey(),
   ...freeBalanceQueryKeys(),
 ];
 
@@ -85,7 +87,7 @@ afterEach(() => {
 });
 
 describe('transactionDataQueryKeys', () => {
-  it('covers bills, spending, periods, transactions and the free balance', () => {
+  it('covers bills, spending, periods, transactions, the money flow and the free balance', () => {
     for (const key of EVERY_KEY) expect(transactionDataQueryKeys()).toContainEqual(key);
   });
 });

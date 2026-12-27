@@ -10,6 +10,7 @@ import {
   usePostCategoriesCreate,
   usePutCategoriesUpdateId,
 } from '@/api/generated/hooks/categories/categories';
+import { getGetOverviewMoneyFlowQueryKey } from '@/api/generated/hooks/overview/overview';
 import { CreateCategoryDefaultValues, CreateCategorySchema } from '@/schemas/category.schema';
 import type { UpsertCategoryFormProps } from '@/types/forms.type';
 import type { CreateCategoryFormValues } from '@/types/schemas.type';
@@ -21,7 +22,7 @@ export const UpsertCategoryForm = ({ category }: UpsertCategoryFormProps) => {
     useUpsertDialog<CreateCategoryFormValues>({
       schema: CreateCategorySchema,
       defaultValues: category ? { name: category.name } : CreateCategoryDefaultValues,
-      invalidateKeys: [getGetCategoriesQueryKey()],
+      invalidateKeys: [getGetCategoriesQueryKey(), getGetOverviewMoneyFlowQueryKey()],
       errorFields: ['name'],
       successMessage: {
         create: 'Categoria criada com sucesso',

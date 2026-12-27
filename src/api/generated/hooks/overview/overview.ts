@@ -48,6 +48,12 @@ import type {
   GetOverviewInsights429,
   GetOverviewInsights500,
   GetOverviewInsightsParams,
+  GetOverviewMoneyFlow200,
+  GetOverviewMoneyFlow400,
+  GetOverviewMoneyFlow401,
+  GetOverviewMoneyFlow429,
+  GetOverviewMoneyFlow500,
+  GetOverviewMoneyFlowParams,
   GetOverviewPeriods200,
   GetOverviewPeriods400,
   GetOverviewPeriods401,
@@ -996,6 +1002,169 @@ export function useGetOverviewCardBillsHistory<
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewCardBillsHistory>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary De onde veio e para onde foi o dinheiro das contas no período
+ */
+export const getOverviewMoneyFlow = (params?: GetOverviewMoneyFlowParams, signal?: AbortSignal) => {
+  return customInstance<GetOverviewMoneyFlow200>({
+    url: `/overview/money-flow`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getGetOverviewMoneyFlowQueryKey = (params?: GetOverviewMoneyFlowParams) => {
+  const queryKey = [`/overview/money-flow`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getOverviewMoneyFlow>>,
+    | GetOverviewMoneyFlow400
+    | GetOverviewMoneyFlow401
+    | GetOverviewMoneyFlow429
+    | GetOverviewMoneyFlow500
+  >;
+};
+
+export const getGetOverviewMoneyFlowQueryOptions = <
+  TData = Awaited<ReturnType<typeof getOverviewMoneyFlow>>,
+  TError =
+    | GetOverviewMoneyFlow400
+    | GetOverviewMoneyFlow401
+    | GetOverviewMoneyFlow429
+    | GetOverviewMoneyFlow500,
+>(
+  params?: GetOverviewMoneyFlowParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewMoneyFlow>>, TError, TData>
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetOverviewMoneyFlowQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getOverviewMoneyFlow>>> = ({ signal }) =>
+    getOverviewMoneyFlow(params, signal);
+
+  return { queryKey, queryFn, staleTime: 10000, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getOverviewMoneyFlow>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewMoneyFlow>>, TError> };
+};
+
+export type GetOverviewMoneyFlowQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getOverviewMoneyFlow>>
+>;
+export type GetOverviewMoneyFlowQueryError =
+  | GetOverviewMoneyFlow400
+  | GetOverviewMoneyFlow401
+  | GetOverviewMoneyFlow429
+  | GetOverviewMoneyFlow500;
+
+/** @summary De onde veio e para onde foi o dinheiro das contas no período */
+export function useGetOverviewMoneyFlow<
+  TData = Awaited<ReturnType<typeof getOverviewMoneyFlow>>,
+  TError =
+    | GetOverviewMoneyFlow400
+    | GetOverviewMoneyFlow401
+    | GetOverviewMoneyFlow429
+    | GetOverviewMoneyFlow500,
+>(
+  params: undefined | GetOverviewMoneyFlowParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewMoneyFlow>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOverviewMoneyFlow>>,
+          TError,
+          Awaited<ReturnType<typeof getOverviewMoneyFlow>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewMoneyFlow>>, TError>;
+};
+/** @summary De onde veio e para onde foi o dinheiro das contas no período */
+export function useGetOverviewMoneyFlow<
+  TData = Awaited<ReturnType<typeof getOverviewMoneyFlow>>,
+  TError =
+    | GetOverviewMoneyFlow400
+    | GetOverviewMoneyFlow401
+    | GetOverviewMoneyFlow429
+    | GetOverviewMoneyFlow500,
+>(
+  params?: GetOverviewMoneyFlowParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewMoneyFlow>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOverviewMoneyFlow>>,
+          TError,
+          Awaited<ReturnType<typeof getOverviewMoneyFlow>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewMoneyFlow>>, TError>;
+};
+/** @summary De onde veio e para onde foi o dinheiro das contas no período */
+export function useGetOverviewMoneyFlow<
+  TData = Awaited<ReturnType<typeof getOverviewMoneyFlow>>,
+  TError =
+    | GetOverviewMoneyFlow400
+    | GetOverviewMoneyFlow401
+    | GetOverviewMoneyFlow429
+    | GetOverviewMoneyFlow500,
+>(
+  params?: GetOverviewMoneyFlowParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewMoneyFlow>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewMoneyFlow>>, TError>;
+};
+/** @summary De onde veio e para onde foi o dinheiro das contas no período */
+export function useGetOverviewMoneyFlow<
+  TData = Awaited<ReturnType<typeof getOverviewMoneyFlow>>,
+  TError =
+    | GetOverviewMoneyFlow400
+    | GetOverviewMoneyFlow401
+    | GetOverviewMoneyFlow429
+    | GetOverviewMoneyFlow500,
+>(
+  params?: GetOverviewMoneyFlowParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewMoneyFlow>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewMoneyFlow>>, TError>;
+} {
+  const queryOptions = getGetOverviewMoneyFlowQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewMoneyFlow>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

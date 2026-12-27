@@ -3,18 +3,18 @@
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DUE_DATE_PATTERN } from '@/components/cards/bill-payment.constant';
-import { FN_UTILS_DATE } from '@/lib/date';
-import { FN_UTILS_NUMBERS } from '@/lib/number';
-import type { ICardTilesProps } from '@/types/routes-card-bills.type';
 import {
-  CELL_SEPARATOR,
-  DUE_PREFIX,
   LIMIT_SUFFIX,
   LOADING_LABEL,
   UNAVAILABLE_AMOUNT,
   UNAVAILABLE_LABEL,
-} from './card-bills.constant';
-import { describeClosing, limitUsedPct } from './card-bills.helpers';
+} from '@/constants/card-bills.constant';
+import { limitUsedPct } from '@/components/cards/card-limit.helpers';
+import { FN_UTILS_DATE } from '@/lib/date';
+import { FN_UTILS_NUMBERS } from '@/lib/number';
+import type { ICardTilesProps } from '@/types/routes-card-bills.type';
+import { CELL_SEPARATOR, DUE_PREFIX } from './card-bills.constant';
+import { describeClosing } from './card-bills.helpers';
 
 export const CardTiles = ({ cards, value, total, isLoading, onChange }: ICardTilesProps) => {
   const money = FN_UTILS_NUMBERS.formatCurrency;

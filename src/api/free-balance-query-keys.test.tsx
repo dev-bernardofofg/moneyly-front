@@ -1,5 +1,9 @@
 import { getGetAccountsQueryKey } from '@/api/generated/hooks/accounts/accounts';
-import { getGetOverviewForecastQueryKey } from '@/api/generated/hooks/overview/overview';
+import {
+  getGetOverviewForecastQueryKey,
+  getGetOverviewCardBillsQueryKey,
+  getGetOverviewMoneyFlowQueryKey,
+} from '@/api/generated/hooks/overview/overview';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import type { CardBills } from '@/api/generated/types/CardBills';
 import AccountsPage from '@/app/(routes)/(private)/accounts/page';
@@ -12,6 +16,7 @@ import type { Mutation } from '@/types/api.type';
 import { queryClient as sharedClient } from '@/contexts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render } from '@testing-library/react';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BaseTableOptions } from '@/types/components-tables.type';
@@ -50,8 +55,8 @@ vi.mock('@/components/layout/period-navigator-wrapper', () => ({
   PeriodNavigatorWrapper: () => null,
 }));
 vi.mock('@/components/layout/header', () => ({ Header: () => null }));
-vi.mock('@/app/(routes)/(private)/accounts/transfers-section', () => ({
-  TransfersSection: () => null,
+vi.mock('@/contexts/period-provider', () => ({
+  usePeriod: () => ({ selectedPeriodId: null, periods: [] }),
 }));
 vi.mock('@/forms/upsert-transaction.form', () => ({ UpsertTransactionForm: () => null }));
 vi.mock('@/forms/upsert-transaction-recurring.form', () => ({
@@ -68,6 +73,15 @@ const expectFreeBalanceRefreshed = (client: QueryClient, invalidate: () => void)
 
   const keys = spy.mock.calls.map(([filters]) => filters?.queryKey);
   for (const key of freeBalanceQueryKeys()) expect(keys).toContainEqual(key);
+};
+
+const keysRefreshedBy = (client: QueryClient, invalidate: () => void) => {
+  const spy = vi.spyOn(client, 'invalidateQueries').mockResolvedValue();
+  spy.mockClear();
+
+  invalidate();
+
+  return spy.mock.calls.map(([filters]) => filters?.queryKey);
 };
 
 const bill = {
@@ -105,6 +119,19 @@ describe('mutations that move the Saldo Livre', () => {
     );
   });
 
+  it('marking and unmarking a bill, without the money flow: it only has what the statement paid', () => {
+    const client = new QueryClient();
+    renderWith(client, <BillPaymentStatus bill={bill} />);
+
+    for (const name of ['markPaid', 'unmarkPaid']) {
+      const keys = keysRefreshedBy(client, () =>
+        mutations[name]!.mutation.onSuccess(null as never)
+      );
+      expect(keys).toContainEqual(getGetOverviewCardBillsQueryKey());
+      expect(keys).not.toContainEqual(getGetOverviewMoneyFlowQueryKey());
+    }
+  });
+
   it('changing a recurrence', () => {
     render(
       <QueryClientProvider client={sharedClient}>
@@ -135,14 +162,20 @@ describe('mutations that move the Saldo Livre', () => {
     const client = new QueryClient();
     renderWith(
       client,
-      <SidebarProvider>
-        <AccountsPage />
-      </SidebarProvider>
+      <NuqsTestingAdapter>
+        <SidebarProvider>
+          <AccountsPage />
+        </SidebarProvider>
+      </NuqsTestingAdapter>
     );
 
     expectFreeBalanceRefreshed(client, () =>
       mutations.deleteAccount!.mutation.onSuccess(null as never)
     );
+    const keys = keysRefreshedBy(client, () =>
+      mutations.deleteAccount!.mutation.onSuccess(null as never)
+    );
+    expect(keys).toContainEqual(getGetOverviewMoneyFlowQueryKey());
   });
 
   it('turning a subscription into a recurrence', () => {

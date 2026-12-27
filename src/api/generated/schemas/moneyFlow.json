@@ -1,0 +1,77 @@
+{
+  "type": "object",
+  "properties": {
+    "periodId": { "type": "string", "format": "uuid" },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "type": { "type": "string", "enum": ["checking", "savings"] },
+          "isActive": { "type": "boolean" }
+        },
+        "required": ["accountId", "name", "type", "isActive"]
+      }
+    },
+    "income": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "categoryId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "amount": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+          "count": { "type": "integer" }
+        },
+        "required": ["accountId", "categoryId", "name", "amount", "count"]
+      }
+    },
+    "expenses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "categoryId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "amount": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+          "count": { "type": "integer" }
+        },
+        "required": ["accountId", "categoryId", "name", "amount", "count"]
+      }
+    },
+    "transfers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fromAccountId": { "type": "string", "format": "uuid" },
+          "toAccountId": { "type": "string", "format": "uuid" },
+          "amount": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+          "count": { "type": "integer" }
+        },
+        "required": ["fromAccountId", "toAccountId", "amount", "count"]
+      }
+    },
+    "billPayments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "date": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+          "amount": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+          "cardId": { "type": "string", "nullable": true, "format": "uuid" },
+          "cardName": { "type": "string", "nullable": true },
+          "dueDate": { "type": "string", "nullable": true, "example": "2026-05-17T00:00:00.000Z" }
+        },
+        "required": ["accountId", "date", "amount", "cardId", "cardName", "dueDate"]
+      }
+    }
+  },
+  "required": ["periodId", "accounts", "income", "expenses", "transfers", "billPayments"],
+  "x-readme-ref-name": "MoneyFlow"
+}

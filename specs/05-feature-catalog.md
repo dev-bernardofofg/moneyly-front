@@ -22,7 +22,7 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 - `(routes)/(private)/card-bills/page.tsx` compõe quatro blocos, na ordem do celular: `card-tiles.tsx`, `month-columns.tsx`, `bill-detail.tsx` (ao lado do mês a mês a partir de `lg`) e `installment-tracks.tsx` (`installment-track.tsx`).
 - Detalhe: `bill-categories.tsx` (fatura com lançamentos; a linha "são parcelas" abre a lista), `bill-installments.tsx` (só parcelas) e `installment-rows.tsx` (linha comum aos dois).
-- Regras em `card-bills.helpers.ts` e `card-bills.mapper.ts`; estado (cartão e mês escolhidos) em `card-bills.action.tsx`.
+- Regras em `card-bills.helpers.ts` e `card-bills.mapper.ts`; estado (cartão e mês escolhidos, em `?card=` e `due=` na URL) em `card-bills.action.tsx`.
 - Hooks: `overview/overview.ts` (`useGetOverviewCardBills`, `useGetOverviewCardBillsHistory`) e `accounts`. Valores iguais aos do Início: o front não recalcula o total.
 - Começa no cartão de maior fatura e na fatura devida. Marcar como paga mantém a fatura na tela, para o "Desfazer" continuar à vista.
 - Fatura depois da devida não tem botão. Sem a fatura devida (falha em `card-bills`), só a fechada pode ser paga.
@@ -37,6 +37,7 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 - `page.tsx` + `transaction.table.tsx` + `transaction.utils.ts`; form `src/forms/upsert-transaction.form.tsx` + `transaction.tabs.tsx`.
 - Hooks `transactions/transactions.ts`: `useGetTransactions` (paginado), `usePostTransactionsCreate`, `usePut/DeleteTransactions{id}`, summaries. Schema form `src/schemas/transaction.schema.tsx`. Mutação invalida dashboard+lista+summary. Dinheiro: string→number no submit.
+- Tipo, conta e categoria ficam na URL (`?type=`, `account=`, `category=`; `src/lib/search-params.ts`). Categoria não tem seletor: aparece como etiqueta removível (`category-filter-chip.tsx`).
 - Lista vazia: `transaction-empty-state.tsx` diz o motivo (filtro, período ou nenhuma transação) e oferece o próximo passo; página vazia com total > 0 mantém a mensagem padrão.
 - **F38 Intervalo de datas**: `date-range-filter.tsx` + `date-range-filter.helpers.ts`. O intervalo substitui o período (`startDate`/`endDate` sem `periodId`) e desabilita o navegador de período (`Header.periodDisabled`), assim como "Todos os períodos". Calendário em folha inferior até 767 px, popover acima disso. Estado local, some ao recarregar.
 
@@ -56,7 +57,14 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 ## Accounts — `/accounts`
 
-- `page.tsx` + `account-period-summary.tsx` + `transfers-section.tsx`; form `src/forms/upsert-account.form.tsx`. Hooks `accounts/accounts.ts` e `transfers/transfers.ts`. Saldo inicial por conta ("Corrigir saldo") e frescor (`dataThrough`, `freshness`).
+- `(routes)/(private)/accounts/page.tsx` compõe quatro blocos, nesta ordem no celular e no computador: `account-totals.tsx`, `account-tiles.tsx` (`account-tile.tsx`), `money-flow-section.tsx` e `card-tiles.tsx` (`card-tile.tsx`, `card-gauge.tsx`). Editar e remover em `account-actions.tsx`; forms `src/forms/upsert-account.form.tsx` e `upsert-transfer.form.tsx`.
+- Caminho do dinheiro: `money-flow-chart.tsx` (SVG próprio com `motion`; `money-flow-node.tsx`, `money-flow-link.tsx`), `flow-breadcrumb.tsx` (`flow-crumb-name.tsx`) e `money-flow-panel.tsx` (`flow-summary.tsx`, `flow-paths.tsx`, `flow-transfers.tsx`, `flow-categories.tsx`, `flow-entries.tsx`, `flow-bills.tsx`). O painel fica ao lado do gráfico a partir de `lg`.
+- Estado (nível, seleção, trilha e dica) em `money-flow.action.tsx`; contas, cartões e faturas em `accounts.action.tsx`. Grafo e posições em helpers puros (`money-flow*.helpers.ts`).
+- Hooks: `overview/overview.ts` (`useGetOverviewMoneyFlow`, `useGetOverviewCardBills` sem período), `transactions` (`getGetTransactionsQueryOptions` com `sort=amount`, 8 por conta), `transfers/transfers.ts` e `accounts`. **Depende de `GET /overview/money-flow` e de `sort` em `GET /transactions` publicados no back.**
+- Níveis: Tudo (sem parâmetro), `?flow=income`, `expenses`, `bills` ou o id da conta; valor desconhecido, ou id de cartão, cai em Tudo. Abrir empilha no histórico do navegador; "Voltar", a trilha e o voltar do navegador sobem. A seleção não vai para a URL. Cada entrada do histórico guarda a própria trilha no `history.state` (`money-flow-trail.history.ts`), então ela vale depois de recarregar, voltar, avançar ou sair da tela. Quem escreve o `?flow=` é esse arquivo, na hora do toque; o `nuqs` só lê, porque ele junta os `push` e apaga o `history.state` a cada escrita: **nesta tela, nada pode escrever na URL pelo `nuqs`.**
+- O que soma: entradas e gastos das contas que não são cartão, pelo período da transação; transferências e faturas pagas pela data. Fatura marcada como paga à mão não entra. Em Tudo a faixa entre contas é o líquido (círculos entre três ou mais são descontados); no nível da conta, o valor cheio.
+- Totais do topo são de agora: "Em contas" (correntes com saldo informado), "Guardado" (caixinhas, com o rendimento estimado) e "Faturas a pagar" (`total` de `card-bills`).
+- Invalidação: `src/api/transaction-data-query-keys.ts` e `transfer-query-keys.ts`, o check-in, salvar categoria e remover conta incluem o `money-flow`. Marcar fatura à mão e desfazer não: ela não entra no fluxo.
 
 ## Overtime — `/overtime`
 

@@ -9,6 +9,8 @@ import type { SavingsYieldNoteProps } from '@/types/routes-accounts.type';
 
 export const SavingsYieldNote = ({ account }: SavingsYieldNoteProps) => {
   const caption = savingsYieldCaption(account);
+  // Com percentual e sem saldo informado não há o que estimar, e o convite já foi atendido.
+  if (!caption && account.cdiPercent != null) return null;
   if (!caption) {
     return (
       <BaseDialog
@@ -17,7 +19,7 @@ export const SavingsYieldNote = ({ account }: SavingsYieldNoteProps) => {
         trigger={
           <button
             type="button"
-            className="self-start text-[13px] font-medium text-primary-strong underline-offset-2 hover:underline"
+            className="-my-3 min-h-11 cursor-pointer self-start text-[13px] font-medium text-primary-strong underline-offset-2 hover:underline md:my-0 md:min-h-0"
           >
             {SAVINGS_YIELD_INVITE}
           </button>

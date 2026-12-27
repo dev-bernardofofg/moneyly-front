@@ -12,6 +12,11 @@ const BRL_DECIMAL_FORMATTER = new Intl.NumberFormat('pt-BR', {
 
 const BRL_WHOLE_FORMATTER = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 
+// Espaço apertado, como a coluna de um gráfico: acima de mil o valor vira "7,3 mil".
+const THOUSAND = 1000;
+const THOUSAND_SUFFIX = 'mil';
+const SHORT_AMOUNT_FORMATTER = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+
 const HYPHEN_MINUS = '-';
 const MINUS_SIGN = '−';
 
@@ -29,6 +34,15 @@ export const FN_UTILS_NUMBERS = {
       HYPHEN_MINUS,
       MINUS_SIGN
     ),
+
+  shortAmount: (cents: number): string => {
+    let sign = '';
+    if (cents < 0) sign = MINUS_SIGN;
+    const whole = Math.round(Math.abs(cents) / 100);
+    if (whole < THOUSAND) return `${sign}${whole}`;
+    const thousands = SHORT_AMOUNT_FORMATTER.format(whole / THOUSAND);
+    return `${sign}${thousands} ${THOUSAND_SUFFIX}`;
+  },
 
   formatPercentage: (value: number): string => {
     if (!Number.isFinite(value)) return '0,00%';

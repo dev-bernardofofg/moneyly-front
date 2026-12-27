@@ -34,6 +34,18 @@ Fonte: `src/app/globals.css` (tokens), `src/app/layout.tsx` (fonte, metadados), 
 Regra: **texto pequeno usa `-strong`; blocos, ícones e badges usam o token base**. Valor de entrada = `text-income-strong`
 no Saldo Livre, `text-income` nos cards de total.
 
+### Caminho do dinheiro
+
+| Papel do nó         | Claro              | Escuro             | Token              |
+| ------------------- | ------------------ | ------------------ | ------------------ |
+| Entrada             | `--income`         | igual              | `--income`         |
+| Conta corrente      | `--primary-strong` | `--primary-strong` | `--primary-strong` |
+| Caixinha            | `hsl(175 77% 26%)` | `hsl(172 66% 50%)` | `--flow-savings`   |
+| Gastos e categorias | `--expense`        | igual              | `--expense`        |
+| Faturas             | `hsl(17 88% 40%)`  | `hsl(27 96% 61%)`  | `--flow-bill`      |
+
+A faixa é um degradê entre os tons das duas pontas. Nome e valor vão sempre em texto.
+
 ### Séries categóricas de gráfico
 
 Ordem fixa, validada para daltonismo, mais "Outras" (cinza): azul `--series-1`, laranja `--series-2`, verde-azulado

@@ -46,19 +46,8 @@ export const UNDETAILED_KEY = 'undetailed';
 export const BILL_MONTH_PATTERN = "MMMM 'de' yyyy";
 export const BILL_TITLE_PREFIX = 'Fatura de';
 export const DUE_PREFIX = 'vence';
-export const LIMIT_SUFFIX = 'do limite';
-export const UNAVAILABLE_AMOUNT = '—';
-export const UNAVAILABLE_LABEL = 'fatura indisponível';
-export const LOADING_LABEL = 'carregando fatura';
 export const INFORMED_NOTE = 'Valor informado por você. O detalhe vem ao importar a fatura.';
 export const PROJECTED_NOTE = 'Só as parcelas já conhecidas.';
-
-// Coluna estreita: acima de mil reais o valor vira "7,3 mil".
-export const THOUSAND = 1000;
-export const THOUSAND_SUFFIX = 'mil';
-export const SHORT_AMOUNT_FORMATTER = new Intl.NumberFormat('pt-BR', {
-  maximumFractionDigits: 1,
-});
 
 export const COLUMN_SPRING = { type: 'spring', visualDuration: 0.35, bounce: 0.3 } as const;
 
@@ -95,5 +84,4 @@ export const TRACK_SLOT_CLASS = {
 } as const;
 
 export const ACCOUNTS_ERROR_MESSAGE = 'Não foi possível carregar os cartões.';
-export const BILLS_ERROR_MESSAGE = 'Não foi possível carregar as faturas dos cartões.';
 export const HISTORY_ERROR_MESSAGE = 'Não foi possível carregar o histórico das faturas.';

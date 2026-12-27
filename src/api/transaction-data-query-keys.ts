@@ -3,6 +3,7 @@ import {
   getGetOverviewCardBillsHistoryQueryKey,
   getGetOverviewCardBillsQueryKey,
   getGetOverviewInsightsQueryKey,
+  getGetOverviewMoneyFlowQueryKey,
 } from '@/api/generated/hooks/overview/overview';
 import {
   getGetTransactionsQueryKey,
@@ -17,5 +18,6 @@ export const transactionDataQueryKeys = () => [
   getGetUserFinancialPeriodsQueryKey(),
   getGetOverviewCardBillsQueryKey(),
   getGetOverviewCardBillsHistoryQueryKey(),
+  getGetOverviewMoneyFlowQueryKey(),
   ...freeBalanceQueryKeys(),
 ];

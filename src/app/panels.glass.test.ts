@@ -3,7 +3,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const PANELS = [
-  'app/(routes)/(private)/accounts/page.tsx',
+  'app/(routes)/(private)/accounts/account-tile.tsx',
+  'app/(routes)/(private)/accounts/card-tile.tsx',
   'app/(routes)/(private)/check-in/check-in-exceptions.tsx',
   'app/(routes)/(private)/check-in/check-in-open-bills.tsx',
   'app/(routes)/(private)/check-in/check-in-review.tsx',

@@ -853,6 +853,69 @@ export interface CardBillHistory {
   installmentItems: CardBillHistoryInstallmentItemsItem[];
 }
 
+export type MoneyFlowAccountsItemType =
+  (typeof MoneyFlowAccountsItemType)[keyof typeof MoneyFlowAccountsItemType];
+
+export const MoneyFlowAccountsItemType = {
+  checking: 'checking',
+  savings: 'savings',
+} as const;
+
+export type MoneyFlowAccountsItem = {
+  accountId: string;
+  name: string;
+  type: MoneyFlowAccountsItemType;
+  isActive: boolean;
+};
+
+export type MoneyFlowIncomeItem = {
+  accountId: string;
+  categoryId: string;
+  name: string;
+  /** Valor em centavos */
+  amount: number;
+  count: number;
+};
+
+export type MoneyFlowExpensesItem = {
+  accountId: string;
+  categoryId: string;
+  name: string;
+  /** Valor em centavos */
+  amount: number;
+  count: number;
+};
+
+export type MoneyFlowTransfersItem = {
+  fromAccountId: string;
+  toAccountId: string;
+  /** Valor em centavos */
+  amount: number;
+  count: number;
+};
+
+export type MoneyFlowBillPaymentsItem = {
+  accountId: string;
+  date: string;
+  /** Valor em centavos */
+  amount: number;
+  /** @nullable */
+  cardId: string | null;
+  /** @nullable */
+  cardName: string | null;
+  /** @nullable */
+  dueDate: string | null;
+};
+
+export interface MoneyFlow {
+  periodId: string;
+  accounts: MoneyFlowAccountsItem[];
+  income: MoneyFlowIncomeItem[];
+  expenses: MoneyFlowExpensesItem[];
+  transfers: MoneyFlowTransfersItem[];
+  billPayments: MoneyFlowBillPaymentsItem[];
+}
+
 export type ForecastResponseFreeBalanceConfidence =
   (typeof ForecastResponseFreeBalanceConfidence)[keyof typeof ForecastResponseFreeBalanceConfidence];
 
@@ -3268,6 +3331,7 @@ export type GetTransactionsParams = {
   periodId?: string;
   type?: GetTransactionsType;
   accountId?: string;
+  sort?: GetTransactionsSort;
   /** @exclusiveMinimum 0 */
   page?: number;
   /** @exclusiveMinimum 0 */
@@ -3279,6 +3343,13 @@ export type GetTransactionsType = (typeof GetTransactionsType)[keyof typeof GetT
 export const GetTransactionsType = {
   income: 'income',
   expense: 'expense',
+} as const;
+
+export type GetTransactionsSort = (typeof GetTransactionsSort)[keyof typeof GetTransactionsSort];
+
+export const GetTransactionsSort = {
+  date: 'date',
+  amount: 'amount',
 } as const;
 
 export type GetTransactions200Pagination = {
@@ -3966,6 +4037,39 @@ export type GetOverviewCardBillsHistory429 = {
 };
 
 export type GetOverviewCardBillsHistory500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewMoneyFlowParams = {
+  periodId?: string;
+};
+
+export type GetOverviewMoneyFlow200 = {
+  data: MoneyFlow;
+  message?: string;
+};
+
+export type GetOverviewMoneyFlow400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewMoneyFlow401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewMoneyFlow429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewMoneyFlow500 = {
   success: false;
   error: string;
   details?: unknown;

@@ -14,6 +14,14 @@ export const getTransactionsQueryParamsTypeEnum = {
 export type GetTransactionsQueryParamsTypeEnumKey =
   (typeof getTransactionsQueryParamsTypeEnum)[keyof typeof getTransactionsQueryParamsTypeEnum];
 
+export const getTransactionsQueryParamsSortEnum = {
+  date: 'date',
+  amount: 'amount',
+} as const;
+
+export type GetTransactionsQueryParamsSortEnumKey =
+  (typeof getTransactionsQueryParamsSortEnum)[keyof typeof getTransactionsQueryParamsSortEnum];
+
 export type GetTransactionsQueryParams = {
   /**
    * @type string | undefined
@@ -39,6 +47,10 @@ export type GetTransactionsQueryParams = {
    * @type string | undefined, uuid
    */
   accountId?: string;
+  /**
+   * @type string | undefined
+   */
+  sort?: GetTransactionsQueryParamsSortEnumKey;
   /**
    * @type integer | undefined
    */

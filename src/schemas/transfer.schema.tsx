@@ -21,8 +21,8 @@ export const TransferSchema = z
     path: ['toAccountId'],
   });
 
-export const getTransferDefaultValues = () => ({
-  fromAccountId: '',
+export const getTransferDefaultValues = (fromAccountId = '') => ({
+  fromAccountId,
   toAccountId: '',
   amount: '',
   date: FN_UTILS_DATE.today(),

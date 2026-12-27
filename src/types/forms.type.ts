@@ -42,6 +42,10 @@ export interface UpsertOvertimeFormProps {
   overtimeRecord?: OvertimeRecord;
 }
 
+export interface IUpsertTransferFormProps {
+  fromAccountId?: string;
+}
+
 export interface UpsertTransactionRecurringFormProps {
   recurringTransaction?: RecurringTransaction;
   onSaved?: () => void;

@@ -13,7 +13,11 @@ import { MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import type { RowActionsMenuProps } from '@/types/components-tables.type';
 
-export const RowActionsMenu = ({ children, title = 'Ações' }: RowActionsMenuProps) => {
+export const RowActionsMenu = ({
+  children,
+  title = 'Ações',
+  triggerClassName,
+}: RowActionsMenuProps) => {
   const [open, setOpen] = useState(false);
 
   return (
@@ -21,6 +25,7 @@ export const RowActionsMenu = ({ children, title = 'Ações' }: RowActionsMenuPr
       <Button
         variant="rowAction"
         size="icon"
+        className={triggerClassName}
         aria-label="Mais ações"
         aria-haspopup="dialog"
         aria-expanded={open}

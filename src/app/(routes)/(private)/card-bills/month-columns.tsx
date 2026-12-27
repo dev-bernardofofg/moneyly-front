@@ -14,7 +14,7 @@ import {
   PHASE_BAR_CLASS,
   TALLEST_COLUMN_PCT,
 } from './card-bills.constant';
-import { billPhase, billSituation, monthLabel, shortAmount } from './card-bills.helpers';
+import { billPhase, billSituation, monthLabel } from './card-bills.helpers';
 
 export const MonthColumns = ({ bills, owedDue, value, onChange }: IMonthColumnsProps) => {
   const listRef = useRef<HTMLDivElement>(null);
@@ -55,7 +55,7 @@ export const MonthColumns = ({ bills, owedDue, value, onChange }: IMonthColumnsP
             >
               <span className="flex w-full flex-1 flex-col items-center justify-end gap-1">
                 <span className="whitespace-nowrap font-semibold tabular-nums text-foreground">
-                  {shortAmount(bill.total)}
+                  {FN_UTILS_NUMBERS.shortAmount(bill.total)}
                 </span>
                 <motion.span
                   initial={{ height: 0 }}
