@@ -474,6 +474,13 @@ describe('money flow navigation', () => {
     expect(flowParam()).toBe('not-an-account');
   });
 
+  it('shows "Tudo" for the address of a credit card', async () => {
+    await open(CARD);
+
+    expect(level()).toBe('all');
+    expect(await inPanel().findByText('Entrou nas contas')).toBeInTheDocument();
+  });
+
   it('waits for the accounts before reading the account of the address', async () => {
     let arrive = () => {};
     mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {

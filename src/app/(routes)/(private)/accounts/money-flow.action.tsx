@@ -41,9 +41,12 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
   if (unanswered) data = undefined;
   const isStale = query.isPlaceholderData === true;
 
-  // A trilha entra nos ids: a conta removida sem movimento no período novo não perde o nível.
-  const accountIds = accounts.map((account) => account.id);
+  // Cartão não tem nível: o endereço dele cai em Tudo, como qualquer id desconhecido.
+  const accountIds = accounts
+    .filter((account) => account.type !== 'credit_card')
+    .map((account) => account.id);
   if (data) accountIds.push(...data.accounts.map((account) => account.accountId));
+  // A trilha entra nos ids: a conta removida sem movimento no período novo não perde o nível.
   for (const seen of trail) if (seen.kind === 'account') accountIds.push(seen.accountId);
 
   let flow = null;
