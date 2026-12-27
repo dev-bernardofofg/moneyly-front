@@ -4,9 +4,9 @@ import type { IFreeBalanceBreakdownProps } from '@/types/components-cards.type';
 import { cn } from '@/lib/utils';
 import { ChevronDown, Info } from 'lucide-react';
 import { FreeBalanceBreakdownLine } from './free-balance-breakdown-line';
+import { FREE_BALANCE_LONG_AMOUNT_LENGTH } from './free-balance-breakdown.constant';
 import { buildFreeBalanceMessages } from './free-balance-breakdown.helpers';
 import { FreeBalanceCompositionBar } from './free-balance-composition-bar';
-import { GAUGE_LONG_AMOUNT_LENGTH } from './free-balance-gauge.constant';
 
 export const FreeBalanceBreakdown = ({
   forecast,
@@ -22,7 +22,7 @@ export const FreeBalanceBreakdown = ({
   }
   const amountText = FN_UTILS_NUMBERS.formatCurrency(freeBalance.total);
   let amountSize = 'text-[44px]';
-  if (amountText.length >= GAUGE_LONG_AMOUNT_LENGTH) amountSize = 'text-[min(44px,11cqw)]';
+  if (amountText.length >= FREE_BALANCE_LONG_AMOUNT_LENGTH) amountSize = 'text-[min(44px,11cqw)]';
   const calculation = (
     <div className="rounded-xl border border-border bg-card p-3">
       <ul className="divide-y divide-border">
@@ -56,7 +56,7 @@ export const FreeBalanceBreakdown = ({
             freeBalance.total < 0 ? 'text-expense-strong' : 'text-foreground'
           )}
         >
-          {FN_UTILS_NUMBERS.formatCurrency(freeBalance.total)}
+          {amountText}
         </span>
       </div>
     </div>
