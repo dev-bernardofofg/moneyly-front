@@ -1,5 +1,8 @@
 import { getGetAccountsQueryKey } from '@/api/generated/hooks/accounts/accounts';
-import { getGetOverviewForecastQueryKey } from '@/api/generated/hooks/overview/overview';
+import {
+  getGetOverviewForecastQueryKey,
+  getGetOverviewMoneyFlowQueryKey,
+} from '@/api/generated/hooks/overview/overview';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import type { CardBills } from '@/api/generated/types/CardBills';
 import AccountsPage from '@/app/(routes)/(private)/accounts/page';
@@ -70,6 +73,15 @@ const expectFreeBalanceRefreshed = (client: QueryClient, invalidate: () => void)
   for (const key of freeBalanceQueryKeys()) expect(keys).toContainEqual(key);
 };
 
+const expectMoneyFlowRefreshed = (client: QueryClient, invalidate: () => void) => {
+  const spy = vi.spyOn(client, 'invalidateQueries').mockResolvedValue();
+
+  invalidate();
+
+  const keys = spy.mock.calls.map(([filters]) => filters?.queryKey);
+  expect(keys).toContainEqual(getGetOverviewMoneyFlowQueryKey());
+};
+
 const bill = {
   accountId: 'card',
   dueDate: '2026-10-05T03:00:00.000Z',
@@ -103,6 +115,8 @@ describe('mutations that move the Saldo Livre', () => {
     expectFreeBalanceRefreshed(client, () =>
       mutations.unmarkPaid!.mutation.onSuccess(null as never)
     );
+    expectMoneyFlowRefreshed(client, () => mutations.markPaid!.mutation.onSuccess(null as never));
+    expectMoneyFlowRefreshed(client, () => mutations.unmarkPaid!.mutation.onSuccess(null as never));
   });
 
   it('changing a recurrence', () => {
@@ -141,6 +155,9 @@ describe('mutations that move the Saldo Livre', () => {
     );
 
     expectFreeBalanceRefreshed(client, () =>
+      mutations.deleteAccount!.mutation.onSuccess(null as never)
+    );
+    expectMoneyFlowRefreshed(client, () =>
       mutations.deleteAccount!.mutation.onSuccess(null as never)
     );
   });

@@ -529,6 +529,8 @@ describe('CheckInPage', () => {
         '/overview/insights',
         '/user/financial-periods',
         '/overview/card-bills/history',
+        '/overview/money-flow',
+        '/transfers/',
       ])
     );
   });
@@ -1165,6 +1167,7 @@ describe('CheckInPage', () => {
         expect.arrayContaining([
           '/overview/card-bills',
           '/overview/card-bills/history',
+          '/overview/money-flow',
           '/overview/forecast',
           '/accounts/',
         ])

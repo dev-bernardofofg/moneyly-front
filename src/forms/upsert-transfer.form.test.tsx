@@ -1,11 +1,14 @@
+import { getGetOverviewMoneyFlowQueryKey } from '@/api/generated/hooks/overview/overview';
 import type { Account } from '@/api/generated/types/Account';
+import { transferQueryKeys } from '@/api/transfer-query-keys';
 import { Dialog } from '@/components/ui/dialog';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UpsertTransferForm } from './upsert-transfer.form';
 
-const { createMutate, mutationOptions } = vi.hoisted(() => ({
+const { createMutate, invalidateQueries, mutationOptions } = vi.hoisted(() => ({
   createMutate: vi.fn(),
+  invalidateQueries: vi.fn(),
   mutationOptions: { current: undefined as { mutation?: { onSuccess?: () => void } } | undefined },
 }));
 
@@ -29,13 +32,13 @@ vi.mock('@/hooks/use-accounts', () => ({
 }));
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-query')>()),
-  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+  useQueryClient: () => ({ invalidateQueries }),
 }));
 
-const renderForm = () =>
+const renderForm = (fromAccountId?: string) =>
   render(
     <Dialog>
-      <UpsertTransferForm />
+      <UpsertTransferForm fromAccountId={fromAccountId} />
     </Dialog>
   );
 
@@ -47,7 +50,10 @@ const choose = (label: string, option: string) => {
 const fillAmount = () =>
   fireEvent.change(screen.getByLabelText('Valor'), { target: { value: '150000' } });
 
-beforeEach(() => createMutate.mockClear());
+beforeEach(() => {
+  createMutate.mockClear();
+  invalidateQueries.mockClear();
+});
 
 afterEach(cleanup);
 
@@ -88,6 +94,36 @@ describe('UpsertTransferForm', () => {
 
     expect(await screen.findByText('Escolha contas diferentes')).toBeInTheDocument();
     expect(createMutate).not.toHaveBeenCalled();
+  });
+
+  it('opens with the source account already chosen', () => {
+    renderForm('checking-1');
+
+    expect(screen.getByRole('combobox', { name: 'De' })).toHaveTextContent('Inter');
+    expect(screen.getByRole('combobox', { name: 'Para' })).not.toHaveTextContent('Inter');
+  });
+
+  it('keeps the source account after saving', async () => {
+    renderForm('checking-1');
+    fillAmount();
+    choose('Para', 'Caixinha');
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
+    await waitFor(() => expect(createMutate).toHaveBeenCalledTimes(1));
+    expect(createMutate.mock.calls[0]![0].data.fromAccountId).toBe('checking-1');
+
+    act(() => mutationOptions.current?.mutation?.onSuccess?.());
+
+    expect(screen.getByRole('combobox', { name: 'De' })).toHaveTextContent('Inter');
+  });
+
+  it('refreshes the transfers and the money flow once saved', () => {
+    renderForm();
+
+    act(() => mutationOptions.current?.mutation?.onSuccess?.());
+
+    const keys = invalidateQueries.mock.calls.map(([filters]) => filters.queryKey);
+    expect(keys).toContainEqual(getGetOverviewMoneyFlowQueryKey());
+    for (const key of transferQueryKeys()) expect(keys).toContainEqual(key);
   });
 
   describe('idempotency key', () => {

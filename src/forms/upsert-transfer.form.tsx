@@ -11,16 +11,13 @@ import { useIdempotencyKey } from '@/hooks/use-idempotency-key';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { accountLabel, useAccounts } from '@/hooks/use-accounts';
 import { FN_UTILS_STRING } from '@/lib/string';
-import { getGetAccountsQueryKey } from '@/api/generated/hooks/accounts/accounts';
-import {
-  getGetTransfersQueryKey,
-  usePostTransfers,
-} from '@/api/generated/hooks/transfers/transfers';
-import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
+import { usePostTransfers } from '@/api/generated/hooks/transfers/transfers';
+import { transferQueryKeys } from '@/api/transfer-query-keys';
 import { getTransferDefaultValues, TransferSchema } from '@/schemas/transfer.schema';
+import type { IUpsertTransferFormProps } from '@/types/forms.type';
 import type { TransferFormValues } from '@/types/schemas.type';
 
-export const UpsertTransferForm = () => {
+export const UpsertTransferForm = ({ fromAccountId }: IUpsertTransferFormProps) => {
   const { accounts, isLoading } = useAccounts();
   // Só entre contas correntes e caixinhas: pagar fatura é marcar a fatura como paga.
   const options = accounts
@@ -29,12 +26,8 @@ export const UpsertTransferForm = () => {
 
   const { form, onCreated, onError, DialogCloseHidden } = useUpsertDialog<TransferFormValues>({
     schema: TransferSchema,
-    defaultValues: getTransferDefaultValues(),
-    invalidateKeys: [
-      getGetTransfersQueryKey(),
-      getGetAccountsQueryKey(),
-      ...freeBalanceQueryKeys(),
-    ],
+    defaultValues: getTransferDefaultValues(fromAccountId),
+    invalidateKeys: transferQueryKeys(),
     errorFields: ['fromAccountId', 'toAccountId', 'amount', 'date', 'description'],
     successMessage: { create: 'Transferência registrada', update: 'Transferência registrada' },
   });

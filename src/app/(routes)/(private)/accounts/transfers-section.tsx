@@ -1,12 +1,7 @@
 'use client';
 
-import { getGetAccountsQueryKey } from '@/api/generated/hooks/accounts/accounts';
-import {
-  getGetTransfersQueryKey,
-  useDeleteTransfersId,
-  useGetTransfers,
-} from '@/api/generated/hooks/transfers/transfers';
-import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
+import { useDeleteTransfersId, useGetTransfers } from '@/api/generated/hooks/transfers/transfers';
+import { transferQueryKeys } from '@/api/transfer-query-keys';
 import { Section } from '@/components/cards/section';
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
@@ -37,9 +32,7 @@ export const TransfersSection = () => {
     mutation: {
       onSuccess: () => {
         toast.success('Transferência removida');
-        [getGetTransfersQueryKey(), getGetAccountsQueryKey(), ...freeBalanceQueryKeys()].forEach(
-          (queryKey) => queryClient.invalidateQueries({ queryKey })
-        );
+        transferQueryKeys().forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
       },
       onError: (error: unknown) => toastError(getErrorMessage(error as CustomAxiosError)),
     },

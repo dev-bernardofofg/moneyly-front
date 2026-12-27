@@ -8,6 +8,7 @@ import {
 import {
   getGetOverviewCardBillsHistoryQueryKey,
   getGetOverviewCardBillsQueryKey,
+  getGetOverviewMoneyFlowQueryKey,
 } from '@/api/generated/hooks/overview/overview';
 import { UNDO_TOAST_DURATION_MS } from '@/constants/toast.constant';
 import { getErrorMessage } from '@/lib/errors';
@@ -60,6 +61,7 @@ export const useBillPaymentAction = ({ undo }: IBillPaymentActionInput = {}) => 
           getGetOverviewCardBillsQueryKey(),
           // Sem parâmetros é prefixo: vale para o histórico de qualquer cartão.
           getGetOverviewCardBillsHistoryQueryKey(),
+          getGetOverviewMoneyFlowQueryKey(),
           ...freeBalanceQueryKeys(),
         ].map((queryKey) => queryClient.invalidateQueries({ queryKey }))
       ),

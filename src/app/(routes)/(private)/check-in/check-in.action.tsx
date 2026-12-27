@@ -1,8 +1,10 @@
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
+import { transferQueryKeys } from '@/api/transfer-query-keys';
 import {
   getGetOverviewCardBillsHistoryQueryKey,
   getGetOverviewCardBillsQueryKey,
   getGetOverviewInsightsQueryKey,
+  getGetOverviewMoneyFlowQueryKey,
   getOverviewForecast,
 } from '@/api/generated/hooks/overview/overview';
 import {
@@ -11,7 +13,6 @@ import {
   usePostTransactionsImport,
   usePostTransactionsImportPreview,
 } from '@/api/generated/hooks/transactions/transactions';
-import { getGetTransfersQueryKey } from '@/api/generated/hooks/transfers/transfers';
 import { getGetUserFinancialPeriodsQueryKey } from '@/api/generated/hooks/user/user';
 import {
   getAccounts,
@@ -138,11 +139,10 @@ export const useCheckInAction = () => {
       getGetTransactionsSummaryQueryKey(),
       getGetOverviewCardBillsQueryKey(),
       getGetOverviewCardBillsHistoryQueryKey(),
-      getGetTransfersQueryKey(),
       // Marcar o salário muda a transação de período: gastos e a lista de períodos também mudam.
       getGetOverviewInsightsQueryKey(),
       getGetUserFinancialPeriodsQueryKey(),
-      ...freeBalanceQueryKeys(),
+      ...transferQueryKeys(),
     ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
 
   // Depois da importação: as transferências do extrato já existem quando a data do saldo muda.
@@ -223,6 +223,7 @@ export const useCheckInAction = () => {
     [
       getGetOverviewCardBillsQueryKey(),
       getGetOverviewCardBillsHistoryQueryKey(),
+      getGetOverviewMoneyFlowQueryKey(),
       ...freeBalanceQueryKeys(),
     ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
   };

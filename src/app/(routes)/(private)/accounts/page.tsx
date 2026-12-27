@@ -14,6 +14,7 @@ import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertAccountForm } from '@/forms/upsert-account.form';
 import { useDeleteAccountsId, useGetAccounts } from '@/api/generated/hooks/accounts/accounts';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
+import { getGetOverviewMoneyFlowQueryKey } from '@/api/generated/hooks/overview/overview';
 import type { CustomAxiosError } from '@/types/error.type';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -44,7 +45,9 @@ const AccountsPage = () => {
     mutation: {
       onSuccess: () => {
         toast.success('Conta removida');
-        freeBalanceQueryKeys().forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+        [getGetOverviewMoneyFlowQueryKey(), ...freeBalanceQueryKeys()].forEach((queryKey) =>
+          queryClient.invalidateQueries({ queryKey })
+        );
       },
       onError: (error: unknown) => toastError(getErrorMessage(error as CustomAxiosError)),
     },
