@@ -145,6 +145,12 @@ describe('BillDetail', () => {
     expect(container.querySelector('[data-slot="breakdown-bar"]')).toBeNull();
   });
 
+  it('does not offer to mark the open bill when the owed one is unknown', () => {
+    render(<BillDetail {...props} owedDue={null} bill={january} />);
+
+    expect(button()).not.toBeInTheDocument();
+  });
+
   it('tells the screen when the bill is marked as paid', async () => {
     mocks.request.mockResolvedValue({});
     render(<BillDetail {...props} bill={january} />);

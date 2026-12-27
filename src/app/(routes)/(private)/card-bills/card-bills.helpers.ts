@@ -338,7 +338,9 @@ export const isInformedTotal = ({
   informed === total && sumOf(categories) < total;
 
 // Fatura depois da devida ainda não se paga; paga sempre pode desfazer.
+// Sem saber qual é a devida, a aberta pode ser a que ainda recebe compras: só a fechada se paga.
 export const canSettleBill = (bill: HistoryBill, owedDue: string | null): boolean => {
   if (bill.payment) return true;
+  if (!owedDue) return bill.status === 'closed';
   return billPhase(bill, owedDue) !== 'forecast';
 };

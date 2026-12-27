@@ -584,6 +584,18 @@ describe('canSettleBill', () => {
     const payment = { paidAt: later.dueDate, source: 'manual' as const };
     expect(canSettleBill(bill({ ...later, payment }), owed)).toBe(true);
   });
+
+  it('only lets a closed bill be marked when the owed one is unknown', () => {
+    expect(canSettleBill(bill({ status: 'closed' }), null)).toBe(true);
+    expect(canSettleBill(bill({ ...later, status: 'open' }), null)).toBe(false);
+    expect(canSettleBill(bill({ ...later, status: 'projected' }), null)).toBe(false);
+  });
+
+  it('keeps the undo of a paid bill when the owed one is unknown', () => {
+    const payment = { paidAt: later.dueDate, source: 'manual' as const };
+
+    expect(canSettleBill(bill({ ...later, status: 'open', payment }), null)).toBe(true);
+  });
 });
 
 describe('hasPostedPurchases with refunds', () => {
