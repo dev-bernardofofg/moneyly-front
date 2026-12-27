@@ -28,7 +28,6 @@ import {
   billsSeed,
   compareIds,
   groupBy,
-  hasTransfer,
   rankCategories,
   sortPayments,
   sumAmounts,
@@ -157,7 +156,7 @@ const transferDrafts = (flow: MoneyFlow, net: INetTransfer[]): IFlowDraft[] =>
     from: allAccountSeed(flow, net, from),
     to: allAccountSeed(flow, net, to),
     amount,
-    detail: { kind: 'transfers', from, to, bothWays: hasTransfer(flow, to, from) },
+    detail: { kind: 'transfers', from, to },
     shareOf: sharedOut(flow, from),
   }));
 

@@ -18,7 +18,6 @@ import {
   entriesDetail,
   expenseDrafts,
   groupBy,
-  hasTransfer,
   rankCategories,
   sortPayments,
   sumAmounts,
@@ -78,12 +77,7 @@ export const buildAccountGraph = (flow: MoneyFlow, accountId: string): IFlowGrap
       from: otherSeed(flow, from, SOURCE_NODE_PREFIX, SOURCE_COLUMN),
       to: own,
       amount: sumAmounts(items),
-      detail: {
-        kind: 'transfers',
-        from,
-        to: accountId,
-        bothWays: hasTransfer(flow, accountId, from),
-      },
+      detail: { kind: 'transfers', from, to: accountId },
       shareOf: into,
       shareBy: 'to',
     })
@@ -92,7 +86,7 @@ export const buildAccountGraph = (flow: MoneyFlow, accountId: string): IFlowGrap
     from: own,
     to: otherSeed(flow, to, TARGET_NODE_PREFIX, TARGET_COLUMN),
     amount: sumAmounts(items),
-    detail: { kind: 'transfers', from: accountId, to, bothWays: hasTransfer(flow, to, accountId) },
+    detail: { kind: 'transfers', from: accountId, to },
     shareOf: out,
   }));
   const toBills: IFlowDraft = {

@@ -137,11 +137,6 @@ export const expenseDrafts = (
   return drafts;
 };
 
-export const hasTransfer = (flow: MoneyFlow, from: string, to: string): boolean =>
-  flow.transfers.some(
-    (item) => item.fromAccountId === from && item.toAccountId === to && item.amount > 0
-  );
-
 export const isLevelAccount = (node: IFlowNode): boolean =>
   !node.opens && node.id.startsWith(ACCOUNT_NODE_PREFIX);
 

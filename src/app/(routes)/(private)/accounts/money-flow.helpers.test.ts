@@ -259,7 +259,6 @@ describe('buildFlowGraph in all', () => {
       kind: 'transfers',
       from: 'main',
       to: 'daily',
-      bothWays: true,
     });
     expect(detail('account:main>bills')).toEqual({
       kind: 'bills',

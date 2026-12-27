@@ -23,7 +23,7 @@ export type FlowTone = 'income' | 'account' | 'savings' | 'expense' | 'bill';
 export type FlowDetail =
   | { kind: 'categories'; items: IFlowCategory[]; opens: 'income' | 'expenses' | null }
   | { kind: 'entries'; type: 'income' | 'expense'; categoryId: string; accountIds: string[] }
-  | { kind: 'transfers'; from: string; to: string; bothWays: boolean }
+  | { kind: 'transfers'; from: string; to: string }
   | { kind: 'bills'; payments: MoneyFlow['billPayments'] };
 
 export type FlowStep = { action: 'push' } | { action: 'back'; steps: number } | { action: 'stay' };
