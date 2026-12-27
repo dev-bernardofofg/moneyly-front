@@ -11,7 +11,7 @@ import {
   BILL_MONTH_PATTERN,
   BILL_NAME_SEPARATOR,
   BILL_NODE_PREFIX,
-  BILL_PAYMENT_PATTERN,
+  DAY_MONTH_PATTERN,
   EXPENSE_CATEGORIES_SHOWN,
   INCOME_CATEGORY_PREFIX,
   KEY_SEPARATOR,
@@ -79,7 +79,7 @@ const billKey = ({ cardId, cardName, dueDate, date }: FlowBillPayment): string =
 
 const billName = ([payment]: FlowBillPayment[]): string => {
   const { cardId, cardName, dueDate, date } = payment;
-  const paidOn = FN_UTILS_DATE.formatInBusinessTZ(date, BILL_PAYMENT_PATTERN);
+  const paidOn = FN_UTILS_DATE.formatInBusinessTZ(date, DAY_MONTH_PATTERN);
   if (!cardId || !cardName) return `${UNKNOWN_CARD_LABEL}${BILL_NAME_SEPARATOR}${paidOn}`;
   if (!dueDate) return `${cardName}${BILL_NAME_SEPARATOR}${paidOn}`;
   const month = FN_UTILS_DATE.formatInBusinessTZ(dueDate, BILL_MONTH_PATTERN, ptBR);

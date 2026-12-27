@@ -60,3 +60,4 @@ export const SEE_TRANSACTIONS_LABEL = 'Ver em Transações';
 export const SEE_BILLS_LABEL = 'Ver em Faturas';
 export const TRANSFER_LIST_LABEL = 'Transferências';
 export const ENTRIES_LIST_LABEL = 'Lançamentos';
+export const PAID_ON_PREFIX = 'pago em';

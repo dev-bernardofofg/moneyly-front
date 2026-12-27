@@ -1,18 +1,18 @@
 import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
 import type { Account } from '@/api/generated/types/Account';
 import type { Transfer } from '@/api/generated/types/Transfer';
-import type { FlowLevel, IFlowTransferPath } from '@/types/routes-accounts.type';
+import type { FlowBillPayment, FlowLevel, IFlowTransferPath } from '@/types/routes-accounts.type';
 import { FN_UTILS_DATE } from '@/lib/date';
+import { cardBillsHref } from '@/lib/search-params';
 import {
   ACCOUNT_NODE_PREFIX,
   BILLS_LABEL,
+  DAY_MONTH_PATTERN,
   EXPENSES_LABEL,
   INCOME_LABEL,
 } from './money-flow.constant';
 import { accountInfo, compareIds } from './money-flow-parts.helpers';
 import { PERIOD_SUMMARY_TITLE } from './accounts.constant';
-
-const DAY_MONTH_PATTERN = 'dd/MM';
 
 export const dayMonth = (value: string): string =>
   FN_UTILS_DATE.formatInBusinessTZ(value, DAY_MONTH_PATTERN);
@@ -48,6 +48,19 @@ export const transfersOf = (
     return bothDirections && fromAccountId === path.to && toAccountId === path.from;
   };
   return transfers.filter(isOnPath).sort((a, b) => compareIds(b.date, a.date));
+};
+
+// Sem cartão, ou com cartão removido, não há tela de fatura para abrir.
+export const billHref = (
+  accounts: Account[],
+  { cardId, dueDate }: FlowBillPayment
+): string | null => {
+  const card = accounts.find(
+    (account) => account.id === cardId && account.type === 'credit_card' && account.isActive
+  );
+  if (!card) return null;
+  if (!dueDate) return cardBillsHref({ card: card.id });
+  return cardBillsHref({ card: card.id, due: FN_UTILS_DATE.businessDay(dueDate) });
 };
 
 // A data mais antiga entre as contas atrasadas é até onde o período está completo.

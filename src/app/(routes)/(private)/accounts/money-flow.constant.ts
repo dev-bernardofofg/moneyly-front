@@ -29,7 +29,7 @@ export const PARTIAL_BILL_KEY = 'paid';
 
 export const BILL_NAME_SEPARATOR = ' · ';
 export const BILL_MONTH_PATTERN = 'MMM';
-export const BILL_PAYMENT_PATTERN = 'dd/MM';
+export const DAY_MONTH_PATTERN = 'dd/MM';
 
 // As palavras depois de um percentual.
 export const SHARE_OF_INCOME = 'do que entrou';
