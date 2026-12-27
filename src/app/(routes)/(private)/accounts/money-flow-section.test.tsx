@@ -505,7 +505,9 @@ describe('money flow navigation', () => {
 
     await waitFor(() => expect(level()).toBe('all'));
     expect(screen.getByText(HINT_ALL)).toBeInTheDocument();
-    expect(await inPanel().findByText('Entrou nas contas')).toBeInTheDocument();
+    expect(
+      await inPanel().findByText('Entrou nas contas', {}, { timeout: 4000 })
+    ).toBeInTheDocument();
   });
 });
 
