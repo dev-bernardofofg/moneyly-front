@@ -9,6 +9,8 @@ export const SITUATION_LABEL = {
   projected: 'prevista',
 } as const;
 
+export const PAID_BY_IMPORT_LABEL = 'paga (extrato)';
+
 // A fatura devida, a que falta pagar.
 export const OWED_LABEL = 'a pagar';
 

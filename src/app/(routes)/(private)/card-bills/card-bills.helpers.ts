@@ -32,6 +32,7 @@ import {
   MONTH_LABEL_PATTERN,
   OTHER_TONE,
   OWED_LABEL,
+  PAID_BY_IMPORT_LABEL,
   SHORT_AMOUNT_FORMATTER,
   SITUATION_LABEL,
   THOUSAND,
@@ -99,6 +100,8 @@ export const billPhase = (bill: HistoryBill, owedDue: string | null): BillPhase 
 
 export const billSituation = (bill: HistoryBill, owedDue: string | null): IBillSituation => {
   if (bill.payment) {
+    // Pelo extrato, `paidAt` é o dia da importação, não o do pagamento.
+    if (bill.payment.source === 'import') return { label: PAID_BY_IMPORT_LABEL, tone: 'good' };
     const paidAt = FN_UTILS_DATE.formatInBusinessTZ(bill.payment.paidAt, DUE_DATE_PATTERN);
     return { label: `${SITUATION_LABEL.paid} em ${paidAt}`, tone: 'good' };
   }

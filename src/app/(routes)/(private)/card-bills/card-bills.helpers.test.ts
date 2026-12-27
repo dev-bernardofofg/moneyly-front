@@ -139,6 +139,15 @@ describe('billSituation', () => {
     });
   });
 
+  it('gives no date to a bill paid by a statement: that would be the import day', () => {
+    const imported = { ...payment, source: 'import' as const };
+
+    expect(billSituation(billOn('2026-12-07', { payment: imported }), null)).toEqual({
+      label: 'paga (extrato)',
+      tone: 'good',
+    });
+  });
+
   it.each([
     ['closed', '2026-12-07', 'a pagar'],
     ['closed', '2027-01-07', 'pendente'],
