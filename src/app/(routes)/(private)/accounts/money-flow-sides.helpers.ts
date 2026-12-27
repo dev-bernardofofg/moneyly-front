@@ -17,6 +17,9 @@ import {
   KEY_SEPARATOR,
   LEFT_COLUMN,
   PARTIAL_BILL_KEY,
+  SHARE_BILLS_PREFIX,
+  SHARE_CATEGORY_PREFIX,
+  SHARE_EXPENSES_PREFIX,
   RIGHT_COLUMN,
   UNKNOWN_CARD_KEY,
   UNKNOWN_CARD_LABEL,
@@ -50,6 +53,7 @@ export const buildIncomeGraph = (flow: MoneyFlow): IFlowGraph => {
       to: accountSeed(flow, accountId, RIGHT_COLUMN),
       amount: sumAmounts(entries),
       detail: entriesDetail('income', categoryId, accountId),
+      shareOf: `${SHARE_CATEGORY_PREFIX} ${name}`,
     };
   });
   return assembleGraph(drafts);
@@ -57,15 +61,11 @@ export const buildIncomeGraph = (flow: MoneyFlow): IFlowGraph => {
 
 export const buildExpensesGraph = (flow: MoneyFlow): IFlowGraph => {
   const shown = topCategoryIds(flow.expenses, EXPENSE_CATEGORIES_SHOWN);
-  const drafts = groupBy(flow.expenses, (entry) => entry.accountId).flatMap(([accountId]) =>
-    expenseDrafts(
-      accountSeed(flow, accountId, LEFT_COLUMN),
-      accountId,
-      flow.expenses,
-      shown,
-      RIGHT_COLUMN
-    )
-  );
+  const drafts = groupBy(flow.expenses, (entry) => entry.accountId).flatMap(([accountId]) => {
+    const origin = accountSeed(flow, accountId, LEFT_COLUMN);
+    const shareOf = `${SHARE_EXPENSES_PREFIX} ${origin.name}`;
+    return expenseDrafts(origin, accountId, flow.expenses, shown, RIGHT_COLUMN, shareOf);
+  });
   return assembleGraph(drafts);
 };
 
@@ -98,14 +98,16 @@ const billSeed = (key: string, payments: FlowBillPayment[]): FlowNodeSeed => ({
 export const buildBillsGraph = (flow: MoneyFlow): IFlowGraph => {
   const drafts = groupBy(sortPayments(flow.billPayments), billKey).flatMap(([key, payments]) => {
     const target = billSeed(key, payments);
-    return groupBy(payments, (payment) => payment.accountId).map(
-      ([accountId, own]): IFlowDraft => ({
-        from: accountSeed(flow, accountId, LEFT_COLUMN),
+    return groupBy(payments, (payment) => payment.accountId).map(([accountId, own]): IFlowDraft => {
+      const origin = accountSeed(flow, accountId, LEFT_COLUMN);
+      return {
+        from: origin,
         to: target,
         amount: sumAmounts(own),
         detail: { kind: 'bills', payments: own },
-      })
-    );
+        shareOf: `${SHARE_BILLS_PREFIX} ${origin.name}`,
+      };
+    });
   });
   return assembleGraph(drafts);
 };

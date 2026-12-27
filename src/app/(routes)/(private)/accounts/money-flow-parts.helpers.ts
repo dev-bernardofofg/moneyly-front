@@ -113,7 +113,8 @@ export const expenseDrafts = (
   accountId: string,
   entries: FlowEntry[],
   shown: Set<string>,
-  column: number
+  column: number,
+  shareOf: string
 ): IFlowDraft[] => {
   const categories = rankCategories(entries.filter((entry) => entry.accountId === accountId));
   const drafts: IFlowDraft[] = categories
@@ -123,6 +124,7 @@ export const expenseDrafts = (
       to: categorySeed(`${EXPENSE_CATEGORY_PREFIX}${categoryId}`, column, name),
       amount,
       detail: entriesDetail('expense', categoryId, accountId),
+      shareOf,
     }));
   const rest = categories.filter(({ categoryId }) => !shown.has(categoryId));
   drafts.push({
@@ -130,6 +132,7 @@ export const expenseDrafts = (
     to: categorySeed(REST_NODE_ID, column, REST_LABEL),
     amount: sumAmounts(rest),
     detail: { kind: 'categories', items: rest, opens: null },
+    shareOf,
   });
   return drafts;
 };
@@ -162,10 +165,12 @@ export const assembleGraph = (
 ): IFlowGraph => {
   const used = drafts.filter((draft) => draft.amount > 0);
   const links = used
-    .map(({ from, to, amount, detail }) => {
-      const leaving = sumAmounts(used.filter((draft) => draft.from.id === from.id));
+    .map(({ from, to, amount, detail, shareOf, shareBy }) => {
+      let base = used.filter((draft) => draft.from.id === from.id);
+      if (shareBy) base = used.filter((draft) => draft.to.id === to.id);
       const id = `${from.id}>${to.id}`;
-      return { id, from: from.id, to: to.id, amount, share: amount / leaving, detail };
+      const share = amount / sumAmounts(base);
+      return { id, from: from.id, to: to.id, amount, share, shareOf, detail };
     })
     .sort((a, b) => b.amount - a.amount || compareIds(a.id, b.id));
   const seeds = new Map(used.flatMap(({ from, to }) => [from, to]).map((seed) => [seed.id, seed]));

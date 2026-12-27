@@ -31,6 +31,17 @@ export const BILL_NAME_SEPARATOR = ' · ';
 export const BILL_MONTH_PATTERN = 'MMM';
 export const BILL_PAYMENT_PATTERN = 'dd/MM';
 
+// As palavras depois de um percentual.
+export const SHARE_OF_INCOME = 'do que entrou';
+export const SHARE_INTO_PREFIX = 'do que entrou em';
+export const SHARE_OUT_PREFIX = 'do que saiu de';
+export const SHARE_CATEGORY_PREFIX = 'de';
+export const SHARE_EXPENSES_PREFIX = 'dos gastos de';
+export const SHARE_BILLS_PREFIX = 'das faturas pagas por';
+export const SHARE_OF_INCOME_COLUMN = 'das entradas';
+export const SHARE_OF_EXPENSE_COLUMN = 'dos gastos';
+export const SHARE_OF_BILL_COLUMN = 'das faturas';
+
 export const PERCENT = 100;
 export const MAX_PARTIAL_PERCENT = 99;
 export const TINY_SHARE_LABEL = 'menos de 1%';
@@ -96,9 +107,6 @@ export const SHORT_CURRENCY_PREFIX = 'R$ ';
 export const CHART_LABEL = 'Caminho do dinheiro';
 export const OPEN_ACTION_LABEL = 'abrir';
 export const LINK_NAME_SEPARATOR = ' para ';
-export const HINT_SHARE_PREFIX = 'do que saiu de';
-export const HINT_INCOME_SHARE = 'do que entrou';
-export const HINT_CATEGORY_SHARE_PREFIX = 'de';
 export const REVEAL_SECONDS = 0.5;
 
 export const FLOW_TONE_COLOR: Record<FlowTone, string> = {

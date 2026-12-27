@@ -387,6 +387,7 @@ describe('buildFlowGraph in income and expenses', () => {
       title: 'Demais',
       amount: 600,
       share: 600 / 9200,
+      shareOf: 'dos gastos',
       detail: {
         kind: 'categories',
         opens: null,
@@ -440,6 +441,7 @@ describe('buildFlowGraph in income and expenses', () => {
       title: 'Principal → Categoria c1',
       amount: 700,
       share: 700 / 1200,
+      shareOf: 'dos gastos de Principal',
       detail: { kind: 'entries', type: 'expense', categoryId: 'c1', accountIds: ['main'] },
     });
   });
@@ -493,6 +495,82 @@ describe('buildFlowGraph in bills', () => {
       amount: 40,
       detail: { kind: 'bills', payments: [partial] },
     });
+  });
+});
+
+const shares = (level: FlowLevel, data = flow) =>
+  Object.fromEntries(
+    buildFlowGraph(data, level).links.map(({ id, share, shareOf }) => [id, [share, shareOf]])
+  );
+
+describe('what each percentage is a share of', () => {
+  it('in all, of what came in or of what left the account, already net', () => {
+    expect(shares(ALL)).toMatchObject({
+      'income>account:main': [13000 / 13100, 'do que entrou'],
+      'account:main>account:daily': [6975 / 15375, 'do que saiu de Principal'],
+      'account:box>account:daily': [1, 'do que saiu de Caixinha'],
+      'account:daily>expenses': [8000 / 8430, 'do que saiu de Diária'],
+    });
+  });
+
+  it('in income, of the category', () => {
+    expect(shares({ kind: 'income' })).toMatchObject({
+      'in:salary>account:main': [10000 / 10100, 'de Categoria salary'],
+      'in:freelance>account:main': [1, 'de Categoria freelance'],
+    });
+  });
+
+  it('in expenses, of the spending of the account', () => {
+    expect(shares({ kind: 'expenses' })['account:main>out:c1']).toEqual([
+      700 / 1200,
+      'dos gastos de Principal',
+    ]);
+  });
+
+  it('in bills, of the bills the account paid', () => {
+    expect(shares({ kind: 'bills' })['account:daily>bill:unknown:2026-10-05']).toEqual([
+      1,
+      'das faturas pagas por Diária',
+    ]);
+  });
+
+  it('in an account, of all that came in on the left and of all that left on the right', () => {
+    const data = shares(accountLevel('daily'));
+
+    expect(data['from:main>account:daily']).toEqual([7000 / 11900, 'do que entrou em Diária']);
+    expect(data['in:salary>account:daily']).toEqual([100 / 11900, 'do que entrou em Diária']);
+    expect(data['account:daily>to:box']).toEqual([2700 / 11155, 'do que saiu de Diária']);
+    expect(data['account:daily>out:rest']).toEqual([1300 / 11155, 'do que saiu de Diária']);
+  });
+
+  it('adds up to the whole on each side of an account', () => {
+    const { links } = buildFlowGraph(flow, accountLevel('daily'));
+    const sum = (side: 'from' | 'to') =>
+      links
+        .filter((link) => link[side] === 'account:daily')
+        .reduce((total, link) => total + link.share, 0);
+
+    expect(sum('to')).toBeCloseTo(1);
+    expect(sum('from')).toBeCloseTo(1);
+  });
+
+  it('for a selected name, of its column', () => {
+    const selected = (level: FlowLevel, id: string) => {
+      const found = selectionOf(buildFlowGraph(flow, level), id);
+      return [found?.share, found?.shareOf];
+    };
+
+    expect(selected({ kind: 'income' }, 'in:salary')).toEqual([10100 / 13100, 'das entradas']);
+    expect(selected({ kind: 'expenses' }, 'out:c1')).toEqual([2700 / 9200, 'dos gastos']);
+    expect(selected({ kind: 'bills' }, 'bill:unknown:2026-10-05')).toEqual([1, 'das faturas']);
+    expect(selected(accountLevel('daily'), 'in:salary')).toEqual([
+      100 / 11900,
+      'do que entrou em Diária',
+    ]);
+    expect(selected(accountLevel('daily'), 'out:c1')).toEqual([
+      2000 / 11155,
+      'do que saiu de Diária',
+    ]);
   });
 });
 

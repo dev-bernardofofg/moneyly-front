@@ -17,6 +17,8 @@ import {
   INCOME_LABEL,
   INCOME_NODE_ID,
   KEY_SEPARATOR,
+  SHARE_OF_INCOME,
+  SHARE_OUT_PREFIX,
   TO_SAVINGS_PREFIX,
 } from './money-flow.constant';
 import {
@@ -143,8 +145,12 @@ const incomeDrafts = (flow: MoneyFlow, net: INetTransfer[]): IFlowDraft[] => {
     to: allAccountSeed(flow, net, accountId),
     amount: sumAmounts(entries),
     detail: { kind: 'categories', items: rankCategories(entries), opens: 'income' },
+    shareOf: SHARE_OF_INCOME,
   }));
 };
+
+const sharedOut = (flow: MoneyFlow, accountId: string): string =>
+  `${SHARE_OUT_PREFIX} ${accountInfo(flow, accountId).name}`;
 
 const transferDrafts = (flow: MoneyFlow, net: INetTransfer[]): IFlowDraft[] =>
   net.map(({ from, to, amount }) => ({
@@ -152,6 +158,7 @@ const transferDrafts = (flow: MoneyFlow, net: INetTransfer[]): IFlowDraft[] =>
     to: allAccountSeed(flow, net, to),
     amount,
     detail: { kind: 'transfers', from, to, bothWays: hasTransfer(flow, to, from) },
+    shareOf: sharedOut(flow, from),
   }));
 
 const billDrafts = (flow: MoneyFlow, net: INetTransfer[]): IFlowDraft[] => {
@@ -162,6 +169,7 @@ const billDrafts = (flow: MoneyFlow, net: INetTransfer[]): IFlowDraft[] => {
       to: billsSeed(column),
       amount: sumAmounts(payments),
       detail: { kind: 'bills', payments: sortPayments(payments) },
+      shareOf: sharedOut(flow, accountId),
     })
   );
 };
@@ -180,6 +188,7 @@ const spendingDrafts = (flow: MoneyFlow, net: INetTransfer[]): IFlowDraft[] => {
     to: target,
     amount: sumAmounts(entries),
     detail: { kind: 'categories', items: rankCategories(entries), opens: 'expenses' },
+    shareOf: sharedOut(flow, accountId),
   }));
 };
 

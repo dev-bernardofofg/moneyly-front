@@ -4,6 +4,8 @@ import {
   ACCOUNT_CATEGORIES_SHOWN,
   INCOME_CATEGORY_PREFIX,
   OWN_COLUMN,
+  SHARE_INTO_PREFIX,
+  SHARE_OUT_PREFIX,
   SOURCE_COLUMN,
   SOURCE_NODE_PREFIX,
   TARGET_COLUMN,
@@ -52,6 +54,10 @@ export const buildAccountGraph = (flow: MoneyFlow, accountId: string): IFlowGrap
   own.showAmount = false;
   const { income, expenses, billPayments, received, sent } = accountMovements(flow, accountId);
 
+  // À esquerda o percentual é do que entrou na conta; à direita, do que saiu dela.
+  const into = `${SHARE_INTO_PREFIX} ${own.name}`;
+  const out = `${SHARE_OUT_PREFIX} ${own.name}`;
+
   const fromCategories: IFlowDraft[] = rankCategories(income).map((category) => ({
     from: {
       id: `${INCOME_CATEGORY_PREFIX}${category.categoryId}`,
@@ -64,6 +70,8 @@ export const buildAccountGraph = (flow: MoneyFlow, accountId: string): IFlowGrap
     to: own,
     amount: category.amount,
     detail: entriesDetail('income', category.categoryId, accountId),
+    shareOf: into,
+    shareBy: 'to',
   }));
   const fromAccounts: IFlowDraft[] = groupBy(received, (item) => item.fromAccountId).map(
     ([from, items]) => ({
@@ -76,6 +84,8 @@ export const buildAccountGraph = (flow: MoneyFlow, accountId: string): IFlowGrap
         to: accountId,
         bothWays: hasTransfer(flow, accountId, from),
       },
+      shareOf: into,
+      shareBy: 'to',
     })
   );
   const toAccounts: IFlowDraft[] = groupBy(sent, (item) => item.toAccountId).map(([to, items]) => ({
@@ -83,12 +93,14 @@ export const buildAccountGraph = (flow: MoneyFlow, accountId: string): IFlowGrap
     to: otherSeed(flow, to, TARGET_NODE_PREFIX, TARGET_COLUMN),
     amount: sumAmounts(items),
     detail: { kind: 'transfers', from: accountId, to, bothWays: hasTransfer(flow, to, accountId) },
+    shareOf: out,
   }));
   const toBills: IFlowDraft = {
     from: own,
     to: billsSeed(TARGET_COLUMN),
     amount: sumAmounts(billPayments),
     detail: { kind: 'bills', payments: sortPayments(billPayments) },
+    shareOf: out,
   };
   const shown = topCategoryIds(expenses, ACCOUNT_CATEGORIES_SHOWN);
 
@@ -97,6 +109,6 @@ export const buildAccountGraph = (flow: MoneyFlow, accountId: string): IFlowGrap
     ...fromAccounts,
     ...toAccounts,
     toBills,
-    ...expenseDrafts(own, accountId, expenses, shown, TARGET_COLUMN),
+    ...expenseDrafts(own, accountId, expenses, shown, TARGET_COLUMN, out),
   ]);
 };

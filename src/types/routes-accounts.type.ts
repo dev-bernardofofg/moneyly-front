@@ -62,6 +62,8 @@ export interface IFlowLink {
   to: string;
   amount: number;
   share: number;
+  // As palavras depois do percentual: `share` é a fração exatamente disso.
+  shareOf: string;
   detail: FlowDetail;
 }
 
@@ -74,6 +76,7 @@ export interface IFlowSelection {
   title: string;
   amount: number;
   share: number;
+  shareOf: string;
   detail: FlowDetail;
 }
 
@@ -90,6 +93,9 @@ export interface IFlowDraft {
   to: FlowNodeSeed;
   amount: number;
   detail: FlowDetail;
+  shareOf: string;
+  // Por padrão o percentual é sobre o que sai da origem; na entrada de uma conta, sobre o destino.
+  shareBy?: 'to';
 }
 
 export interface IFlowLayoutOptions {

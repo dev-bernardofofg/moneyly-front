@@ -4,19 +4,32 @@ import type {
   FlowLevel,
   IFlowGraph,
   IFlowLink,
+  IFlowNode,
   IFlowSelection,
   IFlowTotals,
 } from '@/types/routes-accounts.type';
 import {
   ACCOUNT_NODE_PREFIX,
+  BILL_NODE_PREFIX,
+  INCOME_CATEGORY_PREFIX,
   MAX_PARTIAL_PERCENT,
   PATH_SEPARATOR,
   PERCENT,
+  SHARE_INTO_PREFIX,
+  SHARE_OF_BILL_COLUMN,
+  SHARE_OF_EXPENSE_COLUMN,
+  SHARE_OF_INCOME_COLUMN,
+  SHARE_OUT_PREFIX,
   TINY_SHARE_LABEL,
 } from './money-flow.constant';
 import { accountMovements, buildAccountGraph } from './money-flow-account.helpers';
 import { buildAllGraph } from './money-flow-all.helpers';
-import { rankCategories, sortPayments, sumAmounts } from './money-flow-parts.helpers';
+import {
+  isLevelAccount,
+  rankCategories,
+  sortPayments,
+  sumAmounts,
+} from './money-flow-parts.helpers';
 import { buildBillsGraph, buildExpensesGraph, buildIncomeGraph } from './money-flow-sides.helpers';
 
 export { netTransfers } from './money-flow-all.helpers';
@@ -80,8 +93,18 @@ const linkSelection = (graph: IFlowGraph, link: IFlowLink): IFlowSelection => {
   const names = [link.from, link.to].map(
     (id) => graph.nodes.find((node) => node.id === id)?.plainName
   );
-  const { amount, share, detail } = link;
-  return { title: names.join(PATH_SEPARATOR), amount, share, detail };
+  const { amount, share, shareOf, detail } = link;
+  return { title: names.join(PATH_SEPARATOR), amount, share, shareOf, detail };
+};
+
+// Um nome selecionado é uma fração da coluna dele.
+const columnShareOf = (graph: IFlowGraph, { id, column }: IFlowNode): string => {
+  const own = graph.nodes.find(isLevelAccount);
+  if (own && column < own.column) return `${SHARE_INTO_PREFIX} ${own.plainName}`;
+  if (own) return `${SHARE_OUT_PREFIX} ${own.plainName}`;
+  if (id.startsWith(INCOME_CATEGORY_PREFIX)) return SHARE_OF_INCOME_COLUMN;
+  if (id.startsWith(BILL_NODE_PREFIX)) return SHARE_OF_BILL_COLUMN;
+  return SHARE_OF_EXPENSE_COLUMN;
 };
 
 const nodeSelection = (graph: IFlowGraph, id: string): IFlowSelection | null => {
@@ -94,6 +117,7 @@ const nodeSelection = (graph: IFlowGraph, id: string): IFlowSelection | null => 
     title: node.name,
     amount: node.amount,
     share: node.amount / sumAmounts(column),
+    shareOf: columnShareOf(graph, node),
     detail: mergeDetails(links),
   };
 };
