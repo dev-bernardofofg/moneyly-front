@@ -1,5 +1,6 @@
 import type { Account } from '@/api/generated/types/Account';
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { IFreeBalanceSectionProps } from '@/types/components-cards.type';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -182,6 +183,41 @@ describe('FreeBalanceSection', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  // Como no onboarding, que mostra o cartão dentro de um diálogo que não fecha com Esc.
+  it('closes only the breakdown on Esc inside a dialog that ignores it', async () => {
+    const onOuterOpenChange = vi.fn();
+    render(
+      <Dialog open onOpenChange={onOuterOpenChange}>
+        <DialogContent
+          aria-describedby={undefined}
+          onEscapeKeyDown={(event) => event.preventDefault()}
+        >
+          <DialogTitle>Configuração inicial</DialogTitle>
+          <FreeBalanceSection
+            forecast={makeForecast()}
+            today={today}
+            loading={false}
+            error={false}
+            compact
+          />
+        </DialogContent>
+      </Dialog>
+    );
+    const trigger = screen.getByRole('button', { name: 'Ver como é calculado' });
+
+    trigger.focus();
+    fireEvent.click(trigger);
+    expect(screen.getByRole('dialog', { name: 'Como é calculado' })).toBeInTheDocument();
+
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'Como é calculado' })).not.toBeInTheDocument();
+    const outer = screen.getByRole('dialog', { name: 'Configuração inicial' });
+    expect(onOuterOpenChange).not.toHaveBeenCalled();
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(outer).toContainElement(trigger);
   });
 
   it('uses text colors that pass WCAG over the glass card', () => {
