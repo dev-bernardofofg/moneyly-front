@@ -94,9 +94,9 @@ Responde quanto há em cada conta, de onde veio o dinheiro do período, por onde
 - **Navegação:** nome com "›" abre o nível; faixa, categoria, fatura ou "Demais" selecionam e apagam o resto. "‹", a
   trilha, o voltar do navegador e Esc sobem (Esc desfaz antes a seleção). Depois de mudar de nível o foco vai para
   "Voltar" ou, em Tudo, para o nome de origem. Trocar de período mantém o nível. A trilha fica numa linha só: os
-  nomes encolhem e, no celular, dos níveis do meio aparece o último, depois de "…". Nome cortado mantém "(removida)",
-  que no gráfico estreito, ou ao lado da barra, vai para a própria linha. Abaixo de `lg` cada nome do gráfico tem ao menos 44 px de altura
-  de toque.
+  nomes encolhem e, abaixo de `sm`, fica "Tudo › … › nível atual". Nome cortado mantém "(removida)", que vai para baixo
+  dele na trilha do celular, no gráfico estreito e ao lado da barra. Abaixo de `lg` cada nome do gráfico tem ao menos
+  44 px de altura de toque. Tecla presa vale um toque só.
 - **Painel** (ao lado a partir de `lg`; abaixo disso, sob o gráfico, rolando até ele): sem seleção, "Entrou" e "Saiu"
   com a diferença (ou o total do nível) e "Maiores caminhos" (6; 5 no celular; "Mais N caminhos"). Em Tudo, "N
   transferências no período" lista todas; "Transferir" em Tudo e na conta. Na conta, "Editar conta", "saldo desde
