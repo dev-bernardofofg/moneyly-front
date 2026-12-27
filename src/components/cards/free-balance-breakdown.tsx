@@ -1,77 +1,11 @@
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import type {
-  IBreakdownLineProps,
-  ICompositionBarProps,
-  IFreeBalanceBreakdownProps,
-} from '@/types/components-cards.type';
+import type { IFreeBalanceBreakdownProps } from '@/types/components-cards.type';
 import { cn } from '@/lib/utils';
 import { ChevronDown, Info } from 'lucide-react';
-import { buildFreeBalanceMessages, freeBalanceComposition } from './free-balance-breakdown.helpers';
-
-const money = FN_UTILS_NUMBERS.formatCurrency;
-
-const Line = ({ label, value, sign, note }: IBreakdownLineProps) => {
-  // Saldo realizado pode vir negativo: inverte o sinal em vez de exibir "+ -R$".
-  const shownSign = value < 0 ? (sign === '+' ? '−' : '+') : sign;
-  return (
-    <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span
-        className={cn(
-          'ml-auto text-right font-medium tabular-nums',
-          shownSign === '−' && 'text-expense-strong'
-        )}
-      >
-        {shownSign} {money(Math.abs(value))}
-      </span>
-      {note && <span className="w-full text-xs text-muted-foreground">{note}</span>}
-    </li>
-  );
-};
-
-const CompositionBar = ({ forecast }: ICompositionBarProps) => {
-  const { periodMoney, base, shortfall, segments } = freeBalanceComposition(forecast);
-  if (base <= 0) return null;
-
-  return (
-    <div className="space-y-2">
-      <p className="text-sm text-muted-foreground">
-        {periodMoney > 0
-          ? `Do dinheiro disponível até o próximo salário (${money(periodMoney)}), veja o que já tem destino:`
-          : 'As contas e faturas já passam do dinheiro disponível:'}
-      </p>
-      {/* A legenda com valores é o rótulo (a cor nunca é a única pista). */}
-      <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
-        {segments.map((segment) => (
-          <span
-            key={segment.key}
-            className="h-full"
-            style={{ width: `${(segment.value / base) * 100}%`, backgroundColor: segment.color }}
-          />
-        ))}
-      </div>
-      <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm" aria-label="Destino do dinheiro">
-        {segments.map((segment) => (
-          <li key={segment.key} className="flex items-center gap-2">
-            <span
-              className="size-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: segment.color }}
-              aria-hidden
-            />
-            <span className="text-muted-foreground">{segment.label}</span>
-            <span className="font-medium tabular-nums">{money(segment.value)}</span>
-          </li>
-        ))}
-      </ul>
-      {shortfall > 0 && (
-        <p className="text-sm text-expense-strong">
-          Faltam {money(shortfall)} para cobrir tudo até o próximo salário.
-        </p>
-      )}
-    </div>
-  );
-};
+import { FreeBalanceBreakdownLine } from './free-balance-breakdown-line';
+import { buildFreeBalanceMessages } from './free-balance-breakdown.helpers';
+import { FreeBalanceCompositionBar } from './free-balance-composition-bar';
 
 export const FreeBalanceBreakdown = ({
   forecast,
@@ -83,15 +17,32 @@ export const FreeBalanceBreakdown = ({
   let cardBillsNote = '';
   if (informedBills) {
     const informedOn = FN_UTILS_DATE.formatInBusinessTZ(informedBills.informedAt, 'dd/MM');
-    cardBillsNote = `inclui ${money(informedBills.amount)} informados em ${informedOn}`;
+    cardBillsNote = `inclui ${FN_UTILS_NUMBERS.formatCurrency(informedBills.amount)} informados em ${informedOn}`;
   }
   const calculation = (
     <div className="rounded-xl border border-border bg-card p-3">
       <ul className="divide-y divide-border">
-        <Line label="Saldo das contas" value={components.accountsBalance} sign="+" />
-        <Line label="Outras entradas previstas" value={components.otherIncome} sign="+" />
-        <Line label="Contas recorrentes a pagar" value={components.recurringExpense} sign="−" />
-        <Line label="Faturas a pagar" value={components.cardBills} sign="−" note={cardBillsNote} />
+        <FreeBalanceBreakdownLine
+          label="Saldo das contas"
+          value={components.accountsBalance}
+          sign="+"
+        />
+        <FreeBalanceBreakdownLine
+          label="Outras entradas previstas"
+          value={components.otherIncome}
+          sign="+"
+        />
+        <FreeBalanceBreakdownLine
+          label="Contas recorrentes a pagar"
+          value={components.recurringExpense}
+          sign="−"
+        />
+        <FreeBalanceBreakdownLine
+          label="Faturas a pagar"
+          value={components.cardBills}
+          sign="−"
+          note={cardBillsNote}
+        />
       </ul>
       <div className="mt-2 flex items-center justify-between border-t-2 border-border pt-3">
         <span className="font-semibold">Saldo Livre</span>
@@ -101,7 +52,7 @@ export const FreeBalanceBreakdown = ({
             freeBalance.total < 0 ? 'text-expense-strong' : 'text-foreground'
           )}
         >
-          {money(freeBalance.total)}
+          {FN_UTILS_NUMBERS.formatCurrency(freeBalance.total)}
         </span>
       </div>
     </div>
@@ -116,14 +67,14 @@ export const FreeBalanceBreakdown = ({
             freeBalance.total < 0 ? 'text-expense-strong' : 'text-foreground'
           )}
         >
-          {money(freeBalance.total)}
+          {FN_UTILS_NUMBERS.formatCurrency(freeBalance.total)}
         </p>
         <p className="text-[15px] text-muted-foreground">
           Livre para gastar hoje, até {FN_UTILS_DATE.formatInBusinessTZ(freeBalance.until, 'dd/MM')}
         </p>
       </div>
 
-      <CompositionBar forecast={forecast} />
+      <FreeBalanceCompositionBar forecast={forecast} />
 
       <ul className="space-y-2" aria-label="Explicações do Saldo Livre">
         {messages.map((message) => (
