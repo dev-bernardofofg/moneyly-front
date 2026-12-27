@@ -80,6 +80,7 @@ export const MoneyFlowPanel = ({ action, flow, graph, panelRef }: IMoneyFlowPane
             flow={flow}
             graph={graph}
             level={level}
+            accounts={action.accounts}
             onSelect={select}
             onListTransfers={listTransfers}
           />
@@ -135,7 +136,7 @@ export const MoneyFlowPanel = ({ action, flow, graph, panelRef }: IMoneyFlowPane
               />
             )}
             {selection?.detail.kind === 'bills' && (
-              <FlowBills payments={selection.detail.payments} />
+              <FlowBills payments={selection.detail.payments} accounts={action.accounts} />
             )}
           </div>
         )}

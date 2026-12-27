@@ -147,6 +147,7 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
     graph,
     level,
     trail,
+    accounts,
     selectedId: selection ? picked.id : null,
     selection,
     isListingTransfers: picked.isListingTransfers && level.kind === 'all',

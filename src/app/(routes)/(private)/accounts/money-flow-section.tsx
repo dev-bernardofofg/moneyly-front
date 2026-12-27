@@ -93,6 +93,7 @@ export const MoneyFlowSection = ({ action }: IMoneyFlowSectionProps) => {
             flow={flow}
             level={level}
             trail={action.trail}
+            accounts={action.accounts}
             backRef={backRef}
             onOpen={action.open}
             onBack={action.back}

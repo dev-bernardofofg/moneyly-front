@@ -182,6 +182,8 @@ export interface IMoneyFlowAction {
   graph: IFlowGraph | null;
   level: FlowLevel;
   trail: FlowLevel[];
+  // Um observador só: cada um que monta refaz a busca que falhou.
+  accounts: Account[];
   selectedId: string | null;
   selection: IFlowSelection | null;
   isListingTransfers: boolean;
@@ -225,6 +227,7 @@ export interface IFlowBreadcrumbProps {
   flow: MoneyFlow;
   level: FlowLevel;
   trail: FlowLevel[];
+  accounts: Account[];
   backRef: RefObject<HTMLButtonElement | null>;
   onOpen: (level: FlowLevel) => void;
   onBack: () => void;
@@ -234,6 +237,7 @@ export interface IFlowSummaryProps {
   flow: MoneyFlow;
   graph: IFlowGraph;
   level: FlowLevel;
+  accounts: Account[];
   onSelect: (id: string) => void;
   onListTransfers: () => void;
 }
@@ -271,6 +275,7 @@ export interface IFlowTransfersProps {
 
 export interface IFlowBillsProps {
   payments: FlowBillPayment[];
+  accounts: Account[];
 }
 
 export interface IAccountBadge {

@@ -1,4 +1,3 @@
-import { useAccounts } from '@/hooks/use-accounts';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { IFlowBillsProps } from '@/types/routes-accounts.type';
 import Link from 'next/link';
@@ -6,9 +5,7 @@ import { PAID_ON_PREFIX, SEE_BILLS_LABEL } from './accounts.constant';
 import { UNKNOWN_CARD_LABEL } from './money-flow.constant';
 import { billHref, dayMonth } from './money-flow-panel.helpers';
 
-export const FlowBills = ({ payments }: IFlowBillsProps) => {
-  const { accounts } = useAccounts();
-
+export const FlowBills = ({ payments, accounts }: IFlowBillsProps) => {
   return (
     <ul className="max-h-80 divide-y overflow-y-auto">
       {payments.map((payment, index) => {

@@ -4,6 +4,7 @@ import type { AxiosRequestConfig } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerWith, createClient, DAILY, pageTree, renderPage } from './page.fixtures';
 import { stubChartSize } from './money-flow-section.test-utils';
+import { nodeIdOfParam } from './money-flow-panel.helpers';
 import { rememberTrail } from './money-flow-trail.memory';
 
 const mocks = vi.hoisted(() => ({ request: vi.fn(), periodId: 'period-now' }));
@@ -114,6 +115,41 @@ describe('AccountsPage with one block failing', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
 
     expect(await screen.findByRole('list', { name: 'Contas' })).toBeInTheDocument();
+  });
+
+  it('asks no more for the accounts that fail while the level and the path change', async () => {
+    failing('/accounts/');
+    renderPage(client);
+    await chart();
+    await screen.findByText(ACCOUNTS_ERROR);
+    await wait(150);
+    const asked = () =>
+      mocks.request.mock.calls.filter(([config]) => config.url === '/accounts/').length;
+    const before = asked();
+    let gone = 0;
+    const watch = new MutationObserver(() => {
+      if (!screen.queryByText(ACCOUNTS_ERROR)) gone += 1;
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+    const panel = () => within(screen.getByRole('complementary', { name: 'Detalhes do caminho' }));
+    const firstPath = async () => {
+      const list = await panel().findByRole('list', { name: 'Maiores caminhos' });
+      return within(list).getAllByRole('button')[0];
+    };
+
+    fireEvent.click(await firstPath());
+    fireEvent.click(await panel().findByRole('button', { name: 'fechar' }));
+    await firstPath();
+    fireEvent.click(document.querySelector(`[data-flow-node="${nodeIdOfParam(DAILY)}"]`)!);
+    await panel().findByRole('heading', { name: 'Diária' });
+    fireEvent.click(await firstPath());
+    fireEvent.click(await panel().findByRole('button', { name: 'fechar' }));
+    await firstPath();
+    await wait(100);
+    watch.disconnect();
+
+    expect(asked()).toBe(before);
+    expect(gone).toBe(0);
   });
 
   it('opens from the link an account the flow knows, with the accounts failing', async () => {

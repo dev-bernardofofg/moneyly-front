@@ -5,7 +5,6 @@ import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { UpsertAccountForm } from '@/forms/upsert-account.form';
 import { UpsertTransferForm } from '@/forms/upsert-transfer.form';
-import { useAccounts } from '@/hooks/use-accounts';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { IFlowSummaryProps } from '@/types/routes-accounts.type';
@@ -38,10 +37,10 @@ export const FlowSummary = ({
   flow,
   graph,
   level,
+  accounts,
   onSelect,
   onListTransfers,
 }: IFlowSummaryProps) => {
-  const { accounts } = useAccounts();
   const transfers = useGetTransfers(
     { periodId: flow.periodId },
     { query: { enabled: level.kind === 'all' } }

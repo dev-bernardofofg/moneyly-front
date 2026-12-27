@@ -6,7 +6,6 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
-import { useAccounts } from '@/hooks/use-accounts';
 import type { IFlowBreadcrumbProps } from '@/types/routes-accounts.type';
 import { ChevronLeft } from 'lucide-react';
 import { Fragment } from 'react';
@@ -24,11 +23,11 @@ export const FlowBreadcrumb = ({
   flow,
   level,
   trail,
+  accounts,
   backRef,
   onOpen,
   onBack,
 }: IFlowBreadcrumbProps) => {
-  const { accounts } = useAccounts();
   if (level.kind === 'all') {
     return (
       <h2 className="flex min-h-11 items-center md:min-h-9 text-[17px] font-semibold">
