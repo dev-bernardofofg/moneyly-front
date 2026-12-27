@@ -1,3 +1,4 @@
+import type { ILocationStub } from '@/types/lib.type';
 import axios, {
   AxiosError,
   type AxiosAdapter,
@@ -26,7 +27,7 @@ let routes: Record<
   ) => Pick<AxiosResponse, 'status'> & Partial<Pick<AxiosResponse, 'data'>>
 >;
 let calls: InternalAxiosRequestConfig[];
-let locationStub: { href: string };
+let locationStub: ILocationStub;
 
 const adapter: AxiosAdapter = async (config) => {
   calls.push(config);

@@ -21,3 +21,16 @@ export interface IMarkProps {
 export interface IDescriptionPopoverProps {
   text: string;
 }
+
+export interface IManifestIcon {
+  src: string;
+  purpose?: string;
+}
+
+export interface IWebManifest {
+  id?: string;
+  scope?: string;
+  start_url: string;
+  orientation?: string;
+  icons: IManifestIcon[];
+}

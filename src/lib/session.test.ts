@@ -1,3 +1,4 @@
+import type { ILocationStub } from '@/types/lib.type';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -14,7 +15,7 @@ vi.mock('firebase/messaging', () => ({ unregister: mocks.unregister }));
 import { endExpiredSession } from './session';
 
 const messaging = { app: 'messaging' };
-let locationStub: { href: string };
+let locationStub: ILocationStub;
 
 beforeEach(() => {
   locationStub = { href: '' };

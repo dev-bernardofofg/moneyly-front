@@ -117,3 +117,27 @@ export interface ICardBillsTarget {
   // Dia do vencimento (yyyy-MM-dd); sem ele o mês segue a fatura devida.
   due?: string;
 }
+
+// Formas reduzidas que os testes de Faturas entregam no lugar das respostas da API.
+export interface ICardAccountMock {
+  id: string;
+  name: string;
+  type: string;
+  isActive: boolean;
+}
+
+export interface IOpenBillMock {
+  accountId: string;
+  total: number;
+  dueDate: string;
+}
+
+export interface ICardHistoryMock {
+  accountId: string;
+  bills: unknown[];
+  installmentItems: unknown[];
+}
+
+export interface ICardHistoryMockParams {
+  accountId: string;
+}

@@ -1,5 +1,6 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import type { IHeaderTitleMockProps } from '@/types/components-layout.type';
 import type { ICardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/components/layout/header', () => ({
-  Header: ({ title }: { title: string }) => <h1>{title}</h1>,
+  Header: ({ title }: IHeaderTitleMockProps) => <h1>{title}</h1>,
 }));
 vi.mock('@/components/portals/base-dialog', () => ({ BaseDialog: () => null }));
 vi.mock('@/forms/upsert-transaction-recurring.form', () => ({

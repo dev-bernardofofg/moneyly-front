@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import type { ReactNode } from 'react';
+import type { IWrapperProps } from '@/types/components-dialogs.type';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useOvertimeAction } from './overtime.action';
 
@@ -22,7 +22,7 @@ vi.mock('@/api/generated/hooks/overtime/overtime', async (importOriginal) => ({
 }));
 
 const wrapper = (searchParams: string) => {
-  const Wrapper = ({ children }: { children: ReactNode }) => (
+  const Wrapper = ({ children }: IWrapperProps) => (
     <NuqsTestingAdapter searchParams={searchParams}>{children}</NuqsTestingAdapter>
   );
   return Wrapper;
@@ -30,7 +30,7 @@ const wrapper = (searchParams: string) => {
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date('2026-12-18T15:00:00Z'));
+  vi.setSystemTime('2026-12-18T15:00:00Z');
 });
 
 afterEach(() => {
@@ -104,7 +104,7 @@ describe('useOvertimeAction', () => {
     const { result, rerender } = renderHook(() => useOvertimeAction(), { wrapper: wrapper('') });
     expect(result.current.monthYear).toEqual({ month: 12, year: 2026 });
 
-    vi.setSystemTime(new Date('2027-01-01T12:00:00Z'));
+    vi.setSystemTime('2027-01-01T12:00:00Z');
     rerender();
 
     expect(result.current.monthYear).toEqual({ month: 12, year: 2026 });

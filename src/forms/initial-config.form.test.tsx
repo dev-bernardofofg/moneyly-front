@@ -57,7 +57,7 @@ const fillAndSubmit = () => {
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date('2026-12-17T15:00:00.000Z'));
+  vi.setSystemTime('2026-12-17T15:00:00.000Z');
   startMutate.mockClear();
   updateUser.mockClear();
   start.error = null;
