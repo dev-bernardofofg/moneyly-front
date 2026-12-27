@@ -67,14 +67,19 @@ const cases: [string, MoneyFlow, FlowLevel][] = [
   ['chain', chain, { kind: 'all' }],
 ];
 
-const sizes = [330, 900];
+// Celular, tablet (nomes inteiros, dedo) e computador.
+const sizes = [
+  { width: 330, compact: true, touch: true },
+  { width: 700, compact: false, touch: true },
+  { width: 900, compact: false, touch: false },
+];
 const scenarios = cases.flatMap(([title, flow, level]) =>
-  sizes.map((width) => ({ title, flow, level, width, compact: width < 768 }))
+  sizes.map((size) => ({ title, flow, level, ...size }))
 );
 
-const place = ({ flow, level, width, compact }: (typeof scenarios)[number]) => {
+const place = ({ flow, level, width, compact, touch }: (typeof scenarios)[number]) => {
   const graph = buildFlowGraph(flow, level);
-  return layoutFlow(graph, { width, compact, labelsAside: level.kind !== 'all' });
+  return layoutFlow(graph, { width, compact, touch, labelsAside: level.kind !== 'all' });
 };
 
 const ends = (link: IPlacedLink) => {
@@ -118,7 +123,7 @@ describe.each(scenarios)('layoutFlow of $title at $width', (scenario) => {
 
   it('gives each name room to be touched', () => {
     let minimum = 38;
-    if (scenario.compact) minimum = 44;
+    if (scenario.touch) minimum = 44;
     for (const node of layout.nodes) expect(node.slotHeight).toBeGreaterThanOrEqual(minimum);
   });
 
@@ -196,7 +201,7 @@ describe.each(scenarios)('layoutFlow of $title at $width', (scenario) => {
       const bottom = Math.max(...node.hitAreas.map((area) => area.y + area.height));
       expect(top).toBeLessThanOrEqual(node.y + 0.01);
       expect(bottom).toBeGreaterThanOrEqual(node.y + node.height - 0.01);
-      if (scenario.compact) expect(bottom - top).toBeGreaterThanOrEqual(43.99);
+      if (scenario.touch) expect(bottom - top).toBeGreaterThanOrEqual(43.99);
     }
   });
 
@@ -212,7 +217,7 @@ describe.each(scenarios)('layoutFlow of $title at $width', (scenario) => {
 });
 
 describe('layoutFlow', () => {
-  const options = { width: 330, compact: true, labelsAside: true };
+  const options = { width: 330, compact: true, touch: true, labelsAside: true };
 
   it('grows with many categories', () => {
     const graph = buildFlowGraph(month, { kind: 'expenses' });
@@ -259,7 +264,12 @@ describe('layoutFlow', () => {
 
   it('steps the columns of a long chain so each name keeps room', () => {
     const graph = buildFlowGraph(chain, { kind: 'all' });
-    const layout = layoutFlow(graph, { width: 298, compact: true, labelsAside: false });
+    const layout = layoutFlow(graph, {
+      width: 298,
+      compact: true,
+      touch: true,
+      labelsAside: false,
+    });
 
     for (const node of layout.nodes) {
       expect(node.labelWidth).toBeGreaterThanOrEqual(Math.min(70, textWidth(node, true)));
@@ -269,9 +279,24 @@ describe('layoutFlow', () => {
     }
   });
 
+  it('only makes the names taller for the finger, with the same room for the text', () => {
+    const graph = buildFlowGraph(month, { kind: 'expenses' });
+    const roomOf = (touch: boolean) =>
+      layoutFlow(graph, { width: 700, compact: false, touch, labelsAside: true }).nodes.map(
+        ({ id, x, labelWidth, labelSide }) => ({ id, x, labelWidth, labelSide })
+      );
+
+    expect(roomOf(true)).toEqual(roomOf(false));
+  });
+
   it('gives a name the room its neighbour does not use', () => {
     const graph = buildFlowGraph(month, { kind: 'all' });
-    const layout = layoutFlow(graph, { width: 298, compact: true, labelsAside: false });
+    const layout = layoutFlow(graph, {
+      width: 298,
+      compact: true,
+      touch: true,
+      labelsAside: false,
+    });
     const daily = layout.nodes.find((node) => node.id === 'account:daily')!;
 
     expect(daily.labelWidth).toBeGreaterThanOrEqual(70);

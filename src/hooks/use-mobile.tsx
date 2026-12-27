@@ -2,6 +2,7 @@ import * as React from 'react';
 
 const MOBILE_BREAKPOINT = 768;
 const DESKTOP_BREAKPOINT = 997;
+const LG_BREAKPOINT = 1024;
 
 const useViewportMatch = (matches: (width: number) => boolean, query: string) => {
   const [value, setValue] = React.useState<boolean>(() =>
@@ -20,6 +21,7 @@ const useViewportMatch = (matches: (width: number) => boolean, query: string) =>
 
 const isMobileWidth = (width: number) => width < MOBILE_BREAKPOINT;
 const isTabletWidth = (width: number) => width >= MOBILE_BREAKPOINT && width < DESKTOP_BREAKPOINT;
+const isBelowLgWidth = (width: number) => width < LG_BREAKPOINT;
 
 export function useIsMobile() {
   return useViewportMatch(isMobileWidth, `(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
@@ -30,4 +32,8 @@ export function useIsTablet() {
     isTabletWidth,
     `(min-width: ${MOBILE_BREAKPOINT}px) and (max-width: ${DESKTOP_BREAKPOINT - 1}px)`
   );
+}
+
+export function useIsBelowLg() {
+  return useViewportMatch(isBelowLgWidth, `(max-width: ${LG_BREAKPOINT - 1}px)`);
 }

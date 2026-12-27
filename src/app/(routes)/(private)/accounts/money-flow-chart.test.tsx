@@ -53,6 +53,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -272,6 +273,35 @@ describe('MoneyFlowChart', () => {
 
     expect(container).toHaveTextContent('R$ 155');
     expect(container).not.toHaveTextContent('155,00');
+  });
+
+  const smallestTouch = () => {
+    const tiny = { accountId: 'main', categoryId: 'tiny', name: 'Bala', amount: 1, count: 1 };
+    const { container } = render(
+      <MoneyFlowChart
+        graph={buildFlowGraph(
+          { ...flow, expenses: [...flow.expenses, tiny] },
+          { kind: 'expenses' }
+        )}
+        level={{ kind: 'expenses' }}
+        selectedId={null}
+        onOpen={vi.fn()}
+        onSelect={vi.fn()}
+        onHint={vi.fn()}
+      />
+    );
+    const heights = [...container.querySelectorAll('[data-flow-hit]')].map((area) =>
+      Number(area.getAttribute('height'))
+    );
+    return Math.min(...heights);
+  };
+
+  it('gives every name 44 px of touch below lg, with the text as it was', () => {
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1023);
+    width = 700;
+
+    expect(smallestTouch()).toBeGreaterThanOrEqual(44);
+    expect(screen.getByRole('group')).toHaveTextContent('R$ 60,00');
   });
 
   it('holds the base height until the width is known', () => {

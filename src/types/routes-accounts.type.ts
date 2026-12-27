@@ -102,6 +102,8 @@ export interface IFlowDraft {
 export interface IFlowLayoutOptions {
   width: number;
   compact: boolean;
+  // Tela de toque estreita (abaixo de lg): cada nome tem a altura de um dedo.
+  touch: boolean;
   labelsAside: boolean;
 }
 

@@ -2,7 +2,7 @@
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { useElementSize } from '@/hooks/use-element-size';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { useIsBelowLg, useIsMobile } from '@/hooks/use-mobile';
 import type { IMoneyFlowChartProps, IPlacedLink } from '@/types/routes-accounts.type';
 import { motion, useReducedMotion } from 'motion/react';
 import { useId, useRef } from 'react';
@@ -29,6 +29,7 @@ export const MoneyFlowChart = ({
 }: IMoneyFlowChartProps) => {
   const [boxRef, boxSize] = useElementSize<HTMLDivElement>();
   const isMobile = useIsMobile();
+  const touch = useIsBelowLg();
   const focusedLink = useRef<string | null>(null);
   const reducedMotion = useReducedMotion();
   // O useId traz caracteres que quebram o url(#...).
@@ -45,7 +46,7 @@ export const MoneyFlowChart = ({
   const { width } = boxSize;
   const compact = isMobile || width < COMPACT_CHART_WIDTH;
   const labelsAside = level.kind !== 'all';
-  const { height, nodes, links } = layoutFlow(graph, { width, compact, labelsAside });
+  const { height, nodes, links } = layoutFlow(graph, { width, compact, touch, labelsAside });
   const byId = new Map(nodes.map((node) => [node.id, node]));
   // Só o nível remonta o que é animado: selecionar ou redimensionar não repete a entrada.
   const levelKey = String(levelToParam(level));

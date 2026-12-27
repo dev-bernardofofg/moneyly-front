@@ -71,7 +71,7 @@ export const MIN_NODE_HEIGHT = 3;
 export const MIN_LINK_THICKNESS = 2;
 export const LINK_TOUCH_WIDTH = 14;
 export const MIN_SLOT = 38;
-export const COMPACT_MIN_SLOT = 44;
+export const TOUCH_MIN_SLOT = 44;
 export const BASE_HEIGHT = 340;
 // Ao lado do painel o gráfico pode ficar estreito mesmo num computador.
 export const COMPACT_CHART_WIDTH = 480;

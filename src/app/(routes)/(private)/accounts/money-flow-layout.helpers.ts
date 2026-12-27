@@ -14,7 +14,6 @@ import {
   ASIDE_NODE_GAP,
   BASE_HEIGHT,
   COMPACT_LEFT_MARGIN,
-  COMPACT_MIN_SLOT,
   COMPACT_NODE_WIDTH,
   COMPACT_RIGHT_MARGIN,
   CROWDED_PITCH,
@@ -26,6 +25,7 @@ import {
   RIGHT_MARGIN,
   SCALE_SEARCH_STEPS,
   STAGGER_OFFSET,
+  TOUCH_MIN_SLOT,
 } from './money-flow.constant';
 import { labelBlockHeight, withLabelRoom } from './money-flow-labels.helpers';
 import { isLevelAccount } from './money-flow-parts.helpers';
@@ -108,16 +108,14 @@ const placeLinks = (
 
 export const layoutFlow = (graph: IFlowGraph, options: IFlowLayoutOptions): IFlowLayout => {
   if (graph.nodes.length === 0) return { height: BASE_HEIGHT, nodes: [], links: [] };
-  const { width, compact, labelsAside } = options;
+  const { width, compact, touch, labelsAside } = options;
   // Só as colunas ocupadas: um nível pode não ter a coluna 0.
   const columns = [...new Set(graph.nodes.map((node) => node.column))].sort((a, b) => a - b);
   const groups = columns.map((column) => graph.nodes.filter((node) => node.column === column));
   let nodeWidth = NODE_WIDTH;
+  if (compact) nodeWidth = COMPACT_NODE_WIDTH;
   let minSlot = MIN_SLOT;
-  if (compact) {
-    nodeWidth = COMPACT_NODE_WIDTH;
-    minSlot = COMPACT_MIN_SLOT;
-  }
+  if (compact || touch) minSlot = TOUCH_MIN_SLOT;
   let gap = ABOVE_NODE_GAP;
   if (labelsAside) gap = ASIDE_NODE_GAP;
   const sideOf = (node: IFlowNode) => labelSideOf(node, columns, labelsAside);
