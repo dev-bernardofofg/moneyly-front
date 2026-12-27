@@ -60,8 +60,8 @@ export const EXPENSES_NODE_RANK = 2;
 export const KEY_SEPARATOR = '|';
 export const ALL_LEVEL: FlowLevel = { kind: 'all' };
 export const NOTHING_PICKED: IFlowPick = { id: null, isListingTransfers: false };
-// Sem popstate nesse tempo, o history.go não foi a lugar nenhum.
-export const BACK_LOCK_MS = 500;
+// Reserva para o history.go que não vai a lugar nenhum: quem solta a trava é o popstate.
+export const BACK_LOCK_MS = 3000;
 
 export const NODE_WIDTH = 13;
 export const COMPACT_NODE_WIDTH = 10;

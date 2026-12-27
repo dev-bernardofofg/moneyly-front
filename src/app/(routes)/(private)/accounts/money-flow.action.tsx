@@ -84,6 +84,11 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
 
   useEffect(() => unlockBack, [levelKey]);
 
+  useEffect(() => {
+    window.addEventListener('popstate', unlockBack);
+    return () => window.removeEventListener('popstate', unlockBack);
+  });
+
   const select = (id: string | null) => {
     setPicked({ id, isListingTransfers: false });
     if (id === null) setHint(null);

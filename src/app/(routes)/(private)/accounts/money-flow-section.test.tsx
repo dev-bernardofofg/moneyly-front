@@ -80,6 +80,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   client.clear();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.resetAllMocks();
@@ -705,15 +706,35 @@ describe('money flow going up after the history moved without it', () => {
     await goUp(null);
   });
 
-  it('unlocks "Voltar" when the history does not move', async () => {
+  // O history.go falso não anda: quem solta a trava é o popstate ou, na falta dele, o tempo.
+  const tapBack = () => fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
+  const stuckBack = async () => {
     await goDeep();
     const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
-
-    await click('Voltar');
-    await click('Voltar');
+    vi.useFakeTimers();
+    tapBack();
+    tapBack();
     expect(go).toHaveBeenCalledTimes(1);
-    await act(() => new Promise((resolve) => setTimeout(resolve, 700)));
-    await click('Voltar');
+    return go;
+  };
+
+  it('unlocks "Voltar" when the popstate arrives', async () => {
+    const go = await stuckBack();
+
+    act(() => void window.dispatchEvent(new PopStateEvent('popstate')));
+    tapBack();
+
+    expect(go).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps "Voltar" locked while the history is on its way, but not forever', async () => {
+    const go = await stuckBack();
+
+    act(() => void vi.advanceTimersByTime(2000));
+    tapBack();
+    expect(go).toHaveBeenCalledTimes(1);
+    act(() => void vi.advanceTimersByTime(3000));
+    tapBack();
 
     expect(go).toHaveBeenCalledTimes(2);
   });
