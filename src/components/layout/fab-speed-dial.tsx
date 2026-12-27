@@ -50,7 +50,7 @@ export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
       >
         {actions.map((action, i) => (
           <div
-            key={i}
+            key={action.label}
             className={cn(
               'flex items-center gap-2 transition-[opacity,transform] duration-200 motion-reduce:transition-none',
               open

@@ -22,9 +22,9 @@ export const InstallmentTrack = ({ track }: ITrackProps) => {
       <div className="col-span-2 row-start-2 min-w-0 tablet:col-span-1 tablet:col-start-2 tablet:row-start-1">
         {slots.length > 0 ? (
           <div aria-hidden="true" className="flex gap-1">
-            {slots.map((state, index) => (
+            {slots.map(({ installment, state }) => (
               <span
-                key={index}
+                key={installment}
                 data-slot="installment"
                 data-state={state}
                 className={cn('h-3 flex-1 rounded-sm', TRACK_SLOT_CLASS[state])}

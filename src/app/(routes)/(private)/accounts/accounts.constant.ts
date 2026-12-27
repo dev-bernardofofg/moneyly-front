@@ -89,8 +89,8 @@ export const ACCOUNT_LIST_LABEL = 'Contas';
 export const CARD_LIST_LABEL = 'Cartões';
 export const ACCOUNTS_LOADING_LABEL = 'Carregando contas';
 export const ACCOUNTS_ERROR_MESSAGE = 'Não foi possível carregar as contas.';
-export const ACCOUNT_SKELETONS = 4;
-export const CARD_SKELETONS = 2;
+export const ACCOUNT_SKELETON_IDS = ['first', 'second', 'third', 'fourth'];
+export const CARD_SKELETON_IDS = ['first', 'second'];
 
 export const DEFAULT_ACCOUNT_LABEL = 'Padrão';
 export const CHECKING_TYPE_LABEL = 'conta corrente';

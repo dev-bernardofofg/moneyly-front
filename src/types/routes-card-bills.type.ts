@@ -53,6 +53,11 @@ export interface IInstallmentTracks {
 
 export type TrackSlot = 'done' | 'current' | 'left';
 
+export interface ITrackSlot {
+  installment: number;
+  state: TrackSlot;
+}
+
 export interface IInstallmentTracksProps {
   items: HistoryInstallmentItem[];
   owedDue: string | null;

@@ -15,8 +15,8 @@ import type {
   IBreakdownItem,
   IInstallmentTrack,
   IInstallmentTracks,
+  ITrackSlot,
   OpenBillTotal,
-  TrackSlot,
 } from '@/types/routes-card-bills.type';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -269,12 +269,13 @@ export const trackLabel = ({ done, count, current, endsAt }: IInstallmentTrack):
 };
 
 // Acima do limite de traços a trilha vira barra contínua: lista vazia.
-export const trackSlots = ({ done, count, current }: IInstallmentTrack): TrackSlot[] => {
+export const trackSlots = ({ done, count, current }: IInstallmentTrack): ITrackSlot[] => {
   if (count > MAX_TRACK_SLOTS) return [];
-  return Array.from({ length: count }, (_, index): TrackSlot => {
-    if (index < done) return 'done';
-    if (current !== null && index === done) return 'current';
-    return 'left';
+  return Array.from({ length: count }, (_, index): ITrackSlot => {
+    const installment = index + 1;
+    if (index < done) return { installment, state: 'done' };
+    if (current !== null && index === done) return { installment, state: 'current' };
+    return { installment, state: 'left' };
   });
 };
 

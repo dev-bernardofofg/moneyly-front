@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import { PieChart } from 'lucide-react';
+import { CATEGORY_SKELETON_IDS } from './insights.constant';
 import { foldCategories, formatPercent } from './insights.helpers';
 
 const TITLE = 'Para onde foi o dinheiro?';
@@ -60,8 +61,8 @@ export const SpendingByCategorySection = ({
     return (
       <Section Icon={PieChart} title={TITLE}>
         <div className="space-y-3" aria-label="Carregando gastos por categoria">
-          {Array.from({ length: 4 }, (_, index) => (
-            <Skeleton key={index} className="h-10 w-full" />
+          {CATEGORY_SKELETON_IDS.map((id) => (
+            <Skeleton key={id} className="h-10 w-full" />
           ))}
         </div>
       </Section>
