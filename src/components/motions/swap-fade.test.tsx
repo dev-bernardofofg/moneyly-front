@@ -1,9 +1,12 @@
+import { compileCss } from '@/test/css.util';
+import type { ICompiledRule } from '@/types/app.type';
 import { act, cleanup, render, waitFor } from '@testing-library/react';
-import { MotionConfig } from 'motion/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import path from 'node:path';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SwapFade } from './swap-fade';
+import { SWAP_FADE_LEAVE_MS } from './swap-fade.constant';
 
-// O motion guarda o requestAnimationFrame ao ser importado: a troca precisa vir antes dele.
+// Uma lib de animação guarda o requestAnimationFrame ao ser importada: a troca precisa vir antes.
 const frames = vi.hoisted(() => {
   const request = window.requestAnimationFrame.bind(window);
   const held: FrameRequestCallback[] = [];
@@ -25,9 +28,18 @@ const frames = vi.hoisted(() => {
   };
 });
 
+const EXIT_MS = 120;
+// Uma troca inteira, com folga: o que está na tela depois disso é definitivo.
+const WHOLE_SWAP_MS = 600;
 const INTERVALS = Array.from({ length: 41 }, (_, index) => index * 10);
+const STARTING_STYLE = /@starting-style/;
+const MOTION_ALLOWED = /prefers-reduced-motion: no-preference/;
+
+let rules: ICompiledRule[] = [];
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
 const swap = (key: string, text = key) => (
   <SwapFade swapKey={key}>
@@ -39,48 +51,137 @@ const panelsOf = (container: HTMLElement) => Array.from(container.children) as H
 
 const isInert = (panel: HTMLElement) => panel.hasAttribute('inert');
 
+const rulesOf = (panel: HTMLElement, property: string) =>
+  rules.filter(
+    ({ selector, declarations }) =>
+      property in declarations && /^\.[^:]+(\\:[^:]+)*$/.test(selector) && panel.matches(selector)
+  );
+
+// O jsdom não aplica o CSS: lê das regras compiladas o valor em que a transição termina.
+const finalOpacity = (panel: HTMLElement) => {
+  if (panel.style.opacity) return panel.style.opacity;
+  const settled = rulesOf(panel, 'opacity').filter(
+    ({ atRules }) => !atRules.some((atRule) => STARTING_STYLE.test(atRule))
+  );
+  if (settled.length === 0) return '1';
+  return settled[settled.length - 1].declarations.opacity;
+};
+
 const describeScreen = (container: HTMLElement) =>
   panelsOf(container).map(
     (panel) =>
-      `${panel.textContent} ${isInert(panel) ? 'inert' : 'active'} opacity ${panel.style.opacity}`
+      `${panel.textContent} ${isInert(panel) ? 'inert' : 'active'} opacity ${finalOpacity(panel)}`
   );
 
-const playChanges = async (keys: string[], interval: number) => {
-  const [first, ...changes] = keys;
-  const { container, rerender } = render(swap(first));
-  await sleep(300);
-  for (const key of changes) {
-    rerender(swap(key));
-    await sleep(interval);
-  }
-  await sleep(1000);
-  return `${interval} ms: ${describeScreen(container).join(' + ')}`;
-};
+beforeAll(async () => {
+  rules = await compileCss(path.resolve(import.meta.dirname, '../../app/globals.css'));
+}, 30_000);
 
 afterEach(() => {
+  vi.useRealTimers();
   frames.resume();
   cleanup();
 });
 
-describe('SwapFade', () => {
+describe('SwapFade sequence', () => {
+  // Só o setTimeout anda: a troca não pode esperar quadro nem evento de animação.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  });
+
   it.each([
     { name: 'two quick changes', keys: ['A', 'B', 'C'] },
     { name: 'three quick changes', keys: ['A', 'B', 'C', 'D'] },
+    { name: 'a change and back', keys: ['A', 'B', 'A'] },
     { name: 'three quick changes back to the first key', keys: ['A', 'B', 'C', 'A'] },
-  ])(
-    'ends on the last key after $name, at any interval',
-    async ({ keys }) => {
-      const last = keys[keys.length - 1];
+  ])('ends on the last key after $name, at any interval', ({ keys }) => {
+    const [first, ...changes] = keys;
 
-      const screens = await Promise.all(INTERVALS.map((interval) => playChanges(keys, interval)));
+    const screens = INTERVALS.map((interval) => {
+      const { container, rerender } = render(swap(first));
+      for (const key of changes) {
+        advance(interval);
+        rerender(swap(key));
+      }
+      advance(SWAP_FADE_LEAVE_MS);
+      return `${interval} ms: ${describeScreen(container).join(' + ')}`;
+    });
 
-      expect(screens).toEqual(
-        INTERVALS.map((interval) => `${interval} ms: ${last} active opacity 1`)
-      );
-    },
-    20_000
-  );
+    const last = keys[keys.length - 1];
+    expect(screens).toEqual(
+      INTERVALS.map((interval) => `${interval} ms: ${last} active opacity 1`)
+    );
+  });
 
+  it('takes the old content out, inert and unchanged, before the new one comes in', async () => {
+    const { container, rerender } = render(swap('A', 'old'));
+    const [old] = panelsOf(container);
+    const seen: string[] = [];
+    const observer = new MutationObserver(() => seen.push(container.textContent));
+    observer.observe(container, { childList: true });
+
+    rerender(swap('B', 'new'));
+    expect(describeScreen(container)).toEqual(['old inert opacity 0']);
+    expect(panelsOf(container)).toEqual([old]);
+
+    rerender(swap('B', 'newer'));
+    expect(describeScreen(container)).toEqual(['old inert opacity 0']);
+
+    advance(SWAP_FADE_LEAVE_MS);
+    await Promise.resolve();
+    observer.disconnect();
+    expect(old).not.toBeInTheDocument();
+    expect(describeScreen(container)).toEqual(['newer active opacity 1']);
+    expect(seen).toEqual(['newer']);
+  });
+
+  it('keeps the first content when its key comes back while it is leaving', () => {
+    const { container, rerender } = render(swap('A'));
+    const [first] = panelsOf(container);
+
+    rerender(swap('B'));
+    advance(EXIT_MS);
+    expect(isInert(first)).toBe(true);
+    rerender(swap('A', 'A again'));
+
+    expect(describeScreen(container)).toEqual(['A again active opacity 1']);
+    advance(WHOLE_SWAP_MS);
+    expect(panelsOf(container)).toEqual([first]);
+    expect(describeScreen(container)).toEqual(['A again active opacity 1']);
+  });
+
+  it('updates the content under the same key without mounting it again', () => {
+    const { container, rerender } = render(swap('A', 'one'));
+    const button = container.querySelector('button');
+
+    rerender(swap('A', 'two'));
+    expect(button).toHaveTextContent('two');
+    advance(WHOLE_SWAP_MS);
+    rerender(swap('A', 'three'));
+
+    expect(container.querySelector('button')).toBe(button);
+    expect(describeScreen(container)).toEqual(['three active opacity 1']);
+  });
+
+  it('only fades with reduced motion', () => {
+    const { container, rerender } = render(swap('A'));
+    const [panel] = panelsOf(container);
+    const entering = rulesOf(panel, 'translate');
+    rerender(swap('B'));
+    const moves = rulesOf(panel, 'translate');
+
+    // Um deslocamento na entrada e outro na saída, os dois só para quem aceita movimento.
+    expect(entering).toHaveLength(1);
+    expect(moves).toHaveLength(2);
+    for (const { atRules } of moves) expect(atRules.join(' ')).toMatch(MOTION_ALLOWED);
+    for (const { atRules } of rulesOf(panel, 'opacity')) {
+      expect(atRules.join(' ')).not.toMatch(MOTION_ALLOWED);
+    }
+  });
+});
+
+// Tempo real: os dois defeitos que a animação por JavaScript já causou aqui.
+describe('SwapFade in real time', () => {
   it('ends on the last key when the change lands together with the end of the exit', async () => {
     const { container, rerender } = render(swap('A'));
     await sleep(300);
@@ -97,94 +198,20 @@ describe('SwapFade', () => {
     await waitFor(() => expect(describeScreen(container)).toEqual(['D active opacity 1']));
   });
 
-  it('ends on the last key when the browser draws no frame, as in a background tab', async () => {
+  it('stays visible when the first key comes back within the frame that ends its entry', async () => {
     const { container, rerender } = render(swap('A'));
-    await sleep(300);
+    await sleep(150);
+    // A entrada (250 ms) vence sem o último quadro, como numa máquina lenta.
     frames.pause();
-
+    await sleep(200);
     rerender(swap('B'));
-    await sleep(100);
-    rerender(swap('C'));
-    await waitFor(() => expect(container).toHaveTextContent(/^C$/));
-    expect(isInert(panelsOf(container)[0])).toBe(false);
-
+    await sleep(0);
+    rerender(swap('A'));
     frames.resume();
-    await waitFor(() => expect(describeScreen(container)).toEqual(['C active opacity 1']));
-  });
 
-  it('takes the old content out, inert and unchanged, before the new one comes in', async () => {
-    const { container, rerender } = render(swap('A', 'old'));
-    await sleep(300);
-    const [old] = panelsOf(container);
-    const seen: string[] = [];
-    const observer = new MutationObserver(() => seen.push(container.textContent));
-    observer.observe(container, { childList: true });
-
-    rerender(swap('B', 'new'));
-    expect(panelsOf(container)).toEqual([old]);
-    expect(old).toHaveTextContent('old');
-    expect(isInert(old)).toBe(true);
-
-    rerender(swap('B', 'newer'));
-    expect(old).toHaveTextContent('old');
-
-    await waitFor(() => expect(old).not.toBeInTheDocument());
-    await waitFor(() => expect(describeScreen(container)).toEqual(['newer active opacity 1']));
-    observer.disconnect();
-    expect(seen).toEqual(['newer']);
-  });
-
-  it('keeps the first content when its key comes back while it is leaving', async () => {
-    const { container, rerender } = render(swap('A'));
-    await sleep(300);
-    const [first] = panelsOf(container);
-
-    rerender(swap('B'));
-    await sleep(60);
-    expect(isInert(first)).toBe(true);
-    rerender(swap('A', 'A again'));
-
-    expect(isInert(first)).toBe(false);
-    await sleep(400);
-    expect(panelsOf(container)).toEqual([first]);
-    expect(describeScreen(container)).toEqual(['A again active opacity 1']);
-  });
-
-  it('updates the content under the same key without mounting it again', async () => {
-    const { container, rerender } = render(swap('A', 'one'));
-    const button = container.querySelector('button');
-
-    rerender(swap('A', 'two'));
-    expect(button).toHaveTextContent('two');
-    await sleep(400);
-    rerender(swap('A', 'three'));
-
-    expect(button).toHaveTextContent('three');
-    expect(container.querySelector('button')).toBe(button);
-    expect(isInert(panelsOf(container)[0])).toBe(false);
-  });
-
-  it('only fades with reduced motion', async () => {
-    const reduced = (key: string) => (
-      <MotionConfig reducedMotion="always">{swap(key)}</MotionConfig>
-    );
-    const { container, rerender } = render(reduced('A'));
-    await sleep(400);
-    const opacities = new Set<string>();
-    const positions = new Set<string>();
-
-    rerender(reduced('B'));
-    for (let frame = 0; frame < 40; frame += 1) {
-      const [panel] = panelsOf(container);
-      opacities.add(panel.style.opacity);
-      positions.add(panel.style.transform);
-      await sleep(10);
-    }
-
-    await waitFor(() => expect(describeScreen(container)).toEqual(['B active opacity 1']));
-    expect(opacities.size).toBeGreaterThan(4);
-    // Sem quadro intermediário: a posição troca de uma vez.
-    const steps = ['none', 'translateY(8px)', 'translateY(-4px)'];
-    expect(Array.from(positions).filter((position) => !steps.includes(position))).toEqual([]);
+    await waitFor(() => expect(describeScreen(container)).toEqual(['A active opacity 1']));
+    // Visível agora não basta: uma saída esquecida ainda apagaria o painel depois.
+    await sleep(WHOLE_SWAP_MS);
+    expect(describeScreen(container)).toEqual(['A active opacity 1']);
   });
 });

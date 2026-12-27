@@ -26,7 +26,3 @@ export interface ISwapFadeProps {
   className?: string;
   children: ReactNode;
 }
-
-export interface ISwapFadePanelProps extends Omit<ISwapFadeProps, 'swapKey'> {
-  isLeaving: boolean;
-}
