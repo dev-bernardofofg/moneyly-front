@@ -18,6 +18,8 @@ export const FLOW_PANEL_LABEL = 'Detalhes do caminho';
 export const FLOW_TRAIL_LABEL = 'Caminho até aqui';
 export const FLOW_ROOT_CRUMB = 'Tudo';
 export const FLOW_BACK_LABEL = 'Voltar';
+export const CRUMB_CLASS =
+  'min-h-11 min-w-11 cursor-pointer rounded-md px-1.5 transition-colors hover:text-foreground md:min-h-9 md:min-w-0';
 export const PERIOD_SUMMARY_TITLE = 'Resumo do período';
 
 export const INCOME_TOTAL_ALL = 'Entrou nas contas';

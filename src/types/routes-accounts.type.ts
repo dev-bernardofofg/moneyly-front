@@ -240,6 +240,10 @@ export interface IRemovableName {
   isRemoved: boolean;
 }
 
+export interface IFlowCrumbNameProps {
+  title: string;
+}
+
 export interface IFlowBreadcrumbProps {
   flow: MoneyFlow;
   level: FlowLevel;

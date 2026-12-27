@@ -244,6 +244,11 @@ describe('money flow of one account', () => {
     ).toBeInTheDocument();
     expect(inPanel().queryByRole('button', { name: 'Transferir' })).toBeNull();
     expect(inPanel().queryByRole('button', { name: 'Editar conta' })).toBeNull();
+    // Só o nome encolhe na trilha: quem diz que a conta saiu fica fora do corte.
+    const current = document.querySelector('[aria-current="page"]')!;
+    expect(current).toHaveTextContent('Antiga (removida)');
+    expect(within(current as HTMLElement).getByText('Antiga')).toHaveClass('truncate');
+    expect(within(current as HTMLElement).getByText('(removida)')).toHaveClass('shrink-0');
   });
 
   it('tells the yield of a savings account', async () => {
