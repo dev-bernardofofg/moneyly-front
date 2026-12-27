@@ -21,7 +21,7 @@ import {
 import { FlowBreadcrumb } from './flow-breadcrumb';
 import { MoneyFlowChart } from './money-flow-chart';
 import { MoneyFlowPanel } from './money-flow-panel';
-import { nodeIdOfParam, revealPanel } from './money-flow-panel.helpers';
+import { isHeldOnButton, nodeIdOfParam, revealPanel } from './money-flow-panel.helpers';
 import { levelToParam } from './money-flow-trail.helpers';
 
 export const MoneyFlowSection = ({ action }: IMoneyFlowSectionProps) => {
@@ -57,9 +57,10 @@ export const MoneyFlowSection = ({ action }: IMoneyFlowSectionProps) => {
 
   // Esc desfaz a seleção e só depois sobe um nível.
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape' || event.repeat || event.defaultPrevented) return;
     // Evento de portal (dialog, select) sobe pela árvore do React sem estar dentro do bloco.
     if (!event.currentTarget.contains(event.target as Node)) return;
+    if (isHeldOnButton(event)) return event.preventDefault();
+    if (event.key !== 'Escape' || event.repeat || event.defaultPrevented) return;
     if (!selectedId && !isListingTransfers) return action.back();
     if (panelRef.current?.contains(document.activeElement)) panelRef.current.focus();
     action.dismiss();

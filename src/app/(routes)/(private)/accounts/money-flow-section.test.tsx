@@ -578,6 +578,51 @@ describe('money flow trail on a phone', () => {
   });
 });
 
+describe('money flow with a key held down', () => {
+  const hold = (target: Element, key: string) => fireEvent.keyDown(target, { key, repeat: true });
+
+  it('opens a name once', async () => {
+    await open();
+    const name = node('expenses')!;
+
+    for (const key of ['Enter', ' ']) hold(name, key);
+    expect(level()).toBe('all');
+    fireEvent.keyDown(name, { key: 'Enter' });
+
+    await waitFor(() => expect(level()).toBe('expenses'));
+  });
+
+  it('selects a path once', async () => {
+    await open();
+    const path = await chartButton('Principal para Diária, R$ 975,00');
+
+    fireEvent.keyDown(path, { key: 'Enter' });
+    hold(path, 'Enter');
+
+    expect(path).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  // Num botão nativo é o navegador que clica a cada repetição: barrar o padrão é barrar o clique.
+  it('does not click "Voltar", the trail nor the panel again', async () => {
+    await open(MAIN);
+    const row = await findButton('Principal → Diária R$ 1.000,00');
+    const buttons = [back()!, screen.getByRole('button', { name: 'Tudo' }), row];
+
+    for (const button of buttons) {
+      expect(hold(button, 'Enter')).toBe(false);
+      expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(true);
+    }
+  });
+
+  it('leaves the keys of a dialog alone', async () => {
+    await open();
+    await click('Transferir');
+    const dialog = screen.getByRole('dialog', { name: 'Nova transferência' });
+
+    expect(hold(within(dialog).getAllByRole('button')[0], 'Enter')).toBe(true);
+  });
+});
+
 describe('money flow with the Esc key', () => {
   it('undoes the selection first, then goes up one level', async () => {
     await open('expenses');

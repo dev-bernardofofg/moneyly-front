@@ -2,6 +2,7 @@ import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
 import type { Account } from '@/api/generated/types/Account';
 import type { Transfer } from '@/api/generated/types/Transfer';
 import type { FlowBillPayment, FlowLevel, IFlowTransferPath } from '@/types/routes-accounts.type';
+import type { KeyboardEvent } from 'react';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { cardBillsHref } from '@/lib/search-params';
 import {
@@ -21,6 +22,13 @@ export const dayMonth = (value: string): string =>
 export const nodeIdOfParam = (param: string): string => {
   if (param === 'income' || param === 'expenses' || param === 'bills') return param;
   return `${ACCOUNT_NODE_PREFIX}${param}`;
+};
+
+// Abrir e voltar trocam o foco entre o nome e o "Voltar": com a tecla presa, cada repetição clicaria no
+// outro, até o navegador recusar as entradas do histórico.
+export const isHeldOnButton = ({ key, repeat, target }: KeyboardEvent): boolean => {
+  if (!repeat || (key !== 'Enter' && key !== ' ')) return false;
+  return (target as Element).closest('button, [role="button"]') !== null;
 };
 
 export const levelTitle = (flow: MoneyFlow, level: FlowLevel, accounts: Account[]): string => {

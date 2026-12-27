@@ -63,7 +63,7 @@ export const MoneyFlowNode = ({
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
-    activate();
+    if (!event.repeat) activate();
   };
 
   return (

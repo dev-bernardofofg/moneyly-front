@@ -39,7 +39,7 @@ export const MoneyFlowLink = ({
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
-    toggle();
+    if (!event.repeat) toggle();
   };
 
   if (layer === 'control') {
