@@ -27,9 +27,18 @@ export const MoneyFlowNode = ({
   onOpen,
   onSelect,
 }: IMoneyFlowNodeProps) => {
-  const isOwn = isLevelAccount(node);
+  // A conta do próprio nível é só um rótulo: não abre nem seleciona.
+  const isButton = !isLevelAccount(node);
   const highlighted = isAccountName(node);
-  const selectable = !node.opens && !isOwn;
+  const selectable = !node.opens && isButton;
+  let role: string | undefined;
+  let tabIndex: number | undefined;
+  let label: string | undefined;
+  if (isButton) {
+    role = 'button';
+    tabIndex = 0;
+    label = nodeName(node);
+  }
   let nodeWidth = NODE_WIDTH;
   if (compact) nodeWidth = COMPACT_NODE_WIDTH;
   const sizes = labelSizes(node, compact);
@@ -41,7 +50,7 @@ export const MoneyFlowNode = ({
 
   const activate = () => {
     if (node.opens) return onOpen(node.opens);
-    if (selected || isOwn) return onSelect(null);
+    if (selected) return onSelect(null);
     onSelect(node.id);
   };
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -52,14 +61,16 @@ export const MoneyFlowNode = ({
 
   return (
     <g
-      role="button"
-      tabIndex={0}
-      aria-label={nodeName(node)}
+      role={role}
+      tabIndex={tabIndex}
+      aria-label={label}
       aria-pressed={selectable ? selected : undefined}
       data-flow-node={node.id}
-      className="group cursor-pointer outline-none"
-      onClick={activate}
-      onKeyDown={handleKeyDown}
+      // Sem toque próprio, o rótulo deixa a faixa que passa por baixo ser tocada.
+      pointerEvents={isButton ? undefined : 'none'}
+      className={cn('outline-none', isButton && 'group cursor-pointer')}
+      onClick={isButton ? activate : undefined}
+      onKeyDown={isButton ? handleKeyDown : undefined}
     >
       <rect
         x={node.hitX}

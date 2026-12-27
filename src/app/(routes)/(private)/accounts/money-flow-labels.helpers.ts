@@ -15,6 +15,7 @@ import {
   SIDE_LABEL_HALF_HEIGHT,
 } from './money-flow.constant';
 import { textWidth } from './money-flow-chart.helpers';
+import { isLevelAccount } from './money-flow-parts.helpers';
 
 export const labelBlockHeight = (node: IFlowNode): number => {
   let lines = 1;
@@ -137,6 +138,8 @@ const hitAreasOf = (
   span: Pick<IPlacedNode, 'hitX' | 'hitWidth'>,
   nodeWidth: number
 ): IFlowRect[] => {
+  // A conta do próprio nível não é botão.
+  if (isLevelAccount(node)) return [];
   const slot = { x: span.hitX, y: node.slotY, width: span.hitWidth, height: node.slotHeight };
   if (node.labelSide !== 'above') return [slot];
   const label = { ...slot, height: node.y - node.slotY };

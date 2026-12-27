@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { textWidth } from './money-flow-chart.helpers';
 import { labelBlockHeight } from './money-flow-labels.helpers';
 import { layoutFlow } from './money-flow-layout.helpers';
+import { isLevelAccount } from './money-flow-parts.helpers';
 import { buildFlowGraph } from './money-flow.helpers';
 
 const account = (accountId: string, name: string) => ({
@@ -187,13 +188,17 @@ describe.each(scenarios)('layoutFlow of $title at $width', (scenario) => {
   });
 
   it('covers the label and the bar with a tall enough area', () => {
-    for (const node of layout.nodes) {
+    for (const node of layout.nodes.filter((item) => !isLevelAccount(item))) {
       const top = Math.min(...node.hitAreas.map((area) => area.y));
       const bottom = Math.max(...node.hitAreas.map((area) => area.y + area.height));
       expect(top).toBeLessThanOrEqual(node.y + 0.01);
       expect(bottom).toBeGreaterThanOrEqual(node.y + node.height - 0.01);
       if (scenario.compact) expect(bottom - top).toBeGreaterThanOrEqual(43.99);
     }
+  });
+
+  it('has no touch area on the account of the level', () => {
+    for (const node of layout.nodes.filter(isLevelAccount)) expect(node.hitAreas).toEqual([]);
   });
 
   it('uses one scale for every link', () => {

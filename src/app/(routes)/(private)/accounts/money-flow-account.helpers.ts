@@ -49,6 +49,7 @@ const otherSeed = (
 export const buildAccountGraph = (flow: MoneyFlow, accountId: string): IFlowGraph => {
   const own = accountSeed(flow, accountId, OWN_COLUMN);
   own.opens = null;
+  own.showAmount = false;
   const { income, expenses, billPayments, received, sent } = accountMovements(flow, accountId);
 
   const fromCategories: IFlowDraft[] = rankCategories(income).map((category) => ({

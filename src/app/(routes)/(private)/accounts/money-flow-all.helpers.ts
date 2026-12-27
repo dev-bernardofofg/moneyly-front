@@ -119,6 +119,8 @@ const allAccountSeed = (flow: MoneyFlow, net: INetTransfer[], accountId: string)
   seed.showAmount = false;
   seed.plainName = seed.name;
   if (seed.tone !== 'savings') return seed;
+  // Caixinha numa ponta mostra o valor, como Faturas e Gastos; com ida e volta, ele seria líquido.
+  seed.showAmount = sends !== receives;
   if (sends && !receives) seed.name = `${FROM_SAVINGS_PREFIX} ${seed.name}`;
   if (receives && !sends) {
     seed.name = `${TO_SAVINGS_PREFIX} ${seed.name}`;

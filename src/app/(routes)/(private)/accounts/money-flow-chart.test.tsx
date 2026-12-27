@@ -25,7 +25,6 @@ const flow: MoneyFlow = {
 };
 
 let width = 900;
-
 beforeEach(() => {
   width = 900;
   vi.stubGlobal(
@@ -78,6 +77,12 @@ describe('MoneyFlowChart', () => {
     expect(button('Gastos, R$ 92,00, abrir')).not.toHaveAttribute('aria-pressed');
     expect(button(LINK)).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getAllByRole('button')).toHaveLength(4 + 4);
+  });
+
+  it('does not say the amount that the screen hides', () => {
+    setup();
+
+    expect(button('Principal, abrir')).toHaveAttribute('data-flow-node', 'account:main');
   });
 
   it('walks the nodes column by column before the links', () => {
@@ -152,14 +157,17 @@ describe('MoneyFlowChart', () => {
     expect(button('Entrou para Principal, R$ 155,00')).toHaveAttribute('data-dimmed', 'true');
   });
 
-  it('keeps the account of the level as a button that only clears the selection', () => {
-    const { onSelect, onOpen } = setup({ kind: 'account', accountId: 'daily' });
-    const own = button('Diária, R$ 69,75');
+  it('shows only the name of the account of the level, and it is not a button', () => {
+    const { container, onSelect, onOpen } = setup({ kind: 'account', accountId: 'daily' });
+    const own = container.querySelector('[data-flow-node="account:daily"]')!;
 
-    expect(own).not.toHaveAttribute('aria-pressed');
+    expect(own).toHaveTextContent(/^Diária$/);
+    expect(own).not.toHaveAttribute('role');
+    expect(own).not.toHaveAttribute('tabindex');
+    expect(own.querySelector('[data-flow-hit]')).toBeNull();
     fireEvent.click(own);
 
-    expect(onSelect).toHaveBeenCalledWith(null);
+    expect(onSelect).not.toHaveBeenCalled();
     expect(onOpen).not.toHaveBeenCalled();
   });
 

@@ -215,17 +215,25 @@ describe('buildFlowGraph in all', () => {
     expect(nodeOf(accountLevel('main'), 'from:gone', data)?.name).toBe('Conta removida');
   });
 
-  it('hides the amount of the accounts only', () => {
+  it('hides the amount of the accounts, but not of a savings account at an end', () => {
     const shown = buildFlowGraph(flow, ALL).nodes.map(({ id, showAmount }) => [id, showAmount]);
 
     expect(Object.fromEntries(shown)).toEqual({
       income: true,
       'account:main': false,
-      'account:box': false,
+      'account:box': true,
       'account:daily': false,
       bills: true,
       expenses: true,
     });
+  });
+
+  it('hides the amount of a savings account with money both ways', () => {
+    const data = { ...flow, transfers: [send('main', 'box', 500), send('box', 'daily', 300)] };
+    const received = { ...flow, transfers: [send('daily', 'box', 2700)] };
+
+    expect(nodeOf(ALL, 'account:box', data)?.showAmount).toBe(false);
+    expect(nodeOf(ALL, 'account:box', received)?.showAmount).toBe(true);
   });
 
   it('opens the level of each name', () => {
@@ -320,8 +328,11 @@ describe('buildFlowGraph in an account', () => {
     expect(data['account:daily>out:rest']).toBe(1300);
   });
 
-  it('does not open the account it is already in', () => {
+  it('does not open the account it is already in, and shows only its name', () => {
     const graph = buildFlowGraph(flow, accountLevel('daily'));
+
+    expect(nodeOf(accountLevel('daily'), 'account:daily')?.showAmount).toBe(false);
+    expect(nodeOf(accountLevel('daily'), 'from:box')?.showAmount).toBe(true);
 
     expect(nodeOf(accountLevel('daily'), 'account:daily')?.opens).toBeNull();
     expect(selectionOf(graph, 'account:daily')).toBeNull();

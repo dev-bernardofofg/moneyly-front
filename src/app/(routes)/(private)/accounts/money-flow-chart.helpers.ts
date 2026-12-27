@@ -18,15 +18,14 @@ import {
   SHORT_CURRENCY_PREFIX,
 } from './money-flow.constant';
 import { formatShare } from './money-flow.helpers';
-import { isLevelAccount } from './money-flow-parts.helpers';
 
 export const visibleAmount = (cents: number, compact: boolean): string => {
   if (compact) return `${SHORT_CURRENCY_PREFIX}${FN_UTILS_NUMBERS.shortAmount(cents)}`;
   return FN_UTILS_NUMBERS.formatCurrency(cents);
 };
 
-// Conta que só mostra o nome, ou a do próprio nível.
-export const isAccountName = (node: IFlowNode): boolean => !node.showAmount || isLevelAccount(node);
+// Só as contas escondem o valor: em Tudo e a do próprio nível.
+export const isAccountName = (node: IFlowNode): boolean => !node.showAmount;
 
 export const labelSizes = (node: IFlowNode, compact: boolean) => {
   let amount = LABEL_SIZE;
@@ -72,8 +71,10 @@ export const visibleName = (node: IPlacedNode, fontSize: number): string => {
   return `${cutName(node, room)}${mark}`;
 };
 
+// O nome acessível diz o mesmo que a tela: valor escondido não entra.
 export const nodeName = (node: IPlacedNode): string => {
-  const name = `${node.plainName}, ${FN_UTILS_NUMBERS.formatCurrency(node.amount)}`;
+  let name = node.plainName;
+  if (node.showAmount) name = `${name}, ${FN_UTILS_NUMBERS.formatCurrency(node.amount)}`;
   if (node.opens) return `${name}, ${OPEN_ACTION_LABEL}`;
   return name;
 };
