@@ -91,7 +91,12 @@ export interface IBillPaymentUndo {
 export interface IBillPaymentActionInput {
   // Só quem não tem outro "Desfazer" na tela passa isto.
   undo?: IBillPaymentUndo;
-  onMarked?: () => void;
+}
+
+export interface ISentPayment {
+  id: string;
+  dueDate?: string;
+  submittedAt: number;
 }
 
 export interface IPaymentOutcome {
@@ -104,5 +109,5 @@ export interface BillPaymentStatusProps {
   bill: Pick<DashboardBill, 'accountId' | 'dueDate' | 'payment' | 'total'>;
   predicted?: number;
   disabled?: boolean;
-  onMarked?: () => void;
+  onMark?: () => void;
 }

@@ -483,6 +483,11 @@ describe('selectBillOf', () => {
     expect(selectBillOf(bills, '2020-01-07T03:00:00.000Z', projected.dueDate)).toBe(projected);
   });
 
+  it('matches the picked day with the instant of the bill', () => {
+    expect(selectBillOf(bills, '2026-12-07', open.dueDate)).toBe(closed);
+    expect(selectBillOf(bills, '2026-05-07', open.dueDate)).toBe(open);
+  });
+
   it('takes the bill right after the owed one when the history does not have it', () => {
     const far = bill({ dueDate: '2027-12-07T03:00:00.000Z', status: 'projected' });
 

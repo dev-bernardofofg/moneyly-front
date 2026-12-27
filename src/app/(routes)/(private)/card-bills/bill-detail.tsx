@@ -37,7 +37,7 @@ export const BillDetail = ({
   bills,
   items,
   owedDue,
-  onMarked,
+  onMark,
 }: IBillDetailProps) => {
   const month = FN_UTILS_DATE.formatInBusinessTZ(bill.dueDate, BILL_MONTH_PATTERN, ptBR);
   const dueDay = FN_UTILS_DATE.formatInBusinessTZ(bill.dueDate, DUE_DATE_PATTERN);
@@ -86,7 +86,7 @@ export const BillDetail = ({
           bill={{ accountId, dueDate: bill.dueDate, payment: bill.payment, total: bill.total }}
           predicted={bill.projected}
           disabled={disabled}
-          onMarked={onMarked}
+          onMark={onMark}
         />
       )}
     </div>

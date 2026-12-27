@@ -8,6 +8,19 @@ export interface IDateRange {
   to: string;
 }
 
+export interface ITransactionFilters {
+  type?: GetTransactionsQueryParamsTypeEnumKey;
+  account?: string;
+  category?: string;
+}
+
+export interface ICategoryFilterChipProps {
+  categoryId: string;
+  rows: Transaction[];
+  onRemove: () => void;
+  className?: string;
+}
+
 export interface AccountFilterProps {
   value?: string;
   onChange: (accountId: string | undefined) => void;

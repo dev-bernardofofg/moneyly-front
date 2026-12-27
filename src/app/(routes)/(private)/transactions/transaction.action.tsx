@@ -2,8 +2,10 @@ import { usePeriod } from '@/contexts/period-provider';
 import { useGetTransactions } from '@/api/generated/hooks/transactions/transactions';
 import { GetTransactionsQueryParamsTypeEnumKey } from '@/api/generated/types/GetTransactions';
 import { usePagination } from '@/hooks/use-pagination';
+import { transactionFilterParams } from '@/lib/search-params';
 import type { IDateRange } from '@/types/routes-transactions.type';
 import { keepPreviousData } from '@tanstack/react-query';
+import { useQueryStates } from 'nuqs';
 import { useState } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 
@@ -31,21 +33,26 @@ export const TRANSACTION_STATS_INTERATOR = [
 export const useTransactionsAction = () => {
   const { selectedPeriodId } = usePeriod();
   const { paginationParams, setPaginationParams } = usePagination();
-  const [typeFilter, setTypeFilterState] = useState<
-    GetTransactionsQueryParamsTypeEnumKey | undefined
-  >(undefined);
-  const [accountFilter, setAccountFilterState] = useState<string | undefined>(undefined);
+  // Na URL para outra tela abrir a lista já filtrada.
+  const [filters, setFilters] = useQueryStates(transactionFilterParams, { history: 'replace' });
+  const typeFilter = filters.type || undefined;
+  const accountFilter = filters.account || undefined;
+  const categoryFilter = filters.category || undefined;
   // Local à tela: o período global continua valendo para dashboard e gastos.
   const [allPeriods, setAllPeriodsState] = useState(false);
   const [dateRange, setDateRangeState] = useState<IDateRange | undefined>(undefined);
 
   // Resultado menor que a página pedida volta vazio, então todo filtro recomeça na página 1.
   const setTypeFilter = (next: GetTransactionsQueryParamsTypeEnumKey | undefined) => {
-    setTypeFilterState(next);
+    setFilters({ type: next || null });
     setPaginationParams({ page: 1 });
   };
   const setAccountFilter = (next: string | undefined) => {
-    setAccountFilterState(next);
+    setFilters({ account: next || null });
+    setPaginationParams({ page: 1 });
+  };
+  const removeCategoryFilter = () => {
+    setFilters({ category: null });
     setPaginationParams({ page: 1 });
   };
   const setAllPeriods = (next: boolean) => {
@@ -59,8 +66,7 @@ export const useTransactionsAction = () => {
     setPaginationParams({ page: 1 });
   };
   const clearFilters = () => {
-    setTypeFilterState(undefined);
-    setAccountFilterState(undefined);
+    setFilters(null);
     setDateRangeState(undefined);
     setPaginationParams({ page: 1 });
   };
@@ -86,6 +92,7 @@ export const useTransactionsAction = () => {
       endDate: dateRange?.to,
       type: typeFilter,
       accountId: accountFilter,
+      category: categoryFilter,
     },
     { query: { placeholderData: keepPreviousData } }
   );
@@ -105,9 +112,12 @@ export const useTransactionsAction = () => {
     setTypeFilter,
     accountFilter,
     setAccountFilter,
+    categoryFilter,
+    removeCategoryFilter,
     allPeriods,
     setAllPeriods,
-    hasFilters: typeFilter != null || accountFilter != null || dateRange != null,
+    hasFilters:
+      typeFilter != null || accountFilter != null || categoryFilter != null || dateRange != null,
     hasPeriod: periodId != null,
     clearFilters,
     dateRange,

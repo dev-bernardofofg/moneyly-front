@@ -3,6 +3,7 @@ import type { HistoryBill } from '@/types/routes-card-bills.type';
 import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CardBillsPage from './page';
 
@@ -47,13 +48,17 @@ vi.mock('@/api/generated/hooks/overview/overview', async (importOriginal) => ({
   },
 }));
 
+const INTER = '3f2b8c1e-5a4d-4e8a-9b1f-2c6d7e8f9a0b';
+const NUBANK = '7a1c9d2e-3b4f-4a6c-8d5e-1f0a2b3c4d5e';
 const DEC = '2026-12-07T03:00:00.000Z';
 const JAN = '2027-01-07T03:00:00.000Z';
 
 const wrapper = ({ children }: CardBillsTestWrapperProps) => (
-  <QueryClientProvider client={new QueryClient()}>
-    <SidebarProvider>{children}</SidebarProvider>
-  </QueryClientProvider>
+  <NuqsTestingAdapter hasMemory>
+    <QueryClientProvider client={new QueryClient()}>
+      <SidebarProvider>{children}</SidebarProvider>
+    </QueryClientProvider>
+  </NuqsTestingAdapter>
 );
 
 const card = (id: string, name: string) => ({ id, name, type: 'credit_card', isActive: true });
@@ -86,9 +91,9 @@ const headings = () =>
   screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
 
 beforeEach(() => {
-  mocks.accounts = [card('inter', 'Crédito Inter')];
-  mocks.bills = [{ accountId: 'inter', total: 52944, dueDate: JAN }];
-  mocks.history = history('inter', [bill(DEC, 'closed'), bill(JAN, 'open')]);
+  mocks.accounts = [card(INTER, 'Crédito Inter')];
+  mocks.bills = [{ accountId: INTER, total: 52944, dueDate: JAN }];
+  mocks.history = history(INTER, [bill(DEC, 'closed'), bill(JAN, 'open')]);
 });
 
 afterEach(() => {
@@ -102,15 +107,15 @@ afterEach(() => {
 
 describe('CardBillsPage', () => {
   it('opens on the card with the largest open bill', () => {
-    mocks.accounts = [card('nubank', 'Crédito Nubank'), card('inter', 'Crédito Inter')];
+    mocks.accounts = [card(NUBANK, 'Crédito Nubank'), card(INTER, 'Crédito Inter')];
     mocks.bills = [
-      { accountId: 'nubank', total: 19946, dueDate: JAN },
-      { accountId: 'inter', total: 233637, dueDate: JAN },
+      { accountId: NUBANK, total: 19946, dueDate: JAN },
+      { accountId: INTER, total: 233637, dueDate: JAN },
     ];
     renderPage();
 
     expect(screen.getByRole('heading', { name: 'Faturas' })).toBeInTheDocument();
-    expect(mocks.historyParams).toHaveBeenLastCalledWith({ accountId: 'inter' });
+    expect(mocks.historyParams).toHaveBeenLastCalledWith({ accountId: INTER });
     expect(screen.getByRole('button', { name: /^Crédito Inter/ })).toHaveAttribute(
       'aria-pressed',
       'true'
@@ -184,7 +189,7 @@ describe('CardBillsPage', () => {
   });
 
   it('takes no payment on the previous card while the next one loads', async () => {
-    mocks.accounts = [card('inter', 'Crédito Inter'), card('nubank', 'Crédito Nubank')];
+    mocks.accounts = [card(INTER, 'Crédito Inter'), card(NUBANK, 'Crédito Nubank')];
     mocks.historyStale = true;
     renderPage();
 
@@ -197,7 +202,7 @@ describe('CardBillsPage', () => {
   });
 
   it('names the card of the bill on screen, not the one being loaded', () => {
-    mocks.accounts = [card('inter', 'Crédito Inter'), card('nubank', 'Crédito Nubank')];
+    mocks.accounts = [card(INTER, 'Crédito Inter'), card(NUBANK, 'Crédito Nubank')];
     mocks.historyStale = true;
     renderPage();
 
@@ -221,7 +226,7 @@ describe('CardBillsPage', () => {
   });
 
   it('tells how to get projected installments when the card has none', () => {
-    mocks.history = { ...history('inter', [bill(JAN, 'open')]), installmentItems: [] };
+    mocks.history = { ...history(INTER, [bill(JAN, 'open')]), installmentItems: [] };
     renderPage();
 
     expect(
@@ -232,7 +237,7 @@ describe('CardBillsPage', () => {
   });
 
   it('works with a single bill', () => {
-    mocks.history = history('inter', [bill(JAN, 'open')]);
+    mocks.history = history(INTER, [bill(JAN, 'open')]);
     renderPage();
 
     expect(screen.getByRole('button', { name: /^Fatura de janeiro/ })).toHaveAttribute(
@@ -243,7 +248,7 @@ describe('CardBillsPage', () => {
   });
 
   it('has no bill to detail when the history is empty', () => {
-    mocks.history = { accountId: 'inter', bills: [], installmentItems: [] };
+    mocks.history = { accountId: INTER, bills: [], installmentItems: [] };
     renderPage();
 
     expect(headings()).toEqual(['Parcelas em andamento']);

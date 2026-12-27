@@ -97,7 +97,7 @@ export interface IBillDetailProps {
   bills: HistoryBill[];
   items: HistoryInstallmentItem[];
   owedDue: string | null;
-  onMarked: () => void;
+  onMark: () => void;
 }
 
 export interface IBillPartProps {
@@ -112,8 +112,8 @@ export interface IInstallmentRowsProps {
   rows: IBillInstallment[];
 }
 
-export interface IPickedBill {
-  accountId: string;
-  // null: só o cartão foi escolhido, o mês segue a fatura devida.
-  dueDate: string | null;
+export interface ICardBillsTarget {
+  card: string;
+  // Dia do vencimento (yyyy-MM-dd); sem ele o mês segue a fatura devida.
+  due?: string;
 }

@@ -11,9 +11,9 @@ export const BillPaymentStatus = ({
   bill,
   predicted = 0,
   disabled,
-  onMarked,
+  onMark,
 }: BillPaymentStatusProps) => {
-  const { markPaid, unmarkPaid, isMarked, isUnmarked } = useBillPaymentAction({ onMarked });
+  const { markPaid, unmarkPaid, isMarked, isUnmarked } = useBillPaymentAction();
   let dueDay: string | null = null;
   if (bill.dueDate) dueDay = FN_UTILS_DATE.formatInBusinessTZ(bill.dueDate, BILL_DAY_PATTERN);
   const isPending = useIsBillPaymentPending(bill.accountId, dueDay);
@@ -29,6 +29,10 @@ export const BillPaymentStatus = ({
     label = 'Desfazer pagamento';
     submit = unmarkPaid;
   }
+  const handleClick = () => {
+    if (!isPaid && onMark) onMark();
+    submit(bill.accountId, dueDay);
+  };
 
   return (
     <>
@@ -41,7 +45,7 @@ export const BillPaymentStatus = ({
         size="sm"
         isLoading={isPending}
         disabled={disabled}
-        onClick={() => submit(bill.accountId, dueDay)}
+        onClick={handleClick}
       >
         {label}
       </BaseButton>
