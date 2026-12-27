@@ -51,7 +51,7 @@ Exemplo de referência: módulo **transactions** (`(routes)/(private)/transactio
 - [ ] Hooks regenerados do contrato atual (`pnpm generate-hooks`)
 - [ ] Sem axios/fetch cru; só hook + `customInstance`
 - [ ] Mutação invalida queries afetadas
-- [ ] Dinheiro string-decimal tratado (sem somar string)
+- [ ] Dinheiro em centavos (inteiro); conversão só na exibição e no input
 - [ ] Datas/período em America/Sao_Paulo (sem assumir mês civil)
 - [ ] Envelope respeitado (data/erro)
 - [ ] Categoria global não editável; budget status nos 4 enums

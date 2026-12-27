@@ -43,8 +43,8 @@ A transaction gerada internamente pelo back recebe `periodId` financeiro normalm
   startTime: string; // ISO UTC
   endTime: string; // ISO UTC
   hoursWorked: string; // decimal como string → parseFloat()
-  hourlyRateSnapshot: string; // congelado no momento do registro
-  amount: string; // hoursWorked × hourlyRateSnapshot, string
+  hourlyRateSnapshot: number; // centavos, congelado no momento do registro
+  amount: number; // centavos, hoursWorked × hourlyRateSnapshot
   periodId: string | null;
   transactionId: string | null;
   month: number; // 1–12, mês civil de startTime — pendente openapi update
@@ -79,7 +79,7 @@ A transaction gerada internamente pelo back recebe `periodId` financeiro normalm
 {
   id: string;
   name: string;
-  hourlyRate: string;
+  hourlyRate: number; // centavos
   isActive: boolean;
 }
 ```
@@ -109,7 +109,7 @@ A transaction gerada internamente pelo back recebe `periodId` financeiro normalm
 ### `UpsertCompanySchema`
 
 ```ts
-{ name: string (min 1), hourlyRate: string (regex decimal, positivo) }
+{ name: string (min 1), hourlyRate: string (texto da máscara, ex. "1.234,56"; maior que zero) }
 ```
 
 ### `UpsertOvertimeSchema`
@@ -153,14 +153,14 @@ A transaction gerada internamente pelo back recebe `periodId` financeiro normalm
 
 `src/forms/upsert-company.form.tsx`
 
-- Campos: `name`, `hourlyRate` (string decimal)
+- Campos: `name`, `hourlyRate` (input `money`; vai em centavos no submit, via `formatMoneyInputToCents`)
 - Invalida `getGetCompaniesQueryKey()` em success
 
 ### `OvertimeTable`
 
 `src/app/(routes)/(private)/overtime/overtime.table.tsx`
 
-- Colunas: Empresa (`company.name`), Data (`startTime dd/MM/yyyy`), Horário (`HH:mm → HH:mm`), Horas (`hoursWorked`, decimal→vírgula), Valor (`amount`, BRL)
+- Colunas: Empresa (`company.name`), Data (`startTime dd/MM/yyyy`), Horário (`HH:mm → HH:mm`), Horas (`hoursWorked` → `12h 30min`), Valor (`amount`, BRL)
 - Ações: editar (BaseDialog + UpsertOvertimeForm), remover (ConfirmActionForm)
 - Invalida `getGetOvertimeQueryKey()` + `getGetOvertimeSummaryQueryKey()` em success
 
@@ -193,11 +193,12 @@ OvertimeTable
 
 ## Invariantes / decisões front
 
-- `amount`, `hoursWorked`, `hourlyRateSnapshot` chegam como **string** → sempre `parseFloat()` antes de usar
+- `hoursWorked` chega como **string decimal** (horas, não dinheiro) → `parseFloat()` antes de usar
+- `amount` e `hourlyRateSnapshot` chegam em **centavos** (inteiro) → exibir com `FN_UTILS_NUMBERS.formatCurrency(cents)`
 - `startTime`/`endTime` chegam como ISO UTC → `format(new Date(iso), ...)` para exibição
 - Validação `endTime > startTime` feita no Zod (`superRefine`) antes de enviar ao back
 - `categoryId` vazio é convertido para `undefined` no submit (back usa "Salário" como fallback)
-- `hourlyRate` da empresa é string decimal no DB — `parseFloat(company.hourlyRate)` no preview live
+- `hourlyRate` da empresa chega em **centavos** (inteiro) — `Math.round(hours * hourlyRate)` no preview live
 - Summary usa `byCompany[]` mas **não está sendo renderizado** na UI ainda (só `totalHours` + `totalAmount`)
 - Soft-delete de empresa no back (`isActive = false`) — front não distingue: `GET /companies/` já filtra ativas
 
