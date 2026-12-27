@@ -1,6 +1,7 @@
 'use client';
 
 import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
 import { DUE_DATE_PATTERN } from '@/components/cards/bill-payment.constant';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
@@ -9,23 +10,28 @@ import {
   CELL_SEPARATOR,
   DUE_PREFIX,
   LIMIT_SUFFIX,
+  LOADING_LABEL,
   UNAVAILABLE_AMOUNT,
   UNAVAILABLE_LABEL,
 } from './card-bills.constant';
 import { describeClosing, limitUsedPct } from './card-bills.helpers';
 
-export const CardTiles = ({ cards, value, total, onChange }: ICardTilesProps) => {
+export const CardTiles = ({ cards, value, total, isLoading, onChange }: ICardTilesProps) => {
   const money = FN_UTILS_NUMBERS.formatCurrency;
   const today = FN_UTILS_DATE.today();
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="flex items-baseline justify-between gap-3 px-1">
+      <div className="flex items-baseline justify-between gap-3 px-1">
         <span className="text-sm text-muted-foreground">A pagar</span>
-        <span className="text-base font-semibold tabular-nums">
-          {total === null ? UNAVAILABLE_AMOUNT : money(total)}
-        </span>
-      </p>
+        {isLoading ? (
+          <Skeleton className="h-6 w-24" />
+        ) : (
+          <span className="text-base font-semibold tabular-nums">
+            {total === null ? UNAVAILABLE_AMOUNT : money(total)}
+          </span>
+        )}
+      </div>
       <div className="grid grid-cols-1 gap-2 tablet:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
         {cards.map(({ id, name, bill }) => {
           let amount = UNAVAILABLE_AMOUNT;
@@ -42,6 +48,7 @@ export const CardTiles = ({ cards, value, total, onChange }: ICardTilesProps) =>
             due = `${DUE_PREFIX} ${day}`;
           }
           let spoken = UNAVAILABLE_LABEL;
+          if (isLoading) spoken = LOADING_LABEL;
           if (bill) spoken = amount;
           let usage: string | null = null;
           let usageDetail: string | null = null;
@@ -59,9 +66,13 @@ export const CardTiles = ({ cards, value, total, onChange }: ICardTilesProps) =>
             >
               <span className="flex items-baseline justify-between gap-2 tablet:flex-col tablet:items-start">
                 <span className="min-w-0 max-w-full truncate text-sm font-semibold">{name}</span>
-                <span className="shrink-0 text-lg font-bold tabular-nums tablet:text-2xl">
-                  {amount}
-                </span>
+                {isLoading ? (
+                  <Skeleton className="h-7 w-24 shrink-0 tablet:h-8" />
+                ) : (
+                  <span className="shrink-0 text-lg font-bold tabular-nums tablet:text-2xl">
+                    {amount}
+                  </span>
+                )}
               </span>
               <span className="text-xs text-muted-foreground">
                 {[due, closing].filter(Boolean).join(CELL_SEPARATOR)}

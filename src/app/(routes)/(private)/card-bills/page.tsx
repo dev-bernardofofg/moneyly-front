@@ -30,6 +30,7 @@ const CardBillsPage = () => {
     selectedBill,
     selectBill,
     keepBill,
+    billsLoading,
     billsError,
     retryBills,
     accountsLoading,
@@ -65,7 +66,13 @@ const CardBillsPage = () => {
         {hasCards && (
           <>
             {billsError && <BlockError message={BILLS_ERROR_MESSAGE} onRetry={retryBills} />}
-            <CardTiles cards={tiles} value={cardId} total={total} onChange={selectCard} />
+            <CardTiles
+              cards={tiles}
+              value={cardId}
+              total={total}
+              isLoading={billsLoading}
+              onChange={selectCard}
+            />
             {historyError && <BlockError message={HISTORY_ERROR_MESSAGE} onRetry={retryHistory} />}
             {!historyError && !history && historyLoading && (
               <Skeleton className="h-64 w-full" aria-label="Carregando histórico" />

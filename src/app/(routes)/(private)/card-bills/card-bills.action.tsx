@@ -106,6 +106,7 @@ export const useCardBillsAction = () => {
     selectedBill,
     selectBill,
     keepBill,
+    billsLoading: openBills.isLoading,
     billsError: openBills.isError || isOpenUnanswered,
     retryBills: () => openBills.refetch(),
     accountsLoading,

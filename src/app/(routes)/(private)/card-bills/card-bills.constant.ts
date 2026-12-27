@@ -49,6 +49,7 @@ export const DUE_PREFIX = 'vence';
 export const LIMIT_SUFFIX = 'do limite';
 export const UNAVAILABLE_AMOUNT = '—';
 export const UNAVAILABLE_LABEL = 'fatura indisponível';
+export const LOADING_LABEL = 'carregando fatura';
 export const INFORMED_NOTE = 'Valor informado por você. O detalhe vem ao importar a fatura.';
 export const PROJECTED_NOTE = 'Só as parcelas já conhecidas.';
 

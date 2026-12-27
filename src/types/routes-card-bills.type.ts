@@ -73,6 +73,7 @@ export interface ICardTilesProps {
   cards: ICardTile[];
   value: string;
   total: number | null;
+  isLoading?: boolean;
   onChange: (cardId: string) => void;
 }
 

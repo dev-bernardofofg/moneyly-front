@@ -53,6 +53,22 @@ describe('CardTiles', () => {
     expect(tile).not.toHaveTextContent('%');
   });
 
+  it('waits for the bills without calling them unavailable', () => {
+    render(
+      <CardTiles
+        cards={[{ ...inter, bill: null }]}
+        value="inter"
+        total={null}
+        isLoading
+        onChange={onChange}
+      />
+    );
+
+    const tile = screen.getByRole('button', { name: 'Crédito Inter, carregando fatura' });
+    expect(tile.querySelector('.animate-pulse')).not.toBeNull();
+    expect(screen.queryByText('—')).not.toBeInTheDocument();
+  });
+
   it('keeps a card without its bill reachable', () => {
     render(
       <CardTiles
