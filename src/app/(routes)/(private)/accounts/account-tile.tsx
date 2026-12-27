@@ -1,0 +1,111 @@
+import { BaseDialog } from '@/components/portals/base-dialog';
+import { Badge } from '@/components/ui/badge';
+import { UpsertAccountForm } from '@/forms/upsert-account.form';
+import { FN_UTILS_NUMBERS } from '@/lib/number';
+import { cn } from '@/lib/utils';
+import type { IAccountTileProps } from '@/types/routes-accounts.type';
+import { Landmark, PiggyBank } from 'lucide-react';
+import { AccountActions } from './account-actions';
+import {
+  ASK_BALANCE_LABEL,
+  DEFAULT_ACCOUNT_LABEL,
+  EDIT_ACCOUNT_LABEL,
+  NO_BALANCE_SPOKEN,
+} from './accounts.constant';
+import { accountBadge, accountBalance } from './accounts.helpers';
+
+export const AccountTile = ({
+  account,
+  isOpen,
+  disabled,
+  isRemoving,
+  onOpen,
+  onRemove,
+}: IAccountTileProps) => {
+  const balance = accountBalance(account);
+  const badge = accountBadge(account);
+  let Icon = Landmark;
+  if (account.type === 'savings') Icon = PiggyBank;
+  let spokenBalance = NO_BALANCE_SPOKEN;
+  if (balance !== null) spokenBalance = FN_UTILS_NUMBERS.formatCurrency(balance);
+  const spoken = [account.name];
+  if (account.isDefault) spoken.push(DEFAULT_ACCOUNT_LABEL);
+  spoken.push(spokenBalance);
+  if (badge) spoken.push(badge.text);
+
+  return (
+    <li
+      className={cn(
+        'glass relative flex min-w-0 flex-col gap-1 rounded-2xl border px-3 py-2.5',
+        isOpen && 'outline-2 -outline-offset-2 outline-primary-strong outline-solid'
+      )}
+    >
+      {/* Cobre o bloco: o que é clicável por cima dele fica em relative z-10, como irmão. */}
+      <button
+        type="button"
+        aria-label={spoken.join(', ')}
+        aria-pressed={isOpen}
+        disabled={disabled}
+        title={account.name}
+        onClick={() => onOpen(account.id)}
+        className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      />
+      <span aria-hidden className="flex min-w-0 items-center gap-2 pt-0.5">
+        <Icon className="size-4 shrink-0 text-muted-foreground" />
+        <span className="truncate text-sm font-semibold">{account.name}</span>
+      </span>
+      {balance !== null ? (
+        <span
+          aria-hidden
+          className={cn(
+            'whitespace-nowrap text-lg font-bold tabular-nums md:text-xl',
+            balance < 0 && 'text-expense-strong'
+          )}
+        >
+          {spokenBalance}
+        </span>
+      ) : (
+        <BaseDialog
+          title={EDIT_ACCOUNT_LABEL}
+          description={account.name}
+          trigger={
+            <button
+              type="button"
+              className="relative z-10 -my-2 min-h-11 self-start text-sm font-medium text-primary-strong underline-offset-2 hover:underline"
+            >
+              {ASK_BALANCE_LABEL}
+            </button>
+          }
+        >
+          <UpsertAccountForm account={account} />
+        </BaseDialog>
+      )}
+      <div className="mt-auto flex min-h-10 items-end justify-between gap-1">
+        {/* No celular o bloco é estreito: os selos empilham ao lado do "⋯", que tem a altura dos dois. */}
+        <span
+          aria-hidden
+          className="flex min-w-0 flex-col items-start gap-1 self-center tablet:flex-row tablet:flex-wrap"
+        >
+          {badge && (
+            <Badge
+              className={cn(
+                'border-transparent px-2',
+                badge.late ? 'bg-warn text-warn-foreground' : 'bg-muted text-muted-foreground'
+              )}
+            >
+              {badge.text}
+            </Badge>
+          )}
+          {account.isDefault && (
+            <Badge className="border-transparent bg-highlight px-2 text-primary-strong">
+              {DEFAULT_ACCOUNT_LABEL}
+            </Badge>
+          )}
+        </span>
+        <div className="-mr-1.5 ml-auto">
+          <AccountActions account={account} isRemoving={isRemoving} onRemove={onRemove} />
+        </div>
+      </div>
+    </li>
+  );
+};

@@ -1,69 +1,76 @@
 'use client';
 
-import { RowActionButton } from '@/components/clickable/row-action-button';
 import { BaseButton } from '@/components/clickable/base-button';
-import { RowActionsMenu } from '@/components/tables/row-actions-menu';
-import { BaseDialog } from '@/components/portals/base-dialog';
-import { PeriodRow } from '@/components/layout/period-row';
 import { Header } from '@/components/layout/header';
+import { PeriodRow } from '@/components/layout/period-row';
 import { Fade } from '@/components/motions/fade';
-import { FN_UTILS_DATE } from '@/lib/date';
-import { getErrorMessage } from '@/lib/errors';
-import { FN_UTILS_NUMBERS } from '@/lib/number';
-import { ConfirmActionForm } from '@/forms/confirm-action';
+import { BaseDialog } from '@/components/portals/base-dialog';
+import { BlockError } from '@/components/states/block-error';
 import { UpsertAccountForm } from '@/forms/upsert-account.form';
-import { useDeleteAccountsId, useGetAccounts } from '@/api/generated/hooks/accounts/accounts';
-import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
-import { getGetOverviewMoneyFlowQueryKey } from '@/api/generated/hooks/overview/overview';
-import type { CustomAxiosError } from '@/types/error.type';
-import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useQueryClient } from '@tanstack/react-query';
-import { CreditCard, Landmark, PencilIcon, PiggyBank, Trash2, WalletCards } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { savingsBalance, savingsRateLabel } from '@/components/cards/savings-yield.helpers';
-import { AccountPeriodSummary } from './account-period-summary';
-import { SavingsYieldNote } from './savings-yield-note';
-import { TransfersSection } from './transfers-section';
-import { toast } from 'sonner';
-import { toastError } from '@/lib/toast';
+import { WalletCards } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
+import { useRef } from 'react';
+import { AccountTiles } from './account-tiles';
+import { AccountTotals } from './account-totals';
+import { useAccountsAction } from './accounts.action';
+import {
+  ACCOUNTS_ERROR_MESSAGE,
+  INVITE_DESCRIPTION,
+  INVITE_LABEL,
+  NEW_ACCOUNT_DESCRIPTION,
+  NEW_ACCOUNT_FAB_DESCRIPTION,
+  NEW_ACCOUNT_FAB_TITLE,
+  NEW_ACCOUNT_LABEL,
+  NEW_ACCOUNT_TITLE,
+  PAGE_TITLE,
+} from './accounts.constant';
+import { AccountsSkeleton } from './accounts-skeleton';
+import { CardTiles } from './card-tiles';
+import { CardsSkeleton } from './cards-skeleton';
+import { revealPanel } from './money-flow-panel.helpers';
+import { MoneyFlowSection } from './money-flow-section';
+import { useMoneyFlowAction } from './money-flow.action';
+import { BILLS_ERROR_MESSAGE } from '../card-bills/card-bills.constant';
 
 const AccountsPage = () => {
-  const queryClient = useQueryClient();
-  const { data, isLoading } = useGetAccounts();
-  const accounts = data?.data == null ? [] : data.data;
-  const knownBalances = accounts.filter(
-    (account) => account.type === 'checking' && account.currentBalance != null
-  );
-  const totalBalance = knownBalances.reduce((sum, account) => {
-    let balance = 0;
-    if (account.currentBalance != null) balance = account.currentBalance;
-    return sum + balance;
-  }, 0);
+  const {
+    holdings,
+    cards,
+    totals,
+    isLoading,
+    hasError,
+    isEmpty,
+    retry,
+    bills,
+    owedTotal,
+    billsLoading,
+    billsError,
+    retryBills,
+    isRemoving,
+    remove,
+  } = useAccountsAction();
+  const moneyFlow = useMoneyFlowAction();
+  const chartRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+  let openId: string | null = null;
+  if (moneyFlow.level.kind === 'account') openId = moneyFlow.level.accountId;
 
-  const remove = useDeleteAccountsId({
-    mutation: {
-      onSuccess: () => {
-        toast.success('Conta removida');
-        [getGetOverviewMoneyFlowQueryKey(), ...freeBalanceQueryKeys()].forEach((queryKey) =>
-          queryClient.invalidateQueries({ queryKey })
-        );
-      },
-      onError: (error: unknown) => toastError(getErrorMessage(error as CustomAxiosError)),
-    },
-  });
+  const openAccount = (accountId: string) => {
+    moneyFlow.open({ kind: 'account', accountId });
+    revealPanel(chartRef.current, reducedMotion);
+  };
 
   return (
     <Fade>
       <Header
-        title="Contas e cartões"
+        title={PAGE_TITLE}
         showPeriod
         actions={[
           <BaseDialog
             key="new-account-dialog"
-            title="Nova conta ou cartão"
-            description="Cadastre de onde o dinheiro sai"
-            trigger={<BaseButton clickAction="create">Nova conta</BaseButton>}
+            title={NEW_ACCOUNT_TITLE}
+            description={NEW_ACCOUNT_DESCRIPTION}
+            trigger={<BaseButton clickAction="create">{NEW_ACCOUNT_LABEL}</BaseButton>}
           >
             <UpsertAccountForm />
           </BaseDialog>,
@@ -71,139 +78,66 @@ const AccountsPage = () => {
         fabActions={[
           {
             icon: WalletCards,
-            label: 'Nova conta',
-            dialogTitle: 'Nova conta, cartão ou caixinha',
-            dialogDescription: 'Cadastre de onde o dinheiro sai e onde ele fica guardado',
+            label: NEW_ACCOUNT_LABEL,
+            dialogTitle: NEW_ACCOUNT_FAB_TITLE,
+            dialogDescription: NEW_ACCOUNT_FAB_DESCRIPTION,
             children: <UpsertAccountForm />,
           },
         ]}
       />
-      {/* content-start: o Fade dá 1fr de altura; sem isso as linhas do grid esticam e os cards ficam gigantes. */}
-      <div className="grid grid-cols-1 content-start gap-3 overflow-y-auto p-3 pb-28 md:px-5 md:pt-4 tablet:pb-4 sm:grid-cols-2">
-        <div className="sm:col-span-2 tablet:hidden">
+      {/* content-start: o Fade dá 1fr de altura; sem isso as linhas do grid esticam os blocos. */}
+      <div className="grid grid-cols-1 content-start gap-3 overflow-y-auto p-3 pb-28 md:px-5 md:pt-4 tablet:pb-4">
+        <div className="tablet:hidden">
           <PeriodRow />
         </div>
-        {knownBalances.length > 0 && (
-          <section className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl border border-border bg-highlight p-5 md:p-6 sm:col-span-2">
-            <div>
-              <p className="text-[13px] font-medium text-muted-foreground">Saldo em contas</p>
-              <p
-                className={cn(
-                  'mt-1 text-4xl font-semibold leading-none tabular-nums',
-                  totalBalance < 0 ? 'text-expense-strong' : 'text-foreground'
-                )}
-              >
-                {FN_UTILS_NUMBERS.formatCurrency(totalBalance)}
-              </p>
-            </div>
-            <p className="max-w-md text-sm text-muted-foreground">
-              O total soma só as contas com saldo inicial informado.
-            </p>
-          </section>
+        {hasError && <BlockError message={ACCOUNTS_ERROR_MESSAGE} onRetry={retry} />}
+        {isLoading && <AccountsSkeleton />}
+        {isEmpty && (
+          <div className="flex flex-col items-center gap-3 py-10 text-center">
+            <p className="text-sm text-muted-foreground">{INVITE_DESCRIPTION}</p>
+            <BaseDialog
+              title={NEW_ACCOUNT_TITLE}
+              description={NEW_ACCOUNT_DESCRIPTION}
+              trigger={<BaseButton clickAction="create">{INVITE_LABEL}</BaseButton>}
+            >
+              <UpsertAccountForm />
+            </BaseDialog>
+          </div>
         )}
-        {isLoading &&
-          Array.from({ length: 2 }, (_, i) => <Skeleton key={i} className="h-28 w-full" />)}
-        {accounts.map((account) => {
-          const isCard = account.type === 'credit_card';
-          const isSavings = account.type === 'savings';
-          let Icon = Landmark;
-          if (isCard) Icon = CreditCard;
-          if (isSavings) Icon = PiggyBank;
-          let typeLabel = 'Conta corrente';
-          if (isSavings) typeLabel = 'Caixinha';
-          const rateLabel = isSavings ? savingsRateLabel(account) : null;
-          if (rateLabel) typeLabel = `Caixinha · ${rateLabel}`;
-          let balance = account.currentBalance;
-          if (isSavings) balance = savingsBalance(account);
-          const actions = (
-            <>
-              <BaseDialog
-                title="Editar conta"
-                description={account.name}
-                trigger={
-                  <RowActionButton
-                    icon={PencilIcon}
-                    label="Editar"
-                    accessibleName={`Editar ${account.name}`}
-                  />
-                }
-              >
-                <UpsertAccountForm account={account} />
-              </BaseDialog>
-              {!account.isDefault && (
-                <ConfirmActionForm
-                  isLoading={remove.isPending}
-                  onConfirm={() => remove.mutate({ id: account.id })}
-                  title="Remover conta"
-                  description="As transações já lançadas continuam no histórico."
-                  trigger={
-                    <RowActionButton
-                      icon={Trash2}
-                      label="Remover"
-                      destructive
-                      accessibleName={`Remover ${account.name}`}
-                    />
-                  }
-                />
-              )}
-            </>
-          );
-          return (
-            <article key={account.id} className="flex flex-col gap-3 rounded-2xl border glass p-5">
-              <div className="flex items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
-                  <Icon className="size-5" aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <h2 className="flex flex-wrap items-center gap-2 text-[17px] font-semibold leading-tight">
-                    <span className="truncate">{account.name}</span>
-                    {account.isDefault && (
-                      <Badge className="border-transparent bg-highlight text-primary-strong hover:bg-highlight">
-                        Padrão
-                      </Badge>
-                    )}
-                  </h2>
-                  <p className="text-[13px] text-muted-foreground">
-                    {isCard
-                      ? `Cartão · fecha dia ${account.closingDay} · vence dia ${account.dueDay}`
-                      : typeLabel}
-                  </p>
-                </div>
-                <div className="hidden gap-0.5 md:flex">{actions}</div>
-                <div className="md:hidden">
-                  <RowActionsMenu title={account.name}>{actions}</RowActionsMenu>
-                </div>
-              </div>
-              {!isCard &&
-                (balance != null ? (
-                  <div>
-                    <p
-                      className={cn(
-                        'text-[30px] font-semibold leading-none tabular-nums',
-                        balance < 0 ? 'text-expense-strong' : 'text-foreground'
-                      )}
-                    >
-                      {FN_UTILS_NUMBERS.formatCurrency(balance)}
-                    </p>
-                    <p className="mt-2 text-[13px] text-muted-foreground">
-                      Saldo atual
-                      {account.openingBalanceDate &&
-                        ` · desde ${FN_UTILS_DATE.formatInBusinessTZ(account.openingBalanceDate, 'dd/MM')}`}
-                    </p>
-                  </div>
-                ) : (
-                  <p className="text-[13px] text-muted-foreground">
-                    Informe o saldo inicial para ver o saldo atual.
-                  </p>
-                ))}
-              {isSavings && balance != null && <SavingsYieldNote account={account} />}
-              {!isSavings && <AccountPeriodSummary accountId={account.id} isCard={isCard} />}
-            </article>
-          );
-        })}
-        <div className="sm:col-span-2">
-          <TransfersSection />
-        </div>
+        <AccountTotals
+          totals={totals}
+          hasCards={cards.length > 0}
+          owed={owedTotal}
+          owedLoading={billsLoading}
+        />
+        {holdings.length > 0 && (
+          <AccountTiles
+            accounts={holdings}
+            openId={openId}
+            disabled={!moneyFlow.flow}
+            isRemoving={isRemoving}
+            onOpen={openAccount}
+            onRemove={remove}
+          />
+        )}
+        {!isEmpty && (
+          <div ref={chartRef} className="min-w-0 scroll-my-3">
+            <MoneyFlowSection action={moneyFlow} />
+          </div>
+        )}
+        {isLoading && <CardsSkeleton />}
+        {cards.length > 0 && (
+          <>
+            {billsError && <BlockError message={BILLS_ERROR_MESSAGE} onRetry={retryBills} />}
+            <CardTiles
+              cards={cards}
+              bills={bills}
+              isLoading={billsLoading}
+              isRemoving={isRemoving}
+              onRemove={remove}
+            />
+          </>
+        )}
       </div>
     </Fade>
   );

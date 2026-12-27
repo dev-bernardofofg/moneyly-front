@@ -1,4 +1,5 @@
 import type { Account } from '@/api/generated/types/Account';
+import type { CardBills } from '@/api/generated/types/CardBills';
 import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
 import type { RefObject } from 'react';
 
@@ -275,4 +276,72 @@ export interface IFlowTransfersProps {
 
 export interface IFlowBillsProps {
   payments: FlowBillPayment[];
+}
+
+export interface IAccountBadge {
+  text: string;
+  late: boolean;
+}
+
+export interface IAccountTotals {
+  // null: nenhuma conta desse tipo tem saldo informado.
+  checking: number | null;
+  isPartial: boolean;
+  saved: number | null;
+}
+
+export interface ITotalEntry {
+  label: string;
+  amount?: number;
+  note?: string;
+  isLoading?: boolean;
+}
+
+export interface IAccountTotalsProps {
+  totals: IAccountTotals;
+  hasCards: boolean;
+  owed: number | undefined;
+  owedLoading: boolean;
+}
+
+export interface IAccountActionsProps {
+  account: Account;
+  isRemoving: boolean;
+  onRemove: (accountId: string) => void;
+}
+
+export interface IAccountTileProps extends IAccountActionsProps {
+  isOpen: boolean;
+  disabled: boolean;
+  onOpen: (accountId: string) => void;
+}
+
+export interface IAccountTilesProps {
+  accounts: Account[];
+  openId: string | null;
+  disabled: boolean;
+  isRemoving: boolean;
+  onOpen: (accountId: string) => void;
+  onRemove: (accountId: string) => void;
+}
+
+export interface ICardGaugeProps {
+  // null: sem a fatura não há uso para mostrar.
+  usedPct: number | null;
+}
+
+export interface ICardTileProps {
+  card: Account;
+  bill: CardBills['bills'][number] | undefined;
+  isLoading: boolean;
+  isRemoving: boolean;
+  onRemove: (accountId: string) => void;
+}
+
+export interface ICardTilesSectionProps {
+  cards: Account[];
+  bills: CardBills['bills'] | undefined;
+  isLoading: boolean;
+  isRemoving: boolean;
+  onRemove: (accountId: string) => void;
 }

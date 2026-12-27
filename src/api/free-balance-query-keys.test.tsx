@@ -15,6 +15,7 @@ import type { Mutation } from '@/types/api.type';
 import { queryClient as sharedClient } from '@/contexts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render } from '@testing-library/react';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BaseTableOptions } from '@/types/components-tables.type';
@@ -53,8 +54,8 @@ vi.mock('@/components/layout/period-navigator-wrapper', () => ({
   PeriodNavigatorWrapper: () => null,
 }));
 vi.mock('@/components/layout/header', () => ({ Header: () => null }));
-vi.mock('@/app/(routes)/(private)/accounts/transfers-section', () => ({
-  TransfersSection: () => null,
+vi.mock('@/contexts/period-provider', () => ({
+  usePeriod: () => ({ selectedPeriodId: null, periods: [] }),
 }));
 vi.mock('@/forms/upsert-transaction.form', () => ({ UpsertTransactionForm: () => null }));
 vi.mock('@/forms/upsert-transaction-recurring.form', () => ({
@@ -149,9 +150,11 @@ describe('mutations that move the Saldo Livre', () => {
     const client = new QueryClient();
     renderWith(
       client,
-      <SidebarProvider>
-        <AccountsPage />
-      </SidebarProvider>
+      <NuqsTestingAdapter>
+        <SidebarProvider>
+          <AccountsPage />
+        </SidebarProvider>
+      </NuqsTestingAdapter>
     );
 
     expectFreeBalanceRefreshed(client, () =>

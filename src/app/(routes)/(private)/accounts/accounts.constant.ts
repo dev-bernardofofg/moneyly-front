@@ -68,3 +68,42 @@ export const SEE_BILLS_LABEL = 'Ver em Faturas';
 export const TRANSFER_LIST_LABEL = 'Transferências';
 export const ENTRIES_LIST_LABEL = 'Lançamentos';
 export const PAID_ON_PREFIX = 'pago em';
+
+export const PAGE_TITLE = 'Contas e cartões';
+export const NEW_ACCOUNT_LABEL = 'Nova conta';
+export const NEW_ACCOUNT_TITLE = 'Nova conta ou cartão';
+export const NEW_ACCOUNT_DESCRIPTION = 'Cadastre de onde o dinheiro sai';
+export const NEW_ACCOUNT_FAB_TITLE = 'Nova conta, cartão ou caixinha';
+export const NEW_ACCOUNT_FAB_DESCRIPTION =
+  'Cadastre de onde o dinheiro sai e onde ele fica guardado';
+export const INVITE_LABEL = 'Cadastre uma conta';
+export const INVITE_DESCRIPTION = 'Com uma conta cadastrada, o caminho do dinheiro aparece aqui.';
+
+export const TOTALS_LABEL = 'Saldos de agora';
+export const CHECKING_TOTAL_LABEL = 'Em contas';
+export const PARTIAL_TOTAL_NOTE = 'só as contas com saldo informado';
+export const SAVED_TOTAL_LABEL = 'Guardado';
+export const OWED_TOTAL_LABEL = 'Faturas a pagar';
+
+export const ACCOUNT_LIST_LABEL = 'Contas';
+export const CARD_LIST_LABEL = 'Cartões';
+export const ACCOUNTS_LOADING_LABEL = 'Carregando contas';
+export const ACCOUNTS_ERROR_MESSAGE = 'Não foi possível carregar as contas.';
+export const ACCOUNT_SKELETONS = 4;
+export const CARD_SKELETONS = 2;
+
+export const DEFAULT_ACCOUNT_LABEL = 'Padrão';
+export const DATA_THROUGH_PREFIX = 'dados até';
+export const NO_DATA_LABEL = 'sem dados';
+export const ASK_BALANCE_LABEL = 'Informar saldo';
+export const NO_BALANCE_SPOKEN = 'saldo não informado';
+export const ASK_LIMIT_LABEL = 'Informar limite';
+
+export const EDIT_LABEL = 'Editar';
+export const REMOVE_LABEL = 'Remover';
+export const REMOVE_ACCOUNT_TITLE = 'Remover conta';
+export const REMOVE_ACCOUNT_DESCRIPTION = 'As transações já lançadas continuam no histórico.';
+export const ACCOUNT_REMOVED_MESSAGE = 'Conta removida';
+
+export const cardDaysLabel = (closingDay: number, dueDay: number) =>
+  `fecha dia ${closingDay} · vence dia ${dueDay}`;
