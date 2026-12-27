@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
 import type { HistoryBill } from '@/types/routes-card-bills.type';
@@ -78,11 +79,12 @@ afterEach(() => {
 });
 
 const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+const client = new QueryClient();
 const render = (searchParams = '') =>
   renderHook(() => useCardBillsAction(), {
     wrapper: ({ children }) => (
       <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate} hasMemory>
-        {children}
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
       </NuqsTestingAdapter>
     ),
   });

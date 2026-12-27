@@ -19,18 +19,36 @@ import { UNDO_TOAST_DURATION_MS } from '@/constants/toast.constant';
 import { getErrorMessage } from '@/lib/errors';
 import type { CustomAxiosError } from '@/types/error.type';
 import type { IBillPaymentActionInput } from '@/types/components-cards.type';
-import { useMutationState, useQueryClient } from '@tanstack/react-query';
+import { useMutationState, useQueryClient, type Mutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
 import { BILL_PAID_TOAST } from './bill-payment.constant';
 import { describePaidBill } from './bill-payment.helpers';
 
+const pendingMarks = () => ({
+  mutationKey: getPostAccountsIdBillPaymentMutationKey(),
+  status: 'pending' as const,
+});
+
+const markedBill = ({ state }: Pick<Mutation, 'state'>) =>
+  state.variables as PostAccountsIdBillPaymentMutationVariables;
+
+// Lido do cache na hora do toque: dia da fatura do cartão com pagamento ainda sem resposta.
+export const usePendingMarkedDay = () => {
+  const queryClient = useQueryClient();
+  return (accountId: string): string | null => {
+    let day: string | null = null;
+    for (const mutation of queryClient.getMutationCache().findAll(pendingMarks())) {
+      const { id, data } = markedBill(mutation);
+      if (id === accountId && data) day = data.dueDate;
+    }
+    return day;
+  };
+};
+
 // Pela fatura, não pela instância: quem sai da tela e volta encontra o pagamento ainda em andamento.
 export const useIsBillPaymentPending = (accountId: string, dueDay: string | null): boolean => {
-  const marking = useMutationState({
-    filters: { mutationKey: getPostAccountsIdBillPaymentMutationKey(), status: 'pending' },
-    select: ({ state }) => state.variables as PostAccountsIdBillPaymentMutationVariables,
-  });
+  const marking = useMutationState({ filters: pendingMarks(), select: markedBill });
   const unmarking = useMutationState({
     filters: { mutationKey: getDeleteAccountsIdBillPaymentDueDateMutationKey(), status: 'pending' },
     select: ({ state }) => state.variables as DeleteAccountsIdBillPaymentDueDateMutationVariables,

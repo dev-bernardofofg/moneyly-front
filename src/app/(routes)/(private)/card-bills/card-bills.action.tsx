@@ -4,6 +4,7 @@ import {
   useGetOverviewCardBills,
   useGetOverviewCardBillsHistory,
 } from '@/api/generated/hooks/overview/overview';
+import { usePendingMarkedDay } from '@/components/cards/bill-payment.action';
 import { useAccounts } from '@/hooks/use-accounts';
 import { cardBillsParams } from '@/lib/search-params';
 import type { CardOption } from '@/types/routes-card-bills.type';
@@ -28,6 +29,8 @@ export const useCardBillsAction = () => {
   // Offline o request fica pausado: sem loading nem erro, e sem resposta.
   const isOpenUnanswered = openBills.fetchStatus === 'paused' && openBills.isPending;
   const [picked, setPicked] = useQueryStates(cardBillsParams, { history: 'replace' });
+  const pendingMarkedDay = usePendingMarkedDay();
+
   let cardId = defaultCardId(cards, open?.bills);
   // Cartão da URL que não está na lista (removido, link velho) volta ao padrão.
   if (picked.card && cards.some((card) => card.id === picked.card)) cardId = picked.card;
@@ -75,7 +78,8 @@ export const useCardBillsAction = () => {
   // Tocar no cartão atual não pode largar o mês preso: o "Desfazer" sairia da tela.
   const selectCard = (id: string) => {
     if (picked.card === id) return;
-    setPicked({ card: id, due: null });
+    // Volta à fatura ainda sendo paga: a devida seguinte no mesmo lugar convidaria a pagar outra.
+    setPicked({ card: id, due: pendingMarkedDay(id) });
   };
 
   const selectBill = (dueDate: string) => {

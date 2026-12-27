@@ -298,5 +298,37 @@ describe('CardBillsPage marking a bill as paid', () => {
 
     expect(await heading('janeiro de 2027')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Marcar como paga' })).toBeEnabled();
+    expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe(`?card=${INTER}&due=2027-01-07`);
+  });
+
+  it('returns to the bill still being paid when the card is left and tapped again', async () => {
+    render(page(''));
+    await heading('janeiro de 2027');
+    await tap();
+    const cardOf = async () => (await heading('janeiro de 2027')).parentElement;
+
+    fireEvent.click(screen.getByRole('button', { name: /^Crédito Nubank/ }));
+    await waitFor(async () => expect(await cardOf()).toHaveTextContent('Crédito Nubank'));
+    fireEvent.click(screen.getByRole('button', { name: /^Crédito Inter/ }));
+    await waitFor(async () => expect(await cardOf()).toHaveTextContent('Crédito Inter'));
+    await flush();
+    await act(async () => succeed());
+    await flush();
+
+    expect(await screen.findByRole('button', { name: 'Desfazer pagamento' })).toBeInTheDocument();
+    expect(await heading('janeiro de 2027')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Marcar como paga' })).not.toBeInTheDocument();
+    const posts = mocks.request.mock.calls.filter(([config]) => config.method === 'POST');
+    expect(posts.map(([config]) => config.data)).toEqual([{ dueDate: '2027-01-07' }]);
+  });
+
+  it('never asks for the default card when the URL names another', async () => {
+    render(page(`?card=${NUBANK}`));
+    expect((await heading('janeiro de 2027')).parentElement).toHaveTextContent('Crédito Nubank');
+
+    const asked = mocks.request.mock.calls
+      .filter(([config]) => config.url?.endsWith('/history'))
+      .map(([config]) => config.params.accountId);
+    expect(asked).toEqual([NUBANK]);
   });
 });
