@@ -59,14 +59,22 @@ const rulesOf = (panel: HTMLElement, property: string) =>
       property in declarations && /^\.[^:]+(\\:[^:]+)*$/.test(selector) && panel.matches(selector)
   );
 
+const isStartingRule = ({ atRules }: ICompiledRule) =>
+  atRules.some((atRule) => STARTING_STYLE.test(atRule));
+
+// Vale a última regra da cascata, fora o ponto de partida do @starting-style.
+const settledValue = (panel: HTMLElement, property: string) => {
+  const settled = rulesOf(panel, property).filter((rule) => !isStartingRule(rule));
+  if (settled.length === 0) return undefined;
+  return settled[settled.length - 1].declarations[property];
+};
+
 // O jsdom não aplica o CSS: lê das regras compiladas o valor em que a transição termina.
 const finalOpacity = (panel: HTMLElement) => {
   if (panel.style.opacity) return panel.style.opacity;
-  const settled = rulesOf(panel, 'opacity').filter(
-    ({ atRules }) => !atRules.some((atRule) => STARTING_STYLE.test(atRule))
-  );
-  if (settled.length === 0) return '1';
-  return settled[settled.length - 1].declarations.opacity;
+  const settled = settledValue(panel, 'opacity');
+  if (settled === undefined) return '1';
+  return settled;
 };
 
 const describeScreen = (container: HTMLElement) =>
@@ -115,14 +123,21 @@ describe('SwapFade sequence', () => {
     );
   });
 
+  it('fades the content in from transparent', () => {
+    const { container } = render(swap('A'));
+    const [panel] = panelsOf(container);
+    const starting = rulesOf(panel, 'opacity').filter(isStartingRule);
+
+    expect(settledValue(panel, 'transition-property')).toBe('opacity, translate');
+    expect(starting.map(({ declarations }) => declarations.opacity)).toEqual(['0']);
+  });
+
   it('keeps the old content for the whole exit and no longer', () => {
     const { container, rerender } = render(swap('A', 'old'));
     rerender(swap('B', 'new'));
     const [old] = panelsOf(container);
-    const durations = rulesOf(old, 'transition-duration').map(
-      ({ declarations }) => declarations['transition-duration']
-    );
-    expect(durations.map((duration) => parseFloat(duration) * 1000)).toContain(EXIT_MS);
+    expect(settledValue(old, 'transition-property')).toBe('opacity, translate');
+    expect(parseFloat(String(settledValue(old, 'transition-duration'))) * 1000).toBe(EXIT_MS);
 
     advance(EXIT_MS);
     expect(container).toHaveTextContent(/^old$/);
