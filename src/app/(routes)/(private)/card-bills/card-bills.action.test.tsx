@@ -1,4 +1,5 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
+import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
 import type { HistoryBill } from '@/types/routes-card-bills.type';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCardBillsAction } from './card-bills.action';
@@ -33,6 +34,9 @@ vi.mock('@/api/generated/hooks/overview/overview', () => ({
   }),
 }));
 
+const INTER = '3f2b8c1e-5a4d-4e8a-9b1f-2c6d7e8f9a0b';
+const NUBANK = '7a1c9d2e-3b4f-4a6c-8d5e-1f0a2b3c4d5e';
+const GONE = '0d9e8f7a-6b5c-4d3e-9f1a-2b3c4d5e6f70';
 const NOV = '2026-11-07T03:00:00.000Z';
 const DEC = '2026-12-07T03:00:00.000Z';
 const JAN = '2027-01-07T03:00:00.000Z';
@@ -52,33 +56,45 @@ const owed = (accountId: string, total: number, dueDate: string) => ({
 });
 
 beforeEach(() => {
-  mocks.accounts = [card('inter', 'Inter'), card('nubank', 'Nubank')];
-  mocks.open = [owed('inter', 233637, JAN), owed('nubank', 19946, JAN)];
+  mocks.accounts = [card(INTER, 'Inter'), card(NUBANK, 'Nubank')];
+  mocks.open = [owed(INTER, 233637, JAN), owed(NUBANK, 19946, JAN)];
   mocks.openError = false;
   mocks.staleId = null;
   mocks.histories = {
-    inter: history('inter', [
+    [INTER]: history(INTER, [
       bill(NOV, 'closed'),
       bill(DEC, 'closed'),
       bill(JAN, 'open'),
       bill(FEB, 'projected'),
     ]),
-    nubank: history('nubank', [bill(DEC, 'closed'), bill(JAN, 'open')]),
+    [NUBANK]: history(NUBANK, [bill(DEC, 'closed'), bill(JAN, 'open')]),
   };
 });
 
 afterEach(() => {
   cleanup();
   mocks.openRefetch.mockClear();
+  onUrlUpdate.mockClear();
 });
 
-const render = () => renderHook(() => useCardBillsAction());
+const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+const render = (searchParams = '') =>
+  renderHook(() => useCardBillsAction(), {
+    wrapper: ({ children }) => (
+      <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate} hasMemory>
+        {children}
+      </NuqsTestingAdapter>
+    ),
+  });
+// O nuqs escreve a URL depois de um timer.
+const flushUrl = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 100)));
+const lastUrl = () => onUrlUpdate.mock.lastCall?.[0];
 
 describe('useCardBillsAction', () => {
   it('starts on the owed bill of the chosen card', () => {
     const { result } = render();
 
-    expect(result.current.cardId).toBe('inter');
+    expect(result.current.cardId).toBe(INTER);
     expect(result.current.owedDue).toBe(JAN);
     expect(result.current.selectedBill?.dueDate).toBe(JAN);
     expect(result.current.total).toBe(253583);
@@ -86,13 +102,13 @@ describe('useCardBillsAction', () => {
 
   it('gives one tile per active card, with its owed bill', () => {
     mocks.accounts = [
-      card('inter', 'Inter'),
+      card(INTER, 'Inter'),
       { ...card('old', 'Antigo'), isActive: false },
       card('pj', 'PJ'),
     ];
     const { result } = render();
 
-    expect(result.current.tiles.map((tile) => tile.id)).toEqual(['inter', 'pj']);
+    expect(result.current.tiles.map((tile) => tile.id)).toEqual([INTER, 'pj']);
     expect(result.current.tiles[0]?.bill?.total).toBe(233637);
     expect(result.current.tiles[1]?.bill).toBeNull();
   });
@@ -101,10 +117,10 @@ describe('useCardBillsAction', () => {
     const { result, rerender } = render();
 
     act(() => result.current.keepBill());
-    mocks.open = [owed('inter', 95934, FEB), owed('nubank', 199460, JAN)];
+    mocks.open = [owed(INTER, 95934, FEB), owed(NUBANK, 199460, JAN)];
     rerender();
 
-    expect(result.current.cardId).toBe('inter');
+    expect(result.current.cardId).toBe(INTER);
     expect(result.current.owedDue).toBe(FEB);
     expect(result.current.selectedBill?.dueDate).toBe(JAN);
   });
@@ -123,10 +139,10 @@ describe('useCardBillsAction', () => {
     const { result } = render();
     const lateKeep = result.current.keepBill;
 
-    act(() => result.current.selectCard('nubank'));
+    act(() => result.current.selectCard(NUBANK));
     act(() => lateKeep());
 
-    expect(result.current.cardId).toBe('nubank');
+    expect(result.current.cardId).toBe(NUBANK);
     expect(result.current.selectedBill?.dueDate).toBe(JAN);
   });
 
@@ -134,32 +150,32 @@ describe('useCardBillsAction', () => {
     const { result } = render();
 
     act(() => result.current.selectBill(DEC));
-    act(() => result.current.selectCard('nubank'));
+    act(() => result.current.selectCard(NUBANK));
     expect(result.current.selectedBill?.dueDate).toBe(JAN);
 
-    act(() => result.current.selectCard('inter'));
+    act(() => result.current.selectCard(INTER));
     expect(result.current.selectedBill?.dueDate).toBe(JAN);
   });
 
   it('pins the default card when it is tapped before any choice', () => {
     const { result, rerender } = render();
 
-    act(() => result.current.selectCard('inter'));
-    mocks.open = [owed('inter', 100, JAN), owed('nubank', 199460, JAN)];
+    act(() => result.current.selectCard(INTER));
+    mocks.open = [owed(INTER, 100, JAN), owed(NUBANK, 199460, JAN)];
     rerender();
 
-    expect(result.current.cardId).toBe('inter');
+    expect(result.current.cardId).toBe(INTER);
   });
 
   it('keeps the paid month when the current card is tapped again', () => {
     const { result, rerender } = render();
 
     act(() => result.current.keepBill());
-    mocks.open = [owed('inter', 95934, FEB), owed('nubank', 199460, JAN)];
+    mocks.open = [owed(INTER, 95934, FEB), owed(NUBANK, 199460, JAN)];
     rerender();
-    act(() => result.current.selectCard('inter'));
+    act(() => result.current.selectCard(INTER));
 
-    expect(result.current.cardId).toBe('inter');
+    expect(result.current.cardId).toBe(INTER);
     expect(result.current.selectedBill?.dueDate).toBe(JAN);
   });
 
@@ -167,21 +183,21 @@ describe('useCardBillsAction', () => {
     const { result, rerender } = render();
 
     act(() => result.current.selectBill(NOV));
-    mocks.histories.inter = history('inter', [bill(DEC, 'closed'), bill(JAN, 'open')]);
+    mocks.histories[INTER] = history(INTER, [bill(DEC, 'closed'), bill(JAN, 'open')]);
     rerender();
 
     expect(result.current.selectedBill?.dueDate).toBe(JAN);
   });
 
   it('reads the owed bill of the card still on screen while the next one loads', () => {
-    mocks.open = [owed('inter', 233637, JAN), owed('nubank', 19946, DEC)];
+    mocks.open = [owed(INTER, 233637, JAN), owed(NUBANK, 19946, DEC)];
     const { result, rerender } = render();
 
-    mocks.staleId = 'inter';
-    act(() => result.current.selectCard('nubank'));
+    mocks.staleId = INTER;
+    act(() => result.current.selectCard(NUBANK));
     rerender();
 
-    expect(result.current.cardId).toBe('nubank');
+    expect(result.current.cardId).toBe(NUBANK);
     expect(result.current.owedDue).toBe(JAN);
     expect(result.current.selectedBill?.dueDate).toBe(JAN);
   });
@@ -197,5 +213,84 @@ describe('useCardBillsAction', () => {
     expect(result.current.tiles[0]?.bill).toBeNull();
     result.current.retryBills();
     expect(mocks.openRefetch).toHaveBeenCalled();
+  });
+});
+
+describe('useCardBillsAction with the choice in the URL', () => {
+  // O pago passa a devida para a seguinte: só a escolha presa segura a fatura na tela.
+  const payAndMoveOn = (current: ReturnType<typeof render>) => {
+    act(() => current.result.current.keepBill());
+    mocks.open = [owed(INTER, 95934, FEB), owed(NUBANK, 199460, JAN)];
+    current.rerender();
+  };
+
+  it('opens the card and the month of the URL', () => {
+    const { result } = render(`?card=${NUBANK}&due=2026-12-07`);
+
+    expect(result.current.cardId).toBe(NUBANK);
+    expect(result.current.selectedBill?.dueDate).toBe(DEC);
+  });
+
+  it.each([GONE, 'lixo'])('opens the default card for the card %s', (card) => {
+    const { result } = render(`?card=${card}&due=2026-12-07`);
+
+    expect(result.current.cardId).toBe(INTER);
+    // O mês era de outro cartão: não vale no padrão.
+    expect(result.current.selectedBill?.dueDate).toBe(JAN);
+  });
+
+  it('opens the owed bill for a month the card does not have', () => {
+    const { result } = render(`?card=${NUBANK}&due=2026-11-07`);
+
+    expect(result.current.cardId).toBe(NUBANK);
+    expect(result.current.selectedBill?.dueDate).toBe(JAN);
+  });
+
+  it('writes the chosen month as a day, replacing the history entry', async () => {
+    const { result } = render();
+
+    act(() => result.current.selectBill(DEC));
+    await flushUrl();
+
+    expect(lastUrl()?.queryString).toBe(`?card=${INTER}&due=2026-12-07`);
+    expect(lastUrl()?.options.history).toBe('replace');
+  });
+
+  it('changes the card and drops the month when another card is tapped', async () => {
+    const { result } = render(`?card=${INTER}&due=2026-12-07`);
+
+    act(() => result.current.selectCard(NUBANK));
+    await flushUrl();
+
+    expect(lastUrl()?.queryString).toBe(`?card=${NUBANK}`);
+    expect(result.current.selectedBill?.dueDate).toBe(JAN);
+  });
+
+  it('pins the paid bill over a month the card does not have', () => {
+    const current = render(`?card=${INTER}&due=2026-05-07`);
+
+    payAndMoveOn(current);
+
+    expect(current.result.current.selectedBill?.dueDate).toBe(JAN);
+  });
+
+  it('pins the paid bill when the card of the URL is gone', () => {
+    const current = render(`?card=${GONE}&due=2026-12-07`);
+
+    payAndMoveOn(current);
+
+    expect(current.result.current.cardId).toBe(INTER);
+    expect(current.result.current.selectedBill?.dueDate).toBe(JAN);
+  });
+
+  it('writes nothing when a mark answers after the screen is gone', async () => {
+    const { result, unmount } = render();
+    const lateKeep = result.current.keepBill;
+
+    unmount();
+    act(() => lateKeep());
+    await flushUrl();
+
+    expect(onUrlUpdate).not.toHaveBeenCalled();
   });
 });

@@ -287,8 +287,11 @@ export const selectBillOf = (
   pickedDue: string | null,
   owedDue: string | null
 ): HistoryBill | null => {
-  const picked = bills.find((bill) => bill.dueDate === pickedDue);
-  if (picked) return picked;
+  if (pickedDue) {
+    const day = toDay(pickedDue);
+    const picked = bills.find((bill) => toDay(bill.dueDate) === day);
+    if (picked) return picked;
+  }
   const owed = bills.find((bill) => billPhase(bill, owedDue) === 'owed');
   if (owed) return owed;
   // Devida fora do histórico (cartão sem lançamento nela): a seguinte, não a mais distante.

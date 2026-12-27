@@ -5,10 +5,12 @@ import {
   useGetOverviewCardBillsHistory,
 } from '@/api/generated/hooks/overview/overview';
 import { useAccounts } from '@/hooks/use-accounts';
-import type { CardOption, IPickedBill } from '@/types/routes-card-bills.type';
+import { cardBillsParams } from '@/lib/search-params';
+import type { CardOption } from '@/types/routes-card-bills.type';
 import { keepPreviousData } from '@tanstack/react-query';
-import { useState } from 'react';
-import { defaultCardId, selectBillOf } from './card-bills.helpers';
+import { useQueryStates } from 'nuqs';
+import { useEffect, useRef } from 'react';
+import { defaultCardId, selectBillOf, toDay } from './card-bills.helpers';
 import { CardBillsMapper } from './card-bills.mapper';
 
 export const useCardBillsAction = () => {
@@ -26,11 +28,19 @@ export const useCardBillsAction = () => {
   const open = openBills.data?.data;
   // Offline o request fica pausado: sem loading nem erro, e sem resposta.
   const isOpenUnanswered = openBills.fetchStatus === 'paused' && openBills.isPending;
-  const [picked, setPicked] = useState<IPickedBill | null>(null);
+  const [picked, setPicked] = useQueryStates(cardBillsParams, { history: 'replace' });
+  const isOnScreen = useRef(false);
+  useEffect(() => {
+    isOnScreen.current = true;
+    return () => {
+      isOnScreen.current = false;
+    };
+  }, []);
+  const isListed = (id: string | null) => cards.some((card) => card.id === id);
 
   let cardId = defaultCardId(cards, open?.bills);
-  // Cartão escolhido que saiu da lista (removido) volta ao padrão.
-  if (picked && cards.some((card) => card.id === picked.accountId)) cardId = picked.accountId;
+  // Cartão da URL que não está na lista (removido, link velho) volta ao padrão.
+  if (picked.card && isListed(picked.card)) cardId = picked.card;
 
   let accountId = '';
   if (cardId) accountId = cardId;
@@ -64,7 +74,7 @@ export const useCardBillsAction = () => {
   if (owedBill) owedDue = owedBill.dueDate;
 
   let pickedDue: string | null = null;
-  if (picked && picked.accountId === shownId) pickedDue = picked.dueDate;
+  if (picked.card === shownId) pickedDue = picked.due;
 
   let selectedBill = null;
   if (shown) selectedBill = selectBillOf(shown.bills, pickedDue, owedDue);
@@ -74,23 +84,29 @@ export const useCardBillsAction = () => {
 
   // Tocar no cartão atual não pode largar o mês preso: o "Desfazer" sairia da tela.
   const selectCard = (id: string) => {
-    if (picked && picked.accountId === id) return;
-    setPicked({ accountId: id, dueDate: null });
+    if (picked.card === id) return;
+    setPicked({ card: id, due: null });
   };
 
   const selectBill = (dueDate: string) => {
     if (shownId !== accountId) return;
-    setPicked({ accountId, dueDate });
+    setPicked({ card: accountId, due: toDay(dueDate) });
   };
 
   // Paga, a devida passa para a seguinte: prende a que está na tela para o "Desfazer" ficar.
   // A resposta chega depois: não desfaz um mês ou cartão escolhido no meio tempo.
   const keepBill = () => {
-    if (!selectedBill) return;
-    const kept: IPickedBill = { accountId: shownId, dueDate: selectedBill.dueDate };
+    // Fora da tela, o nuqs ainda escreveria na URL de onde a pessoa estiver.
+    if (!isOnScreen.current || !selectedBill || !shown) return;
+    const kept = { card: shownId, due: toDay(selectedBill.dueDate) };
+    const days = shown.bills.map((bill) => toDay(bill.dueDate));
     setPicked((current) => {
-      if (!current) return kept;
-      if (current.accountId !== kept.accountId || current.dueDate) return current;
+      // Mês que o cartão não tem (link velho) não é escolha: a tela mostrava a devida.
+      if (current.card === kept.card) {
+        if (current.due && days.includes(current.due)) return {};
+        return kept;
+      }
+      if (isListed(current.card)) return {};
       return kept;
     });
   };

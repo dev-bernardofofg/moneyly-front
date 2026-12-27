@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cardBillsHref,
   parseAsDay,
   parseAsUuid,
   transactionFilterParams,
@@ -18,6 +19,18 @@ describe('transactionsHref', () => {
 
   it('has no query without filters', () => {
     expect(transactionsHref({})).toBe('/transactions');
+  });
+});
+
+describe('cardBillsHref', () => {
+  it('builds the link with card and due day', () => {
+    expect(cardBillsHref({ card: ACCOUNT, due: '2026-12-07' })).toBe(
+      `/card-bills?card=${ACCOUNT}&due=2026-12-07`
+    );
+  });
+
+  it('has no query without a target', () => {
+    expect(cardBillsHref({})).toBe('/card-bills');
   });
 });
 

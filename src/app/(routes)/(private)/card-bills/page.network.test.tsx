@@ -3,6 +3,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { AxiosRequestConfig } from 'axios';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CardBillsPage from './page';
 
@@ -14,13 +15,15 @@ vi.mock('@/components/layout/header', () => ({
   Header: () => <h1>Faturas</h1>,
 }));
 
+const INTER = '3f2b8c1e-5a4d-4e8a-9b1f-2c6d7e8f9a0b';
+const NUBANK = '7a1c9d2e-3b4f-4a6c-8d5e-1f0a2b3c4d5e';
 const JAN = '2027-01-07T03:00:00.000Z';
 
 const card = (id: string, name: string) => ({ id, name, type: 'credit_card', isActive: true });
-const accounts = [card('inter', 'Crédito Inter'), card('nubank', 'Crédito Nubank')];
+const accounts = [card(INTER, 'Crédito Inter'), card(NUBANK, 'Crédito Nubank')];
 const openBills = {
   total: 52944,
-  bills: [{ accountId: 'inter', total: 52944, dueDate: JAN, closingDate: null, limit: null }],
+  bills: [{ accountId: INTER, total: 52944, dueDate: JAN, closingDate: null, limit: null }],
 };
 const historyOf = (accountId: string) => ({
   accountId,
@@ -50,11 +53,13 @@ let client: QueryClient;
 
 const renderPage = () =>
   render(
-    <QueryClientProvider client={client}>
-      <SidebarProvider>
-        <CardBillsPage />
-      </SidebarProvider>
-    </QueryClientProvider>
+    <NuqsTestingAdapter hasMemory>
+      <QueryClientProvider client={client}>
+        <SidebarProvider>
+          <CardBillsPage />
+        </SidebarProvider>
+      </QueryClientProvider>
+    </NuqsTestingAdapter>
   );
 
 const title = () => screen.findByRole('heading', { name: 'Fatura de janeiro de 2027' });

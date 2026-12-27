@@ -1,5 +1,6 @@
 import { getTransactionsQueryParamsTypeEnum } from '@/api/generated/types/GetTransactions';
 import { ROUTES } from '@/lib/routes';
+import type { ICardBillsTarget } from '@/types/routes-card-bills.type';
 import type { ITransactionFilters } from '@/types/routes-transactions.type';
 import { createParser, createSerializer, parseAsStringLiteral } from 'nuqs';
 import { z } from 'zod';
@@ -28,3 +29,13 @@ const serializeTransactionFilters = createSerializer(transactionFilterParams);
 
 export const transactionsHref = (filters: ITransactionFilters) =>
   serializeTransactionFilters(ROUTES.TRANSACTIONS, filters);
+
+export const cardBillsParams = {
+  card: parseAsUuid,
+  due: parseAsDay,
+};
+
+const serializeCardBills = createSerializer(cardBillsParams);
+
+export const cardBillsHref = (target: ICardBillsTarget) =>
+  serializeCardBills(ROUTES.CARD_BILLS, target);
