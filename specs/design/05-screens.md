@@ -79,10 +79,35 @@ Tabela: Tipo, Título, Valor, Frequência ("Mensal (dia 6)"), Parcelas ("Recorre
 
 ## /accounts — Contas e cartões
 
-Navegador de período e grade de cards por conta: ícone (banco / cartão), nome (badge "Padrão" na conta principal), tipo,
-saldo atual e "desde dd/MM", entradas e saídas no período, ações editar/excluir. Cartão mostra "fecho dia 28 · vence dia
-5" e a fatura do período em vermelho. Seção "Transferências do período" com "Nova transferência" e lista
-(Nubank → Reserva Inter, data, descrição, valor).
+Responde quanto há em cada conta, de onde veio o dinheiro do período, por onde passou e onde acabou.
+
+- **Topo:** seletor de período (no celular, no corpo) e "Nova conta". "Em contas" (com "só as contas com saldo
+  informado" quando falta alguma), "Guardado" e "Faturas a pagar", sempre de agora; negativo em vermelho.
+- **Contas:** um bloco por conta corrente e caixinha ativa: nome, "Padrão", saldo ou "Informar saldo", "dados até
+  dd/MM" ou "sem dados" (âmbar se atrasado) ou o percentual do CDI. Tocar abre a conta no gráfico e marca o bloco.
+  Editar e remover (a padrão não tem), em "⋯" no celular. Duas colunas no celular.
+- **Caminho do dinheiro:** fluxo da esquerda para a direita, faixa na largura do valor, em cinco níveis: Tudo
+  (Entrou → contas → Faturas e Gastos), Entrou (categorias → contas), Gastos (contas → 7 maiores categorias e
+  "Demais"), Faturas (contas → uma por fatura paga, com o aviso de que as marcadas à mão não aparecem) e uma conta
+  (entradas e origens → conta → 5 maiores categorias, "Demais", Faturas e destinos). Uma linha de dica embaixo diz
+  origem, destino, valor e percentual da faixa sob o mouse ou o foco.
+- **Navegação:** nome com "›" abre o nível; faixa, categoria, fatura ou "Demais" selecionam e apagam o resto. "‹", a
+  trilha, o voltar do navegador e Esc sobem (Esc desfaz antes a seleção). Depois de mudar de nível o foco vai para
+  "Voltar" ou, em Tudo, para o nome de origem. Trocar de período mantém o nível.
+- **Painel** (ao lado a partir de `lg`; abaixo disso, sob o gráfico, rolando até ele): sem seleção, "Entrou" e "Saiu"
+  com a diferença (ou o total do nível) e "Maiores caminhos" (6; 5 no celular; "Mais N caminhos"). Em Tudo, "N
+  transferências no período" lista todas; "Transferir" em Tudo e na conta. Na conta, "Editar conta", "saldo desde
+  dd/MM", "R$ X já estavam na conta" e, na caixinha, o rendimento estimado. Com seleção, valor, percentual e o
+  conteúdo: categorias, os 8 maiores lançamentos com "Ver em Transações" (um por conta), transferências com remover,
+  ou faturas com "Ver em Faturas".
+- **Cartões:** um por cartão ativo: medidor do limite usado (ou "Informar limite"), fatura devida e "fecha dia X ·
+  vence dia Y". Tocar abre o cartão em Faturas. Editar e remover à parte.
+- **Estados:** contas, faturas e gráfico carregam e falham em separado, com esqueleto e "Tentar de novo"; falha ao
+  atualizar mantém o que está na tela. Contas e cartões vêm do mesmo pedido e do mesmo aviso. Sem conta, convite
+  para cadastrar. Sem movimento, "Nada por aqui neste período" e, no período atual com extrato atrasado, até quando
+  vão os dados e "Fazer check-in". Trocando de período, o gráfico esmaece e não aceita clique.
+- **Movimento:** ao mudar de nível as faixas se desenham (0,5 s) e o painel troca com `SwapFade`; com
+  `prefers-reduced-motion`, fica só o fade.
 
 ## /categories — Categorias
 

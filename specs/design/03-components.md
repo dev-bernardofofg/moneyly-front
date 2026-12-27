@@ -14,6 +14,7 @@ Base: shadcn/ui (copiado em `src/components/ui`, não editar por ferramenta) + c
 | `Select`, `Input`, `Textarea`, `Label`, `Form`     | —                                                                                                                                                | Sempre via wrappers `Base*` com react-hook-form.                                                                     |
 | `Tabs`                                             | —                                                                                                                                                | Alternância "Transação Comum / Recorrente" e "Entrar / Criar Conta". Aba ativa verde preenchido.                     |
 | `Calendar` / `Popover`                             | —                                                                                                                                                | react-day-picker.                                                                                                    |
+| `Breadcrumb`                                       | —                                                                                                                                                | Trilha do caminho do dinheiro, em Contas.                                                                            |
 | `Tooltip`, `DropdownMenu`, `Avatar`, `Separator`   | —                                                                                                                                                |                                                                                                                      |
 | `Skeleton`                                         | —                                                                                                                                                | Bloco `animate-pulse`; sempre com o tamanho do conteúdo final.                                                       |
 | `Progress` / `LinearProgress`                      | —                                                                                                                                                | Limite do cartão, orçamento.                                                                                         |
@@ -66,6 +67,13 @@ Estados: carregando (2 skeletons), erro (`role=alert`, texto muted).
 | `TransactionItem` | `list/transaction-item.tsx` | Linha de "Transações recentes": nome do lançamento e categoria embaixo.                                                                                                                                     |
 | `Pagination`      | `pagination/`               | Botões ‹ 1 2 › com página ativa verde, dentro do fluxo da página. **Alvo:** barra fixa no rodapé com itens por página (`09-redesign-decisions.md`).                                                         |
 | Gráficos          | `evilcharts/`               | Sem uso desde o redesenho de Faturas; a remoção é decidida com o redesenho de Gastos.                                                                                                                       |
+| `MoneyFlowChart`  | `(private)/accounts/`       | Sankey em SVG próprio com `motion`: nomes e faixas são botões (Tab, Enter e Espaço). Local à tela de Contas.                                                                                                |
+
+`RowActionsMenu` (`tables/row-actions-menu.tsx`) aceita `triggerClassName`, para o "⋯" de 44 px dos blocos de Contas.
+
+Compartilhados entre Faturas, Contas e Transações: `limitUsedPct` (`cards/card-limit.helpers.ts`),
+`FN_UTILS_NUMBERS.shortAmount` (`lib/number.ts`), `transactionsHref` e `cardBillsHref` (`lib/search-params.ts`) e os
+textos de limite e fatura indisponível (`constants/card-bills.constant.ts`).
 
 ### Formulários (react-hook-form + zod)
 
