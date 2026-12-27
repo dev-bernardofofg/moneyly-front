@@ -128,7 +128,7 @@ describe('CardBillsPage changing the month with a payment in flight', () => {
   it('ends on the chosen month when the answer arrives while the paid bill is leaving', async () => {
     let answerPayment = () => {};
     let isPaid = false;
-    const [january] = historyOf('inter').bills;
+    const [january] = historyOf(accounts[0].id).bills;
     const february = { ...january, dueDate: FEB, total: 31000, other: 31000, categories: [] };
     mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
       if (config.method === 'POST') {
@@ -144,7 +144,7 @@ describe('CardBillsPage changing the month with a payment in flight', () => {
       }
       if (!config.url?.endsWith('/history')) return answer(config);
       const payment = isPaid ? { source: 'manual', paidAt: JAN } : null;
-      return { data: { ...historyOf('inter'), bills: [{ ...january, payment }, february] } };
+      return { data: { ...historyOf(accounts[0].id), bills: [{ ...january, payment }, february] } };
     });
     renderPage();
     const paid = await title();
