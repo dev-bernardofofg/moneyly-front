@@ -95,6 +95,8 @@ export const CHART_LABEL = 'Caminho do dinheiro';
 export const OPEN_ACTION_LABEL = 'abrir';
 export const LINK_NAME_SEPARATOR = ' para ';
 export const HINT_SHARE_PREFIX = 'do que saiu de';
+export const HINT_INCOME_SHARE = 'do que entrou';
+export const HINT_CATEGORY_SHARE_PREFIX = 'de';
 export const REVEAL_SECONDS = 0.5;
 
 export const FLOW_TONE_COLOR: Record<FlowTone, string> = {

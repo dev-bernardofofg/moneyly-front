@@ -169,4 +169,6 @@ export interface IMoneyFlowLinkProps {
   dimmed: boolean;
   onSelect: (id: string | null) => void;
   onHint: (text: string | null) => void;
+  onFocusChange: (id: string | null) => void;
+  onLeave: () => void;
 }

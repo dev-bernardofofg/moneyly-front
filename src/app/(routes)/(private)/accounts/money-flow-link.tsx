@@ -2,7 +2,7 @@
 
 import { cn } from '@/lib/utils';
 import type { IMoneyFlowLinkProps } from '@/types/routes-accounts.type';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, PointerEvent } from 'react';
 import { LINK_TOUCH_WIDTH } from './money-flow.constant';
 import { linkHint, linkName } from './money-flow-chart.helpers';
 
@@ -16,13 +16,26 @@ export const MoneyFlowLink = ({
   dimmed,
   onSelect,
   onHint,
+  onFocusChange,
+  onLeave,
 }: IMoneyFlowLinkProps) => {
   const toggle = () => {
     if (selected) return onSelect(null);
     onSelect(link.id);
   };
   const show = () => onHint(linkHint(link, from, to));
-  const hide = () => onHint(null);
+  const focus = () => {
+    onFocusChange(link.id);
+    show();
+  };
+  const blur = () => {
+    onFocusChange(null);
+    onHint(null);
+  };
+  // Levantar o dedo também dispara a saída, e apagaria a dica recém-mostrada.
+  const handlePointerLeave = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') onLeave();
+  };
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
@@ -43,8 +56,8 @@ export const MoneyFlowLink = ({
         strokeWidth={2}
         className="focus-visible:stroke-ring fill-transparent outline-none"
         onClick={toggle}
-        onFocus={show}
-        onBlur={hide}
+        onFocus={focus}
+        onBlur={blur}
         onKeyDown={handleKeyDown}
       />
     );
@@ -57,7 +70,7 @@ export const MoneyFlowLink = ({
       className="group cursor-pointer"
       onClick={toggle}
       onPointerEnter={show}
-      onPointerLeave={hide}
+      onPointerLeave={handlePointerLeave}
     >
       <path
         d={link.path}

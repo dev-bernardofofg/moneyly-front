@@ -210,6 +210,51 @@ describe('MoneyFlowChart', () => {
     expect(container).toHaveTextContent(/Cart[^·]*… · dez/);
   });
 
+  const ribbonOf = (container: HTMLElement, id: string) =>
+    container.querySelector(`[data-flow-link="${id}"]`)!;
+
+  it('words the hint by where the money comes from', () => {
+    const { onHint, container } = setup();
+    fireEvent.pointerEnter(ribbonOf(container, 'income>account:main'));
+
+    expect(onHint).toHaveBeenLastCalledWith(
+      'Entrou → Principal, R$\u00a0155,00, 100% do que entrou'
+    );
+    cleanup();
+
+    const income = setup({ kind: 'income' });
+    fireEvent.pointerEnter(ribbonOf(income.container, 'in:salary>account:main'));
+
+    expect(income.onHint).toHaveBeenLastCalledWith(
+      'Salário → Principal, R$\u00a0155,00, 100% de Salário'
+    );
+  });
+
+  it('keeps the hint when the finger is lifted', () => {
+    const { onHint, container } = setup();
+    const ribbon = ribbonOf(container, 'account:main>account:daily');
+
+    fireEvent.pointerEnter(ribbon, { pointerType: 'touch' });
+    fireEvent.pointerLeave(ribbon, { pointerType: 'touch' });
+
+    expect(onHint.mock.calls).toEqual([[HINT]]);
+  });
+
+  it('gives the hint back to the focused link when the mouse leaves another', () => {
+    const { onHint, container } = setup();
+    const other = ribbonOf(container, 'income>account:main');
+
+    fireEvent.focus(button(LINK));
+    fireEvent.pointerEnter(other, { pointerType: 'mouse' });
+    fireEvent.pointerLeave(other, { pointerType: 'mouse' });
+
+    expect(onHint).toHaveBeenLastCalledWith(HINT);
+    fireEvent.blur(button(LINK));
+    fireEvent.pointerLeave(other, { pointerType: 'mouse' });
+
+    expect(onHint).toHaveBeenLastCalledWith(null);
+  });
+
   it('shortens the amounts and cuts a long name only on screen', () => {
     width = 330;
     const long = 'Uma categoria de nome muito comprido';

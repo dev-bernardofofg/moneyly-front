@@ -8,7 +8,11 @@ import {
   COMPACT_ACCOUNT_LABEL_SIZE,
   COMPACT_LABEL_SIZE,
   ELLIPSIS,
+  HINT_CATEGORY_SHARE_PREFIX,
+  HINT_INCOME_SHARE,
   HINT_SHARE_PREFIX,
+  INCOME_CATEGORY_PREFIX,
+  INCOME_NODE_ID,
   LABEL_SIZE,
   LINK_NAME_SEPARATOR,
   MIN_LABEL_CHARACTERS,
@@ -84,9 +88,15 @@ export const linkName = (link: IPlacedLink, from: IPlacedNode, to: IPlacedNode):
   return `${from.plainName}${LINK_NAME_SEPARATOR}${to.plainName}, ${amount}`;
 };
 
+const shareOrigin = ({ id, plainName }: IPlacedNode): string => {
+  if (id === INCOME_NODE_ID) return HINT_INCOME_SHARE;
+  if (id.startsWith(INCOME_CATEGORY_PREFIX)) return `${HINT_CATEGORY_SHARE_PREFIX} ${plainName}`;
+  return `${HINT_SHARE_PREFIX} ${plainName}`;
+};
+
 export const linkHint = (link: IPlacedLink, from: IPlacedNode, to: IPlacedNode): string => {
   const path = `${from.plainName}${PATH_SEPARATOR}${to.plainName}`;
   const amount = FN_UTILS_NUMBERS.formatCurrency(link.amount);
-  const share = `${formatShare(link.share)} ${HINT_SHARE_PREFIX} ${from.plainName}`;
+  const share = `${formatShare(link.share)} ${shareOrigin(from)}`;
   return `${path}, ${amount}, ${share}`;
 };

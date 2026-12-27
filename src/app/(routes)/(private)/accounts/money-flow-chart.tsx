@@ -5,8 +5,9 @@ import { useElementSize } from '@/hooks/use-element-size';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { IMoneyFlowChartProps, IPlacedLink } from '@/types/routes-accounts.type';
 import { motion, useReducedMotion } from 'motion/react';
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { BASE_HEIGHT, CHART_LABEL, FLOW_TONE_COLOR, REVEAL_SECONDS } from './money-flow.constant';
+import { linkHint } from './money-flow-chart.helpers';
 import { layoutFlow } from './money-flow-layout.helpers';
 import { MoneyFlowLink } from './money-flow-link';
 import { MoneyFlowNode } from './money-flow-node';
@@ -22,6 +23,7 @@ export const MoneyFlowChart = ({
 }: IMoneyFlowChartProps) => {
   const [boxRef, boxSize] = useElementSize<HTMLDivElement>();
   const compact = useIsMobile();
+  const focusedLink = useRef<string | null>(null);
   const reducedMotion = useReducedMotion();
   // O useId traz caracteres que quebram o url(#...).
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -42,6 +44,16 @@ export const MoneyFlowChart = ({
   const levelKey = String(levelToParam(level));
   const clipId = `${uid}-reveal`;
 
+  // Ao tirar o mouse de uma faixa, a dica volta para a que está com o foco do teclado.
+  const restoreHint = () => {
+    const focused = links.find((link) => link.id === focusedLink.current);
+    if (!focused) return onHint(null);
+    onHint(linkHint(focused, byId.get(focused.from)!, byId.get(focused.to)!));
+  };
+  const rememberFocus = (id: string | null) => {
+    focusedLink.current = id;
+  };
+
   const renderLink = (link: IPlacedLink, index: number, layer: 'ribbon' | 'control') => {
     const selected = link.id === selectedId;
     const touchesSelected = link.from === selectedId || link.to === selectedId;
@@ -57,6 +69,8 @@ export const MoneyFlowChart = ({
         dimmed={selectedId !== null && !selected && !touchesSelected}
         onSelect={onSelect}
         onHint={onHint}
+        onFocusChange={rememberFocus}
+        onLeave={restoreHint}
       />
     );
   };
