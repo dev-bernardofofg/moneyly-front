@@ -38,9 +38,9 @@ Responde quanto devo em cada cartão, como é cada mês, o que há na fatura e a
   parcelas da fatura. "Marcar como paga" ou "Desfazer pagamento".
 - **Parcelas em andamento:** uma linha por compra com valor por mês, trilha, "2 de 5 · termina em abr/27" e quanto
   falta. Concluídas recolhidas.
-- **Troca de cartão:** o bloco esmaece até o novo chegar; as colunas deslizam para os valores novos, e detalhe e
-  parcelas entram com fade (0,3 s). Trocar de mês refaz só a entrada do detalhe. Sem animação com
-  `prefers-reduced-motion`.
+- **Troca de cartão:** o bloco esmaece até o novo chegar; as colunas vão aos valores novos com mola leve; detalhe e
+  parcelas antigos saem antes de os novos entrarem (`SwapFade`), sem aceitar clique na saída. Trocar de mês refaz só
+  o detalhe. Com `prefers-reduced-motion`, fica só o fade.
 
 ## /check-in
 
