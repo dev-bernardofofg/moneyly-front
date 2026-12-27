@@ -12,7 +12,6 @@ import {
   installmentsOf,
   installmentTracks,
   isInformedTotal,
-  legacySituation,
   limitUsedPct,
   monthLabel,
   selectBillOf,
@@ -42,24 +41,6 @@ const item: HistoryInstallmentItem = {
     { number: 2, dueDate: '2027-01-07T03:00:00.000Z', projected: true, amount: 52944 },
   ],
 };
-
-describe('legacySituation', () => {
-  const payment = { paidAt: '2026-12-04T12:00:00.000Z', source: 'manual' as const };
-
-  it('tells a paid bill from a closed one still to be paid', () => {
-    expect(legacySituation(bill({ payment }))).toBe('paid');
-    expect(legacySituation(bill({}))).toBe('pending');
-  });
-
-  it('names the bill still receiving purchases and the ones after it', () => {
-    expect(legacySituation(bill({ status: 'open' }))).toBe('current');
-    expect(legacySituation(bill({ status: 'projected' }))).toBe('projected');
-  });
-
-  it('calls a bill paid ahead of its closing paid', () => {
-    expect(legacySituation(bill({ status: 'open', payment }))).toBe('paid');
-  });
-});
 
 const day = (value: string) => `${value}T03:00:00.000Z`;
 
@@ -148,9 +129,16 @@ describe('billSituation', () => {
     });
   });
 
+  it('calls a bill paid ahead of its closing paid', () => {
+    const ahead = billOn('2026-12-07', { status: 'open', payment });
+
+    expect(billSituation(ahead, null).label).toBe('paga em 09/12');
+  });
+
   it.each([
     ['closed', '2026-12-07', 'a pagar'],
     ['closed', '2027-01-07', 'pendente'],
+    ['closed', null, 'pendente'],
     ['open', null, 'atual'],
     ['projected', null, 'prevista'],
   ] as const)('names a %s bill when the owed one is %s', (status, owedDue, label) => {

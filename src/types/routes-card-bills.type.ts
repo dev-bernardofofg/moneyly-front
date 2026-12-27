@@ -5,8 +5,6 @@ export type HistoryBill = CardBillHistory['bills'][number];
 
 export type HistoryInstallmentItem = CardBillHistory['installmentItems'][number];
 
-export type BillSituation = 'paid' | 'pending' | 'current' | 'projected';
-
 export type OpenBillTotal = Pick<CardBills['bills'][number], 'accountId' | 'total'>;
 
 export interface CardOption {

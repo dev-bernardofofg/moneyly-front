@@ -2,12 +2,13 @@ export const COLUMN_LABEL_PATTERN = 'MMM/yy';
 export const CELL_SEPARATOR = ' · ';
 
 // "atual" é a fatura que ainda recebe compras; "aberta", no dashboard, é a que falta pagar.
-export const SITUATION_LABEL = {
-  paid: 'paga',
-  pending: 'pendente',
-  current: 'atual',
+export const STATUS_LABEL = {
+  closed: 'pendente',
+  open: 'atual',
   projected: 'prevista',
 } as const;
+
+export const PAID_LABEL = 'paga';
 
 export const PAID_BY_IMPORT_LABEL = 'paga (extrato)';
 

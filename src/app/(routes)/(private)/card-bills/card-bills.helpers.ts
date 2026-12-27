@@ -7,7 +7,6 @@ import {
 import { FN_UTILS_DATE, format } from '@/lib/date';
 import type {
   BillPhase,
-  BillSituation,
   CardOption,
   HistoryBill,
   HistoryInstallmentItem,
@@ -33,8 +32,9 @@ import {
   OTHER_TONE,
   OWED_LABEL,
   PAID_BY_IMPORT_LABEL,
+  PAID_LABEL,
   SHORT_AMOUNT_FORMATTER,
-  SITUATION_LABEL,
+  STATUS_LABEL,
   THOUSAND,
   THOUSAND_SUFFIX,
   TRACK_ENDS_PREFIX,
@@ -43,16 +43,6 @@ import {
   UNDETAILED_KEY,
   UNDETAILED_TONE,
 } from './card-bills.constant';
-
-export const legacySituation = ({
-  status,
-  payment,
-}: Pick<HistoryBill, 'status' | 'payment'>): BillSituation => {
-  if (payment) return 'paid';
-  if (status === 'closed') return 'pending';
-  if (status === 'open') return 'current';
-  return 'projected';
-};
 
 // Começa no cartão de maior fatura aberta; sem as faturas, no primeiro cartão.
 export const defaultCardId = (
@@ -103,10 +93,10 @@ export const billSituation = (bill: HistoryBill, owedDue: string | null): IBillS
     // Pelo extrato, `paidAt` é o dia da importação, não o do pagamento.
     if (bill.payment.source === 'import') return { label: PAID_BY_IMPORT_LABEL, tone: 'good' };
     const paidAt = FN_UTILS_DATE.formatInBusinessTZ(bill.payment.paidAt, DUE_DATE_PATTERN);
-    return { label: `${SITUATION_LABEL.paid} em ${paidAt}`, tone: 'good' };
+    return { label: `${PAID_LABEL} em ${paidAt}`, tone: 'good' };
   }
   if (owedDue && billPhase(bill, owedDue) === 'owed') return { label: OWED_LABEL, tone: 'neutral' };
-  return { label: SITUATION_LABEL[legacySituation(bill)], tone: 'neutral' };
+  return { label: STATUS_LABEL[bill.status], tone: 'neutral' };
 };
 
 export const monthAndYear = (day: string): string =>
