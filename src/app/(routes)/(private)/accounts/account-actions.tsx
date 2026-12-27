@@ -53,7 +53,9 @@ export const AccountActions = ({ account, isRemoving, onRemove }: IAccountAction
     <div className="relative z-10 shrink-0">
       <div className="hidden md:flex">{actions}</div>
       <div className="md:hidden">
-        <RowActionsMenu title={account.name}>{actions}</RowActionsMenu>
+        <RowActionsMenu title={account.name} triggerClassName="size-11">
+          {actions}
+        </RowActionsMenu>
       </div>
     </div>
   );

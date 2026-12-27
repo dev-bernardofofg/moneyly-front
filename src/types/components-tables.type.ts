@@ -43,4 +43,5 @@ export interface BaseTableOptions {
 export interface RowActionsMenuProps {
   children: React.ReactNode;
   title?: string;
+  triggerClassName?: string;
 }
