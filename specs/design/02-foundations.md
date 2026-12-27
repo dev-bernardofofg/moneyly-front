@@ -92,9 +92,9 @@ Quase plana: bordas em vez de sombra. `shadow-xs` + `backdrop-blur-xs` nos cards
 ## Movimento
 
 - **framer-motion:** `Fade` na página (opacidade, 0,3 s, ease-out); `StaggeredFade` na entrada de seções
-  (opacidade + deslocamento de 4 px); `BaseStats` anima a troca skeleton → valor (0,2–0,25 s); `SwapFade` troca um
-  conteúdo por outro: o antigo sai (0,12 s) e o novo entra (0,25 s).
-- **CSS:** `transition-colors` nos controles; card clicável sobe `-0.5` (2 px) no hover; FAB com itens em cascata de 50 ms.
+  (opacidade + deslocamento de 4 px); `BaseStats` anima a troca skeleton → valor (0,2–0,25 s).
+- **CSS:** `transition-colors` nos controles; card clicável sobe `-0.5` (2 px) no hover; FAB com itens em cascata de 50 ms;
+  `SwapFade` troca um conteúdo por outro: o antigo sai (0,12 s) e o novo entra (0,25 s).
 - Keyframes definidos mas pouco usados: `float` (3 s, decoração do login), `accordion-*`.
 - Não há tratamento de `prefers-reduced-motion` no código.
 - **Armadilha de teste:** com o navegador em segundo plano as animações não avançam e a página parece em branco.
