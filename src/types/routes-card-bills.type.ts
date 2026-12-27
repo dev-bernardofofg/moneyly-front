@@ -108,7 +108,7 @@ export interface IInstallmentRowsProps {
 }
 
 export interface ICardBillsTarget {
-  card?: string;
+  card: string;
   // Dia do vencimento (yyyy-MM-dd); sem ele o mês segue a fatura devida.
   due?: string;
 }

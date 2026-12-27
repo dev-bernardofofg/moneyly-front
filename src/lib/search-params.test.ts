@@ -28,10 +28,6 @@ describe('cardBillsHref', () => {
       `/card-bills?card=${ACCOUNT}&due=2026-12-07`
     );
   });
-
-  it('has no query without a target', () => {
-    expect(cardBillsHref({})).toBe('/card-bills');
-  });
 });
 
 describe('search param parsers', () => {
