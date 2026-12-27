@@ -68,3 +68,8 @@ export interface ISidebarGroupCustomProps {
 export interface IFabSpeedDialProps {
   actions: FabAction[];
 }
+
+// Header trocado nos testes de página: só o título importa.
+export interface IHeaderTitleMockProps {
+  title: string;
+}

@@ -9,6 +9,7 @@ import type {
   ImportPreviewItem,
 } from '@/types/routes-check-in.type';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import { FN_UTILS_DATE } from '@/lib/date';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -32,7 +33,7 @@ const account = (overrides: Partial<Account>): Account => ({
   creditLimit: null,
   openingBalance: 0,
   openingBalanceDate: null,
-  dataThrough: new Date().toISOString(),
+  dataThrough: FN_UTILS_DATE.startOfBusinessDayISO(FN_UTILS_DATE.today()),
   lastImportFrom: null,
   lastImportThrough: null,
   lastImportDueDate: null,

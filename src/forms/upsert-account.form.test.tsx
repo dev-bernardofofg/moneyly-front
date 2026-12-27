@@ -32,7 +32,7 @@ const account = {
   openingBalanceDate: '2026-09-01T03:00:00.000Z',
 } as Account;
 
-const today = () => FN_UTILS_DATE.formatInBusinessTZ(new Date(), 'yyyy-MM-dd');
+const today = FN_UTILS_DATE.today;
 
 const renderForm = (props: IUpsertAccountFormProps = {}) =>
   render(

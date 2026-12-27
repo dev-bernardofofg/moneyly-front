@@ -4,7 +4,7 @@ import {
   withNuqsTestingAdapter,
   type OnUrlUpdateFunction,
 } from 'nuqs/adapters/testing';
-import type { ReactNode } from 'react';
+import type { IWrapperProps } from '@/types/components-dialogs.type';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useTransactionsAction } from './transaction.action';
 
@@ -25,7 +25,7 @@ const RANGE = { from: '2026-11-20', to: '2026-12-10' };
 const ACCOUNT = '3f2b8c1e-5a4d-4e8a-9b1f-2c6d7e8f9a0b';
 const CATEGORY = '7a1c9d2e-3b4f-4a6c-8d5e-1f0a2b3c4d5e';
 
-const wrapper = ({ children }: { children: ReactNode }) => (
+const wrapper = ({ children }: IWrapperProps) => (
   <NuqsTestingAdapter hasMemory>{children}</NuqsTestingAdapter>
 );
 

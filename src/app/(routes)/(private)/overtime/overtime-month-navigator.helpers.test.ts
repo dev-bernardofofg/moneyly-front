@@ -27,7 +27,7 @@ describe('currentMonthYear', () => {
 
   it('reads the month in São Paulo, not in UTC', () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date('2027-01-01T01:00:00Z'));
+    vi.setSystemTime('2027-01-01T01:00:00Z');
     expect(currentMonthYear()).toEqual({ month: 12, year: 2026 });
   });
 });

@@ -27,3 +27,8 @@ export interface IRetriableRequestConfig extends InternalAxiosRequestConfig {
 export interface IErrorWithMessage {
   message: string;
 }
+
+// Substituto de window.location nos testes de sessão.
+export interface ILocationStub {
+  href: string;
+}
