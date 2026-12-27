@@ -46,6 +46,8 @@ export const AccountTile = ({
     <li
       className={cn(
         'glass relative flex min-w-0 flex-col gap-1 rounded-2xl border px-3 py-2.5',
+        // Apagado sem opacidade, que derrubaria o contraste do texto.
+        disabled ? 'border-dashed text-muted-foreground' : 'hover:border-primary-strong/60',
         isOpen && 'outline-2 -outline-offset-2 outline-primary-strong outline-solid'
       )}
     >
@@ -57,7 +59,7 @@ export const AccountTile = ({
         disabled={disabled}
         title={account.name}
         onClick={() => onOpen(account.id)}
-        className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+        className="absolute inset-0 cursor-pointer rounded-2xl disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
       />
       <span aria-hidden className="flex min-w-0 items-center gap-2 pt-0.5">
         <Icon className="size-4 shrink-0 text-muted-foreground" />
