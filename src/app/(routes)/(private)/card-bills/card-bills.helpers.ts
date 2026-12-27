@@ -291,6 +291,9 @@ export const selectBillOf = (
   if (picked) return picked;
   const owed = bills.find((bill) => billPhase(bill, owedDue) === 'owed');
   if (owed) return owed;
+  // Devida fora do histórico (cartão sem lançamento nela): a seguinte, não a mais distante.
+  const next = bills.find((bill) => billPhase(bill, owedDue) === 'forecast');
+  if (next) return next;
   const last = bills[bills.length - 1];
   if (last) return last;
   return null;

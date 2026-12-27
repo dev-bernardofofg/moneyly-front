@@ -483,6 +483,12 @@ describe('selectBillOf', () => {
     expect(selectBillOf(bills, '2020-01-07T03:00:00.000Z', projected.dueDate)).toBe(projected);
   });
 
+  it('takes the bill right after the owed one when the history does not have it', () => {
+    const far = bill({ dueDate: '2027-12-07T03:00:00.000Z', status: 'projected' });
+
+    expect(selectBillOf([open, projected, far], null, '2026-12-07T03:00:00.000Z')).toBe(open);
+  });
+
   it('takes the open bill, else the last one, without the owed date', () => {
     expect(selectBillOf(bills, null, null)).toBe(open);
     expect(selectBillOf([closed], null, null)).toBe(closed);
