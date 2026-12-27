@@ -1,0 +1,110 @@
+import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
+import type {
+  FlowBillPayment,
+  FlowNodeSeed,
+  IFlowDraft,
+  IFlowGraph,
+} from '@/types/routes-accounts.type';
+import { FN_UTILS_DATE } from '@/lib/date';
+import { ptBR } from 'date-fns/locale';
+import {
+  BILL_MONTH_PATTERN,
+  BILL_NODE_PREFIX,
+  BILL_PAYMENT_PATTERN,
+  EXPENSE_CATEGORIES_SHOWN,
+  INCOME_CATEGORY_PREFIX,
+  KEY_SEPARATOR,
+  LEFT_COLUMN,
+  RIGHT_COLUMN,
+  UNKNOWN_CARD_KEY,
+  UNKNOWN_CARD_LABEL,
+} from './money-flow.constant';
+import {
+  accountSeed,
+  assembleGraph,
+  entriesDetail,
+  expenseDrafts,
+  groupBy,
+  sortPayments,
+  sumAmounts,
+  topCategoryIds,
+} from './money-flow-parts.helpers';
+
+export const buildIncomeGraph = (flow: MoneyFlow): IFlowGraph => {
+  const drafts: IFlowDraft[] = groupBy(
+    flow.income,
+    (entry) => `${entry.accountId}${KEY_SEPARATOR}${entry.categoryId}`
+  ).map(([, entries]) => {
+    const { accountId, categoryId, name } = entries[0];
+    return {
+      from: {
+        id: `${INCOME_CATEGORY_PREFIX}${categoryId}`,
+        column: LEFT_COLUMN,
+        name,
+        tone: 'income',
+        showAmount: true,
+        opens: null,
+      },
+      to: accountSeed(flow, accountId, RIGHT_COLUMN),
+      amount: sumAmounts(entries),
+      detail: entriesDetail('income', categoryId, accountId),
+    };
+  });
+  return assembleGraph(drafts);
+};
+
+export const buildExpensesGraph = (flow: MoneyFlow): IFlowGraph => {
+  const shown = topCategoryIds(flow.expenses, EXPENSE_CATEGORIES_SHOWN);
+  const drafts = groupBy(flow.expenses, (entry) => entry.accountId).flatMap(([accountId]) =>
+    expenseDrafts(
+      accountSeed(flow, accountId, LEFT_COLUMN),
+      accountId,
+      flow.expenses,
+      shown,
+      RIGHT_COLUMN
+    )
+  );
+  return assembleGraph(drafts);
+};
+
+const billKey = ({ cardId, cardName, dueDate, date }: FlowBillPayment): string => {
+  if (!cardId || !cardName) return `${UNKNOWN_CARD_KEY}:${FN_UTILS_DATE.businessDay(date)}`;
+  let day = date;
+  if (dueDate) day = dueDate;
+  return `${cardId}:${FN_UTILS_DATE.businessDay(day)}`;
+};
+
+// Um vencimento e um pagamento parcial podem cair no mesmo dia: o vencimento dá o nome.
+const billName = (payments: FlowBillPayment[]): string => {
+  const paidOn = FN_UTILS_DATE.formatInBusinessTZ(payments[0].date, BILL_PAYMENT_PATTERN);
+  const { cardId, cardName } = payments[0];
+  if (!cardId || !cardName) return `${UNKNOWN_CARD_LABEL} · ${paidOn}`;
+  const dueDate = payments.find((payment) => payment.dueDate)?.dueDate;
+  if (!dueDate) return `${cardName} · ${paidOn}`;
+  const month = FN_UTILS_DATE.formatInBusinessTZ(dueDate, BILL_MONTH_PATTERN, ptBR);
+  return `${cardName} · ${month}`;
+};
+
+const billSeed = (key: string, payments: FlowBillPayment[]): FlowNodeSeed => ({
+  id: `${BILL_NODE_PREFIX}${key}`,
+  column: RIGHT_COLUMN,
+  name: billName(payments),
+  tone: 'bill',
+  showAmount: true,
+  opens: null,
+});
+
+export const buildBillsGraph = (flow: MoneyFlow): IFlowGraph => {
+  const drafts = groupBy(sortPayments(flow.billPayments), billKey).flatMap(([key, payments]) => {
+    const target = billSeed(key, payments);
+    return groupBy(payments, (payment) => payment.accountId).map(
+      ([accountId, own]): IFlowDraft => ({
+        from: accountSeed(flow, accountId, LEFT_COLUMN),
+        to: target,
+        amount: sumAmounts(own),
+        detail: { kind: 'bills', payments: own },
+      })
+    );
+  });
+  return assembleGraph(drafts);
+};

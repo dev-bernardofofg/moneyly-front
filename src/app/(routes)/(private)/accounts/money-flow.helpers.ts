@@ -1,0 +1,110 @@
+import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
+import type {
+  FlowDetail,
+  FlowLevel,
+  IFlowGraph,
+  IFlowLink,
+  IFlowSelection,
+  IFlowTotals,
+} from '@/types/routes-accounts.type';
+import {
+  ACCOUNT_NODE_PREFIX,
+  PATH_SEPARATOR,
+  PERCENT,
+  TINY_SHARE_LABEL,
+} from './money-flow.constant';
+import { accountMovements, buildAccountGraph } from './money-flow-account.helpers';
+import { buildAllGraph } from './money-flow-all.helpers';
+import { rankCategories, sortPayments, sumAmounts } from './money-flow-parts.helpers';
+import { buildBillsGraph, buildExpensesGraph, buildIncomeGraph } from './money-flow-sides.helpers';
+
+export { netTransfers } from './money-flow-all.helpers';
+
+export const buildFlowGraph = (flow: MoneyFlow, level: FlowLevel): IFlowGraph => {
+  if (level.kind === 'income') return buildIncomeGraph(flow);
+  if (level.kind === 'expenses') return buildExpensesGraph(flow);
+  if (level.kind === 'bills') return buildBillsGraph(flow);
+  if (level.kind === 'account') return buildAccountGraph(flow, level.accountId);
+  return buildAllGraph(flow);
+};
+
+const accountTotals = (flow: MoneyFlow, accountId: string): IFlowTotals => {
+  const own = accountMovements(flow, accountId);
+  const income = sumAmounts(own.income) + sumAmounts(own.received);
+  const outcome = sumAmounts(own.expenses) + sumAmounts(own.billPayments) + sumAmounts(own.sent);
+  return { income, outcome, alreadyThere: Math.max(0, outcome - income) };
+};
+
+export const flowTotals = (flow: MoneyFlow, level: FlowLevel): IFlowTotals => {
+  if (level.kind === 'account') return accountTotals(flow, level.accountId);
+  const totals: IFlowTotals = { income: 0, outcome: 0, alreadyThere: 0 };
+  if (level.kind === 'all' || level.kind === 'income') totals.income = sumAmounts(flow.income);
+  if (level.kind === 'all' || level.kind === 'expenses') {
+    totals.outcome += sumAmounts(flow.expenses);
+  }
+  if (level.kind === 'all' || level.kind === 'bills') {
+    totals.outcome += sumAmounts(flow.billPayments);
+  }
+  return totals;
+};
+
+// Junta o que há nas faixas de um nó; elas já vêm da maior para a menor.
+const mergeDetails = (links: IFlowLink[]): FlowDetail => {
+  const details = links.map((link) => link.detail);
+  const [first] = details;
+  if (first.kind === 'entries') {
+    const accountIds = details.flatMap((detail) => {
+      if (detail.kind !== 'entries') return [];
+      return detail.accountIds;
+    });
+    return { kind: 'entries', type: first.type, categoryId: first.categoryId, accountIds };
+  }
+  if (first.kind === 'bills') {
+    const payments = details.flatMap((detail) => {
+      if (detail.kind !== 'bills') return [];
+      return detail.payments;
+    });
+    return { kind: 'bills', payments: sortPayments(payments) };
+  }
+  if (first.kind === 'categories') {
+    const items = details.flatMap((detail) => {
+      if (detail.kind !== 'categories') return [];
+      return detail.items;
+    });
+    return { kind: 'categories', items: rankCategories(items), opens: first.opens };
+  }
+  return first;
+};
+
+const linkSelection = (graph: IFlowGraph, link: IFlowLink): IFlowSelection => {
+  const names = [link.from, link.to].map((id) => graph.nodes.find((node) => node.id === id)?.name);
+  const { amount, share, detail } = link;
+  return { title: names.join(PATH_SEPARATOR), amount, share, detail };
+};
+
+const nodeSelection = (graph: IFlowGraph, id: string): IFlowSelection | null => {
+  const node = graph.nodes.find((item) => item.id === id);
+  // A conta do próprio nível não abre nada, mas também não é uma categoria para selecionar.
+  if (!node || node.opens || node.id.startsWith(ACCOUNT_NODE_PREFIX)) return null;
+  const links = graph.links.filter((link) => link.from === id || link.to === id);
+  const column = graph.nodes.filter((item) => item.column === node.column);
+  return {
+    title: node.name,
+    amount: node.amount,
+    share: node.amount / sumAmounts(column),
+    detail: mergeDetails(links),
+  };
+};
+
+export const selectionOf = (graph: IFlowGraph, id: string | null): IFlowSelection | null => {
+  if (!id) return null;
+  const link = graph.links.find((item) => item.id === id);
+  if (link) return linkSelection(graph, link);
+  return nodeSelection(graph, id);
+};
+
+export const formatShare = (share: number): string => {
+  const percent = share * PERCENT;
+  if (percent < 1) return TINY_SHARE_LABEL;
+  return `${Math.round(percent)}%`;
+};
