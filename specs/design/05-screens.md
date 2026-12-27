@@ -25,6 +25,20 @@ Responde quanto sobra até o salário. Vermelho e verde só com significado; lin
 
 Mobile: pilha única; totais lado a lado; FAB com ações.
 
+## /card-bills — Faturas
+
+Responde quanto devo em cada cartão, como é cada mês, o que há na fatura e até quando vão as parcelas.
+
+- **Topo:** "A pagar" com o total e um botão por cartão: nome, valor da fatura devida, vencimento, situação do
+  fechamento e limite usado em barra e percentual. No celular, um cartão por linha.
+- **Mês a mês:** uma coluna por fatura (passada em lima apagado, devida em lima cheio, prevista listrada). Rola na
+  horizontal, com a escolhida à vista.
+- **Detalhe da fatura:** mês, situação, valor, vencimento e variação contra a fechada anterior. Com lançamentos, barra
+  e legenda por categoria, e "R$ X são parcelas", que abre a lista (compra, "3/5", valor). Sem lançamentos, as
+  parcelas da fatura. "Marcar como paga" ou "Desfazer pagamento".
+- **Parcelas em andamento:** uma linha por compra com valor por mês, trilha, "2 de 5 · termina em abr/27" e quanto
+  falta. Concluídas recolhidas.
+
 ## /check-in
 
 Ritual semanal. Área de soltar arquivos com borda tracejada ("Solte os extratos aqui ou clique para escolher —

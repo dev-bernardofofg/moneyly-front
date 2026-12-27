@@ -4,8 +4,9 @@ import { BaseButton } from '@/components/clickable/base-button';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { ICardEventRowProps } from '@/types/routes-dashboard.type';
-import { useBillPaymentAction } from './bill-payment.action';
-import { DUE_DATE_PATTERN, PENDING_LABEL } from './card-bills.constant';
+import { useBillPaymentAction } from '@/components/cards/bill-payment.action';
+import { DUE_DATE_PATTERN } from '@/components/cards/bill-payment.constant';
+import { PENDING_LABEL } from './card-bills.constant';
 
 export const CardEventRow = ({ entry, onPaid }: ICardEventRowProps) => {
   const { accountId, name, amount, day, isPending } = entry;

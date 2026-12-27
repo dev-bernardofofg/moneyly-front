@@ -30,9 +30,32 @@
               "source": { "type": "string", "enum": ["manual", "import"] }
             },
             "required": ["paidAt", "source"]
+          },
+          "projected": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryId": { "type": "string", "format": "uuid" },
+                "name": { "type": "string" },
+                "amount": { "type": "number" }
+              },
+              "required": ["categoryId", "name", "amount"]
+            }
           }
         },
-        "required": ["dueDate", "status", "total", "installments", "other", "informed", "payment"]
+        "required": [
+          "dueDate",
+          "status",
+          "total",
+          "installments",
+          "other",
+          "informed",
+          "payment",
+          "projected",
+          "categories"
+        ]
       }
     },
     "installmentItems": {
@@ -51,9 +74,14 @@
               "properties": {
                 "number": { "type": "integer" },
                 "dueDate": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
-                "projected": { "type": "boolean" }
+                "projected": { "type": "boolean" },
+                "amount": {
+                  "type": "integer",
+                  "description": "Valor em centavos",
+                  "example": 123450
+                }
               },
-              "required": ["number", "dueDate", "projected"]
+              "required": ["number", "dueDate", "projected", "amount"]
             }
           }
         },

@@ -8,7 +8,7 @@ export const accountLabel = (account: AccountLabelSource) => {
 };
 
 export const useAccounts = () => {
-  const { data, isLoading, isError } = useGetAccounts();
+  const { data, isLoading, isError, isPending, fetchStatus, refetch } = useGetAccounts();
   const accounts = data?.data == null ? [] : data.data;
 
   // Caixinha só recebe transferência: o back recusa transação e recorrência nela.
@@ -18,6 +18,9 @@ export const useAccounts = () => {
     accounts,
     isLoading,
     isError,
+    // Offline o request fica pausado: sem loading nem erro, e sem resposta.
+    isUnanswered: fetchStatus === 'paused' && isPending,
+    retry: () => refetch(),
     defaultAccountId: accounts.find((account) => account.isDefault)?.id,
     options: accounts.map((account) => ({ label: accountLabel(account), value: account.id })),
     postableOptions: postableAccounts.map((account) => ({

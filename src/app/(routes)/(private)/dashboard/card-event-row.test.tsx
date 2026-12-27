@@ -7,7 +7,7 @@ import type {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BillPaymentStatus } from './bill-payment-status';
+import { BillPaymentStatus } from '@/components/cards/bill-payment-status';
 import { CardEventRow } from './card-event-row';
 import { DayDetailDialog } from './day-detail-dialog';
 
