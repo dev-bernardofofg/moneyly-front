@@ -17,6 +17,7 @@ import { AccountFilter } from './account-filter';
 import { DateRangeFilter } from './date-range-filter';
 import { TransactionTypeFilter } from './transaction-type-filter';
 import { CardUnpostedLine } from './card-unposted-line';
+import { CategoryFilterChip } from './category-filter-chip';
 import { BlockError } from '@/components/states/block-error';
 import { buttonVariants } from '@/components/ui/button';
 import { ROUTES } from '@/lib/routes';
@@ -38,6 +39,8 @@ const TransactionsPage = () => {
     setTypeFilter,
     accountFilter,
     setAccountFilter,
+    categoryFilter,
+    removeCategoryFilter,
     allPeriods,
     setAllPeriods,
     hasFilters,
@@ -177,6 +180,16 @@ const TransactionsPage = () => {
           <div className="col-span-2">
             <TransactionTypeFilter value={typeFilter} onChange={setTypeFilter} />
           </div>
+          {categoryFilter && (
+            <CategoryFilterChip
+              className="col-span-2 justify-self-start"
+              categoryId={categoryFilter}
+              onRemove={() => {
+                removeCategoryFilter();
+                focusList();
+              }}
+            />
+          )}
           <DateRangeFilter className="col-span-2" value={dateRange} onChange={setDateRange} />
           <AccountFilter
             className="h-10 w-full tablet:w-auto tablet:min-w-44"

@@ -10,13 +10,17 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import type { AccountFilterProps } from '@/types/routes-transactions.type';
+import { REMOVED_ACCOUNT_LABEL } from './transaction.constant';
 
 const ALL = 'all';
 
 export const AccountFilter = ({ value, onChange, className }: AccountFilterProps) => {
-  const { options } = useAccounts();
+  const { options, isLoading, isError, isUnanswered } = useAccounts();
   let selected = ALL;
   if (value != null) selected = value;
+  // Sem a lista não dá para saber se a conta foi removida; com erro no refetch, a anterior vale.
+  const isLoaded = !isLoading && !isUnanswered && !(isError && options.length === 0);
+  const isRemoved = value != null && isLoaded && !options.some((option) => option.value === value);
 
   return (
     <Select value={selected} onValueChange={(next) => onChange(next === ALL ? undefined : next)}>
@@ -30,6 +34,7 @@ export const AccountFilter = ({ value, onChange, className }: AccountFilterProps
             {option.label}
           </SelectItem>
         ))}
+        {isRemoved && <SelectItem value={selected}>{REMOVED_ACCOUNT_LABEL}</SelectItem>}
       </SelectContent>
     </Select>
   );

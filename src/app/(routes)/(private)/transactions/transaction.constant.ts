@@ -15,6 +15,13 @@ export const TRANSACTION_EMPTY_COPY = {
   },
 } as const;
 
+export const REMOVED_ACCOUNT_LABEL = 'Conta removida';
+
+export const CATEGORY_CHIP_COPY = {
+  fallback: 'Categoria',
+  remove: 'Remover filtro da categoria',
+} as const;
+
 export const NEW_TRANSACTION_DIALOG = {
   title: 'Nova transação',
   description: 'Adicione uma nova transação',

@@ -1,5 +1,9 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
-import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import {
+  NuqsTestingAdapter,
+  withNuqsTestingAdapter,
+  type OnUrlUpdateFunction,
+} from 'nuqs/adapters/testing';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useTransactionsAction } from './transaction.action';
@@ -18,10 +22,17 @@ vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal
 }));
 
 const RANGE = { from: '2026-11-20', to: '2026-12-10' };
+const ACCOUNT = '3f2b8c1e-5a4d-4e8a-9b1f-2c6d7e8f9a0b';
+const CATEGORY = '7a1c9d2e-3b4f-4a6c-8d5e-1f0a2b3c4d5e';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <NuqsTestingAdapter>{children}</NuqsTestingAdapter>
+  <NuqsTestingAdapter hasMemory>{children}</NuqsTestingAdapter>
 );
+
+const renderAt = (searchParams: string, onUrlUpdate?: OnUrlUpdateFunction) =>
+  renderHook(() => useTransactionsAction(), {
+    wrapper: withNuqsTestingAdapter({ searchParams, onUrlUpdate, hasMemory: true }),
+  });
 
 // O estado da URL do nuqs é global entre testes: cada teste parte da página 6 de forma explícita.
 const renderOnPage6 = async () => {
@@ -53,11 +64,11 @@ describe('useTransactionsAction', () => {
   it('goes back to page 1 when the account filter changes', async () => {
     const { result } = await renderOnPage6();
 
-    act(() => result.current.setAccountFilter('account-1'));
+    act(() => result.current.setAccountFilter(ACCOUNT));
 
     await waitFor(() => expect(result.current.paginationParams.page).toBe(1));
     expect(mocks.listParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 1, accountId: 'account-1' })
+      expect.objectContaining({ page: 1, accountId: ACCOUNT })
     );
   });
 
@@ -86,7 +97,7 @@ describe('useTransactionsAction', () => {
   it('clears type and account, goes back to page 1 and keeps the period', async () => {
     const { result } = await renderOnPage6();
     act(() => result.current.setTypeFilter('expense'));
-    act(() => result.current.setAccountFilter('account-1'));
+    act(() => result.current.setAccountFilter(ACCOUNT));
     act(() => {
       void result.current.setPaginationParams({ page: 6 });
     });
@@ -165,13 +176,89 @@ describe('useTransactionsAction', () => {
 
     act(() => result.current.setDateRange(RANGE));
     act(() => result.current.setTypeFilter('expense'));
-    act(() => result.current.setAccountFilter('account-1'));
+    act(() => result.current.setAccountFilter(ACCOUNT));
 
     expect(mocks.listParams).toHaveBeenLastCalledWith(
       expect.objectContaining({
         startDate: '2026-11-20',
         type: 'expense',
-        accountId: 'account-1',
+        accountId: ACCOUNT,
+      })
+    );
+  });
+});
+
+describe('useTransactionsAction filters in the URL', () => {
+  it('sends the type, account and category of the URL to the API', () => {
+    const { result } = renderAt(`?type=expense&account=${ACCOUNT}&category=${CATEGORY}`);
+
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: 'expense', accountId: ACCOUNT, category: CATEGORY })
+    );
+    expect(result.current.typeFilter).toBe('expense');
+    expect(result.current.accountFilter).toBe(ACCOUNT);
+    expect(result.current.categoryFilter).toBe(CATEGORY);
+  });
+
+  it('ignores invalid values of the URL', () => {
+    const { result } = renderAt('?type=lixo&account=lixo&category=lixo');
+
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: undefined, accountId: undefined, category: undefined })
+    );
+    expect(result.current.hasFilters).toBe(false);
+  });
+
+  it('counts the category alone as a filter', () => {
+    const { result } = renderAt(`?category=${CATEGORY}`);
+
+    expect(result.current.hasFilters).toBe(true);
+  });
+
+  it('removes the category and goes back to page 1', async () => {
+    const { result } = renderAt(`?category=${CATEGORY}&page=6`);
+
+    act(() => result.current.removeCategoryFilter());
+
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(1));
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1, category: undefined })
+    );
+  });
+
+  it('changes the filter and the page in one navigation, replacing the history', async () => {
+    const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+    const { result } = renderAt('?page=6', onUrlUpdate);
+
+    act(() => result.current.setTypeFilter('expense'));
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+    expect(onUrlUpdate).toHaveBeenCalledTimes(1);
+    expect(onUrlUpdate.mock.calls[0][0].options.history).toBe('replace');
+    expect(onUrlUpdate.mock.calls[0][0].searchParams.get('type')).toBe('expense');
+    expect(mocks.listParams).not.toHaveBeenCalledWith(
+      expect.objectContaining({ page: 6, type: 'expense' })
+    );
+  });
+
+  it('takes the filters out of the URL when they are cleared', async () => {
+    const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+    const { result } = renderAt(
+      `?type=expense&account=${ACCOUNT}&category=${CATEGORY}&page=6`,
+      onUrlUpdate
+    );
+
+    act(() => result.current.clearFilters());
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+    expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe('');
+    expect(result.current.hasFilters).toBe(false);
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        page: 1,
+        type: undefined,
+        accountId: undefined,
+        category: undefined,
       })
     );
   });

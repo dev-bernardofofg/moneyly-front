@@ -1,5 +1,7 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import type { Category } from '@/api/generated';
+import type { useAccounts } from '@/hooks/use-accounts';
 import type { HeaderProps } from '@/types/components-layout.type';
 import type { IPeriodSlotProps } from '@/types/period.type';
 import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
@@ -19,6 +21,9 @@ const mocks = vi.hoisted(() => ({
   refetch: vi.fn(),
   rows: [] as { id: string; title: string; date: string; description?: string }[],
   total: undefined as number | undefined,
+  accountOptions: [] as ReturnType<typeof useAccounts>['options'],
+  accountsLoading: false,
+  categories: [] as Pick<Category, 'id' | 'name'>[],
 }));
 
 vi.mock('@/components/layout/header', () => ({
@@ -40,7 +45,6 @@ vi.mock('./date-range-filter', () => ({
     </button>
   ),
 }));
-vi.mock('./account-filter', () => ({ AccountFilter: () => null }));
 vi.mock('./export-csv-button', () => ({ ExportCsvButton: () => null }));
 vi.mock('./export-csv-form', () => ({ ExportCsvForm: () => null }));
 vi.mock('@/forms/upsert-transaction.form', () => ({
@@ -50,7 +54,17 @@ vi.mock('@/contexts/period-provider', () => ({
   usePeriod: () => ({ selectedPeriodId: '11111111-1111-1111-1111-111111111111' }),
 }));
 vi.mock('@/hooks/use-accounts', () => ({
-  useAccounts: () => ({ nameById: new Map<string, string>() }),
+  useAccounts: () => ({
+    nameById: new Map<string, string>(),
+    options: mocks.accountOptions,
+    isLoading: mocks.accountsLoading,
+    isError: false,
+    isUnanswered: false,
+  }),
+}));
+vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useGetCategories: () => ({ data: { data: mocks.categories } }),
 }));
 vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -77,15 +91,19 @@ vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal
   },
 }));
 
-const wrapper = ({ children }: CardBillsTestWrapperProps) => (
-  <NuqsTestingAdapter>
-    <QueryClientProvider client={new QueryClient()}>
-      <SidebarProvider>
-        <TooltipProvider>{children}</TooltipProvider>
-      </SidebarProvider>
-    </QueryClientProvider>
-  </NuqsTestingAdapter>
-);
+const renderWrapper = (searchParams: string) => {
+  const Wrapper = ({ children }: CardBillsTestWrapperProps) => (
+    <NuqsTestingAdapter hasMemory searchParams={searchParams}>
+      <QueryClientProvider client={new QueryClient()}>
+        <SidebarProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+        </SidebarProvider>
+      </QueryClientProvider>
+    </NuqsTestingAdapter>
+  );
+  return Wrapper;
+};
+const wrapper = renderWrapper('');
 
 const LINE = 'Previsto e informado no cartão, ainda sem lançamento';
 
@@ -99,6 +117,9 @@ afterEach(() => {
   mocks.refetch.mockClear();
   mocks.rows = [];
   mocks.total = undefined;
+  mocks.accountOptions = [];
+  mocks.accountsLoading = false;
+  mocks.categories = [];
 });
 
 describe('TransactionsPage card amount without entries', () => {
@@ -306,5 +327,55 @@ describe('TransactionsPage date range', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Todos os períodos' }));
 
     expectPeriodDisabled(true);
+  });
+});
+
+const ACCOUNT = '3f2b8c1e-5a4d-4e8a-9b1f-2c6d7e8f9a0b';
+const CATEGORY = '7a1c9d2e-3b4f-4a6c-8d5e-1f0a2b3c4d5e';
+const REMOVE_CATEGORY = 'Remover filtro da categoria Alimentação';
+
+describe('TransactionsPage filters from the URL', () => {
+  it('shows the category as a chip that can be removed', () => {
+    mocks.categories = [{ id: CATEGORY, name: 'Alimentação' }];
+    render(<TransactionsPage />, { wrapper: renderWrapper(`?category=${CATEGORY}`) });
+    expect(screen.getByText('Alimentação')).toBeInTheDocument();
+    expect(screen.getByText(FILTERS_TITLE)).toBeInTheDocument();
+
+    fireEvent.click(button(REMOVE_CATEGORY));
+
+    expect(screen.queryByRole('button', { name: REMOVE_CATEGORY })).not.toBeInTheDocument();
+    expect(screen.getByText(PERIOD_TITLE)).toBeInTheDocument();
+    expect(list()).toHaveFocus();
+  });
+
+  it('names the chip generically while the category is unknown', () => {
+    render(<TransactionsPage />, { wrapper: renderWrapper(`?category=${CATEGORY}`) });
+
+    expect(screen.getByText('Categoria')).toBeInTheDocument();
+    expect(button('Remover filtro da categoria')).toBeInTheDocument();
+  });
+
+  it('shows an account that is not in the list as removed', () => {
+    render(<TransactionsPage />, { wrapper: renderWrapper(`?account=${ACCOUNT}`) });
+
+    expect(screen.getByRole('combobox', { name: 'Filtrar por conta' })).toHaveTextContent(
+      'Conta removida'
+    );
+  });
+
+  it('does not call an account removed before the accounts are loaded', () => {
+    mocks.accountsLoading = true;
+    render(<TransactionsPage />, { wrapper: renderWrapper(`?account=${ACCOUNT}`) });
+
+    expect(screen.queryByText('Conta removida')).not.toBeInTheDocument();
+  });
+
+  it('shows the name of a listed account', () => {
+    mocks.accountOptions = [{ value: ACCOUNT, label: 'Carteira' }];
+    render(<TransactionsPage />, { wrapper: renderWrapper(`?account=${ACCOUNT}`) });
+
+    expect(screen.getByRole('combobox', { name: 'Filtrar por conta' })).toHaveTextContent(
+      'Carteira'
+    );
   });
 });
