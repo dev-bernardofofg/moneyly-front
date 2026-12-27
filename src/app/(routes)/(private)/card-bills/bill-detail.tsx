@@ -67,7 +67,8 @@ export const BillDetail = ({
         )}
       </div>
       {hasPostedPurchases(bill) ? (
-        <BillCategories bill={bill} />
+        // A chave fecha a lista ao trocar de mês ou de cartão.
+        <BillCategories key={`${accountId}:${bill.dueDate}`} bill={bill} items={items} />
       ) : (
         <BillInstallments bill={bill} items={items} />
       )}

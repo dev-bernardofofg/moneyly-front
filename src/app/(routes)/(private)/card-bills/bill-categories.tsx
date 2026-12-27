@@ -1,12 +1,15 @@
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
-import type { IBillPartProps } from '@/types/routes-card-bills.type';
+import type { IBillInstallmentsProps } from '@/types/routes-card-bills.type';
 import { BREAKDOWN_TONES } from './card-bills.constant';
-import { billBreakdown } from './card-bills.helpers';
+import { billBreakdown, installmentsOf } from './card-bills.helpers';
+import { InstallmentRows } from './installment-rows';
 
-export const BillCategories = ({ bill }: IBillPartProps) => {
+export const BillCategories = ({ bill, items }: IBillInstallmentsProps) => {
   const money = FN_UTILS_NUMBERS.formatCurrency;
   const parts = billBreakdown(bill);
+  const rows = installmentsOf(items, bill.dueDate);
+  const installmentsNote = `${money(bill.installments)} são parcelas`;
 
   return (
     <div className="w-full">
@@ -41,8 +44,18 @@ export const BillCategories = ({ bill }: IBillPartProps) => {
           </li>
         ))}
       </ul>
-      {bill.installments > 0 && (
-        <p className="text-xs text-muted-foreground">{money(bill.installments)} são parcelas</p>
+      {bill.installments > 0 && rows.length === 0 && (
+        <p className="text-xs text-muted-foreground">{installmentsNote}</p>
+      )}
+      {bill.installments > 0 && rows.length > 0 && (
+        <details>
+          <summary className="cursor-pointer rounded-sm text-xs text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid">
+            {installmentsNote}
+          </summary>
+          <ul className="mt-1">
+            <InstallmentRows rows={rows} />
+          </ul>
+        </details>
       )}
     </div>
   );

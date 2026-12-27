@@ -102,6 +102,10 @@ export interface IBillInstallmentsProps extends IBillPartProps {
   items: HistoryInstallmentItem[];
 }
 
+export interface IInstallmentRowsProps {
+  rows: IBillInstallment[];
+}
+
 export interface IPickedBill {
   accountId: string;
   // null: só o cartão foi escolhido, o mês segue a fatura devida.

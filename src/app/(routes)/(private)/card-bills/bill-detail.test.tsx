@@ -104,6 +104,23 @@ describe('BillDetail', () => {
     expect(screen.getByText(/R\$\s2\.736,77 são parcelas/)).toBeInTheDocument();
   });
 
+  it('lists the installments of a bill with purchases in a closed disclosure', () => {
+    render(<BillDetail {...props} bill={{ ...january, projected: 0, installments: 52944 }} />);
+
+    const summary = screen.getByText(/R\$\s529,44 são parcelas/);
+    const disclosure = summary.closest('details');
+    expect(disclosure).not.toBeNull();
+    expect(disclosure).not.toHaveAttribute('open');
+    expect(disclosure).toContainElement(screen.getByText('LG'));
+    expect(disclosure).toContainElement(screen.getByText('2/5'));
+  });
+
+  it('keeps the plain line when no purchase is known for the installments of the bill', () => {
+    render(<BillDetail {...props} items={[]} bill={december} />);
+
+    expect(screen.getByText(/são parcelas/).closest('details')).toBeNull();
+  });
+
   it('says the value was informed and closes the sum with the part without detail', () => {
     render(<BillDetail {...props} bill={january} />);
 
