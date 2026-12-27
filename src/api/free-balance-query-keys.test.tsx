@@ -1,6 +1,7 @@
 import { getGetAccountsQueryKey } from '@/api/generated/hooks/accounts/accounts';
 import {
   getGetOverviewForecastQueryKey,
+  getGetOverviewCardBillsQueryKey,
   getGetOverviewMoneyFlowQueryKey,
 } from '@/api/generated/hooks/overview/overview';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
@@ -74,13 +75,13 @@ const expectFreeBalanceRefreshed = (client: QueryClient, invalidate: () => void)
   for (const key of freeBalanceQueryKeys()) expect(keys).toContainEqual(key);
 };
 
-const expectMoneyFlowRefreshed = (client: QueryClient, invalidate: () => void) => {
+const keysRefreshedBy = (client: QueryClient, invalidate: () => void) => {
   const spy = vi.spyOn(client, 'invalidateQueries').mockResolvedValue();
+  spy.mockClear();
 
   invalidate();
 
-  const keys = spy.mock.calls.map(([filters]) => filters?.queryKey);
-  expect(keys).toContainEqual(getGetOverviewMoneyFlowQueryKey());
+  return spy.mock.calls.map(([filters]) => filters?.queryKey);
 };
 
 const bill = {
@@ -116,8 +117,19 @@ describe('mutations that move the Saldo Livre', () => {
     expectFreeBalanceRefreshed(client, () =>
       mutations.unmarkPaid!.mutation.onSuccess(null as never)
     );
-    expectMoneyFlowRefreshed(client, () => mutations.markPaid!.mutation.onSuccess(null as never));
-    expectMoneyFlowRefreshed(client, () => mutations.unmarkPaid!.mutation.onSuccess(null as never));
+  });
+
+  it('marking and unmarking a bill, without the money flow: it only has what the statement paid', () => {
+    const client = new QueryClient();
+    renderWith(client, <BillPaymentStatus bill={bill} />);
+
+    for (const name of ['markPaid', 'unmarkPaid']) {
+      const keys = keysRefreshedBy(client, () =>
+        mutations[name]!.mutation.onSuccess(null as never)
+      );
+      expect(keys).toContainEqual(getGetOverviewCardBillsQueryKey());
+      expect(keys).not.toContainEqual(getGetOverviewMoneyFlowQueryKey());
+    }
   });
 
   it('changing a recurrence', () => {
@@ -160,9 +172,10 @@ describe('mutations that move the Saldo Livre', () => {
     expectFreeBalanceRefreshed(client, () =>
       mutations.deleteAccount!.mutation.onSuccess(null as never)
     );
-    expectMoneyFlowRefreshed(client, () =>
+    const keys = keysRefreshedBy(client, () =>
       mutations.deleteAccount!.mutation.onSuccess(null as never)
     );
+    expect(keys).toContainEqual(getGetOverviewMoneyFlowQueryKey());
   });
 
   it('turning a subscription into a recurrence', () => {
