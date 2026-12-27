@@ -55,8 +55,8 @@ const items: HistoryInstallmentItem[] = [
     count: 5,
     remaining: 158832,
     installments: [
-      { number: 2, dueDate: january.dueDate, projected: true },
-      { number: 3, dueDate: february.dueDate, projected: true },
+      { number: 2, dueDate: january.dueDate, projected: true, amount: 52944 },
+      { number: 3, dueDate: february.dueDate, projected: true, amount: 52944 },
     ],
   },
 ];

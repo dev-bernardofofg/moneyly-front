@@ -129,6 +129,11 @@ export type CardBillHistory = {
        * @type boolean
        */
       projected: boolean;
+      /**
+       * @description Valor em centavos
+       * @type integer
+       */
+      amount: number;
     }[];
   }[];
 };

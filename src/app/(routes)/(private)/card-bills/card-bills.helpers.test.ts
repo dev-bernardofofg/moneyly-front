@@ -41,8 +41,8 @@ const item: HistoryInstallmentItem = {
   count: 5,
   remaining: 211776,
   installments: [
-    { number: 1, dueDate: '2026-12-07T03:00:00.000Z', projected: false },
-    { number: 2, dueDate: '2027-01-07T03:00:00.000Z', projected: true },
+    { number: 1, dueDate: '2026-12-07T03:00:00.000Z', projected: false, amount: 52944 },
+    { number: 2, dueDate: '2027-01-07T03:00:00.000Z', projected: true, amount: 52944 },
   ],
 };
 
@@ -103,9 +103,9 @@ describe('cellOf with several installments on one bill', () => {
     const anticipated: HistoryInstallmentItem = {
       ...item,
       installments: [
-        { number: 3, dueDate: '2026-12-07T03:00:00.000Z', projected: false },
-        { number: 4, dueDate: '2026-12-07T03:00:00.000Z', projected: false },
-        { number: 5, dueDate: '2026-12-07T03:00:00.000Z', projected: true },
+        { number: 3, dueDate: '2026-12-07T03:00:00.000Z', projected: false, amount: 52944 },
+        { number: 4, dueDate: '2026-12-07T03:00:00.000Z', projected: false, amount: 52944 },
+        { number: 5, dueDate: '2026-12-07T03:00:00.000Z', projected: true, amount: 52944 },
       ],
     };
 
@@ -153,7 +153,12 @@ const purchase = (
   amount,
   count,
   remaining,
-  installments: cells.map(([number, due]) => ({ number, dueDate: day(due), projected: false })),
+  installments: cells.map(([number, due]) => ({
+    number,
+    dueDate: day(due),
+    projected: false,
+    amount,
+  })),
 });
 
 const lg = item;
@@ -317,7 +322,10 @@ describe('installmentsOf', () => {
     const due = '2027-02-07T03:00:00.000Z';
     const withThird = {
       ...lg,
-      installments: [...lg.installments, { number: 3, dueDate: due, projected: true }],
+      installments: [
+        ...lg.installments,
+        { number: 3, dueDate: due, projected: true, amount: 52944 },
+      ],
     };
 
     expect(installmentsOf([withThird, finishedPurchase], due)).toEqual([

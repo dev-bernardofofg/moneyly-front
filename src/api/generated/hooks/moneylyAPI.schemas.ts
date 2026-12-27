@@ -833,6 +833,8 @@ export type CardBillHistoryInstallmentItemsItemInstallmentsItem = {
   number: number;
   dueDate: string;
   projected: boolean;
+  /** Valor em centavos */
+  amount: number;
 };
 
 export type CardBillHistoryInstallmentItemsItem = {

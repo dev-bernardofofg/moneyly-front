@@ -53,8 +53,8 @@ const ITEMS: HistoryInstallmentItem[] = [
     count: 5,
     remaining: 211776,
     installments: [
-      { number: 1, dueDate: '2026-12-07T03:00:00.000Z', projected: false },
-      { number: 2, dueDate: '2027-01-07T03:00:00.000Z', projected: true },
+      { number: 1, dueDate: '2026-12-07T03:00:00.000Z', projected: false, amount: 52944 },
+      { number: 2, dueDate: '2027-01-07T03:00:00.000Z', projected: true, amount: 52944 },
     ],
   },
 ];

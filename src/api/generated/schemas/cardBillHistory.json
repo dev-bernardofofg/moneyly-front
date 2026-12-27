@@ -74,9 +74,14 @@
               "properties": {
                 "number": { "type": "integer" },
                 "dueDate": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
-                "projected": { "type": "boolean" }
+                "projected": { "type": "boolean" },
+                "amount": {
+                  "type": "integer",
+                  "description": "Valor em centavos",
+                  "example": 123450
+                }
               },
-              "required": ["number", "dueDate", "projected"]
+              "required": ["number", "dueDate", "projected", "amount"]
             }
           }
         },
