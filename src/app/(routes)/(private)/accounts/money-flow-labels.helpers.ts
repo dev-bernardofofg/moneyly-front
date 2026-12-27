@@ -134,7 +134,7 @@ const hitSpan = (
 // Nome sobre a barra: as faixas saem do lado dela, então o alvo é o nome e uma tira na barra.
 const hitAreasOf = (
   node: IPlacedNode,
-  span: { hitX: number; hitWidth: number },
+  span: Pick<IPlacedNode, 'hitX' | 'hitWidth'>,
   nodeWidth: number
 ): IFlowRect[] => {
   const slot = { x: span.hitX, y: node.slotY, width: span.hitWidth, height: node.slotHeight };
