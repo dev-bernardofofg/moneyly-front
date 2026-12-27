@@ -60,6 +60,8 @@ export const SHORT_AMOUNT_FORMATTER = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 1,
 });
 
+export const COLUMN_SPRING = { type: 'spring', visualDuration: 0.35, bounce: 0.3 } as const;
+
 // A maior coluna não chega ao topo: sobra lugar para o valor.
 export const TALLEST_COLUMN_PCT = 86;
 export const PHASE_BAR_CLASS = {

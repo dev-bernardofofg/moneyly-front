@@ -2,6 +2,7 @@
 
 import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
+import { SwapFade } from '@/components/motions/swap-fade';
 import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/lib/routes';
@@ -82,7 +83,10 @@ const CardBillsPage = () => {
                 aria-busy={historyStale}
                 // Ainda é o cartão anterior: sem clique nem foco até o novo chegar.
                 inert={historyStale}
-                className={cn('grid grid-cols-1 gap-3', historyStale && 'opacity-60')}
+                className={cn(
+                  'grid grid-cols-1 gap-3 transition-opacity duration-200 motion-reduce:transition-none',
+                  historyStale && 'opacity-60'
+                )}
               >
                 {selectedBill && (
                   <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
@@ -94,7 +98,11 @@ const CardBillsPage = () => {
                         onChange={selectBill}
                       />
                     </div>
-                    <div className="min-w-0 lg:col-span-2">
+                    {/* As colunas ficam fora da troca, para deslizar até os valores novos. */}
+                    <SwapFade
+                      swapKey={`${history.accountId}:${selectedBill.dueDate}`}
+                      className="min-w-0 lg:col-span-2"
+                    >
                       <BillDetail
                         accountId={history.accountId}
                         cardName={shownName}
@@ -105,15 +113,13 @@ const CardBillsPage = () => {
                         owedDue={owedDue}
                         onMarked={keepBill}
                       />
-                    </div>
+                    </SwapFade>
                   </div>
                 )}
-                {/* A chave fecha a lista de concluídas ao trocar de cartão. */}
-                <InstallmentTracks
-                  key={history.accountId}
-                  items={history.installmentItems}
-                  owedDue={owedDue}
-                />
+                {/* A troca também fecha a lista de concluídas do cartão anterior. */}
+                <SwapFade swapKey={history.accountId} className="min-w-0">
+                  <InstallmentTracks items={history.installmentItems} owedDue={owedDue} />
+                </SwapFade>
               </div>
             )}
           </>

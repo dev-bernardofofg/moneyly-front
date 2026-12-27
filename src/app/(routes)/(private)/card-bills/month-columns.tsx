@@ -5,10 +5,12 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { IMonthColumnsProps } from '@/types/routes-card-bills.type';
 import { ptBR } from 'date-fns/locale';
+import { motion } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import {
   BILL_MONTH_PATTERN,
   BILL_TITLE_PREFIX,
+  COLUMN_SPRING,
   PHASE_BAR_CLASS,
   TALLEST_COLUMN_PCT,
 } from './card-bills.constant';
@@ -55,13 +57,15 @@ export const MonthColumns = ({ bills, owedDue, value, onChange }: IMonthColumnsP
                 <span className="whitespace-nowrap font-semibold tabular-nums text-foreground">
                   {shortAmount(bill.total)}
                 </span>
-                <span
+                <motion.span
+                  initial={{ height: 0 }}
+                  animate={{ height: `${height}%` }}
+                  transition={COLUMN_SPRING}
                   className={cn(
-                    'block min-h-[3px] w-full max-w-11 rounded-t-md',
+                    'block min-h-[3px] w-full max-w-11 rounded-t-md transition-colors duration-300 motion-reduce:transition-none',
                     PHASE_BAR_CLASS[billPhase(bill, owedDue)],
                     chosen && 'outline-2 outline-offset-2 outline-foreground outline-solid'
                   )}
-                  style={{ height: `${height}%` }}
                 />
               </span>
               <span className={cn(chosen && 'font-bold text-primary-strong')}>
