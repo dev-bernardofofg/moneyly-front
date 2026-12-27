@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { NuqsAdapter } from 'nuqs/adapters/react';
-import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
+import { enableHistorySync, NuqsAdapter } from 'nuqs/adapters/react';
 import { vi } from 'vitest';
 import { Block } from './money-flow-section.fixtures';
+
+// Como no adaptador do Next, o pushState feito fora do nuqs chega ao useQueryState.
+enableHistorySync();
 
 export const createClient = () =>
   new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -23,19 +25,6 @@ export const realTree = (client: QueryClient) => (
     </QueryClientProvider>
   </NuqsAdapter>
 );
-
-export const renderWithSpy = (
-  client: QueryClient,
-  onUrlUpdate: OnUrlUpdateFunction,
-  searchParams?: string
-) =>
-  render(
-    <NuqsTestingAdapter hasMemory onUrlUpdate={onUrlUpdate} searchParams={searchParams}>
-      <QueryClientProvider client={client}>
-        <Block />
-      </QueryClientProvider>
-    </NuqsTestingAdapter>
-  );
 
 // O formatador separa "R$" do número com espaço que não quebra.
 export const money = (text: string) => text.replaceAll('R$ ', 'R$\u00a0');

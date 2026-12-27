@@ -1,6 +1,12 @@
 import type { FlowLevel } from '@/types/routes-accounts.type';
 import { describe, expect, it } from 'vitest';
-import { levelToParam, nextTrail, paramToLevel, stepTo } from './money-flow-trail.helpers';
+import {
+  levelToParam,
+  paramToLevel,
+  parseTrail,
+  shownTrail,
+  stepTo,
+} from './money-flow-trail.helpers';
 
 const ALL: FlowLevel = { kind: 'all' };
 const nu: FlowLevel = { kind: 'account', accountId: 'nu' };
@@ -19,24 +25,35 @@ describe('stepTo', () => {
     expect(stepTo([ALL, nu, box], ALL)).toEqual({ action: 'back', steps: 2 });
   });
 
-  it('stays to replace in place when opened by a link', () => {
-    expect(stepTo([nu], ALL)).toEqual({ action: 'stay' });
+  it('stays on the level it is already in', () => {
     expect(stepTo([ALL, nu], nu)).toEqual({ action: 'stay' });
+    expect(stepTo([ALL], ALL)).toEqual({ action: 'stay' });
+  });
+
+  it('restarts from the first entry when opened by a link, with no "Tudo" behind', () => {
+    expect(stepTo([nu], ALL)).toEqual({ action: 'restart', steps: 0 });
+    expect(stepTo([nu, box], ALL)).toEqual({ action: 'restart', steps: 1 });
   });
 });
 
-describe('nextTrail', () => {
-  it('cuts the trail at a level it already has', () => {
-    expect(nextTrail([ALL, nu, box], nu)).toEqual([ALL, nu]);
-    expect(nextTrail([ALL, nu], nu)).toEqual([ALL, nu]);
-    expect(nextTrail([ALL, nu, box], ALL)).toEqual([ALL]);
+describe('parseTrail', () => {
+  it('reads what the entry kept', () => {
+    expect(parseTrail(JSON.stringify([ALL, nu, box]), box)).toEqual([ALL, nu, box]);
   });
 
-  // Quem empilha é o open(): nível que chega de fora não diz quantas entradas há atrás.
-  it('starts a new trail on a level it does not have', () => {
-    expect(nextTrail([ALL, nu], box)).toEqual([box]);
-    expect(nextTrail([nu, box], ALL)).toEqual([ALL]);
-    expect(nextTrail([], nu)).toEqual([nu]);
+  it('knows only the level on screen when the entry kept nothing', () => {
+    expect(parseTrail(null, nu)).toEqual([nu]);
+  });
+});
+
+describe('shownTrail', () => {
+  it('goes up to the level on screen', () => {
+    expect(shownTrail([ALL, nu, box], box)).toEqual([ALL, nu, box]);
+    expect(shownTrail([ALL, nu, box], nu)).toEqual([ALL, nu]);
+  });
+
+  it('shows only the level while the entry is of another one', () => {
+    expect(shownTrail([ALL, nu], box)).toEqual([box]);
   });
 });
 

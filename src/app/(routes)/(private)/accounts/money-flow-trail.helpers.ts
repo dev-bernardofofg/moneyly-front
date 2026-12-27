@@ -13,28 +13,27 @@ export const paramToLevel = (param: string | null, accountIds: string[]): FlowLe
   return ALL_LEVEL;
 };
 
+// Sem caminho guardado (link direto), só se sabe do nível em que a pessoa está.
+export const parseTrail = (stored: string | null, level: FlowLevel): FlowLevel[] => {
+  if (stored === null) return [level];
+  return JSON.parse(stored) as FlowLevel[];
+};
+
 const positionIn = (trail: FlowLevel[], level: FlowLevel): number =>
   trail.map(levelToParam).lastIndexOf(levelToParam(level));
 
-// "stay" é trocar o nível no lugar: nada a empilhar nem para onde voltar.
 export const stepTo = (trail: FlowLevel[], level: FlowLevel): FlowStep => {
   const position = positionIn(trail, level);
-  const steps = trail.length - 1 - position;
-  if (position >= 0 && steps === 0) return { action: 'stay' };
-  if (position >= 0) return { action: 'back', steps };
-  if (level.kind === 'all') return { action: 'stay' };
+  const last = trail.length - 1;
+  if (position === last) return { action: 'stay' };
+  if (position >= 0) return { action: 'back', steps: last - position };
+  // Quem entrou por um link não tem "Tudo" atrás: a primeira entrada vira "Tudo".
+  if (level.kind === 'all') return { action: 'restart', steps: last };
   return { action: 'push' };
 };
 
-// A guardada só vale para quem cai no mesmo nível em que ela parou; em Tudo o histórico é outro.
-export const initialTrail = (remembered: FlowLevel[], param: string | null): FlowLevel[] => {
-  const last = remembered[remembered.length - 1];
-  if (param && last && levelToParam(last) === param) return remembered;
-  return [];
-};
-
-// Para níveis que chegam de fora (voltar, avançar, recarga, dado atrasado): quem empilha é o open().
-export const nextTrail = (trail: FlowLevel[], level: FlowLevel): FlowLevel[] => {
+// O endereço muda um instante depois da entrada: enquanto não concordam, vale o nível na tela.
+export const shownTrail = (trail: FlowLevel[], level: FlowLevel): FlowLevel[] => {
   const position = positionIn(trail, level);
   if (position >= 0) return trail.slice(0, position + 1);
   return [level];

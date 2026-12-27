@@ -22,7 +22,11 @@ export type FlowDetail =
   | { kind: 'transfers'; from: string; to: string }
   | { kind: 'bills'; payments: MoneyFlow['billPayments'] };
 
-export type FlowStep = { action: 'push' } | { action: 'back'; steps: number } | { action: 'stay' };
+export type FlowStep =
+  | { action: 'push' }
+  | { action: 'stay' }
+  | { action: 'back'; steps: number }
+  | { action: 'restart'; steps: number };
 
 export type FlowEntry = MoneyFlow['expenses'][number];
 export type FlowBillPayment = MoneyFlow['billPayments'][number];
@@ -205,6 +209,12 @@ export interface IFlowHint {
   text: string;
   // O fluxo de onde a frase saiu.
   flow: MoneyFlow;
+}
+
+export interface IFlowPendingBack {
+  timer: number;
+  // Ao chegar na primeira entrada, ela vira "Tudo".
+  restarts: boolean;
 }
 
 export interface IFlowPick {

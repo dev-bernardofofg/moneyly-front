@@ -4,7 +4,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { AxiosRequestConfig } from 'axios';
-import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
+import { enableHistorySync, NuqsAdapter } from 'nuqs/adapters/react';
 import { flow } from './money-flow-section.fixtures';
 import AccountsPage from './page';
 
@@ -97,25 +97,23 @@ export const answerWith =
     return { data: [] };
   };
 
+// Como no adaptador do Next, o pushState feito fora do nuqs chega ao useQueryState.
+enableHistorySync();
+
 export const createClient = () =>
   new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
-export const pageTree = (
-  client: QueryClient,
-  searchParams?: string,
-  onUrlUpdate?: OnUrlUpdateFunction
-) => (
-  <NuqsTestingAdapter hasMemory searchParams={searchParams} onUrlUpdate={onUrlUpdate}>
+export const pageTree = (client: QueryClient) => (
+  <NuqsAdapter>
     <QueryClientProvider client={client}>
       <SidebarProvider>
         <AccountsPage />
       </SidebarProvider>
     </QueryClientProvider>
-  </NuqsTestingAdapter>
+  </NuqsAdapter>
 );
 
-export const renderPage = (
-  client: QueryClient,
-  searchParams?: string,
-  onUrlUpdate?: OnUrlUpdateFunction
-) => render(pageTree(client, searchParams, onUrlUpdate));
+export const renderPage = (client: QueryClient, search = '') => {
+  window.history.replaceState(null, '', `/accounts${search}`);
+  return render(pageTree(client));
+};

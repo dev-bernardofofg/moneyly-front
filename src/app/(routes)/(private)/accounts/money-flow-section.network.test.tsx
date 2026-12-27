@@ -23,7 +23,6 @@ import {
   renderBlock,
   stubChartSize,
 } from './money-flow-section.test-utils';
-import { rememberTrail } from './money-flow-trail.memory';
 import { getGetOverviewMoneyFlowQueryKey } from '@/api/generated/hooks/overview/overview';
 
 const mocks = vi.hoisted(() => ({ request: vi.fn(), periodId: null as string | null }));
@@ -67,7 +66,6 @@ const answerFlow = (data: unknown) =>
 beforeEach(() => {
   client = createClient();
   mocks.periodId = NOW_PERIOD;
-  rememberTrail([]);
   stubChartSize();
   mocks.request.mockImplementation(answer);
 });

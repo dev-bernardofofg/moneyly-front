@@ -27,11 +27,9 @@ import {
   named,
   panel,
   renderBlock,
-  renderWithSpy,
   realTree,
   stubChartSize,
 } from './money-flow-section.test-utils';
-import { rememberTrail } from './money-flow-trail.memory';
 
 const mocks = vi.hoisted(() => ({ request: vi.fn(), periodId: 'period-now' }));
 
@@ -72,7 +70,6 @@ const requestsTo = (url: string) =>
 beforeEach(() => {
   client = createClient();
   mocks.periodId = 'period-now';
-  rememberTrail([]);
   stubChartSize();
   mocks.request.mockImplementation(answer);
 });
@@ -387,26 +384,25 @@ describe('money flow bills', () => {
 
 describe('money flow navigation', () => {
   it('pushes each opened level into the history', async () => {
-    const onUrlUpdate = vi.fn();
-    renderWithSpy(client, onUrlUpdate);
+    await open();
+    const before = window.history.length;
+
     fireEvent.click(await chartButton('Gastos, R$ 1.418,75, abrir'));
 
-    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
-    const [update] = onUrlUpdate.mock.lastCall!;
-    expect(update.queryString).toBe('?flow=expenses');
-    expect(update.options.history).toBe('push');
+    expect(flowParam()).toBe('expenses');
+    expect(window.history.length).toBe(before + 1);
   });
 
   it('replaces the level when "Voltar" has nothing to go back to', async () => {
-    const onUrlUpdate = vi.fn();
+    await open('expenses');
     const go = vi.spyOn(window.history, 'go');
-    renderWithSpy(client, onUrlUpdate, '?flow=expenses');
+    const before = window.history.length;
+
     await click('Voltar');
 
-    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
-    const [update] = onUrlUpdate.mock.lastCall!;
-    expect(update.queryString).toBe('');
-    expect(update.options.history).toBe('replace');
+    await waitFor(() => expect(level()).toBe('all'));
+    expect(flowParam()).toBeNull();
+    expect(window.history.length).toBe(before);
     expect(go).not.toHaveBeenCalled();
   });
 
@@ -632,19 +628,6 @@ describe('money flow going up after the history moved without it', () => {
     await settled(param);
   };
 
-  it('replaces after a reload on a deep level', async () => {
-    const view = await open();
-    fireEvent.click(node(`account:${MAIN}`)!);
-    await settled(MAIN);
-    view.unmount();
-    rememberTrail([]);
-    const go = vi.spyOn(window.history, 'go');
-    render(realTree(client));
-
-    await goUp(null);
-    expect(go).not.toHaveBeenCalled();
-  });
-
   it('keeps the way up after a visit to another screen', async () => {
     await goDeep();
     cleanup();
@@ -708,6 +691,7 @@ describe('money flow going up after the history moved without it', () => {
     await browse(-2, null);
     await browse(2, DAILY);
 
+    await goUp(MAIN);
     await goUp(null);
   });
 

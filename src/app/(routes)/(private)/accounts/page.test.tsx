@@ -14,7 +14,6 @@ import {
   MAIN,
   renderPage,
 } from './page.fixtures';
-import { rememberTrail } from './money-flow-trail.memory';
 
 const mocks = vi.hoisted(() => ({ request: vi.fn() }));
 
@@ -39,7 +38,6 @@ const cards = () => screen.findByRole('list', { name: 'Cartões' });
 
 beforeEach(() => {
   client = createClient();
-  rememberTrail([]);
   mocks.request.mockImplementation(answerWith());
   window.matchMedia = vi.fn().mockReturnValue({
     matches: false,

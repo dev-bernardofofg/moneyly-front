@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerWith, createClient, DAILY, pageTree, renderPage } from './page.fixtures';
 import { stubChartSize } from './money-flow-section.test-utils';
 import { nodeIdOfParam } from './money-flow-panel.helpers';
-import { rememberTrail } from './money-flow-trail.memory';
 
 const mocks = vi.hoisted(() => ({ request: vi.fn(), periodId: 'period-now' }));
 
@@ -41,7 +40,6 @@ const failing = (url: string) => {
 
 beforeEach(() => {
   client = createClient();
-  rememberTrail([]);
   mocks.periodId = 'period-now';
   stubChartSize();
   mocks.request.mockImplementation(answerWith());
@@ -188,14 +186,14 @@ describe('AccountsPage with one block failing', () => {
 
   it('falls back to everything for an unknown account, without rewriting the link', async () => {
     failing('/accounts/');
-    const onUrlUpdate = vi.fn();
-    renderPage(client, '?flow=99999999-9999-4999-8999-999999999999', onUrlUpdate);
+    const search = '?flow=99999999-9999-4999-8999-999999999999';
+    renderPage(client, search);
 
     expect(await chart()).toBeInTheDocument();
     await wait(150);
 
     expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument();
-    expect(onUrlUpdate).not.toHaveBeenCalled();
+    expect(window.location.search).toBe(search);
   });
 
   it('takes no tap on a tile while another period is loading', async () => {
