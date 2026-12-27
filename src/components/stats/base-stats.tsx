@@ -1,9 +1,9 @@
 import { FN_UTILS_NUMBERS } from '@/lib/number';
+import { SwapFade } from '@/components/motions/swap-fade';
 import { CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { cva } from 'class-variance-authority';
-import { AnimatePresence, motion } from 'motion/react';
 import type { BaseStatsProps } from '@/types/components-stats.type';
 
 const variantsStats = cva('rounded-2xl border h-full transition-colors duration-300', {
@@ -71,42 +71,23 @@ export const BaseStats = ({
       </CardHeader>
       <CardContent className="px-4 pb-4 pt-2 sm:px-5 sm:pb-5">
         <div className={cn(variantsText({ variant }), 'flex min-h-8 items-center')}>
-          <AnimatePresence mode="wait">
+          <SwapFade
+            swapKey={loading ? 'skeleton' : 'value'}
+            className={cn('min-w-0 truncate', !isMonetary && 'capitalize')}
+          >
             {loading ? (
-              <motion.div
-                key="skeleton"
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                transition={{ duration: 0.2, ease: 'easeInOut' }}
-              >
-                <Skeleton className="h-7 w-20" />
-              </motion.div>
+              <Skeleton className="h-7 w-20" />
+            ) : unavailable ? (
+              <>
+                <span aria-hidden>—</span>
+                <span className="sr-only">indisponível</span>
+              </>
+            ) : isMonetary ? (
+              FN_UTILS_NUMBERS.formatCurrency(Number(value))
             ) : (
-              <motion.span
-                key="value"
-                initial={{ opacity: 0, y: 5, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -5, scale: 0.98 }}
-                className={cn('min-w-0 truncate', !isMonetary && 'capitalize')}
-                transition={{
-                  duration: 0.25,
-                  ease: 'easeOut',
-                }}
-              >
-                {unavailable ? (
-                  <>
-                    <span aria-hidden>—</span>
-                    <span className="sr-only">indisponível</span>
-                  </>
-                ) : isMonetary ? (
-                  FN_UTILS_NUMBERS.formatCurrency(Number(value))
-                ) : (
-                  value
-                )}
-              </motion.span>
+              value
             )}
-          </AnimatePresence>
+          </SwapFade>
         </div>
         {description && (
           <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{description}</p>
