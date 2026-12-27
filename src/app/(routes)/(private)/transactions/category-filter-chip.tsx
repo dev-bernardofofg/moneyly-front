@@ -1,5 +1,6 @@
 'use client';
 
+import type { TransactionCategory } from '@/api/generated/types/TransactionCategory';
 import { useGetCategories } from '@/api/generated/hooks/categories/categories';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -9,11 +10,16 @@ import { CATEGORY_CHIP_COPY } from './transaction.constant';
 
 export const CategoryFilterChip = ({
   categoryId,
+  rows,
   onRemove,
   className,
 }: ICategoryFilterChipProps) => {
   const { data } = useGetCategories();
-  const category = data?.data?.find((item) => item.id === categoryId);
+  let category: TransactionCategory | undefined = data?.data?.find(
+    (item) => item.id === categoryId
+  );
+  // Categoria global oculta não vem na lista: o nome sai de uma linha já filtrada por ela.
+  if (!category) category = rows.find((row) => row.category?.id === categoryId)?.category;
   let name: string = CATEGORY_CHIP_COPY.fallback;
   let removeLabel: string = CATEGORY_CHIP_COPY.remove;
   if (category) {

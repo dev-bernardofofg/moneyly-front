@@ -1,6 +1,6 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import type { Category } from '@/api/generated';
+import type { Category, Transaction } from '@/api/generated';
 import type { useAccounts } from '@/hooks/use-accounts';
 import type { HeaderProps } from '@/types/components-layout.type';
 import type { IPeriodSlotProps } from '@/types/period.type';
@@ -19,10 +19,12 @@ const mocks = vi.hoisted(() => ({
   isFetching: false,
   isLoadingError: false,
   refetch: vi.fn(),
-  rows: [] as { id: string; title: string; date: string; description?: string }[],
+  rows: [] as (Pick<Transaction, 'id' | 'title' | 'date'> & Partial<Transaction>)[],
   total: undefined as number | undefined,
   accountOptions: [] as ReturnType<typeof useAccounts>['options'],
   accountsLoading: false,
+  accountsError: false,
+  accountsUnanswered: false,
   categories: [] as Pick<Category, 'id' | 'name'>[],
 }));
 
@@ -58,8 +60,8 @@ vi.mock('@/hooks/use-accounts', () => ({
     nameById: new Map<string, string>(),
     options: mocks.accountOptions,
     isLoading: mocks.accountsLoading,
-    isError: false,
-    isUnanswered: false,
+    isError: mocks.accountsError,
+    isUnanswered: mocks.accountsUnanswered,
   }),
 }));
 vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) => ({
@@ -119,6 +121,8 @@ afterEach(() => {
   mocks.total = undefined;
   mocks.accountOptions = [];
   mocks.accountsLoading = false;
+  mocks.accountsError = false;
+  mocks.accountsUnanswered = false;
   mocks.categories = [];
 });
 
@@ -312,9 +316,7 @@ describe('TransactionsPage date range', () => {
     render(<TransactionsPage />, { wrapper });
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar datas' }));
 
-    expect(
-      screen.getByText('Limpe os filtros de tipo, conta e datas para ver as outras.')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Limpe os filtros para ver as outras.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
 
     expect(screen.getByText('Resultado do período')).toBeInTheDocument();
@@ -363,11 +365,31 @@ describe('TransactionsPage filters from the URL', () => {
     );
   });
 
-  it('does not call an account removed before the accounts are loaded', () => {
-    mocks.accountsLoading = true;
-    render(<TransactionsPage />, { wrapper: renderWrapper(`?account=${ACCOUNT}`) });
+  it.each(['accountsLoading', 'accountsError', 'accountsUnanswered'] as const)(
+    'says the list is filtered by account while %s',
+    (state) => {
+      mocks[state] = true;
+      render(<TransactionsPage />, { wrapper: renderWrapper(`?account=${ACCOUNT}`) });
 
-    expect(screen.queryByText('Conta removida')).not.toBeInTheDocument();
+      expect(screen.getByRole('combobox', { name: 'Filtrar por conta' })).toHaveTextContent(
+        'Conta filtrada'
+      );
+      expect(screen.queryByText('Conta removida')).not.toBeInTheDocument();
+    }
+  );
+
+  it('names a category out of the list after the loaded rows', () => {
+    mocks.rows = [
+      {
+        id: '1',
+        title: 'Mercado',
+        date: '2026-12-10T03:00:00.000Z',
+        category: { id: CATEGORY, name: 'Alimentação' },
+      },
+    ];
+    render(<TransactionsPage />, { wrapper: renderWrapper(`?category=${CATEGORY}`) });
+
+    expect(button(REMOVE_CATEGORY)).toBeInTheDocument();
   });
 
   it('shows the name of a listed account', () => {

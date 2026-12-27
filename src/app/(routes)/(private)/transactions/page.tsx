@@ -184,6 +184,7 @@ const TransactionsPage = () => {
             <CategoryFilterChip
               className="col-span-2 justify-self-start"
               categoryId={categoryFilter}
+              rows={items}
               onRemove={() => {
                 removeCategoryFilter();
                 focusList();

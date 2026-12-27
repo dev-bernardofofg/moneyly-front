@@ -16,6 +16,7 @@ export interface ITransactionFilters {
 
 export interface ICategoryFilterChipProps {
   categoryId: string;
+  rows: Transaction[];
   onRemove: () => void;
   className?: string;
 }
