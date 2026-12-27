@@ -1,3 +1,4 @@
+import { getGetAccountsQueryKey } from '@/api/generated/hooks/accounts/accounts';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -70,6 +71,42 @@ afterEach(() => {
 });
 
 describe('CardBillsPage with a failing network', () => {
+  it('says it could not load, not that there is no card, when offline', async () => {
+    onlineManager.setOnline(false);
+    renderPage();
+
+    expect(await screen.findByText('Não foi possível carregar os cartões.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+    expect(screen.queryByText(/Nenhum cartão cadastrado/)).not.toBeInTheDocument();
+  });
+
+  it('tells what is missing when only the accounts are cached and it is offline', async () => {
+    client.setQueryData([...getGetAccountsQueryKey()], { data: accounts });
+    onlineManager.setOnline(false);
+    renderPage();
+
+    expect(
+      await screen.findByText('Não foi possível carregar o histórico das faturas.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Não foi possível carregar as faturas dos cartões.')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Crédito Inter/ })).toBeInTheDocument();
+  });
+
+  it('drops the previous card and says so when switching cards offline', async () => {
+    renderPage();
+    await title();
+
+    act(() => onlineManager.setOnline(false));
+    fireEvent.click(screen.getByRole('button', { name: /^Crédito Nubank/ }));
+
+    expect(
+      await screen.findByText('Não foi possível carregar o histórico das faturas.')
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+  });
+
   it('offers to try again when the accounts fail', async () => {
     mocks.request.mockRejectedValue(new Error('500'));
     renderPage();

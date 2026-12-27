@@ -15,7 +15,8 @@ export const useCardBillsAction = () => {
   const {
     accounts,
     isLoading: accountsLoading,
-    isError: accountsError,
+    isError: hasAccountsError,
+    isUnanswered: isAccountsUnanswered,
     retry: retryAccounts,
   } = useAccounts();
   const cards: CardOption[] = accounts
@@ -23,6 +24,8 @@ export const useCardBillsAction = () => {
     .map(({ id, name }) => ({ id, name }));
   const openBills = useGetOverviewCardBills();
   const open = openBills.data?.data;
+  // Offline o request fica pausado: sem loading nem erro, e sem resposta.
+  const isOpenUnanswered = openBills.fetchStatus === 'paused' && openBills.isPending;
   const [picked, setPicked] = useState<IPickedBill | null>(null);
 
   let cardId = defaultCardId(cards, open?.bills);
@@ -42,7 +45,11 @@ export const useCardBillsAction = () => {
       },
     }
   );
-  const shown = history.data?.data;
+  // Pausado na troca de cartão, o que sobra na tela é o anterior: não vale como resposta.
+  const isHistoryUnanswered =
+    history.fetchStatus === 'paused' && (history.isPending || history.isPlaceholderData);
+  let shown = history.data?.data;
+  if (isHistoryUnanswered) shown = undefined;
 
   // Durante a troca a tela ainda é do cartão anterior: a devida e o pagamento são dele.
   let shownId = accountId;
@@ -99,16 +106,16 @@ export const useCardBillsAction = () => {
     selectedBill,
     selectBill,
     keepBill,
-    billsError: openBills.isError === true,
+    billsError: openBills.isError || isOpenUnanswered,
     retryBills: () => openBills.refetch(),
     accountsLoading,
-    accountsError,
+    accountsError: hasAccountsError || isAccountsUnanswered,
     retryAccounts,
     history: shown,
     historyLoading: history.isLoading || openBills.isLoading === true,
     // Trocando de cartão, o anterior fica na tela até o novo chegar.
     historyStale: history.isPlaceholderData === true,
-    historyError: history.isError,
+    historyError: history.isError || isHistoryUnanswered,
     retryHistory: () => history.refetch(),
   };
 };
