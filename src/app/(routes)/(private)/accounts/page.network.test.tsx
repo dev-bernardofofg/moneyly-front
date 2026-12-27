@@ -160,7 +160,9 @@ describe('AccountsPage with one block failing', () => {
 
     expect(await screen.findByText(BILLS_ERROR)).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Cartões' });
-    expect(within(list).getByRole('link', { name: /^Cartão Azul, fatura indisponível/ }));
+    expect(
+      within(list).getByRole('link', { name: /^Cartão Azul, fatura indisponível/ })
+    ).toBeInTheDocument();
     expect(within(list).getAllByRole('button', { name: 'Informar limite' })).toHaveLength(1);
     expect(screen.getByRole('region', { name: 'Saldos de agora' })).toHaveTextContent(
       'Faturas a pagar—'
