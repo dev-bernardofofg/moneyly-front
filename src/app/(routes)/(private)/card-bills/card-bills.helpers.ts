@@ -13,7 +13,6 @@ import type {
   IBillInstallment,
   IBillSituation,
   IBreakdownItem,
-  ICardTile,
   IInstallmentTrack,
   IInstallmentTracks,
   OpenBillTotal,
