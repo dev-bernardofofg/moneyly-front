@@ -9,7 +9,7 @@ import { usePeriodChange } from '@/hooks/use-period-change';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { buildClosePeriodSchema } from '@/schemas/period.schema';
-import type { ClosePeriodFormProps } from '@/types/forms.type';
+import type { IClosePeriodFormProps } from '@/types/forms.type';
 import type { ClosePeriodFormValues } from '@/types/schemas.type';
 import { parseISO } from 'date-fns';
 import { useState } from 'react';
@@ -17,7 +17,7 @@ import { useWatch } from 'react-hook-form';
 import { PERIOD_DAY_PATTERN } from './period.form.constant';
 import { calendarYears, suggestExpectedLastDay } from './period.form.helpers';
 
-export const ClosePeriodForm = ({ startDate }: ClosePeriodFormProps) => {
+export const ClosePeriodForm = ({ startDate }: IClosePeriodFormProps) => {
   const [today] = useState(() => FN_UTILS_DATE.today());
   const [isExpectedPicked, setIsExpectedPicked] = useState(false);
   const startDay = FN_UTILS_DATE.businessDay(startDate);

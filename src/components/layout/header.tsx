@@ -7,7 +7,7 @@ import { PeriodNavigatorWrapper } from '@/components/layout/period-navigator-wra
 import { PeriodOverdueBanner } from '@/components/layout/period-overdue-banner';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useIsMobile, useIsTablet } from '@/hooks/use-mobile';
-import type { HeaderProps } from '@/types/components-layout.type';
+import type { IHeaderProps } from '@/types/components-layout.type';
 import { Children } from 'react';
 
 export const Header = ({
@@ -17,7 +17,7 @@ export const Header = ({
   fabActions,
   showPeriod = false,
   periodDisabled = false,
-}: HeaderProps) => {
+}: IHeaderProps) => {
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
   // No tablet só cabe uma ação no cabeçalho; com mais, elas viram menu ⋯ e FAB, como no celular.

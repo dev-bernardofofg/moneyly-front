@@ -2,7 +2,7 @@ export type LogoVariant = 'solid' | 'reverse';
 
 export type LogoLockup = 'horizontal' | 'stacked' | 'mark';
 
-export interface LogoProps {
+export interface ILogoProps {
   className?: string;
   fullName?: boolean;
   href?: boolean;
@@ -12,12 +12,12 @@ export interface LogoProps {
   lockup?: LogoLockup;
 }
 
-export interface MarkProps {
+export interface IMarkProps {
   size: number;
   variant: LogoVariant;
   animate: boolean;
 }
 
-export interface DescriptionPopoverProps {
+export interface IDescriptionPopoverProps {
   text: string;
 }

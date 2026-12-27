@@ -4,7 +4,7 @@ import { Loader2, Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { BaseButtonProps } from '@/types/components-clickable.type';
+import type { IBaseButtonProps } from '@/types/components-clickable.type';
 
 export const BaseButton = ({
   children,
@@ -14,7 +14,7 @@ export const BaseButton = ({
   disabled,
   clickAction = 'default',
   ...props
-}: BaseButtonProps) => {
+}: IBaseButtonProps) => {
   return (
     <Button
       className={cn('hover:cursor-pointer', className)}

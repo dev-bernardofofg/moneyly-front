@@ -2,9 +2,13 @@
 
 import { BaseButton } from '@/components/clickable/base-button';
 import { DialogClose } from '@/components/ui/dialog';
-import type { DialogFormFooterProps } from '@/types/components-forms.type';
+import type { IDialogFormFooterProps } from '@/types/components-forms.type';
 
-export const DialogFormFooter = ({ submitLabel, isLoading, hideCancel }: DialogFormFooterProps) => {
+export const DialogFormFooter = ({
+  submitLabel,
+  isLoading,
+  hideCancel,
+}: IDialogFormFooterProps) => {
   return (
     <div className="flex items-center justify-end gap-2 pt-2">
       {!hideCancel && (

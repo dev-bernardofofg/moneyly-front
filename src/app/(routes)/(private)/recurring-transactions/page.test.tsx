@@ -1,6 +1,6 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
+import type { ICardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import RecurringTransactionsPage from './page';
@@ -35,7 +35,7 @@ vi.mock('./recurring-transaction.action', () => ({
   }),
 }));
 
-const wrapper = ({ children }: CardBillsTestWrapperProps) => (
+const wrapper = ({ children }: ICardBillsTestWrapperProps) => (
   <SidebarProvider>
     <TooltipProvider>{children}</TooltipProvider>
   </SidebarProvider>

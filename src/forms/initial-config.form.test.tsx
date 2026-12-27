@@ -1,4 +1,4 @@
-import type { MutationMockOptions } from '@/types/hooks.type';
+import type { IMutationHookMockOptions } from '@/types/hooks.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,7 +18,7 @@ vi.mock('@/api/generated/hooks/user/user', async (importOriginal) => ({
     if (me.fails) throw new Error('offline');
     return { data: { id: 'u1', firstAccess: me.firstAccess } };
   },
-  usePostUserFinancialPeriodsStart: (options: MutationMockOptions) => ({
+  usePostUserFinancialPeriodsStart: (options: IMutationHookMockOptions) => ({
     isPending: false,
     mutate: (variables: unknown) => {
       startMutate(variables);

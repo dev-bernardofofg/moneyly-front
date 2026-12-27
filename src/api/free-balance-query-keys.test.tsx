@@ -12,18 +12,18 @@ import { SubscriptionRow } from '@/app/(routes)/(private)/insights/subscription-
 import { RecurringTransactionTable } from '@/app/(routes)/(private)/recurring-transactions/recurring-transaction.table';
 import { TransactionTable } from '@/app/(routes)/(private)/transactions/transaction.table';
 import { SidebarProvider } from '@/components/ui/sidebar';
-import type { Mutation } from '@/types/api.type';
+import type { IMutation } from '@/types/api.type';
 import { queryClient as sharedClient } from '@/contexts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { BaseTableOptions } from '@/types/components-tables.type';
+import type { IBaseTableOptions } from '@/types/components-tables.type';
 
 const { mutations, capture } = vi.hoisted(() => {
-  const mutations: Record<string, Mutation> = {};
-  const capture = (name: string) => (options: Mutation) => {
+  const mutations: Record<string, IMutation> = {};
+  const capture = (name: string) => (options: IMutation) => {
     mutations[name] = options;
     return { mutate: vi.fn(), isPending: false };
   };
@@ -94,7 +94,7 @@ const bill = {
 const tableOptions = {
   tableOptions: { pagination: { pageIndex: 0, pageSize: 10 } },
   onPaginationChange: vi.fn(),
-} as unknown as BaseTableOptions;
+} as unknown as IBaseTableOptions;
 
 afterEach(() => {
   cleanup();

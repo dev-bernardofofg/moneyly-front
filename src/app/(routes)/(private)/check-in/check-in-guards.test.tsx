@@ -1,5 +1,5 @@
 import type { Account } from '@/api/generated/types/Account';
-import type { CheckInHeaderMockProps, CheckInWrapperProps } from '@/types/routes-check-in.type';
+import type { ICheckInHeaderMockProps, ICheckInWrapperProps } from '@/types/routes-check-in.type';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -48,7 +48,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('sonner', () => ({ toast: { warning: mocks.warning } }));
 vi.mock('@/components/layout/header', () => ({
-  Header: ({ title }: CheckInHeaderMockProps) => <h1>{title}</h1>,
+  Header: ({ title }: ICheckInHeaderMockProps) => <h1>{title}</h1>,
 }));
 vi.mock('@/api/generated/hooks/accounts/accounts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -117,7 +117,7 @@ afterEach(() => {
 describe('CheckInPage values typed with no file imported', () => {
   it('warns that the savings balance was not saved when the import fails', async () => {
     render(<CheckInPage />, {
-      wrapper: ({ children }: CheckInWrapperProps) => (
+      wrapper: ({ children }: ICheckInWrapperProps) => (
         <QueryClientProvider client={new QueryClient()}>
           <SidebarProvider>{children}</SidebarProvider>
         </QueryClientProvider>
@@ -145,7 +145,7 @@ describe('CheckInPage file size', () => {
     const file = new File(['x'], 'grande.pdf');
     Object.defineProperty(file, 'size', { value: 6_000_000 });
     render(<CheckInPage />, {
-      wrapper: ({ children }: CheckInWrapperProps) => (
+      wrapper: ({ children }: ICheckInWrapperProps) => (
         <QueryClientProvider client={new QueryClient()}>
           <SidebarProvider>{children}</SidebarProvider>
         </QueryClientProvider>

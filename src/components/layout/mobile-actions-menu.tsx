@@ -6,10 +6,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ArrowDownCircleIcon } from 'lucide-react';
-import type { MobileActionsMenuProps } from '@/types/components-layout.type';
+import type { IMobileActionsMenuProps } from '@/types/components-layout.type';
 import { renderActionsInDropdown } from './mobile-actions-menu.helpers';
 
-export const MobileActionsMenu = ({ actions }: MobileActionsMenuProps) => {
+export const MobileActionsMenu = ({ actions }: IMobileActionsMenuProps) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

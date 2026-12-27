@@ -28,7 +28,7 @@ import {
   getUpsertTransactionDefaultValues,
   UpsertTransactionSchema,
 } from '@/schemas/transaction.schema';
-import type { SalaryChoiceState, UpsertTransactionFormProps } from '@/types/forms.type';
+import type { ISalaryChoiceState, IUpsertTransactionFormProps } from '@/types/forms.type';
 import type { UpsertTransactionFormValues } from '@/types/schemas.type';
 import {
   isSalaryTransaction,
@@ -38,7 +38,7 @@ import {
 } from './upsert-transaction.form.helpers';
 import { RECURRING_FOR_SALARY, SALARY_CHECKBOX_ID } from './upsert-transaction.form.constant';
 
-export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProps) => {
+export const UpsertTransactionForm = ({ transaction }: IUpsertTransactionFormProps) => {
   const { form, onCreated, onUpdated, onError, DialogCloseHidden } =
     useUpsertDialog<UpsertTransactionFormValues>({
       schema: UpsertTransactionSchema,
@@ -65,7 +65,7 @@ export const UpsertTransactionForm = ({ transaction }: UpsertTransactionFormProp
   const salaryId = pickSalaryRecurrence(recurrences)?.id;
   // Guardada com o id: o formulário é reaproveitado, e a escolha de uma transação não vale para
   // a seguinte. Sem escolha, vale o que está gravado.
-  const [salaryChoice, setSalaryChoice] = useState<SalaryChoiceState | null>(null);
+  const [salaryChoice, setSalaryChoice] = useState<ISalaryChoiceState | null>(null);
   let isSalary = transaction ? isSalaryTransaction(transaction, salaryId) : false;
   if (transaction && salaryChoice?.transactionId === transaction.id) isSalary = salaryChoice.value;
   const canBeSalary =

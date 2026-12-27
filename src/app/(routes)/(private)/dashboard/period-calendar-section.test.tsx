@@ -4,7 +4,7 @@ import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeri
 import type { Transaction } from '@/api/generated/types/Transaction';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type {
-  CardBillsTestWrapperProps,
+  ICardBillsTestWrapperProps,
   DashboardBill,
   FreeBalanceEvent,
   ICalendarScenario,
@@ -164,7 +164,7 @@ const LAST_PAID = {
 
 const INFORMED_AT = at('2026-12-13');
 
-const wrapper = ({ children }: CardBillsTestWrapperProps) => (
+const wrapper = ({ children }: ICardBillsTestWrapperProps) => (
   <QueryClientProvider client={new QueryClient()}>
     <TooltipProvider>{children}</TooltipProvider>
   </QueryClientProvider>

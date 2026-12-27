@@ -29,11 +29,11 @@ import type { CustomAxiosError } from '@/types/error.type';
 import { useQueryClient } from '@tanstack/react-query';
 import { useReducer, useRef, useState } from 'react';
 import type {
-  CheckInFile,
-  FreeBalanceChange,
-  ImportRowState,
-  OpenBillCheck,
-  SavingsCheck,
+  ICheckInFile,
+  IFreeBalanceChange,
+  IImportRowState,
+  IOpenBillCheck,
+  ISavingsCheck,
 } from '@/types/routes-check-in.type';
 import {
   accountsForFile,
@@ -71,16 +71,16 @@ export const useCheckInAction = () => {
   const queryClient = useQueryClient();
   const { accounts, isLoading, isError, nameById, options } = useAccounts();
   const [files, dispatch] = useReducer(checkInReducer, []);
-  const [balance, setBalance] = useState<FreeBalanceChange | null>(null);
+  const [balance, setBalance] = useState<IFreeBalanceChange | null>(null);
   const [importing, setImporting] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   // undefined = ainda não lido; null = leitura falhou.
   const [before, setBefore] = useState<number | null | undefined>(undefined);
   const nextId = useRef(0);
   const [savingsValues, setSavingsValues] = useState<Record<string, string>>({});
-  const [savingsChecks, setSavingsChecks] = useState<SavingsCheck[]>([]);
+  const [savingsChecks, setSavingsChecks] = useState<ISavingsCheck[]>([]);
   const [openBillValues, setOpenBillValues] = useState<Record<string, string>>({});
-  const [openBillChecks, setOpenBillChecks] = useState<OpenBillCheck[]>([]);
+  const [openBillChecks, setOpenBillChecks] = useState<IOpenBillCheck[]>([]);
   const preview = usePostTransactionsImportPreview();
   const confirm = usePostTransactionsImport();
   const updateAccount = usePutAccountsId();
@@ -100,7 +100,7 @@ export const useCheckInAction = () => {
     balance !== null &&
     files.every((file) => file.status === 'done' || file.status === 'failed');
 
-  const previewFile = async ({ id, source, content }: CheckInFile, accountId?: string) => {
+  const previewFile = async ({ id, source, content }: ICheckInFile, accountId?: string) => {
     if (!isSupportedFile(source.name)) {
       dispatch({ type: 'previewFailed', id, error: 'Envie um arquivo .ofx ou .pdf.' });
       return;
@@ -127,7 +127,7 @@ export const useCheckInAction = () => {
     for (const file of added) await previewFile(file);
   };
 
-  const chooseAccount = async (file: CheckInFile, accountId: string) => {
+  const chooseAccount = async (file: ICheckInFile, accountId: string) => {
     setSummaryOpen(false);
     dispatch({ type: 'previewing', id: file.id });
     await previewFile(file, accountId);
@@ -164,13 +164,13 @@ export const useCheckInAction = () => {
     }
 
     const today = FN_UTILS_DATE.today();
-    const checks: SavingsCheck[] = [];
+    const checks: ISavingsCheck[] = [];
     for (const { account, value } of filled) {
       const informed = FN_UTILS_STRING.formatMoneyInputToCents(value);
       let estimated: number | null = null;
       const fresh = estimates.get(account.id);
       if (fresh !== undefined) estimated = fresh;
-      const check: SavingsCheck = {
+      const check: ISavingsCheck = {
         accountId: account.id,
         name: account.name,
         estimated,
@@ -202,11 +202,11 @@ export const useCheckInAction = () => {
     });
     if (filled.length === 0) return;
 
-    const checks: OpenBillCheck[] = [];
+    const checks: IOpenBillCheck[] = [];
     for (const { card, value } of filled) {
       const { accountId, name, dueDate } = card;
       const amount = FN_UTILS_STRING.formatMoneyInputToCents(value);
-      const check: OpenBillCheck = { accountId, name, amount, dueDate, error: null };
+      const check: IOpenBillCheck = { accountId, name, amount, dueDate, error: null };
       try {
         const { data } = await updateOpenBill.mutateAsync({ id: accountId, data: { amount } });
         // Vale o vencimento em que o back gravou: a fatura pode ter fechado com a tela aberta.
@@ -232,7 +232,7 @@ export const useCheckInAction = () => {
     savingsAccounts.some((account) => savingsValues[account.id]) ||
     cards.some((card) => openBillValues[card.accountId]);
 
-  const confirmFiles = async (targets: CheckInFile[]) => {
+  const confirmFiles = async (targets: ICheckInFile[]) => {
     setImporting(true);
     try {
       // Numa nova tentativa o saldo já pode ter mudado: "antes" é sempre o da primeira leitura.
@@ -318,7 +318,7 @@ export const useCheckInAction = () => {
     openBillChecks,
     accountsLoading: isLoading,
     accountsError: isError,
-    accountOptionsFor: (file: CheckInFile) => {
+    accountOptionsFor: (file: ICheckInFile) => {
       const eligible = new Set(accountsForFile(file, activeAccounts).map(({ id }) => id));
       return options.filter((option) => eligible.has(option.value));
     },
@@ -327,14 +327,14 @@ export const useCheckInAction = () => {
     chooseAccount,
     chooseCategory: (id: string, title: string, categoryId: string) =>
       dispatch({ type: 'categoryChosen', id, title, categoryId }),
-    chooseMode: (id: string, externalId: string, mode: ImportRowState['mode']) =>
+    chooseMode: (id: string, externalId: string, mode: IImportRowState['mode']) =>
       dispatch({ type: 'modeChosen', id, externalId, mode }),
     removeFile: (id: string) => {
       setSummaryOpen(false);
       dispatch({ type: 'removed', id });
     },
     confirmAll: () => confirmFiles(confirmableFiles(files)),
-    retryFile: (file: CheckInFile) => confirmFiles([file]),
+    retryFile: (file: ICheckInFile) => confirmFiles([file]),
     restart: () => {
       dispatch({ type: 'reset' });
       setBalance(null);

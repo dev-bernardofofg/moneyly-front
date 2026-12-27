@@ -7,7 +7,7 @@ import localFont from 'next/font/local';
 import { OfflineIndicator } from '@/components/elements/pwa/offline-indicator';
 import { ServiceWorkerRegister } from '@/components/elements/pwa/service-worker-register';
 import { Contexts } from '@/contexts';
-import type { RootLayoutProps } from '@/types/app.type';
+import type { IRootLayoutProps } from '@/types/app.type';
 
 import './globals.css';
 
@@ -47,7 +47,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
+export default function RootLayout({ children }: Readonly<IRootLayoutProps>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>

@@ -1,7 +1,7 @@
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
-import type { AccountRowProps } from '@/types/routes-dashboard.type';
+import type { IAccountRowProps } from '@/types/routes-dashboard.type';
 import Link from 'next/link';
 
 export const AccountRow = ({
@@ -10,7 +10,7 @@ export const AccountRow = ({
   missingLabel,
   note,
   muted = false,
-}: AccountRowProps) => (
+}: IAccountRowProps) => (
   <li className="flex items-baseline gap-3 py-2 text-[15px]">
     <span className="min-w-0 flex-1 truncate">{name}</span>
     {note && <span className="shrink-0 text-sm text-expense-strong">{note}</span>}

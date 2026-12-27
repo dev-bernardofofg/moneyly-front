@@ -3,9 +3,9 @@ import { Section } from '@/components/cards/section';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type {
-  BreakdownLineProps,
-  CompositionBarProps,
-  FreeBalanceBreakdownSectionProps,
+  IBreakdownLineProps,
+  ICompositionBarProps,
+  IFreeBalanceBreakdownSectionProps,
 } from '@/types/routes-insights.type';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -16,7 +16,7 @@ import { freeBalanceComposition } from './insights.helpers';
 const TITLE = 'Quanto ainda posso gastar';
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
-const Line = ({ label, value, sign, note }: BreakdownLineProps) => {
+const Line = ({ label, value, sign, note }: IBreakdownLineProps) => {
   // Saldo realizado pode vir negativo: inverte o sinal em vez de exibir "+ -R$".
   const shownSign = value < 0 ? (sign === '+' ? '−' : '+') : sign;
   return (
@@ -35,7 +35,7 @@ const Line = ({ label, value, sign, note }: BreakdownLineProps) => {
   );
 };
 
-const CompositionBar = ({ forecast }: CompositionBarProps) => {
+const CompositionBar = ({ forecast }: ICompositionBarProps) => {
   const { periodMoney, base, shortfall, segments } = freeBalanceComposition(forecast);
   if (base <= 0) return null;
 
@@ -83,7 +83,7 @@ export const FreeBalanceBreakdownSection = ({
   loading,
   error,
   onRetry,
-}: FreeBalanceBreakdownSectionProps) => {
+}: IFreeBalanceBreakdownSectionProps) => {
   if (loading) {
     return (
       <section

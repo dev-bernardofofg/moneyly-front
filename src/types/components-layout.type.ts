@@ -2,31 +2,31 @@ import type { IconType } from '@/types/lib.type';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-export interface SidebarItemProps {
+export interface ISidebarItemProps {
   href: string;
   title: string;
   Icon: IconType;
   rail?: boolean;
 }
 
-export interface FabBaseAction {
+export interface IFabBaseAction {
   icon: LucideIcon;
   label: string;
 }
 
-export interface FabDialogAction extends FabBaseAction {
+export interface IFabDialogAction extends IFabBaseAction {
   dialogTitle: string;
   dialogDescription?: string;
   children: ReactNode;
 }
 
-export interface FabLinkAction extends FabBaseAction {
+export interface IFabLinkAction extends IFabBaseAction {
   href: string;
 }
 
-export type FabAction = FabDialogAction | FabLinkAction;
+export type FabAction = IFabDialogAction | IFabLinkAction;
 
-export interface HeaderProps {
+export interface IHeaderProps {
   title: string;
   actions?: React.ReactNode[];
   mobileHeaderActions?: React.ReactNode[];
@@ -35,36 +35,36 @@ export interface HeaderProps {
   periodDisabled?: boolean;
 }
 
-export interface InitialConfigGuardProps {
+export interface IInitialConfigGuardProps {
   children: React.ReactNode;
 }
 
-export interface MobileActionsMenuProps {
+export interface IMobileActionsMenuProps {
   actions: ReactNode;
 }
 
-export interface NavItem {
+export interface INavItem {
   href: string;
   icon: IconType;
   label: string;
 }
 
-export interface InstallPWAButtonProps {
+export interface IInstallPWAButtonProps {
   rail?: boolean;
   row?: boolean;
 }
 
-export interface NavGroup {
+export interface INavGroup {
   label: string;
-  items: NavItem[];
+  items: INavItem[];
 }
 
-export interface SidebarGroupCustomProps {
+export interface ISidebarGroupCustomProps {
   children: React.ReactNode;
   label: string;
   rail?: boolean;
 }
 
-export interface FabSpeedDialProps {
+export interface IFabSpeedDialProps {
   actions: FabAction[];
 }

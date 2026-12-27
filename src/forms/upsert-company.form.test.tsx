@@ -2,7 +2,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UpsertCompanyForm } from './upsert-company.form';
-import type { UpsertCompanyFormProps } from '@/types/forms.type';
+import type { IUpsertCompanyFormProps } from '@/types/forms.type';
 
 const { createMutate, updateMutate } = vi.hoisted(() => ({
   createMutate: vi.fn(),
@@ -20,10 +20,10 @@ vi.mock('@tanstack/react-query', async (importOriginal) => ({
 }));
 
 const company = { id: 'e1', name: 'Acme', hourlyRate: 2500 } as NonNullable<
-  UpsertCompanyFormProps['company']
+  IUpsertCompanyFormProps['company']
 >;
 
-const renderForm = (props: UpsertCompanyFormProps = {}) =>
+const renderForm = (props: IUpsertCompanyFormProps = {}) =>
   render(
     <Dialog>
       <UpsertCompanyForm {...props} />

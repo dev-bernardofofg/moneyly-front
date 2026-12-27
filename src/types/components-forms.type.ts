@@ -66,7 +66,7 @@ export interface IBaseSelect<T extends FieldValues> {
 
 export type Shift = { date: string; start: string; end: string };
 
-export interface BaseShiftPickerProps<T extends FieldValues> {
+export interface IBaseShiftPickerProps<T extends FieldValues> {
   control: Control<T>;
   dateName: Path<T>;
   startName: Path<T>;
@@ -84,25 +84,25 @@ export type BaseTextareaProps<T extends FieldValues> = {
   maxLength?: number;
 };
 
-export interface DialogFormFooterProps {
+export interface IDialogFormFooterProps {
   submitLabel: string;
   isLoading?: boolean;
   hideCancel?: boolean;
 }
 
-export interface MoneyIconProps {
+export interface IMoneyIconProps {
   className?: string;
 }
 
-export interface WithDisplayName {
+export interface IWithDisplayName {
   displayName?: string;
 }
 
-export interface HarnessProps {
+export interface IHarnessProps {
   defaults: Shift;
 }
 
-export interface ClockPickerProps {
+export interface IClockPickerProps {
   value: string;
   onChange: (value: string) => void;
 }

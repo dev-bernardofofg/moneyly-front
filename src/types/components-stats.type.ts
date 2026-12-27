@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 
-export interface BaseStatsProps {
+export interface IBaseStatsProps {
   name: string;
   value: number | string;
   Icon: LucideIcon;

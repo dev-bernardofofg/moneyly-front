@@ -1,11 +1,11 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BaseTable } from './base-table';
-import type { BaseTableProps, Column, Row } from '@/types/components-tables.type';
+import type { IBaseTableProps, IColumn, Row } from '@/types/components-tables.type';
 
 afterEach(cleanup);
 
-const renderTable = (props: Partial<BaseTableProps<Row>>) =>
+const renderTable = (props: Partial<IBaseTableProps<Row>>) =>
   render(
     <BaseTable<Row>
       data={[{ name: 'Acme', hours: '2h', amount: 'R$ 70,00' }]}
@@ -73,7 +73,7 @@ describe('BaseTable glass panel', () => {
 });
 
 describe('BaseTable empty state', () => {
-  const columns: Column<Row>[] = [{ header: 'Empresa', accessorKey: 'name' }];
+  const columns: IColumn<Row>[] = [{ header: 'Empresa', accessorKey: 'name' }];
 
   it('shows the empty message when there is no custom content', () => {
     render(<BaseTable<Row> data={[]} columns={columns} emptyMessage="Nada aqui" />);

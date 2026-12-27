@@ -21,12 +21,12 @@ import { toastError } from '@/lib/toast';
 import { getUserMe, usePostUserFinancialPeriodsStart } from '@/api/generated/hooks/user/user';
 import { usePeriodChange } from '@/hooks/use-period-change';
 import type { CustomAxiosError } from '@/types/error.type';
-import type { InitialConfigFormProps } from '@/types/forms.type';
+import type { IInitialConfigFormProps } from '@/types/forms.type';
 import type { InitialConfigFormValues } from '@/types/schemas.type';
 import { START_PERIOD_CONFLICT_STATUS } from './period.form.constant';
 import { calendarYears } from './period.form.helpers';
 
-export const InitialConfigForm = ({ onSuccess }: InitialConfigFormProps) => {
+export const InitialConfigForm = ({ onSuccess }: IInitialConfigFormProps) => {
   const { updateUser } = useAuth();
   const refreshPeriods = usePeriodChange();
   const [today] = useState(() => FN_UTILS_DATE.today());

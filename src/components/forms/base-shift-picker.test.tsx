@@ -2,9 +2,9 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { useForm } from 'react-hook-form';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BaseShiftPicker } from '@/components/forms/base-shift-picker';
-import type { HarnessProps, Shift } from '@/types/components-forms.type';
+import type { IHarnessProps, Shift } from '@/types/components-forms.type';
 
-const Harness = ({ defaults }: HarnessProps) => {
+const Harness = ({ defaults }: IHarnessProps) => {
   const form = useForm<Shift>({ defaultValues: defaults });
   return <BaseShiftPicker control={form.control} dateName="date" startName="start" endName="end" />;
 };

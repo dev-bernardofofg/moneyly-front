@@ -1,11 +1,11 @@
 import { cn } from '@/lib/utils';
-import type { CheckInCheck, CheckInResultListProps } from '@/types/routes-check-in.type';
+import type { ICheckInCheck, ICheckInResultListProps } from '@/types/routes-check-in.type';
 
-export const CheckInResultList = <T extends CheckInCheck>({
+export const CheckInResultList = <T extends ICheckInCheck>({
   label,
   checks,
   describeCheck,
-}: CheckInResultListProps<T>) => {
+}: ICheckInResultListProps<T>) => {
   if (checks.length === 0) return null;
 
   return (

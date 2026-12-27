@@ -5,9 +5,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { usePWA } from '@/hooks/use-pwa';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
-import type { InstallPWAButtonProps } from '@/types/components-layout.type';
+import type { IInstallPWAButtonProps } from '@/types/components-layout.type';
 
-export function InstallPWAButton({ rail = false, row = false }: InstallPWAButtonProps) {
+export function InstallPWAButton({ rail = false, row = false }: IInstallPWAButtonProps) {
   const { isInstallable, installPWA } = usePWA();
   const [isInstalling, setIsInstalling] = useState(false);
 

@@ -1,5 +1,5 @@
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
-import type { CompositionSegment, InsightCategory } from '@/types/routes-insights.type';
+import type { ICompositionSegment, InsightCategory } from '@/types/routes-insights.type';
 
 /**
  * Para onde vai o dinheiro até o próximo salário (contas + outras entradas): o que ainda está
@@ -8,7 +8,7 @@ import type { CompositionSegment, InsightCategory } from '@/types/routes-insight
  */
 export const freeBalanceComposition = (forecast: ForecastResponse) => {
   const { total, components } = forecast.freeBalance;
-  const committed: CompositionSegment[] = [
+  const committed: ICompositionSegment[] = [
     {
       key: 'recurring',
       label: 'Contas recorrentes',
@@ -33,7 +33,7 @@ export const freeBalanceComposition = (forecast: ForecastResponse) => {
     segments: [
       { key: 'free', label: 'Livre para gastar', value: free, color: 'hsl(var(--primary-strong))' },
       ...committed,
-    ].filter((segment) => segment.value > 0) as CompositionSegment[],
+    ].filter((segment) => segment.value > 0) as ICompositionSegment[],
   };
 };
 

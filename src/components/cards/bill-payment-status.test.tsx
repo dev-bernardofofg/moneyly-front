@@ -1,5 +1,5 @@
 import { useGetOverviewCardBills } from '@/api/generated/hooks/overview/overview';
-import type { CardBillsTestWrapperProps, DashboardBill } from '@/types/routes-dashboard.type';
+import type { ICardBillsTestWrapperProps, DashboardBill } from '@/types/routes-dashboard.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +20,7 @@ const BILL = {
 
 let client = new QueryClient();
 
-const wrapper = ({ children }: CardBillsTestWrapperProps) => (
+const wrapper = ({ children }: ICardBillsTestWrapperProps) => (
   <QueryClientProvider client={client}>{children}</QueryClientProvider>
 );
 

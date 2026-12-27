@@ -1,6 +1,6 @@
 import type { Account } from '@/api/generated/types/Account';
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
-import type { FreeBalanceSectionProps } from '@/types/components-cards.type';
+import type { IFreeBalanceSectionProps } from '@/types/components-cards.type';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FreeBalanceSection } from './free-balance-section';
@@ -59,7 +59,7 @@ const accounts = [
 
 const renderSection = (
   overrides: Partial<ForecastResponse['freeBalance']> = {},
-  props: Partial<FreeBalanceSectionProps> = {}
+  props: Partial<IFreeBalanceSectionProps> = {}
 ) =>
   render(
     <FreeBalanceSection

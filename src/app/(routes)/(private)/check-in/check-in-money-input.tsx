@@ -2,7 +2,7 @@
 
 import { maskMoney } from '@/components/forms/base-input.helpers';
 import { Input } from '@/components/ui/input';
-import type { CheckInMoneyInputProps } from '@/types/routes-check-in.type';
+import type { ICheckInMoneyInputProps } from '@/types/routes-check-in.type';
 
 export const CheckInMoneyInput = ({
   id,
@@ -11,7 +11,7 @@ export const CheckInMoneyInput = ({
   value,
   disabled,
   onChange,
-}: CheckInMoneyInputProps) => (
+}: ICheckInMoneyInputProps) => (
   <div className="relative rounded-[10px] border border-border bg-card pl-8 focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30">
     <span
       aria-hidden

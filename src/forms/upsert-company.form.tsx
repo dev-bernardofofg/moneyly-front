@@ -13,12 +13,12 @@ import {
   usePutCompaniesId,
 } from '@/api/generated/hooks/companies/companies';
 import { UpsertCompanyDefaultValues, UpsertCompanySchema } from '@/schemas/overtime.schema';
-import type { UpsertCompanyFormProps } from '@/types/forms.type';
+import type { IUpsertCompanyFormProps } from '@/types/forms.type';
 import type { UpsertCompanyFormValues } from '@/types/schemas.type';
 
 const FIELDS = ['name', 'hourlyRate'] as const;
 
-export const UpsertCompanyForm = ({ company }: UpsertCompanyFormProps) => {
+export const UpsertCompanyForm = ({ company }: IUpsertCompanyFormProps) => {
   const { form, onCreated, onUpdated, onError, DialogCloseHidden } =
     useUpsertDialog<UpsertCompanyFormValues>({
       schema: UpsertCompanySchema,

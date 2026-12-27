@@ -1,8 +1,8 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { BlockErrorProps } from '@/types/components-states.type';
+import type { IBlockErrorProps } from '@/types/components-states.type';
 
-export const BlockError = ({ message, onRetry, className }: BlockErrorProps) => (
+export const BlockError = ({ message, onRetry, className }: IBlockErrorProps) => (
   <div
     role="alert"
     className={cn('flex flex-wrap items-center justify-between gap-3 py-5', className)}

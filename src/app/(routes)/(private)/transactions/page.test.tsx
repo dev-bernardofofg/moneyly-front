@@ -2,9 +2,9 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { Category, Transaction } from '@/api/generated';
 import type { useAccounts } from '@/hooks/use-accounts';
-import type { HeaderProps } from '@/types/components-layout.type';
+import type { IHeaderProps } from '@/types/components-layout.type';
 import type { IPeriodSlotProps } from '@/types/period.type';
-import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
+import type { ICardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
 import type { IDateRangeFilterProps } from '@/types/routes-transactions.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -29,7 +29,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/components/layout/header', () => ({
-  Header: (props: HeaderProps) => {
+  Header: (props: IHeaderProps) => {
     mocks.header(props);
     return <h1>{props.title}</h1>;
   },
@@ -94,7 +94,7 @@ vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal
 }));
 
 const renderWrapper = (searchParams: string) => {
-  const Wrapper = ({ children }: CardBillsTestWrapperProps) => (
+  const Wrapper = ({ children }: ICardBillsTestWrapperProps) => (
     <NuqsTestingAdapter hasMemory searchParams={searchParams}>
       <QueryClientProvider client={new QueryClient()}>
         <SidebarProvider>

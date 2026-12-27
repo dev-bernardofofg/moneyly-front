@@ -16,14 +16,14 @@ import { queryClient } from '@/contexts';
 import { UpsertAccountForm } from '@/forms/upsert-account.form';
 import { UpsertTransactionForm } from '@/forms/upsert-transaction.form';
 import { Dialog } from '@/components/ui/dialog';
-import type { BaseTableOptions } from '@/types/components-tables.type';
-import type { Mutation } from '@/types/api.type';
+import type { IBaseTableOptions } from '@/types/components-tables.type';
+import type { IMutation } from '@/types/api.type';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const captured = vi.hoisted(() => ({
-  deleteTransaction: undefined as Mutation | undefined,
+  deleteTransaction: undefined as IMutation | undefined,
   formKeys: [] as (readonly (readonly unknown[])[])[],
 }));
 
@@ -40,7 +40,7 @@ vi.mock('@/hooks/use-upsert-dialog', async () => {
 });
 vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useDeleteTransactionsId: (options: Mutation) => {
+  useDeleteTransactionsId: (options: IMutation) => {
     captured.deleteTransaction = options;
     return { mutate: vi.fn(), isPending: false };
   },
@@ -78,7 +78,7 @@ const EVERY_KEY = [
 const tableOptions = {
   tableOptions: { pagination: { pageIndex: 0, pageSize: 10 } },
   onPaginationChange: vi.fn(),
-} as unknown as BaseTableOptions;
+} as unknown as IBaseTableOptions;
 
 afterEach(() => {
   cleanup();

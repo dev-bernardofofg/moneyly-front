@@ -1,5 +1,5 @@
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import type { BillRowProps } from '@/types/routes-dashboard.type';
+import type { IBillRowProps } from '@/types/routes-dashboard.type';
 import { ChevronDown } from 'lucide-react';
 import { BillPaymentStatus } from '@/components/cards/bill-payment-status';
 import {
@@ -10,7 +10,7 @@ import {
 import { billItems, describeDue } from './card-bills.helpers';
 import { LastPaidBill } from './last-paid-bill';
 
-export const BillRow = ({ bill, predicted = 0, credit = 0, isPending = false }: BillRowProps) => {
+export const BillRow = ({ bill, predicted = 0, credit = 0, isPending = false }: IBillRowProps) => {
   const money = FN_UTILS_NUMBERS.formatCurrency;
   const items = billItems(bill);
 

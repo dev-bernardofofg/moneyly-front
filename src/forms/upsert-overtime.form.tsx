@@ -25,13 +25,13 @@ import {
   UpsertOvertimeSchema,
 } from '@/schemas/overtime.schema';
 import type { PostOvertimeBody } from '@/api/generated/hooks/moneylyAPI.schemas';
-import type { UpsertOvertimeFormProps } from '@/types/forms.type';
+import type { IUpsertOvertimeFormProps } from '@/types/forms.type';
 import type { UpsertOvertimeFormValues } from '@/types/schemas.type';
 import { calcHours, toOvertimeFormValues } from './upsert-overtime.form.helpers';
 
 const FIELDS = ['companyId', 'description', 'date', 'start', 'end'] as const;
 
-export const UpsertOvertimeForm = ({ overtimeRecord }: UpsertOvertimeFormProps) => {
+export const UpsertOvertimeForm = ({ overtimeRecord }: IUpsertOvertimeFormProps) => {
   const { form, onCreated, onUpdated, onError, DialogCloseHidden } =
     useUpsertDialog<UpsertOvertimeFormValues>({
       schema: UpsertOvertimeSchema,

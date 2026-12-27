@@ -3,7 +3,7 @@
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import type { SectionProps } from '@/types/components-cards.type';
+import type { ISectionProps } from '@/types/components-cards.type';
 
 export const Section = ({
   title,
@@ -13,7 +13,7 @@ export const Section = ({
   classNameContent,
   titleRef,
   action,
-}: SectionProps) => {
+}: ISectionProps) => {
   return (
     <StaggeredFade className="size-full">
       <Card className={classNameContent}>

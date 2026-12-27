@@ -1,4 +1,4 @@
-export interface Notification {
+export interface INotification {
   id: string;
   title: string;
   message: string;
@@ -7,8 +7,8 @@ export interface Notification {
   read: boolean;
 }
 
-export interface NotificationsPopoverProps {
-  notifications: Notification[];
+export interface INotificationsPopoverProps {
+  notifications: INotification[];
   onMarkAsRead?: (id: string) => void;
   onMarkAllAsRead?: () => void;
   onDelete?: (id: string) => void;

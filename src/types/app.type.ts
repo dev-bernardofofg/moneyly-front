@@ -6,11 +6,11 @@ export interface ICompiledRule {
   declarations: Record<string, string>;
 }
 
-export interface GlobalErrorProps {
+export interface IGlobalErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
-export interface RootLayoutProps {
+export interface IRootLayoutProps {
   children: React.ReactNode;
 }

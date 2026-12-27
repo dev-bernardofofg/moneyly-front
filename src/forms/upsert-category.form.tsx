@@ -12,10 +12,10 @@ import {
 } from '@/api/generated/hooks/categories/categories';
 import { getGetOverviewMoneyFlowQueryKey } from '@/api/generated/hooks/overview/overview';
 import { CreateCategoryDefaultValues, CreateCategorySchema } from '@/schemas/category.schema';
-import type { UpsertCategoryFormProps } from '@/types/forms.type';
+import type { IUpsertCategoryFormProps } from '@/types/forms.type';
 import type { CreateCategoryFormValues } from '@/types/schemas.type';
 
-export const UpsertCategoryForm = ({ category }: UpsertCategoryFormProps) => {
+export const UpsertCategoryForm = ({ category }: IUpsertCategoryFormProps) => {
   const isUpdate = !!category;
 
   const { form, onCreated, onUpdated, onError, DialogCloseHidden } =

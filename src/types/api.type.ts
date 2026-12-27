@@ -1,7 +1,7 @@
-export interface MutationCallbacks {
+export interface IMutationCallbacks {
   onSuccess: (data: never) => void;
 }
 
-export interface Mutation {
-  mutation: MutationCallbacks;
+export interface IMutation {
+  mutation: IMutationCallbacks;
 }

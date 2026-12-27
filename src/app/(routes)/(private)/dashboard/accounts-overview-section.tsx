@@ -1,6 +1,6 @@
 'use client';
 
-import type { AccountsOverviewSectionProps } from '@/types/routes-dashboard.type';
+import type { IAccountsOverviewSectionProps } from '@/types/routes-dashboard.type';
 import { Section } from '@/components/cards/section';
 import { savingsBalance } from '@/components/cards/savings-yield.helpers';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,7 +13,7 @@ import { AccountRow } from './account-row';
 import { isLimitAlmostUsed } from './card-bills.helpers';
 
 /** Onde está o dinheiro agora: saldo de cada conta e quanto cada cartão ainda tem de limite. */
-export const AccountsOverviewSection = ({ cardBills }: AccountsOverviewSectionProps) => {
+export const AccountsOverviewSection = ({ cardBills }: IAccountsOverviewSectionProps) => {
   const { accounts, isLoading } = useAccounts();
   const checking = accounts.filter((account) => account.type === 'checking');
   const cards = accounts.filter((account) => account.type === 'credit_card');

@@ -1,5 +1,5 @@
 import type {
-  CardBillsTestWrapperProps,
+  ICardBillsTestWrapperProps,
   DashboardBill,
   ICalendarCell,
   ICalendarEntry,
@@ -40,7 +40,7 @@ const CELL: ICalendarCell = {
   paidBills: [],
 };
 
-const wrapper = ({ children }: CardBillsTestWrapperProps) => (
+const wrapper = ({ children }: ICardBillsTestWrapperProps) => (
   <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
 );
 

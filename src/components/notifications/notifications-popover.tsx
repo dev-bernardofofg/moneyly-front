@@ -6,8 +6,8 @@ import { Separator } from '@/components/ui/separator';
 import { Bell, Check, Clock, X } from 'lucide-react';
 import { useState } from 'react';
 import type {
-  Notification,
-  NotificationsPopoverProps,
+  INotification,
+  INotificationsPopoverProps,
 } from '@/types/components-notifications.type';
 
 export const NotificationsPopover = ({
@@ -16,13 +16,13 @@ export const NotificationsPopover = ({
   onMarkAllAsRead,
   onDelete,
   trigger,
-}: NotificationsPopoverProps) => {
+}: INotificationsPopoverProps) => {
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const getNotificationIcon = (type: Notification['type']) => {
+  const getNotificationIcon = (type: INotification['type']) => {
     switch (type) {
       case 'success':
         return <Check className="size-4 text-income-strong" />;
@@ -35,7 +35,7 @@ export const NotificationsPopover = ({
     }
   };
 
-  const getNotificationColor = (type: Notification['type']) => {
+  const getNotificationColor = (type: INotification['type']) => {
     switch (type) {
       case 'success':
         return 'border-l-income bg-income/5';

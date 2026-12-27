@@ -11,13 +11,13 @@ import {
 } from '@/components/ui/sheet';
 import { MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
-import type { RowActionsMenuProps } from '@/types/components-tables.type';
+import type { IRowActionsMenuProps } from '@/types/components-tables.type';
 
 export const RowActionsMenu = ({
   children,
   title = 'Ações',
   triggerClassName,
-}: RowActionsMenuProps) => {
+}: IRowActionsMenuProps) => {
   const [open, setOpen] = useState(false);
 
   return (

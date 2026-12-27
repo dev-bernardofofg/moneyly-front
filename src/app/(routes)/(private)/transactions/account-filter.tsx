@@ -9,12 +9,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import type { AccountFilterProps } from '@/types/routes-transactions.type';
+import type { IAccountFilterProps } from '@/types/routes-transactions.type';
 import { REMOVED_ACCOUNT_LABEL, UNKNOWN_ACCOUNT_LABEL } from './transaction.constant';
 
 const ALL = 'all';
 
-export const AccountFilter = ({ value, onChange, className }: AccountFilterProps) => {
+export const AccountFilter = ({ value, onChange, className }: IAccountFilterProps) => {
   const { options, isLoading, isError, isUnanswered } = useAccounts();
   let selected = ALL;
   if (value != null) selected = value;

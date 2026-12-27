@@ -1,4 +1,4 @@
-import type { WrapperProps } from '@/types/components-dialogs.type';
+import type { IWrapperProps } from '@/types/components-dialogs.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -17,7 +17,7 @@ describe('usePeriodChange', () => {
       if (filters) steps.push(`invalidate ${String(filters.queryKey)}`);
       else steps.push('invalidate all');
     });
-    const wrapper = ({ children }: WrapperProps) => (
+    const wrapper = ({ children }: IWrapperProps) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
     const { result } = renderHook(() => usePeriodChange(), { wrapper });

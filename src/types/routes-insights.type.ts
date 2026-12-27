@@ -5,76 +5,76 @@ import type { ReactNode } from 'react';
 
 export type InsightCategory = FinancialInsights['categories'][number];
 
-export interface CompositionSegment {
+export interface ICompositionSegment {
   key: 'free' | 'recurring' | 'cards';
   label: string;
   value: number;
   color: string;
 }
 
-export interface AdjustmentsSectionProps {
+export interface IAdjustmentsSectionProps {
   categories: InsightCategory[];
 }
 
-export interface FreeBalanceBreakdownSectionProps {
+export interface IFreeBalanceBreakdownSectionProps {
   forecast?: ForecastResponse;
   loading: boolean;
   error: boolean;
   onRetry?: () => void;
 }
 
-export interface BreakdownLineProps {
+export interface IBreakdownLineProps {
   label: string;
   value: number;
   sign: '+' | '−';
   note?: string;
 }
 
-export interface CompositionBarProps {
+export interface ICompositionBarProps {
   forecast: ForecastResponse;
 }
 
-export interface ForecastOverrides {
+export interface IForecastOverrides {
   components?: Partial<ForecastResponse['freeBalance']['components']>;
   total?: number;
   confidence?: ForecastResponse['freeBalance']['confidence'];
   informedBills?: ForecastResponse['freeBalance']['informedBills'];
 }
 
-export interface VersusAverageNote {
+export interface IVersusAverageNote {
   text: string;
   className: string;
 }
 
-export interface CategoryRowProps {
+export interface ICategoryRowProps {
   name: string;
   amount: number;
   share: number;
-  note?: VersusAverageNote | null;
+  note?: IVersusAverageNote | null;
 }
 
-export interface SpendingByCategorySectionProps {
+export interface ISpendingByCategorySectionProps {
   insights?: FinancialInsights;
   loading: boolean;
   error: boolean;
   onRetry?: () => void;
 }
 
-export interface SpendingHistorySectionProps {
+export interface ISpendingHistorySectionProps {
   insights?: FinancialInsights;
   loading: boolean;
   error: boolean;
   onRetry?: () => void;
 }
 
-export interface InsightsPanelProps {
+export interface IInsightsPanelProps {
   insights: FinancialInsights;
 }
 
-export interface SubscriptionRowProps {
+export interface ISubscriptionRowProps {
   candidate: SubscriptionCandidate;
 }
 
-export interface InsightsTestWrapperProps {
+export interface IInsightsTestWrapperProps {
   children: ReactNode;
 }

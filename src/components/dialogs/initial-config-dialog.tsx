@@ -10,7 +10,7 @@ import { Progress } from '@/components/ui/progress';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { OnboardingPreview } from '@/components/dialogs/onboarding-preview';
-import type { InitialConfigDialogProps, OptionalStepKey } from '@/types/components-dialogs.type';
+import type { IInitialConfigDialogProps, OptionalStepKey } from '@/types/components-dialogs.type';
 
 const STEPS = [
   {
@@ -38,7 +38,7 @@ export const InitialConfigDialog = ({
   open,
   onOpenChange,
   onSuccess,
-}: InitialConfigDialogProps) => {
+}: IInitialConfigDialogProps) => {
   const queryClient = useQueryClient();
   const [stepIndex, setStepIndex] = useState(0);
   const [saved, setSaved] = useState<Record<OptionalStepKey, number>>({

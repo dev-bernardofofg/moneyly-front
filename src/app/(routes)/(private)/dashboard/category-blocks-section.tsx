@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useElementSize } from '@/hooks/use-element-size';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
-import type { CategoryRankingSectionProps } from '@/types/routes-dashboard.type';
+import type { ICategoryRankingSectionProps } from '@/types/routes-dashboard.type';
 import Link from 'next/link';
 import { CATEGORY_BLOCKS_ASPECT, CATEGORY_BLOCKS_TITLE } from './category-blocks.constant';
 import { buildCategoryBlocks, describeSpent } from './category-blocks.helpers';
@@ -16,7 +16,7 @@ export const CategoryBlocksSection = ({
   loading,
   error = false,
   onRetry,
-}: CategoryRankingSectionProps) => {
+}: ICategoryRankingSectionProps) => {
   const [boxRef, boxSize] = useElementSize<HTMLUListElement>();
   const ranking = rankExpenses(series);
   const blocks = buildCategoryBlocks(ranking, boxSize);

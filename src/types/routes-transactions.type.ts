@@ -1,6 +1,6 @@
 import type { Transaction } from '@/api/generated';
 import type { GetTransactionsQueryParamsTypeEnumKey } from '@/api/generated/types/GetTransactions';
-import type { BaseTableOptions } from '@/types/components-tables.type';
+import type { IBaseTableOptions } from '@/types/components-tables.type';
 
 // Dias yyyy-MM-dd, os dois inclusivos.
 export interface IDateRange {
@@ -21,23 +21,23 @@ export interface ICategoryFilterChipProps {
   className?: string;
 }
 
-export interface AccountFilterProps {
+export interface IAccountFilterProps {
   value?: string;
   onChange: (accountId: string | undefined) => void;
   className?: string;
 }
 
-export interface TransactionTableProps extends BaseTableOptions {
+export interface ITransactionTableProps extends IBaseTableOptions {
   transactions: Transaction[];
   isLoading: boolean;
   emptyState?: React.ReactNode;
 }
 
-export interface CardUnpostedLineProps {
+export interface ICardUnpostedLineProps {
   amount: number;
 }
 
-export interface TransactionTypeFilterProps {
+export interface ITransactionTypeFilterProps {
   value?: GetTransactionsQueryParamsTypeEnumKey;
   onChange: (value?: GetTransactionsQueryParamsTypeEnumKey) => void;
 }

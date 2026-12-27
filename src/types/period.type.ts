@@ -1,6 +1,6 @@
 import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeriodSummary';
 
-export interface PeriodNavigatorProps {
+export interface IPeriodNavigatorProps {
   periods: FinancialPeriodSummary[];
   selectedPeriodId: string;
   onPeriodSelect: (periodId: string) => void;
@@ -12,12 +12,12 @@ export interface IPeriodSlotProps {
   disabled?: boolean;
 }
 
-export interface PeriodParams {
+export interface IPeriodParams {
   periodId?: string;
 }
 
 // Limites em yyyy-MM-dd (dia de São Paulo).
-export interface PeriodBounds {
+export interface IPeriodBounds {
   startDay: string;
   today: string;
 }

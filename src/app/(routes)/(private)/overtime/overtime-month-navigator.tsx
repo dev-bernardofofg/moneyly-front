@@ -1,12 +1,12 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import type { OvertimeMonthNavigatorProps } from '@/types/routes-overtime.type';
+import type { IOvertimeMonthNavigatorProps } from '@/types/routes-overtime.type';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { reportPeriodLabel } from './overtime-report.helpers';
 import { shiftMonth } from './overtime-month-navigator.helpers';
 
-export const OvertimeMonthNavigator = ({ monthYear, onChange }: OvertimeMonthNavigatorProps) => (
+export const OvertimeMonthNavigator = ({ monthYear, onChange }: IOvertimeMonthNavigatorProps) => (
   <div className="flex h-10 w-full items-center gap-1 rounded-[10px] border border-border bg-card px-1 tablet:max-w-[520px]">
     <Button
       variant="ghost"

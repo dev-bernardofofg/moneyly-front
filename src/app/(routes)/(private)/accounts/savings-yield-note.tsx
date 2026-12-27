@@ -5,9 +5,9 @@ import {
 } from '@/components/cards/savings-yield.constant';
 import { savingsYieldAmount, savingsYieldCaption } from '@/components/cards/savings-yield.helpers';
 import { UpsertAccountForm } from '@/forms/upsert-account.form';
-import type { SavingsYieldNoteProps } from '@/types/routes-accounts.type';
+import type { ISavingsYieldNoteProps } from '@/types/routes-accounts.type';
 
-export const SavingsYieldNote = ({ account }: SavingsYieldNoteProps) => {
+export const SavingsYieldNote = ({ account }: ISavingsYieldNoteProps) => {
   const caption = savingsYieldCaption(account);
   // Com percentual e sem saldo informado não há o que estimar, e o convite já foi atendido.
   if (!caption && account.cdiPercent != null) return null;

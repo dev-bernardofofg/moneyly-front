@@ -1,11 +1,11 @@
-import type { DashboardChartSeries, RankedCategory } from '@/types/routes-dashboard.type';
+import type { DashboardChartSeries, IRankedCategory } from '@/types/routes-dashboard.type';
 import {
   MAX_RANKED_CATEGORIES,
   OTHER_CATEGORIES_KEY,
   OTHER_CATEGORIES_LABEL,
 } from './category-ranking.constant';
 
-export const rankExpenses = (series: DashboardChartSeries): RankedCategory[] => {
+export const rankExpenses = (series: DashboardChartSeries): IRankedCategory[] => {
   const ranked = series
     .filter((item) => item.expense > 0)
     .sort((a, b) => b.expense - a.expense)

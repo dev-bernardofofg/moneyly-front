@@ -11,7 +11,7 @@ import { FieldValues, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
 import type { ZodType } from 'zod';
-import type { UseUpsertDialogOptions, ZodDefWithTypeName } from '@/types/hooks.type';
+import type { IUseUpsertDialogOptions, IZodDefWithTypeName } from '@/types/hooks.type';
 
 /**
  * Boilerplate único dos forms upsert em dialog: form RHF+zod, fechar dialog
@@ -25,12 +25,12 @@ export const useUpsertDialog = <TForm extends FieldValues>({
   errorFields,
   successMessage,
   onSaved,
-}: UseUpsertDialogOptions<TForm>) => {
+}: IUseUpsertDialogOptions<TForm>) => {
   const closeRef = useRef<HTMLButtonElement>(null);
   const queryClient = useQueryClient();
 
   const form = useForm<TForm>({
-    resolver: zodResolver(schema as ZodType<TForm, ZodDefWithTypeName, TForm>),
+    resolver: zodResolver(schema as ZodType<TForm, IZodDefWithTypeName, TForm>),
     defaultValues,
   });
 

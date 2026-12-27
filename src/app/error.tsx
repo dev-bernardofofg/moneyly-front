@@ -4,9 +4,9 @@ import { BaseButton } from '@/components/clickable/base-button';
 import { EmptyState } from '@/components/states/empty-state';
 import { describeBoundaryError } from '@/lib/errors';
 import { TriangleAlert } from 'lucide-react';
-import type { GlobalErrorProps } from '@/types/app.type';
+import type { IGlobalErrorProps } from '@/types/app.type';
 
-export default function GlobalError({ error, reset }: GlobalErrorProps) {
+export default function GlobalError({ error, reset }: IGlobalErrorProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-8">
       <EmptyState

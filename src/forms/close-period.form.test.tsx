@@ -1,5 +1,5 @@
 import { Dialog } from '@/components/ui/dialog';
-import type { MutationMockOptions } from '@/types/hooks.type';
+import type { IMutationHookMockOptions } from '@/types/hooks.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +12,7 @@ const { closeMutate, setSelectedPeriodId } = vi.hoisted(() => ({
 
 vi.mock('@/api/generated/hooks/user/user', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  usePostUserFinancialPeriodsClose: (options: MutationMockOptions) => ({
+  usePostUserFinancialPeriodsClose: (options: IMutationHookMockOptions) => ({
     isPending: false,
     mutate: (variables: unknown) => {
       closeMutate(variables);

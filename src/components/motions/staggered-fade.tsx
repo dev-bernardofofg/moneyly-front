@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import { Children, isValidElement } from 'react';
 
 import { cn } from '@/lib/utils';
-import type { StaggeredFadeProps } from '@/types/components-motions.type';
+import type { IStaggeredFadeProps } from '@/types/components-motions.type';
 
 const variants = {
   default: {
@@ -52,7 +52,7 @@ export const StaggeredFade = ({
   initialDelay = 0.1,
   variant = 'default',
   itemClassNames,
-}: StaggeredFadeProps) => {
+}: IStaggeredFadeProps) => {
   const selectedVariant = variants[variant];
   const finalDuration = duration || selectedVariant.transition.duration;
   const containerClassName = `${className} ${selectedVariant.containerClass}`.trim();

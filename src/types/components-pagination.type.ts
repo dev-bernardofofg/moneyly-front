@@ -1,6 +1,6 @@
 export type PaginationItem = number | 'ellipsis';
 
-export interface PaginationProps {
+export interface IPaginationProps {
   page: number;
   limit: number;
   total: number;

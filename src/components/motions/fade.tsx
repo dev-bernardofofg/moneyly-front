@@ -3,7 +3,7 @@
 import { useSidebar } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { motion } from 'motion/react';
-import type { FadeProps } from '@/types/components-motions.type';
+import type { IFadeProps } from '@/types/components-motions.type';
 
 export const Fade = ({
   children,
@@ -12,7 +12,7 @@ export const Fade = ({
   direction,
   distance = 50,
   className,
-}: FadeProps) => {
+}: IFadeProps) => {
   const { open, isTablet } = useSidebar();
 
   const getDirectionalAnimation = () => {

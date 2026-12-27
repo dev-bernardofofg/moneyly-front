@@ -7,7 +7,7 @@ export type HistoryInstallmentItem = CardBillHistory['installmentItems'][number]
 
 export type OpenBillTotal = Pick<CardBills['bills'][number], 'accountId' | 'total'>;
 
-export interface CardOption {
+export interface ICardOption {
   id: string;
   name: string;
 }

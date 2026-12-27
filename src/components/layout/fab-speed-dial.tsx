@@ -9,7 +9,7 @@ import { FAB_HIDE_SCROLL_THRESHOLD } from '@/components/layout/fab-speed-dial.co
 import { useHideOnScroll } from '@/hooks/use-hide-on-scroll';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useEffect, useState } from 'react';
-import type { FabSpeedDialProps } from '@/types/components-layout.type';
+import type { IFabSpeedDialProps } from '@/types/components-layout.type';
 
 // celular: nav de 68px + gap de 8px; tablet não tem nav
 const BTN_BOTTOM_WITH_NAV = 76;
@@ -19,7 +19,7 @@ const BTN_SIZE_AND_GAP = 56 + 12;
 const withPaginationOffset = (bottom: number) =>
   `calc(${bottom}px + var(--pagination-offset, 0px))`;
 
-export const FabSpeedDial = ({ actions }: FabSpeedDialProps) => {
+export const FabSpeedDial = ({ actions }: IFabSpeedDialProps) => {
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
   const scrollingDown = useHideOnScroll(FAB_HIDE_SCROLL_THRESHOLD);

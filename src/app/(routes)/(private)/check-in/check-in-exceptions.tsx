@@ -3,7 +3,7 @@
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
-import type { ExceptionsCardProps, ImportRowState } from '@/types/routes-check-in.type';
+import type { IExceptionsCardProps, IImportRowState } from '@/types/routes-check-in.type';
 import { accountIdOf, describeSalaryPeriod, listExceptions } from './check-in.helpers';
 import { ImportCategoryPicker } from './import-category-picker';
 
@@ -14,7 +14,7 @@ export const ExceptionsCard = ({
   onChooseCategory,
   onChooseMode,
   onChooseSalary,
-}: ExceptionsCardProps) => {
+}: IExceptionsCardProps) => {
   const exceptions = listExceptions(files);
 
   return (
@@ -45,7 +45,7 @@ export const ExceptionsCard = ({
               reason = 'Parece uma transferência entre suas contas.';
               if (otherAccountName) reason = `Parece uma transferência com ${otherAccountName}.`;
             }
-            let matchMode: ImportRowState['mode'] | null = null;
+            let matchMode: IImportRowState['mode'] | null = null;
             let matchLabel = '';
             if (isDuplicate) {
               matchMode = 'link';

@@ -3,14 +3,14 @@
 import { Section } from '@/components/cards/section';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ArrowUpRight, Lightbulb, RefreshCcw } from 'lucide-react';
-import type { AdjustmentsSectionProps } from '@/types/routes-insights.type';
+import type { IAdjustmentsSectionProps } from '@/types/routes-insights.type';
 import { formatPercent, risingCategories } from './insights.helpers';
 import { SubscriptionRow, useSubscriptionCandidates } from './subscription-candidates';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
 /** O que dá para fazer agora. Só aparece quando há algo concreto para sugerir. */
-export const AdjustmentsSection = ({ categories }: AdjustmentsSectionProps) => {
+export const AdjustmentsSection = ({ categories }: IAdjustmentsSectionProps) => {
   const { candidates, isLoading } = useSubscriptionCandidates();
   const rising = risingCategories(categories);
 

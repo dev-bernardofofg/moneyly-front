@@ -2,16 +2,16 @@ import type { PaginationType } from '@/types/pagination.type';
 
 export type Row = { name: string; hours: string; amount: string };
 
-export interface Column<T> {
+export interface IColumn<T> {
   header: string;
   accessorKey: keyof T;
   className?: string;
   cell?: (value: T[keyof T], item: T) => React.ReactNode;
 }
 
-export interface BaseTableProps<T> {
+export interface IBaseTableProps<T> {
   data: T[];
-  columns: Column<T>[];
+  columns: IColumn<T>[];
   actions?: (item: T) => React.ReactNode;
   onRowClick?: (item: T) => void;
   title?: string;
@@ -33,14 +33,14 @@ export interface BaseTableProps<T> {
   groupHeader?: (item: T, previous?: T) => React.ReactNode;
 }
 
-export interface BaseTableOptions {
+export interface IBaseTableOptions {
   tableOptions: {
     pagination: PaginationType;
   };
   onPaginationChange?: (value: PaginationType) => void;
 }
 
-export interface RowActionsMenuProps {
+export interface IRowActionsMenuProps {
   children: React.ReactNode;
   title?: string;
   triggerClassName?: string;

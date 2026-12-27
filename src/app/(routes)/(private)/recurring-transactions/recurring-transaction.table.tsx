@@ -16,7 +16,7 @@ import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
-import type { RecurringTransactionTableProps } from '@/types/routes-recurring-transactions.type';
+import type { IRecurringTransactionTableProps } from '@/types/routes-recurring-transactions.type';
 import {
   getGetRecurringTransactionsQueryKey,
   useDeleteRecurringTransactionsId,
@@ -31,7 +31,7 @@ export const RecurringTransactionTable = ({
   isLoading,
   tableOptions,
   onPaginationChange,
-}: RecurringTransactionTableProps) => {
+}: IRecurringTransactionTableProps) => {
   const invalidate = () =>
     [getGetRecurringTransactionsQueryKey(), ...freeBalanceQueryKeys()].forEach((queryKey) =>
       queryClient.invalidateQueries({ queryKey })

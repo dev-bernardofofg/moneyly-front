@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import type { TransactionTypeFilterProps } from '@/types/routes-transactions.type';
+import type { ITransactionTypeFilterProps } from '@/types/routes-transactions.type';
 
 const OPTIONS = [
   { value: undefined, label: 'Todos' },
@@ -9,7 +9,7 @@ const OPTIONS = [
   { value: 'expense', label: 'Saídas' },
 ] as const;
 
-export const TransactionTypeFilter = ({ value, onChange }: TransactionTypeFilterProps) => (
+export const TransactionTypeFilter = ({ value, onChange }: ITransactionTypeFilterProps) => (
   <div
     role="radiogroup"
     aria-label="Filtrar por tipo"

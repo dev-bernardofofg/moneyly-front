@@ -2,13 +2,13 @@
 
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import type { CheckInOpenBillsProps } from '@/types/routes-check-in.type';
+import type { ICheckInOpenBillsProps } from '@/types/routes-check-in.type';
 import { OPEN_BILL_HINT, OPEN_BILL_LABEL } from './check-in.constant';
 import { CheckInMoneyInput } from './check-in-money-input';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
-export const CheckInOpenBills = ({ cards, values, disabled, onChange }: CheckInOpenBillsProps) => (
+export const CheckInOpenBills = ({ cards, values, disabled, onChange }: ICheckInOpenBillsProps) => (
   <section className="rounded-2xl border glass p-5">
     <h2 className="text-[17px] font-semibold">Faturas abertas</h2>
     <p className="text-[13px] text-muted-foreground">Opcional. Confira no app do banco</p>
