@@ -121,6 +121,13 @@ export interface ICompositionSegment {
 
 export interface IFreeBalanceBreakdownProps {
   forecast: ForecastResponse;
+  // Na janela o cálculo já vem aberto.
+  alwaysOpen?: boolean;
+}
+
+export interface IFreeBalanceBreakdownDialogProps {
+  forecast: ForecastResponse;
+  className?: string;
 }
 
 export interface IBreakdownLineProps {

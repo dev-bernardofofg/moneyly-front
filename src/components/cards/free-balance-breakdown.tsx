@@ -73,7 +73,10 @@ const CompositionBar = ({ forecast }: ICompositionBarProps) => {
   );
 };
 
-export const FreeBalanceBreakdown = ({ forecast }: IFreeBalanceBreakdownProps) => {
+export const FreeBalanceBreakdown = ({
+  forecast,
+  alwaysOpen = false,
+}: IFreeBalanceBreakdownProps) => {
   const { freeBalance } = forecast;
   const { components, informedBills } = freeBalance;
   const messages = buildFreeBalanceMessages(forecast);
@@ -82,6 +85,27 @@ export const FreeBalanceBreakdown = ({ forecast }: IFreeBalanceBreakdownProps) =
     const informedOn = FN_UTILS_DATE.formatInBusinessTZ(informedBills.informedAt, 'dd/MM');
     cardBillsNote = `inclui ${money(informedBills.amount)} informados em ${informedOn}`;
   }
+  const calculation = (
+    <div className="rounded-xl border border-border bg-card p-3">
+      <ul className="divide-y divide-border">
+        <Line label="Saldo das contas" value={components.accountsBalance} sign="+" />
+        <Line label="Outras entradas previstas" value={components.otherIncome} sign="+" />
+        <Line label="Contas recorrentes a pagar" value={components.recurringExpense} sign="−" />
+        <Line label="Faturas a pagar" value={components.cardBills} sign="−" note={cardBillsNote} />
+      </ul>
+      <div className="mt-2 flex items-center justify-between border-t-2 border-border pt-3">
+        <span className="font-semibold">Saldo Livre</span>
+        <span
+          className={cn(
+            'font-semibold tabular-nums',
+            freeBalance.total < 0 ? 'text-expense-strong' : 'text-foreground'
+          )}
+        >
+          {money(freeBalance.total)}
+        </span>
+      </div>
+    </div>
+  );
 
   return (
     <div className="space-y-4">
@@ -110,39 +134,20 @@ export const FreeBalanceBreakdown = ({ forecast }: IFreeBalanceBreakdownProps) =
         ))}
       </ul>
 
-      <details className="group">
-        <summary className="inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-[10px] border border-border bg-card px-4 text-sm font-medium">
-          Ver o cálculo completo
-          <ChevronDown
-            className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
-            aria-hidden
-          />
-        </summary>
-        <div className="mt-3 rounded-xl border border-border bg-card p-3">
-          <ul className="divide-y divide-border">
-            <Line label="Saldo das contas" value={components.accountsBalance} sign="+" />
-            <Line label="Outras entradas previstas" value={components.otherIncome} sign="+" />
-            <Line label="Contas recorrentes a pagar" value={components.recurringExpense} sign="−" />
-            <Line
-              label="Faturas a pagar"
-              value={components.cardBills}
-              sign="−"
-              note={cardBillsNote}
+      {alwaysOpen ? (
+        calculation
+      ) : (
+        <details className="group">
+          <summary className="inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-[10px] border border-border bg-card px-4 text-sm font-medium">
+            Ver o cálculo completo
+            <ChevronDown
+              className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
+              aria-hidden
             />
-          </ul>
-          <div className="mt-2 flex items-center justify-between border-t-2 border-border pt-3">
-            <span className="font-semibold">Saldo Livre</span>
-            <span
-              className={cn(
-                'font-semibold tabular-nums',
-                freeBalance.total < 0 ? 'text-expense-strong' : 'text-foreground'
-              )}
-            >
-              {money(freeBalance.total)}
-            </span>
-          </div>
-        </div>
-      </details>
+          </summary>
+          <div className="mt-3">{calculation}</div>
+        </details>
+      )}
     </div>
   );
 };
