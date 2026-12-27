@@ -12,6 +12,7 @@ import { BaseDialog } from '@/components/portals/base-dialog';
 import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TransactionTabs } from '@/forms/transaction.tabs';
+import { FN_UTILS_DATE } from '@/lib/date';
 import { ROUTES } from '@/lib/routes';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
@@ -26,8 +27,8 @@ import { SubscriptionsNotice } from './subscriptions-notice';
 
 const DashboardPage = () => {
   const { data, loading, retry } = useDashboardAction();
-  // Estável durante a vida da página: new Date() no render quebraria a pureza.
-  const [today] = useState(() => new Date());
+  // Estável durante a vida da página: ler o relógio no render quebraria a pureza.
+  const [today] = useState(() => FN_UTILS_DATE.today());
   const {
     forecast,
     accounts,

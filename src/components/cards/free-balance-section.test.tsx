@@ -9,7 +9,7 @@ vi.mock('@/forms/upsert-overtime.form', () => ({
   UpsertOvertimeForm: () => <div>Formulário de horas</div>,
 }));
 
-const today = new Date('2026-11-11T15:00:00.000Z');
+const today = '2026-11-11';
 
 const makeForecast = (
   overrides: Partial<ForecastResponse['freeBalance']> = {}

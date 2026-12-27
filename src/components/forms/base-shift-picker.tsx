@@ -13,6 +13,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { FN_UTILS_DATE } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -171,7 +172,8 @@ export function BaseShiftPicker<T extends FieldValues>({
               date.field.onChange(format(day, 'yyyy-MM-dd'));
               setStep(1);
             }}
-            disabled={(day) => day > new Date()}
+            today={parseISO(FN_UTILS_DATE.today())}
+            disabled={(day) => day > parseISO(FN_UTILS_DATE.today())}
             locale={ptBR}
             className="mx-auto"
           />

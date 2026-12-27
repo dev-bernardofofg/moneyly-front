@@ -18,6 +18,7 @@ export const NotificationsPopover = ({
   trigger,
 }: NotificationsPopoverProps) => {
   const [open, setOpen] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -48,8 +49,7 @@ export const NotificationsPopover = ({
   };
 
   const formatTime = (date: Date) => {
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
+    const diff = now - date.getTime();
     const minutes = Math.floor(diff / 60000);
     const hours = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
@@ -60,8 +60,13 @@ export const NotificationsPopover = ({
     return `${days}d atrás`;
   };
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) setNow(Date.now());
+    setOpen(nextOpen);
+  };
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <div className="relative cursor-pointer">{trigger}</div>
       </PopoverTrigger>

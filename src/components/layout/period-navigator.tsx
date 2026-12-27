@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { compareAsc } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { shortPeriodLabel } from './period-navigator.helpers';
 
@@ -39,9 +40,7 @@ export const PeriodNavigator = ({
     );
   }
 
-  const chronological = [...periods].sort(
-    (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
-  );
+  const chronological = [...periods].sort((a, b) => compareAsc(a.startDate, b.startDate));
 
   const currentIndex = chronological.findIndex((p) => p.id === selectedPeriodId);
   const canGoPrev = currentIndex > 0;

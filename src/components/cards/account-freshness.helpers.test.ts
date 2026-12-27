@@ -2,7 +2,7 @@ import type { Account } from '@/api/generated/types/Account';
 import { describe, expect, it } from 'vitest';
 import { describeFreshness, describeLastImport } from './account-freshness.helpers';
 
-const today = new Date('2026-11-11T15:00:00.000Z');
+const today = '2026-11-11';
 
 const makeAccount = (overrides: Partial<Account>): Account => {
   let id = 'account';

@@ -19,7 +19,7 @@ export interface FreeBalanceSectionProps {
   accounts?: Account[];
   accountsLoading?: boolean;
   accountsError?: boolean;
-  today: Date;
+  today: string;
   loading: boolean;
   error: boolean;
   onRetry?: () => void;

@@ -35,6 +35,7 @@ export interface OvertimeReportProps {
   ownerName?: string;
   companyName?: string;
   logoSrc: string;
+  generatedAt: number;
 }
 
 export interface OvertimeTableProps extends BaseTableOptions {
