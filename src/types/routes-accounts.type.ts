@@ -1,5 +1,6 @@
 import type { Account } from '@/api/generated/types/Account';
 import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
+import type { RefObject } from 'react';
 
 export interface AccountPeriodSummaryProps {
   accountId: string;
@@ -177,4 +178,88 @@ export interface IMoneyFlowLinkProps {
   onHint: (text: string | null) => void;
   onFocusChange: (id: string | null) => void;
   onLeave: () => void;
+}
+
+export interface IMoneyFlowAction {
+  // Só existe com o fluxo e o nível da URL resolvidos: antes disso é esqueleto ou erro.
+  flow: MoneyFlow | null;
+  graph: IFlowGraph | null;
+  level: FlowLevel;
+  trail: FlowLevel[];
+  selectedId: string | null;
+  selection: IFlowSelection | null;
+  isListingTransfers: boolean;
+  hint: string | null;
+  lateDay: string | null;
+  isStale: boolean;
+  hasError: boolean;
+  open: (level: FlowLevel) => void;
+  back: () => void;
+  select: (id: string | null) => void;
+  listTransfers: () => void;
+  setHint: (hint: string | null) => void;
+  retry: () => void;
+}
+
+export interface IFlowPick {
+  id: string | null;
+  isListingTransfers: boolean;
+}
+
+export interface IMoneyFlowSectionProps {
+  action: IMoneyFlowAction;
+}
+
+export interface IMoneyFlowPanelProps {
+  action: IMoneyFlowAction;
+  flow: MoneyFlow;
+  graph: IFlowGraph;
+  panelRef: RefObject<HTMLElement | null>;
+}
+
+export interface IFlowBreadcrumbProps {
+  flow: MoneyFlow;
+  level: FlowLevel;
+  trail: FlowLevel[];
+  backRef: RefObject<HTMLButtonElement | null>;
+  onOpen: (level: FlowLevel) => void;
+  onBack: () => void;
+}
+
+export interface IFlowSummaryProps {
+  flow: MoneyFlow;
+  graph: IFlowGraph;
+  level: FlowLevel;
+  onSelect: (id: string) => void;
+  onListTransfers: () => void;
+}
+
+export interface IFlowCategoriesProps {
+  items: IFlowCategory[];
+  opens: 'income' | 'expenses' | null;
+  onOpen: (level: FlowLevel) => void;
+}
+
+export interface IFlowEntriesProps {
+  flow: MoneyFlow;
+  type: 'income' | 'expense';
+  categoryId: string;
+  accountIds: string[];
+}
+
+export interface IFlowTransferPath {
+  from: string;
+  to: string;
+}
+
+export interface IFlowTransfersProps {
+  flow: MoneyFlow;
+  // Sem caminho, são todas as do período.
+  path?: IFlowTransferPath;
+  bothDirections: boolean;
+  onRemoved: () => void;
+}
+
+export interface IFlowBillsProps {
+  payments: FlowBillPayment[];
 }

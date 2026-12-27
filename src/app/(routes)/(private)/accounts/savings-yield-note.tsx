@@ -9,6 +9,8 @@ import type { SavingsYieldNoteProps } from '@/types/routes-accounts.type';
 
 export const SavingsYieldNote = ({ account }: SavingsYieldNoteProps) => {
   const caption = savingsYieldCaption(account);
+  // Com percentual e sem saldo informado não há o que estimar, e o convite já foi atendido.
+  if (!caption && account.cdiPercent != null) return null;
   if (!caption) {
     return (
       <BaseDialog
