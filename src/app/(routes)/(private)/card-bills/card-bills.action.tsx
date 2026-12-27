@@ -58,7 +58,7 @@ export const useCardBillsAction = () => {
 
   // Tocar no cartão atual não pode largar o mês preso: o "Desfazer" sairia da tela.
   const selectCard = (id: string) => {
-    if (id === accountId) return;
+    if (picked && picked.accountId === id) return;
     setPicked({ accountId: id, dueDate: null });
   };
 
