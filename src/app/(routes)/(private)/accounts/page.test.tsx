@@ -134,7 +134,8 @@ describe('AccountsPage account tiles', () => {
     );
     renderPage(client);
 
-    const ask = await screen.findByRole('button', { name: 'Informar saldo' });
+    const ask = await screen.findByRole('button', { name: 'Informar saldo, Principal' });
+    expect(ask).toHaveTextContent(/^Informar saldo$/);
     expect((await tile('Principal')).contains(ask)).toBe(false);
     fireEvent.click(ask);
 
@@ -190,9 +191,10 @@ describe('AccountsPage card tiles', () => {
     renderPage(client);
     const list = await cards();
 
-    const ask = within(list).getByRole('button', { name: 'Informar limite' });
+    const ask = within(list).getByRole('button', { name: 'Informar limite, Cartão Verde' });
+    expect(ask).toHaveTextContent(/^Informar limite$/);
     expect(ask.closest('li')).toHaveTextContent('Cartão Verde');
-    expect(within(list).getAllByRole('button', { name: 'Informar limite' })).toHaveLength(1);
+    expect(within(list).getAllByRole('button', { name: /^Informar limite/ })).toHaveLength(1);
     fireEvent.click(ask);
 
     expect(await screen.findByRole('dialog', { name: 'Editar conta' })).toHaveTextContent(

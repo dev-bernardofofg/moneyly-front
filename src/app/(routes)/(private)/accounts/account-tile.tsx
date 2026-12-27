@@ -78,6 +78,7 @@ export const AccountTile = ({
           trigger={
             <button
               type="button"
+              aria-label={`${ASK_BALANCE_LABEL}, ${account.name}`}
               className="relative z-10 -my-2 min-h-11 self-start text-sm font-medium text-primary-strong underline-offset-2 hover:underline"
             >
               {ASK_BALANCE_LABEL}

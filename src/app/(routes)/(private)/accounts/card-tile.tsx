@@ -53,6 +53,7 @@ export const CardTile = ({ card, bill, isLoading, isRemoving, onRemove }: ICardT
           trigger={
             <button
               type="button"
+              aria-label={`${ASK_LIMIT_LABEL}, ${card.name}`}
               className="relative z-10 min-h-16 w-20 shrink-0 rounded-xl border border-dashed text-xs font-medium text-primary-strong hover:bg-muted"
             >
               {ASK_LIMIT_LABEL}

@@ -209,7 +209,7 @@ describe('AccountsPage with one block failing', () => {
     expect(
       within(list).getByRole('link', { name: /^Cartão Azul, fatura indisponível/ })
     ).toBeInTheDocument();
-    expect(within(list).getAllByRole('button', { name: 'Informar limite' })).toHaveLength(1);
+    expect(within(list).getAllByRole('button', { name: /^Informar limite/ })).toHaveLength(1);
     expect(screen.getByRole('region', { name: 'Saldos de agora' })).toHaveTextContent(
       'Faturas a pagar—'
     );
