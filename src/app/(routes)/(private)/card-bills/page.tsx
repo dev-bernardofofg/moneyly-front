@@ -108,7 +108,12 @@ const CardBillsPage = () => {
                     </div>
                   </div>
                 )}
-                <InstallmentTracks items={history.installmentItems} owedDue={owedDue} />
+                {/* A chave fecha a lista de concluídas ao trocar de cartão. */}
+                <InstallmentTracks
+                  key={history.accountId}
+                  items={history.installmentItems}
+                  owedDue={owedDue}
+                />
               </div>
             )}
           </>
