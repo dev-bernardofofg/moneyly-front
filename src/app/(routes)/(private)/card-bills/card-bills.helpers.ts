@@ -33,10 +33,7 @@ import {
   OWED_LABEL,
   PAID_BY_IMPORT_LABEL,
   PAID_LABEL,
-  SHORT_AMOUNT_FORMATTER,
   STATUS_LABEL,
-  THOUSAND,
-  THOUSAND_SUFFIX,
   TRACK_ENDS_PREFIX,
   TRACK_PAID_SUFFIX,
   TRACK_UNPAID_LABEL,
@@ -305,15 +302,6 @@ export const selectBillOf = (
 export const limitUsedPct = (limit: NonNullable<ICardTile['bill']>['limit']): number | null => {
   if (!limit || limit.total <= 0) return null;
   return Math.round((limit.used / limit.total) * 100);
-};
-
-export const shortAmount = (cents: number): string => {
-  let sign = '';
-  if (cents < 0) sign = '\u2212';
-  const whole = Math.round(Math.abs(cents) / 100);
-  if (whole < THOUSAND) return `${sign}${whole}`;
-  const thousands = SHORT_AMOUNT_FORMATTER.format(whole / THOUSAND);
-  return `${sign}${thousands} ${THOUSAND_SUFFIX}`;
 };
 
 // O back só usa o valor informado quando ele passa do que já se conhece.

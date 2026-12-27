@@ -53,13 +53,6 @@ export const LOADING_LABEL = 'carregando fatura';
 export const INFORMED_NOTE = 'Valor informado por você. O detalhe vem ao importar a fatura.';
 export const PROJECTED_NOTE = 'Só as parcelas já conhecidas.';
 
-// Coluna estreita: acima de mil reais o valor vira "7,3 mil".
-export const THOUSAND = 1000;
-export const THOUSAND_SUFFIX = 'mil';
-export const SHORT_AMOUNT_FORMATTER = new Intl.NumberFormat('pt-BR', {
-  maximumFractionDigits: 1,
-});
-
 export const COLUMN_SPRING = { type: 'spring', visualDuration: 0.35, bounce: 0.3 } as const;
 
 // A maior coluna não chega ao topo: sobra lugar para o valor.

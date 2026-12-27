@@ -15,7 +15,6 @@ import {
   limitUsedPct,
   monthLabel,
   selectBillOf,
-  shortAmount,
 } from './card-bills.helpers';
 
 const bill = (overrides: Partial<HistoryBill>): HistoryBill => ({
@@ -506,15 +505,6 @@ describe('limitUsedPct', () => {
     expect(limitUsedPct({ total: 1101000, used: 530929, available: 0 })).toBe(48);
     expect(limitUsedPct({ total: 0, used: 100, available: 0 })).toBeNull();
     expect(limitUsedPct(null)).toBeNull();
-  });
-});
-
-describe('shortAmount', () => {
-  it('shortens to fit a column', () => {
-    expect(shortAmount(728523)).toBe('7,3 mil');
-    expect(shortAmount(95934)).toBe('959');
-    expect(shortAmount(99960)).toBe('1 mil');
-    expect(shortAmount(-150000)).toBe('−1,5 mil');
   });
 });
 
