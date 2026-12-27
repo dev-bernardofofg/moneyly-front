@@ -135,6 +135,7 @@ describe('CardBillsPage', () => {
   });
 
   it('keeps the cards and offers to try again when the history fails', () => {
+    mocks.history = undefined;
     mocks.historyError = true;
     renderPage();
 

@@ -65,7 +65,7 @@ const CardBillsPage = () => {
             {!historyError && !history && historyLoading && (
               <Skeleton className="h-64 w-full" aria-label="Carregando histórico" />
             )}
-            {!historyError && history && (
+            {history && (
               <div
                 aria-busy={historyStale}
                 // Ainda é o cartão anterior: sem clique nem foco até o novo chegar.
