@@ -65,7 +65,7 @@ Estados: carregando (2 skeletons), erro (`role=alert`, texto muted).
 | Badge de tipo     | nas tabelas                 | "Entrada" (fundo `income`, ícone seta ↗) e "Saída" (fundo `expense`, seta ↘), branco sobre o fundo.                                                                                                         |
 | `TransactionItem` | `list/transaction-item.tsx` | Linha de "Transações recentes": nome do lançamento e categoria embaixo.                                                                                                                                     |
 | `Pagination`      | `pagination/`               | Botões ‹ 1 2 › com página ativa verde, dentro do fluxo da página. **Alvo:** barra fixa no rodapé com itens por página (`09-redesign-decisions.md`).                                                         |
-| Gráficos          | `charts/`, `evilcharts/`    | Barras de histórico mensal e distribuição por categoria; paleta `--series-*`.                                                                                                                               |
+| Gráficos          | `evilcharts/`               | Sem uso desde o redesenho de Faturas; a remoção é decidida com o redesenho de Gastos.                                                                                                                       |
 
 ### Formulários (react-hook-form + zod)
 
