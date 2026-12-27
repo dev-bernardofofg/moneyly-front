@@ -228,6 +228,26 @@ describe('money flow with a failing network', () => {
     expect(screen.queryByText(/^Principal → Diária, .*do que saiu de Principal$/)).toBeNull();
   });
 
+  it('leaves the focus where the person put it while removing', async () => {
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.method !== 'DELETE') return answer(config);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return { data: null };
+    });
+    renderBlock(client);
+    await click('4 transferências no período');
+    const rows = await inPanel().findByRole('list', { name: 'Transferências' });
+    fireEvent.click(within(rows).getAllByRole('button', { name: 'Remover transferência' })[0]);
+    await click('Confirmar');
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    const tile = screen.getByRole('button', { name: 'bloco Diária' });
+    tile.focus();
+
+    await waitFor(() => expect(requestsTo('/overview/money-flow')).toHaveLength(2));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(tile).toHaveFocus();
+  });
+
   it('says there is nothing in the period', async () => {
     answerFlow(empty);
     renderBlock(client);

@@ -31,6 +31,12 @@ export const MoneyFlowPanel = ({ action, flow, graph, panelRef }: IMoneyFlowPane
     action.listTransfers();
     keepFocus();
   };
+  // Só se o foco estava na linha removida ou já se perdeu: senão a pessoa está em outro lugar.
+  const recoverFocus = (transferId: string) => {
+    const active = document.activeElement;
+    const lost = active === document.body || active?.closest(`[data-transfer-id="${transferId}"]`);
+    if (lost) keepFocus();
+  };
   const open = (next: FlowLevel) => {
     action.open(next);
     keepFocus();
@@ -99,14 +105,14 @@ export const MoneyFlowPanel = ({ action, flow, graph, panelRef }: IMoneyFlowPane
               </div>
             )}
             {isListingTransfers && (
-              <FlowTransfers flow={flow} bothDirections={false} onRemoved={keepFocus} />
+              <FlowTransfers flow={flow} bothDirections={false} onRemoved={recoverFocus} />
             )}
             {selection?.detail.kind === 'transfers' && (
               <FlowTransfers
                 flow={flow}
                 path={selection.detail}
                 bothDirections={level.kind === 'all'}
-                onRemoved={keepFocus}
+                onRemoved={recoverFocus}
               />
             )}
             {selection?.detail.kind === 'categories' && (

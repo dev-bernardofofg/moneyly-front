@@ -263,7 +263,7 @@ export interface IFlowTransfersProps {
   // Sem caminho, são todas as do período.
   path?: IFlowTransferPath;
   bothDirections: boolean;
-  onRemoved: () => void;
+  onRemoved: (transferId: string) => void;
 }
 
 export interface IFlowBillsProps {

@@ -31,14 +31,14 @@ export const FlowTransfers = ({ flow, path, bothDirections, onRemoved }: IFlowTr
   const query = useGetTransfers({ periodId: flow.periodId });
   const remove = useDeleteTransfersId({
     mutation: {
-      onSuccess: async () => {
+      onSuccess: async (_, { id }) => {
         toast.success(TRANSFER_REMOVED_MESSAGE);
         const refreshed = transferQueryKeys().map((queryKey) =>
           queryClient.invalidateQueries({ queryKey })
         );
         // Só depois de recarregar: a linha removida leva o foco junto quando sai.
         await Promise.all(refreshed);
-        onRemoved();
+        onRemoved(id);
       },
       onError: (error: unknown) => toastError(getErrorMessage(error as CustomAxiosError)),
     },
@@ -61,7 +61,11 @@ export const FlowTransfers = ({ flow, path, bothDirections, onRemoved }: IFlowTr
       {rows.length === 0 && <p className="text-sm text-muted-foreground">{NO_TRANSFERS_MESSAGE}</p>}
       <ul aria-label={TRANSFER_LIST_LABEL} className="max-h-80 divide-y overflow-y-auto">
         {rows.map((row) => (
-          <li key={row.id} className="flex items-center gap-2 py-2 text-sm">
+          <li
+            key={row.id}
+            data-transfer-id={row.id}
+            className="flex items-center gap-2 py-2 text-sm"
+          >
             <div className="min-w-0 flex-1">
               <p className="break-words font-medium">
                 {accountInfo(flow, row.fromAccountId).name}
