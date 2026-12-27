@@ -231,6 +231,7 @@ describe('AccountsPage without accounts', () => {
     expect(await screen.findByRole('dialog')).toHaveTextContent('Nova conta ou cartão');
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Saldos de agora' })).not.toBeInTheDocument();
-    expect(screen.queryByText('Carregando o caminho do dinheiro')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Carregando o caminho do dinheiro')).not.toBeInTheDocument();
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
   });
 });
