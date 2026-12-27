@@ -2,7 +2,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import type { HistoryBill } from '@/types/routes-card-bills.type';
 import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CardBillsPage from './page';
 
@@ -18,8 +18,10 @@ const mocks = vi.hoisted(() => ({
   historyError: false,
   historyStale: false,
   historyRefetch: vi.fn(),
+  request: vi.fn(),
 }));
 
+vi.mock('@/lib/axios-instance', () => ({ customInstance: mocks.request }));
 vi.mock('@/components/layout/header', () => ({
   Header: ({ title }: { title: string }) => <h1>{title}</h1>,
 }));
@@ -175,6 +177,30 @@ describe('CardBillsPage', () => {
 
     const months = screen.getByRole('heading', { name: 'Mês a mês' });
     expect(months.closest('[aria-busy="true"]')).toHaveClass('opacity-60');
+  });
+
+  it('takes no payment on the previous card while the next one loads', async () => {
+    mocks.accounts = [card('inter', 'Crédito Inter'), card('nubank', 'Crédito Nubank')];
+    mocks.historyStale = true;
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Crédito Nubank/ }));
+    const pay = screen.getByRole('button', { name: 'Marcar como paga' });
+    await act(async () => pay.click());
+
+    expect(mocks.request).not.toHaveBeenCalled();
+    expect(pay.closest('[inert]')).not.toBeNull();
+  });
+
+  it('names the card of the bill on screen, not the one being loaded', () => {
+    mocks.accounts = [card('inter', 'Crédito Inter'), card('nubank', 'Crédito Nubank')];
+    mocks.historyStale = true;
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Crédito Nubank/ }));
+
+    const title = screen.getByRole('heading', { name: 'Fatura de janeiro de 2027' });
+    expect(title.parentElement).toHaveTextContent('Crédito Inter');
   });
 
   it('sends to the accounts page when there is no card', () => {

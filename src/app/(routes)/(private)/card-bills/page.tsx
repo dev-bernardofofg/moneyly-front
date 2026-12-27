@@ -22,6 +22,7 @@ const CardBillsPage = () => {
     tiles,
     total,
     owedDue,
+    shownName,
     selectedBill,
     selectBill,
     keepBill,
@@ -67,6 +68,8 @@ const CardBillsPage = () => {
             {!historyError && history && (
               <div
                 aria-busy={historyStale}
+                // Ainda é o cartão anterior: sem clique nem foco até o novo chegar.
+                inert={historyStale}
                 className={cn('grid grid-cols-1 gap-3', historyStale && 'opacity-60')}
               >
                 {selectedBill && (
@@ -80,9 +83,10 @@ const CardBillsPage = () => {
                       />
                     </div>
                     <div className="min-w-0 lg:col-span-2">
-                      {/* Na troca de cartão a tela ainda é do anterior: o pagamento vai para ele. */}
                       <BillDetail
                         accountId={history.accountId}
+                        cardName={shownName}
+                        disabled={historyStale}
                         bill={selectedBill}
                         bills={history.bills}
                         items={history.installmentItems}

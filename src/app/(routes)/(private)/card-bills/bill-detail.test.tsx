@@ -64,6 +64,7 @@ const items: HistoryInstallmentItem[] = [
 const onMarked = vi.fn();
 const props: Omit<IBillDetailProps, 'bill'> = {
   accountId: 'inter',
+  cardName: 'Crédito Inter',
   bills: [november, december, january, february],
   items,
   owedDue: january.dueDate,

@@ -43,6 +43,10 @@ export const useCardBillsAction = () => {
   let shownId = accountId;
   if (shown?.accountId) shownId = shown.accountId;
 
+  let shownName = '';
+  const shownCard = cards.find((card) => card.id === shownId);
+  if (shownCard) shownName = shownCard.name;
+
   let owedDue: string | null = null;
   const owedBill = open?.bills.find((bill) => bill.accountId === shownId);
   if (owedBill) owedDue = owedBill.dueDate;
@@ -86,6 +90,7 @@ export const useCardBillsAction = () => {
     tiles: CardBillsMapper.toTiles(cards, open?.bills),
     total,
     owedDue,
+    shownName,
     selectedBill,
     selectBill,
     keepBill,

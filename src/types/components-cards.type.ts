@@ -97,5 +97,6 @@ export interface IBillPaymentActionInput {
 export interface BillPaymentStatusProps {
   bill: Pick<DashboardBill, 'accountId' | 'dueDate' | 'payment' | 'total'>;
   predicted?: number;
+  disabled?: boolean;
   onMarked?: () => void;
 }

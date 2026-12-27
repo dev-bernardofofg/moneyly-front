@@ -6,7 +6,12 @@ import type { BillPaymentStatusProps } from '@/types/components-cards.type';
 import { useBillPaymentAction } from './bill-payment.action';
 import { BILL_DAY_PATTERN } from './bill-payment.constant';
 
-export const BillPaymentStatus = ({ bill, predicted = 0, onMarked }: BillPaymentStatusProps) => {
+export const BillPaymentStatus = ({
+  bill,
+  predicted = 0,
+  disabled,
+  onMarked,
+}: BillPaymentStatusProps) => {
   const { markPaid, unmarkPaid, isPending } = useBillPaymentAction({ onMarked });
 
   if (!bill.dueDate) return null;
@@ -18,6 +23,7 @@ export const BillPaymentStatus = ({ bill, predicted = 0, onMarked }: BillPayment
         variant="outline"
         size="sm"
         isLoading={isPending}
+        disabled={disabled}
         onClick={() => unmarkPaid(bill.accountId, dueDay)}
       >
         Desfazer pagamento
@@ -32,6 +38,7 @@ export const BillPaymentStatus = ({ bill, predicted = 0, onMarked }: BillPayment
       variant="outline"
       size="sm"
       isLoading={isPending}
+      disabled={disabled}
       onClick={() => markPaid(bill.accountId, dueDay)}
     >
       Marcar como paga

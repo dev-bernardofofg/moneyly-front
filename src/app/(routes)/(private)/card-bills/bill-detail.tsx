@@ -31,6 +31,8 @@ import {
 
 export const BillDetail = ({
   accountId,
+  cardName,
+  disabled,
   bill,
   bills,
   items,
@@ -47,9 +49,12 @@ export const BillDetail = ({
   return (
     <div className="glass flex h-full min-w-0 flex-col items-start gap-2 rounded-2xl border p-5">
       <div className="flex w-full flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[17px] font-semibold">
-          {BILL_TITLE_PREFIX} {month}
-        </h2>
+        <div className="min-w-0">
+          <h2 className="text-[17px] font-semibold">
+            {BILL_TITLE_PREFIX} {month}
+          </h2>
+          <p className="truncate text-xs text-muted-foreground">{cardName}</p>
+        </div>
         <Badge variant={SITUATION_BADGE[situation.tone]}>{situation.label}</Badge>
       </div>
       <p className="text-2xl font-bold tabular-nums">
@@ -80,6 +85,7 @@ export const BillDetail = ({
           key={`${accountId}:${bill.dueDate}`}
           bill={{ accountId, dueDate: bill.dueDate, payment: bill.payment, total: bill.total }}
           predicted={bill.projected}
+          disabled={disabled}
           onMarked={onMarked}
         />
       )}

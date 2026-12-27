@@ -87,6 +87,8 @@ export interface IMonthColumnsProps {
 
 export interface IBillDetailProps {
   accountId: string;
+  cardName: string;
+  disabled?: boolean;
   bill: HistoryBill;
   bills: HistoryBill[];
   items: HistoryInstallmentItem[];
