@@ -104,9 +104,10 @@ Quase plana: bordas em vez de sombra. `shadow-xs` + `backdrop-blur-xs` nos cards
 ## Movimento
 
 - **framer-motion:** `Fade` na página (opacidade, 0,3 s, ease-out); `StaggeredFade` na entrada de seções
-  (opacidade + deslocamento de 4 px); `BaseStats` anima a troca skeleton → valor (0,2–0,25 s).
+  (opacidade + deslocamento de 4 px).
 - **CSS:** `transition-colors` nos controles; card clicável sobe `-0.5` (2 px) no hover; FAB com itens em cascata de 50 ms;
   `SwapFade` troca um conteúdo por outro: o antigo sai (0,12 s) e o novo entra (0,25 s).
+  `BaseStats` usa ele entre skeleton e valor.
 - Keyframes definidos mas pouco usados: `float` (3 s, decoração do login), `accordion-*`.
 - **`prefers-reduced-motion`:** animações do `motion` seguem o `MotionConfig reducedMotion="user"`
   (`src/contexts/index.tsx`), que desliga transform e layout e mantém opacidade. Transições CSS com movimento usam

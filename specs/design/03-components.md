@@ -71,6 +71,8 @@ Estados: carregando (2 skeletons), erro (`role=alert`, texto muted).
 
 `RowActionsMenu` (`tables/row-actions-menu.tsx`) aceita `triggerClassName`, para o "⋯" de 44 px dos blocos de Contas.
 
+"Tentar de novo" (`BlockError`, `states/block-error.tsx`) tem 44 px de altura abaixo de `md` e 36 px acima.
+
 Compartilhados entre Faturas, Contas e Transações: `limitUsedPct` (`cards/card-limit.helpers.ts`),
 `FN_UTILS_NUMBERS.shortAmount` (`lib/number.ts`), `transactionsHref` e `cardBillsHref` (`lib/search-params.ts`) e os
 textos de limite e fatura indisponível (`constants/card-bills.constant.ts`).
