@@ -87,5 +87,7 @@ arrays (`PRIMARY_NAV_ITEMS`, `MORE_NAV_ITEMS`) para grupos nomeados.
 ## Acessibilidade (o que existe)
 
 Teste de contraste dos tokens semânticos nos dois temas; foco visível por anel; `role="alert"` e `aria-label` nos
-estados de erro e carregamento; teclado em `BaseStats` clicável (Enter/Espaço); atalho de sidebar. Lacunas:
-`prefers-reduced-motion` ignorado; `viewport` com `maximumScale: 1` impede zoom por pinça no celular (barreira WCAG 1.4.4).
+estados de erro e carregamento; teclado em `BaseStats` clicável (Enter/Espaço); atalho de sidebar;
+`prefers-reduced-motion` atendido por `MotionConfig reducedMotion="user"` nas animações do `motion` e por `motion-safe:`
+ou `motion-reduce:` nas transições CSS (exceções em `02-foundations.md`). Lacunas: `viewport` com `maximumScale: 1`
+impede zoom por pinça no celular (barreira WCAG 1.4.4).
