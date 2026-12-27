@@ -121,6 +121,14 @@ describe('BillDetail', () => {
     expect(screen.getByText(/são parcelas/).closest('details')).toBeNull();
   });
 
+  it('keeps a single legend when the month changes', () => {
+    const { rerender } = render(<BillDetail {...props} bill={december} />);
+    rerender(<BillDetail {...props} bill={{ ...january, projected: 0 }} />);
+    rerender(<BillDetail {...props} bill={december} />);
+
+    expect(screen.getAllByRole('list')).toHaveLength(1);
+  });
+
   it('says the value was informed and closes the sum with the part without detail', () => {
     render(<BillDetail {...props} bill={january} />);
 
