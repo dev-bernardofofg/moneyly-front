@@ -60,3 +60,30 @@ export const BREAKDOWN_TONES = [
 ];
 export const OTHER_TONE = 5;
 export const UNDETAILED_TONE = 6;
+
+export const BILL_MONTH_PATTERN = "MMMM 'de' yyyy";
+export const BILL_TITLE_PREFIX = 'Fatura de';
+export const DUE_PREFIX = 'vence';
+export const LIMIT_SUFFIX = 'do limite';
+export const UNAVAILABLE_AMOUNT = '—';
+export const UNAVAILABLE_LABEL = 'fatura indisponível';
+export const INFORMED_NOTE = 'Valor informado por você. O detalhe vem ao importar a fatura.';
+export const PROJECTED_NOTE = 'Só as parcelas já conhecidas.';
+
+// Coluna estreita: acima de mil reais o valor vira "7,3 mil".
+export const THOUSAND = 1000;
+export const THOUSAND_SUFFIX = 'mil';
+export const SHORT_AMOUNT_FORMATTER = new Intl.NumberFormat('pt-BR', {
+  maximumFractionDigits: 1,
+});
+
+// A maior coluna não chega ao topo: sobra lugar para o valor.
+export const TALLEST_COLUMN_PCT = 86;
+export const PHASE_BAR_CLASS = {
+  past: 'bg-primary-strong/40',
+  owed: 'bg-primary-strong',
+  forecast:
+    'bg-[repeating-linear-gradient(135deg,hsl(var(--primary-strong)/0.34)_0_4px,hsl(var(--primary-strong)/0.1)_4px_8px)]',
+} as const;
+
+export const SITUATION_BADGE = { good: 'income', neutral: 'secondary' } as const;

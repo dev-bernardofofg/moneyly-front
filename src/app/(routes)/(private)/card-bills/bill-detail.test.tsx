@@ -1,0 +1,156 @@
+import type {
+  HistoryBill,
+  HistoryInstallmentItem,
+  IBillDetailProps,
+} from '@/types/routes-card-bills.type';
+import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render as baseRender, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BillDetail } from './bill-detail';
+
+const mocks = vi.hoisted(() => ({ request: vi.fn() }));
+
+vi.mock('@/lib/axios-instance', () => ({ customInstance: mocks.request }));
+
+const bill = (dueDate: string, overrides: Partial<HistoryBill>): HistoryBill => ({
+  dueDate,
+  status: 'closed',
+  total: 0,
+  installments: 0,
+  other: 0,
+  informed: null,
+  payment: null,
+  projected: 0,
+  categories: [],
+  ...overrides,
+});
+
+const november = bill('2026-11-07T03:00:00.000Z', { total: 551925 });
+const december = bill('2026-12-07T03:00:00.000Z', {
+  total: 728523,
+  installments: 273677,
+  payment: { paidAt: '2026-12-09T12:00:00.000Z', source: 'manual' },
+  categories: [{ categoryId: 'food', name: 'Alimentação', amount: 728523 }],
+});
+const january = bill('2027-01-07T03:00:00.000Z', {
+  status: 'open',
+  total: 233637,
+  informed: 233637,
+  projected: 52944,
+  categories: [{ categoryId: 'shop', name: 'Compras', amount: 52944 }],
+});
+const february = bill('2027-02-07T03:00:00.000Z', {
+  status: 'projected',
+  total: 52944,
+  installments: 52944,
+  projected: 52944,
+  categories: [{ categoryId: 'shop', name: 'Compras', amount: 52944 }],
+});
+
+const items: HistoryInstallmentItem[] = [
+  {
+    title: 'LG',
+    amount: 52944,
+    count: 5,
+    remaining: 158832,
+    installments: [
+      { number: 2, dueDate: january.dueDate, projected: true },
+      { number: 3, dueDate: february.dueDate, projected: true },
+    ],
+  },
+];
+
+const onMarked = vi.fn();
+const props: Omit<IBillDetailProps, 'bill'> = {
+  accountId: 'inter',
+  bills: [november, december, january, february],
+  items,
+  owedDue: january.dueDate,
+  onMarked,
+};
+
+const wrapper = ({ children }: CardBillsTestWrapperProps) => (
+  <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+);
+const render = (ui: React.ReactElement) => baseRender(ui, { wrapper });
+const button = () => screen.queryByRole('button', { name: /Marcar|Desfazer/ });
+
+afterEach(() => {
+  cleanup();
+  vi.resetAllMocks();
+});
+
+describe('BillDetail', () => {
+  it('shows categories for a bill with purchases and installments for a projected one', () => {
+    const { rerender } = render(<BillDetail {...props} bill={december} />);
+    expect(screen.getByText('Alimentação')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Desfazer pagamento' })).toBeInTheDocument();
+
+    rerender(<BillDetail {...props} bill={february} />);
+    expect(screen.getByText('3/5')).toBeInTheDocument();
+    expect(screen.getByText('Só as parcelas já conhecidas.')).toBeInTheDocument();
+    expect(button()).not.toBeInTheDocument();
+  });
+
+  it('tells the month, the due date, the change and the part in installments', () => {
+    render(<BillDetail {...props} bill={december} />);
+
+    expect(screen.getByRole('heading', { name: 'Fatura de dezembro de 2026' })).toBeInTheDocument();
+    expect(screen.getByText('paga em 09/12')).toBeInTheDocument();
+    expect(screen.getByText('vence 07/12')).toBeInTheDocument();
+    expect(screen.getByText('32%')).toBeInTheDocument();
+    expect(screen.getByText('que nov')).toBeInTheDocument();
+    expect(screen.getByText(/R\$\s2\.736,77 são parcelas/)).toBeInTheDocument();
+  });
+
+  it('says the value was informed and closes the sum with the part without detail', () => {
+    render(<BillDetail {...props} bill={january} />);
+
+    expect(screen.getByText('2/5')).toBeInTheDocument();
+    expect(screen.getByText('Não detalhado')).toBeInTheDocument();
+    expect(screen.getByText('R$ 1.806,93')).toBeInTheDocument();
+    expect(
+      screen.getByText('Valor informado por você. O detalhe vem ao importar a fatura.')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Marcar como paga' })).toBeInTheDocument();
+  });
+
+  it('leaves a category below zero out of the bar and keeps it in the legend', () => {
+    const refunded = bill(december.dueDate, {
+      total: 900,
+      categories: [
+        { categoryId: 'food', name: 'Alimentação', amount: 1000 },
+        { categoryId: 'shop', name: 'Compras', amount: -100 },
+      ],
+    });
+    const { container } = render(<BillDetail {...props} bill={refunded} />);
+
+    expect(screen.getByText('Compras')).toBeInTheDocument();
+    expect(screen.getByText('−R$ 1,00', { exact: false })).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-slot="breakdown-bar"] > span')).toHaveLength(1);
+  });
+
+  it('shows the legend without the bar when the total is not above zero', () => {
+    const refunded = bill(december.dueDate, {
+      total: 0,
+      categories: [
+        { categoryId: 'food', name: 'Alimentação', amount: 1000 },
+        { categoryId: 'shop', name: 'Compras', amount: -1000 },
+      ],
+    });
+    const { container } = render(<BillDetail {...props} bill={refunded} />);
+
+    expect(screen.getByText('Alimentação')).toBeInTheDocument();
+    expect(container.querySelector('[data-slot="breakdown-bar"]')).toBeNull();
+  });
+
+  it('tells the screen when the bill is marked as paid', async () => {
+    mocks.request.mockResolvedValue({});
+    render(<BillDetail {...props} bill={january} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar como paga' }));
+
+    await waitFor(() => expect(onMarked).toHaveBeenCalledTimes(1));
+  });
+});

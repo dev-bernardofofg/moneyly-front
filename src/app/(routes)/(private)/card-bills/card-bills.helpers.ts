@@ -15,6 +15,7 @@ import type {
   IBillInstallment,
   IBillSituation,
   IBreakdownItem,
+  ICardTile,
   IInstallmentTrack,
   IInstallmentTracks,
   InstallmentCellView,
@@ -32,7 +33,10 @@ import {
   MONTH_LABEL_PATTERN,
   OTHER_TONE,
   OWED_LABEL,
+  SHORT_AMOUNT_FORMATTER,
   SITUATION_LABEL,
+  THOUSAND,
+  THOUSAND_SUFFIX,
   UNDETAILED_TONE,
 } from './card-bills.constant';
 
@@ -101,7 +105,7 @@ export const defaultCardId = (
 };
 
 // Dia puro não passa por fuso: lido como instante UTC, voltaria um dia em São Paulo.
-const toDay = (value: string): string => {
+export const toDay = (value: string): string => {
   if (value.length === BILL_DAY_PATTERN.length) return value;
   return FN_UTILS_DATE.businessDay(value);
 };
@@ -294,4 +298,46 @@ export const installmentTracks = (
     finished: tracks.filter((track) => track.remaining <= 0),
     remaining: ongoing.reduce((total, track) => total + track.remaining, 0),
   };
+};
+
+export const selectBillOf = (
+  bills: HistoryBill[],
+  pickedDue: string | null,
+  owedDue: string | null
+): HistoryBill | null => {
+  const picked = bills.find((bill) => bill.dueDate === pickedDue);
+  if (picked) return picked;
+  const owed = bills.find((bill) => billPhase(bill, owedDue) === 'owed');
+  if (owed) return owed;
+  const last = bills[bills.length - 1];
+  if (last) return last;
+  return null;
+};
+
+export const limitUsedPct = (limit: NonNullable<ICardTile['bill']>['limit']): number | null => {
+  if (!limit || limit.total <= 0) return null;
+  return Math.round((limit.used / limit.total) * 100);
+};
+
+export const shortAmount = (cents: number): string => {
+  let sign = '';
+  if (cents < 0) sign = '\u2212';
+  const whole = Math.round(Math.abs(cents) / 100);
+  if (whole < THOUSAND) return `${sign}${whole}`;
+  const thousands = SHORT_AMOUNT_FORMATTER.format(whole / THOUSAND);
+  return `${sign}${thousands} ${THOUSAND_SUFFIX}`;
+};
+
+// O back só usa o valor informado quando ele passa do que já se conhece.
+export const isInformedTotal = ({
+  informed,
+  total,
+  categories,
+}: Pick<HistoryBill, 'informed' | 'total' | 'categories'>): boolean =>
+  informed === total && sumOf(categories) < total;
+
+// Fatura depois da devida ainda não se paga; paga sempre pode desfazer.
+export const canSettleBill = (bill: HistoryBill, owedDue: string | null): boolean => {
+  if (bill.payment) return true;
+  return billPhase(bill, owedDue) !== 'forecast';
 };

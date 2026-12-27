@@ -82,3 +82,47 @@ export interface IInstallmentTracks {
   finished: IInstallmentTrack[];
   remaining: number;
 }
+
+export interface ICardTile {
+  id: string;
+  name: string;
+  // Sem a fatura (falha ou ainda carregando) o cartão continua clicável.
+  bill: Pick<CardBills['bills'][number], 'total' | 'dueDate' | 'closingDate' | 'limit'> | null;
+}
+
+export interface ICardTilesProps {
+  cards: ICardTile[];
+  value: string;
+  total: number | null;
+  onChange: (cardId: string) => void;
+}
+
+export interface IMonthColumnsProps {
+  bills: HistoryBill[];
+  owedDue: string | null;
+  value: string;
+  onChange: (dueDate: string) => void;
+}
+
+export interface IBillDetailProps {
+  accountId: string;
+  bill: HistoryBill;
+  bills: HistoryBill[];
+  items: HistoryInstallmentItem[];
+  owedDue: string | null;
+  onMarked: () => void;
+}
+
+export interface IBillPartProps {
+  bill: HistoryBill;
+}
+
+export interface IBillInstallmentsProps extends IBillPartProps {
+  items: HistoryInstallmentItem[];
+}
+
+export interface IPickedBill {
+  accountId: string;
+  // null: só o cartão foi escolhido, o mês segue a fatura devida.
+  dueDate: string | null;
+}

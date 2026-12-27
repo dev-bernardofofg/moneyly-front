@@ -4,6 +4,7 @@ import {
   billBreakdown,
   billPhase,
   billSituation,
+  canSettleBill,
   cellOf,
   closedDeltaPct,
   columnLabel,
@@ -12,8 +13,12 @@ import {
   hasPostedPurchases,
   installmentsOf,
   installmentTracks,
+  isInformedTotal,
   legacySituation,
+  limitUsedPct,
   monthLabel,
+  selectBillOf,
+  shortAmount,
   toChartRows,
 } from './card-bills.helpers';
 
@@ -515,6 +520,69 @@ describe('defaultCardId', () => {
 
   it('has no card to start on when there is none', () => {
     expect(defaultCardId([], undefined)).toBeUndefined();
+  });
+});
+
+describe('selectBillOf', () => {
+  const closed = bill({});
+  const open = bill({ dueDate: '2027-01-07T03:00:00.000Z', status: 'open' });
+  const projected = bill({ dueDate: '2027-02-07T03:00:00.000Z', status: 'projected' });
+  const bills = [closed, open, projected];
+
+  it('takes the picked bill, else the owed one', () => {
+    expect(selectBillOf(bills, closed.dueDate, open.dueDate)).toBe(closed);
+    expect(selectBillOf(bills, '2020-01-07T03:00:00.000Z', projected.dueDate)).toBe(projected);
+  });
+
+  it('takes the open bill, else the last one, without the owed date', () => {
+    expect(selectBillOf(bills, null, null)).toBe(open);
+    expect(selectBillOf([closed], null, null)).toBe(closed);
+    expect(selectBillOf([], null, null)).toBeNull();
+  });
+});
+
+describe('limitUsedPct', () => {
+  it('rounds the used share and has none without a limit', () => {
+    expect(limitUsedPct({ total: 1101000, used: 530929, available: 0 })).toBe(48);
+    expect(limitUsedPct({ total: 0, used: 100, available: 0 })).toBeNull();
+    expect(limitUsedPct(null)).toBeNull();
+  });
+});
+
+describe('shortAmount', () => {
+  it('shortens to fit a column', () => {
+    expect(shortAmount(728523)).toBe('7,3 mil');
+    expect(shortAmount(95934)).toBe('959');
+    expect(shortAmount(99960)).toBe('1 mil');
+    expect(shortAmount(-150000)).toBe('−1,5 mil');
+  });
+});
+
+describe('isInformedTotal', () => {
+  const categories = [{ categoryId: 'a', name: 'A', amount: 100 }];
+
+  it('is true only when the informed value is above what is known', () => {
+    expect(isInformedTotal(bill({ total: 500, informed: 500, categories }))).toBe(true);
+    expect(isInformedTotal(bill({ total: 100, informed: 50, categories }))).toBe(false);
+    expect(isInformedTotal(bill({ total: 100, informed: 100, categories }))).toBe(false);
+    expect(isInformedTotal(bill({ total: 500, categories }))).toBe(false);
+  });
+});
+
+describe('canSettleBill', () => {
+  const owed = '2027-01-07';
+  const later = { dueDate: '2027-02-07T03:00:00.000Z' };
+
+  it('refuses the bills after the owed one that are not paid', () => {
+    expect(canSettleBill(bill({ ...later, status: 'projected' }), owed)).toBe(false);
+    expect(canSettleBill(bill({ ...later, status: 'open' }), owed)).toBe(false);
+  });
+
+  it('accepts the owed bill, the earlier ones and a paid one', () => {
+    expect(canSettleBill(bill({ dueDate: owed, status: 'projected' }), owed)).toBe(true);
+    expect(canSettleBill(bill({}), owed)).toBe(true);
+    const payment = { paidAt: later.dueDate, source: 'manual' as const };
+    expect(canSettleBill(bill({ ...later, payment }), owed)).toBe(true);
   });
 });
 

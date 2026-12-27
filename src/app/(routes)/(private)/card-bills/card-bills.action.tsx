@@ -5,22 +5,24 @@ import {
   useGetOverviewCardBillsHistory,
 } from '@/api/generated/hooks/overview/overview';
 import { useAccounts } from '@/hooks/use-accounts';
-import type { CardOption } from '@/types/routes-card-bills.type';
+import type { CardOption, IPickedBill } from '@/types/routes-card-bills.type';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
-import { defaultCardId } from './card-bills.helpers';
+import { defaultCardId, selectBillOf } from './card-bills.helpers';
+import { CardBillsMapper } from './card-bills.mapper';
 
 export const useCardBillsAction = () => {
   const { accounts, isLoading: accountsLoading, isError: accountsError } = useAccounts();
   const cards: CardOption[] = accounts
-    .filter((account) => account.type === 'credit_card')
+    .filter((account) => account.type === 'credit_card' && account.isActive)
     .map(({ id, name }) => ({ id, name }));
   const openBills = useGetOverviewCardBills();
-  const [pickedId, setPickedId] = useState<string | null>(null);
+  const open = openBills.data?.data;
+  const [picked, setPicked] = useState<IPickedBill | null>(null);
 
-  let cardId = defaultCardId(cards, openBills.data?.data?.bills);
+  let cardId = defaultCardId(cards, open?.bills);
   // Cartão escolhido que saiu da lista (removido) volta ao padrão.
-  if (pickedId && cards.some((card) => card.id === pickedId)) cardId = pickedId;
+  if (picked && cards.some((card) => card.id === picked.accountId)) cardId = picked.accountId;
 
   let accountId = '';
   if (cardId) accountId = cardId;
@@ -35,14 +37,59 @@ export const useCardBillsAction = () => {
       },
     }
   );
+  const shown = history.data?.data;
+
+  // Durante a troca a tela ainda é do cartão anterior: a devida e o pagamento são dele.
+  let shownId = accountId;
+  if (shown?.accountId) shownId = shown.accountId;
+
+  let owedDue: string | null = null;
+  const owedBill = open?.bills.find((bill) => bill.accountId === shownId);
+  if (owedBill) owedDue = owedBill.dueDate;
+
+  let pickedDue: string | null = null;
+  if (picked && picked.accountId === shownId) pickedDue = picked.dueDate;
+
+  let selectedBill = null;
+  if (shown) selectedBill = selectBillOf(shown.bills, pickedDue, owedDue);
+
+  let total: number | null = null;
+  if (open) total = open.total;
+
+  const selectCard = (id: string) => setPicked({ accountId: id, dueDate: null });
+
+  const selectBill = (dueDate: string) => {
+    if (shownId !== accountId) return;
+    setPicked({ accountId, dueDate });
+  };
+
+  // Paga, a devida passa para a seguinte: prende a que está na tela para o "Desfazer" ficar.
+  // A resposta chega depois: não desfaz um mês ou cartão escolhido no meio tempo.
+  const keepBill = () => {
+    if (!selectedBill) return;
+    const kept: IPickedBill = { accountId: shownId, dueDate: selectedBill.dueDate };
+    setPicked((current) => {
+      if (!current) return kept;
+      if (current.accountId !== kept.accountId || current.dueDate) return current;
+      return kept;
+    });
+  };
 
   return {
     cards,
     cardId: accountId,
-    selectCard: setPickedId,
+    selectCard,
+    tiles: CardBillsMapper.toTiles(cards, open?.bills),
+    total,
+    owedDue,
+    selectedBill,
+    selectBill,
+    keepBill,
+    billsError: openBills.isError === true,
+    retryBills: () => openBills.refetch(),
     accountsLoading,
     accountsError,
-    history: history.data?.data,
+    history: shown,
     historyLoading: history.isLoading || openBills.isLoading === true,
     // Trocando de cartão, o anterior fica na tela até o novo chegar.
     historyStale: history.isPlaceholderData === true,
