@@ -107,6 +107,7 @@ export const ACCOUNT_LABEL_SIZE = 14;
 export const COMPACT_ACCOUNT_LABEL_SIZE = 12.5;
 
 export const SHORT_CURRENCY_PREFIX = 'R$ ';
+export const CENTS_IN_REAL = 100;
 export const CHART_LABEL = 'Caminho do dinheiro';
 export const OPEN_ACTION_LABEL = 'abrir';
 export const LINK_NAME_SEPARATOR = ' para ';

@@ -4,6 +4,7 @@ import {
   ACCOUNT_LABEL_SIZE,
   BILL_NAME_SEPARATOR,
   BILL_NODE_PREFIX,
+  CENTS_IN_REAL,
   CHARACTER_WIDTH_RATIO,
   COMPACT_ACCOUNT_LABEL_SIZE,
   COMPACT_LABEL_SIZE,
@@ -19,7 +20,10 @@ import {
 import { formatShare } from './money-flow.helpers';
 
 export const visibleAmount = (cents: number, compact: boolean): string => {
-  if (compact) return `${SHORT_CURRENCY_PREFIX}${FN_UTILS_NUMBERS.shortAmount(cents)}`;
+  // Abaixo de R$ 1 o valor curto arredonda para "R$ 0".
+  if (compact && Math.abs(cents) >= CENTS_IN_REAL) {
+    return `${SHORT_CURRENCY_PREFIX}${FN_UTILS_NUMBERS.shortAmount(cents)}`;
+  }
   return FN_UTILS_NUMBERS.formatCurrency(cents);
 };
 
