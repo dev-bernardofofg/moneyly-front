@@ -25,13 +25,24 @@ const flow: MoneyFlow = {
 };
 
 let width = 900;
+let measures = true;
+const motionPreference = vi.hoisted(() => ({ reduced: false }));
+
+vi.mock('motion/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('motion/react')>()),
+  useReducedMotion: () => motionPreference.reduced,
+}));
+
 beforeEach(() => {
   width = 900;
+  measures = true;
+  motionPreference.reduced = false;
   vi.stubGlobal(
     'ResizeObserver',
     class {
       constructor(private callback: ResizeObserverCallback) {}
       observe() {
+        if (!measures) return;
         const entry = { contentRect: { width, height: 340 } } as ResizeObserverEntry;
         this.callback([entry], {} as ResizeObserver);
       }
@@ -261,6 +272,53 @@ describe('MoneyFlowChart', () => {
 
     expect(container).toHaveTextContent('R$ 155');
     expect(container).not.toHaveTextContent('155,00');
+  });
+
+  it('holds the base height until the width is known', () => {
+    measures = false;
+    const { container } = setup();
+
+    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelector('.animate-pulse')).toHaveStyle({ height: '340px' });
+  });
+
+  const revealOf = (container: HTMLElement) => ({
+    clip: container.querySelector<SVGRectElement>('clipPath rect')!,
+    names: container.querySelector('[data-flow-node]')!.parentElement!,
+  });
+
+  it('reveals the ribbons from the left when a level opens', () => {
+    const { clip, names } = revealOf(setup().container);
+
+    expect(clip.style.transform).toContain('scaleX(0)');
+    expect(names).toHaveAttribute('opacity', '0');
+  });
+
+  it('shows everything at once with reduced motion', () => {
+    motionPreference.reduced = true;
+    const { clip, names } = revealOf(setup().container);
+
+    expect(clip.style.transform).not.toContain('scaleX(0)');
+    expect(names).not.toHaveAttribute('opacity', '0');
+  });
+
+  it('does not replay the reveal when only the selection changes', () => {
+    const view = setup();
+    const before = revealOf(view.container);
+
+    view.rerender(
+      <MoneyFlowChart
+        graph={buildFlowGraph(flow, { kind: 'all' })}
+        level={{ kind: 'all' }}
+        selectedId="account:main>account:daily"
+        onOpen={view.onOpen}
+        onSelect={view.onSelect}
+        onHint={view.onHint}
+      />
+    );
+
+    expect(revealOf(view.container).clip).toBe(before.clip);
+    expect(revealOf(view.container).names).toBe(before.names);
   });
 
   it('shortens the amounts and cuts a long name only on screen', () => {

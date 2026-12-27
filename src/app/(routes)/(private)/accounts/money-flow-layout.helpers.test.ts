@@ -87,11 +87,13 @@ const byColumn = (nodes: IPlacedNode[]) =>
     nodes.filter((node) => node.column === column).sort((a, b) => a.slotY - b.slotY)
   );
 
+const barWidth = (compact: boolean) => (compact ? 10 : 13);
+
 const labelSpan = (node: IPlacedNode, compact: boolean) => {
   const used = Math.min(node.labelWidth, textWidth(node, compact));
-  const nodeWidth = node.labelAnchor === 'end' ? 1 : 0;
-  let anchorX = node.x + nodeWidth * 10;
-  if (node.labelAnchor === 'middle') anchorX = node.x + 5;
+  let anchorX = node.x;
+  if (node.labelAnchor === 'end') anchorX = node.x + barWidth(compact);
+  if (node.labelAnchor === 'middle') anchorX = node.x + barWidth(compact) / 2;
   let left = anchorX;
   if (node.labelAnchor === 'middle') left = anchorX - used / 2;
   if (node.labelAnchor === 'end') left = anchorX - used;
@@ -115,8 +117,9 @@ describe.each(scenarios)('layoutFlow of $title at $width', (scenario) => {
   });
 
   it('gives each name room to be touched', () => {
-    if (!scenario.compact) return;
-    for (const node of layout.nodes) expect(node.slotHeight).toBeGreaterThanOrEqual(44);
+    let minimum = 38;
+    if (scenario.compact) minimum = 44;
+    for (const node of layout.nodes) expect(node.slotHeight).toBeGreaterThanOrEqual(minimum);
   });
 
   it('keeps the labels above the nodes apart', () => {
@@ -177,7 +180,7 @@ describe.each(scenarios)('layoutFlow of $title at $width', (scenario) => {
   });
 
   it('leaves the ribbons free beside a name above its bar', () => {
-    const nodeWidth = scenario.compact ? 10 : 13;
+    const nodeWidth = barWidth(scenario.compact);
     for (const node of layout.nodes.filter((item) => item.labelSide === 'above')) {
       for (const area of node.hitAreas) {
         // Ao lado da barra é onde as faixas passam: ali só uma tira estreita.
