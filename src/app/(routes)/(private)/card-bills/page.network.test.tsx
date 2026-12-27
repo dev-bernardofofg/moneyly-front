@@ -1,6 +1,7 @@
 import { getGetAccountsQueryKey } from '@/api/generated/hooks/accounts/accounts';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { AxiosRequestConfig } from 'axios';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CardBillsPage from './page';
@@ -10,7 +11,7 @@ const mocks = vi.hoisted(() => ({ request: vi.fn() }));
 // Só o HTTP é falso: erro, pausa e placeholder são os do TanStack.
 vi.mock('@/lib/axios-instance', () => ({ customInstance: mocks.request }));
 vi.mock('@/components/layout/header', () => ({
-  Header: ({ title }: { title: string }) => <h1>{title}</h1>,
+  Header: () => <h1>Faturas</h1>,
 }));
 
 const JAN = '2027-01-07T03:00:00.000Z';
@@ -39,10 +40,10 @@ const historyOf = (accountId: string) => ({
   installmentItems: [],
 });
 
-const answer = async ({ url, params }: { url: string; params?: { accountId: string } }) => {
+const answer = async ({ url, params }: AxiosRequestConfig) => {
   if (url === '/accounts/') return { data: accounts };
   if (url === '/overview/card-bills') return { data: openBills };
-  return { data: historyOf(String(params?.accountId)) };
+  return { data: historyOf(String(params.accountId)) };
 };
 
 let client: QueryClient;
