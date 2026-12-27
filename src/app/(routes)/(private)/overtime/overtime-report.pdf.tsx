@@ -1,5 +1,6 @@
 import type { OvertimeReportProps } from '@/types/routes-overtime.type';
 import { FN_UTILS_DATE } from '@/lib/date';
+import { compareAsc } from 'date-fns';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import {
@@ -99,12 +100,11 @@ export const OvertimeReportDocument = ({
   ownerName,
   companyName,
   logoSrc,
+  generatedAt,
 }: OvertimeReportProps) => {
   const totals = overtimeReportTotals(records);
   const period = reportPeriodLabel(month, year);
-  const sorted = [...records].sort(
-    (a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
-  );
+  const sorted = [...records].sort((a, b) => compareAsc(a.startTime, b.startTime));
 
   return (
     <Document title={`Horas extras · ${period}`} author="Moneyly">
@@ -218,7 +218,7 @@ export const OvertimeReportDocument = ({
         <View style={styles.footer} fixed>
           <Text>
             Gerado pelo Moneyly em{' '}
-            {FN_UTILS_DATE.formatInBusinessTZ(new Date().toISOString(), "dd/MM/yyyy 'às' HH:mm")}
+            {FN_UTILS_DATE.formatInBusinessTZ(generatedAt, "dd/MM/yyyy 'às' HH:mm")}
           </Text>
           <Text render={({ pageNumber, totalPages }) => `Página ${pageNumber} de ${totalPages}`} />
         </View>

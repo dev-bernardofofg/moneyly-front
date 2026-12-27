@@ -1,4 +1,4 @@
-import { addDays, format, parseISO } from 'date-fns';
+import { addDays, format, isFuture, parseISO } from 'date-fns';
 import { z } from 'zod';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { COMPANY_NAME_MAX_LENGTH, DESCRIPTION_MAX_LENGTH } from './form-limits.constant';
@@ -58,7 +58,7 @@ export const UpsertOvertimeSchema = z
       return;
     }
     const { startLocal } = overtimeRange(data.date, data.start, data.end);
-    if (new Date(FN_UTILS_DATE.fromBusinessDatetimeLocal(startLocal)) > new Date()) {
+    if (isFuture(parseISO(FN_UTILS_DATE.fromBusinessDatetimeLocal(startLocal)))) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: 'Início não pode ser no futuro',

@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import { useGetOverviewForecast } from '@/api/generated/hooks/overview/overview';
 import { FreeBalanceSection } from '@/components/cards/free-balance-section';
+import { FN_UTILS_DATE } from '@/lib/date';
 
 export const OnboardingPreview = () => {
   // Cache do dashboard (aberto atrás do dialog) é anterior aos cadastros do wizard.
-  const [today] = useState(() => new Date());
+  const [today] = useState(() => FN_UTILS_DATE.today());
   const { data, isLoading, isError } = useGetOverviewForecast({
     query: { refetchOnMount: 'always' },
   });

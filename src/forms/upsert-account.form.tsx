@@ -76,7 +76,7 @@ export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
   // Valor novo costuma ser o saldo de agora. Data escolhida à mão continua valendo.
   const suggestBalanceDate = (value: string) => {
     if (!value || form.getValues('openingBalanceDate') !== savedBalanceDate) return;
-    form.setValue('openingBalanceDate', FN_UTILS_DATE.formatInBusinessTZ(new Date(), 'yyyy-MM-dd'));
+    form.setValue('openingBalanceDate', FN_UTILS_DATE.today());
     form.clearErrors('openingBalanceDate');
   };
 

@@ -6,6 +6,7 @@ import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
@@ -193,7 +194,7 @@ const FileDropZone = ({ busy, onFiles }: FileDropZoneProps) => {
 };
 
 const AccountsFreshness = ({ accounts }: AccountsFreshnessProps) => {
-  const [today] = useState(() => new Date());
+  const [today] = useState(() => FN_UTILS_DATE.today());
 
   return (
     <Section Icon={Landmark} title="Contas">

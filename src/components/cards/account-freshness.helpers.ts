@@ -1,17 +1,14 @@
 import type { Account } from '@/api/generated/types/Account';
 import { FN_UTILS_DATE } from '@/lib/date';
-
-const DAY_PATTERN = 'yyyy-MM-dd';
-const MS_PER_DAY = 86_400_000;
+import { differenceInCalendarDays, parseISO } from 'date-fns';
 
 // Compara dias do calendário em São Paulo, não instantes: 23h de ontem ainda é "1 dia".
-const daysSince = (value: string, today: Date) => {
-  const toUtcDay = (date: Date | string) =>
-    Date.parse(`${FN_UTILS_DATE.formatInBusinessTZ(date, DAY_PATTERN)}T00:00:00Z`);
-  return Math.max(0, Math.round((toUtcDay(today) - toUtcDay(value)) / MS_PER_DAY));
+const daysSince = (value: string, today: string) => {
+  const since = parseISO(FN_UTILS_DATE.businessDay(value));
+  return Math.max(0, differenceInCalendarDays(parseISO(today), since));
 };
 
-export const describeAccount = (account: Account, today: Date) => {
+export const describeAccount = (account: Account, today: string) => {
   if (!account.dataThrough) return `${account.name} sem dados`;
   if (account.freshness === 'fresh') return `${account.name} em dia`;
 
@@ -33,7 +30,7 @@ export const describeLastImport = (account: Account): string | null => {
     : `último extrato: até ${end}`;
 };
 
-export const describeFreshness = (accounts: Account[], today: Date): string => {
+export const describeFreshness = (accounts: Account[], today: string): string => {
   // Caixinha não tem extrato: nunca ficaria em dia.
   const active = accounts.filter((account) => account.isActive && account.type !== 'savings');
   if (active.length === 0) return 'Nenhuma conta ativa';

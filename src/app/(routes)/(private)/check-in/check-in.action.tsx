@@ -163,7 +163,7 @@ export const useCheckInAction = () => {
       // Sem leitura nova não há estimativa confiável: o resumo só informa o saldo gravado.
     }
 
-    const today = FN_UTILS_DATE.formatInBusinessTZ(new Date(), 'yyyy-MM-dd');
+    const today = FN_UTILS_DATE.today();
     const checks: SavingsCheck[] = [];
     for (const { account, value } of filled) {
       const informed = FN_UTILS_STRING.formatMoneyInputToCents(value);

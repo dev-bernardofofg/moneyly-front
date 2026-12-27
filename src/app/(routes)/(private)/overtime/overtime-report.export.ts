@@ -46,6 +46,7 @@ export const exportOvertimePdf = async (params: ExportOvertimePdfParams) => {
       ownerName: params.ownerName,
       companyName: params.companyName,
       logoSrc: `${window.location.origin}/logo-moneyly.png`,
+      generatedAt: Date.now(),
     })
   ).toBlob();
   download(blob, `${reportFileName(params.month, params.year)}.pdf`);

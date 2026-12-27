@@ -1,4 +1,6 @@
 import type { CookieOptions } from '@/types/lib.type';
+import { addMinutes } from 'date-fns';
+import { minutesInDay } from 'date-fns/constants';
 
 const isBrowser = typeof window !== 'undefined';
 
@@ -16,13 +18,11 @@ export const setCookie = (name: string, value: string, options: CookieOptions = 
   let cookieString = `${encodeURIComponent(name)}=${encodeURIComponent(value)}`;
 
   if (options.expiresInMinutes) {
-    const date = new Date();
-    date.setTime(date.getTime() + options.expiresInMinutes * 60 * 1000);
+    const date = addMinutes(Date.now(), options.expiresInMinutes);
     cookieString += `; expires=${date.toUTCString()}`;
   } else if (options.expires) {
     if (typeof options.expires === 'number') {
-      const date = new Date();
-      date.setTime(date.getTime() + options.expires * 24 * 60 * 60 * 1000);
+      const date = addMinutes(Date.now(), options.expires * minutesInDay);
       cookieString += `; expires=${date.toUTCString()}`;
     } else if (options.expires instanceof Date) {
       cookieString += `; expires=${options.expires.toUTCString()}`;
