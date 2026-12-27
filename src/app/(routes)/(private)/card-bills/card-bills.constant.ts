@@ -91,5 +91,6 @@ export const TRACK_SLOT_CLASS = {
   left: 'bg-foreground/10',
 } as const;
 
+export const ACCOUNTS_ERROR_MESSAGE = 'Não foi possível carregar os cartões.';
 export const BILLS_ERROR_MESSAGE = 'Não foi possível carregar as faturas dos cartões.';
 export const HISTORY_ERROR_MESSAGE = 'Não foi possível carregar o histórico das faturas.';

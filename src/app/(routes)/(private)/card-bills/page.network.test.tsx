@@ -1,6 +1,6 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CardBillsPage from './page';
 
@@ -70,6 +70,18 @@ afterEach(() => {
 });
 
 describe('CardBillsPage with a failing network', () => {
+  it('offers to try again when the accounts fail', async () => {
+    mocks.request.mockRejectedValue(new Error('500'));
+    renderPage();
+    await screen.findByText('Não foi possível carregar os cartões.');
+    expect(screen.queryByText(/Nenhum cartão cadastrado/)).not.toBeInTheDocument();
+
+    mocks.request.mockImplementation(answer);
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    expect(await title()).toBeInTheDocument();
+  });
+
   it('keeps the data on screen under the notice when a refetch fails', async () => {
     renderPage();
     await title();

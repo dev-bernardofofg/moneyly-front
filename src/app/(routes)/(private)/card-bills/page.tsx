@@ -9,7 +9,11 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { BillDetail } from './bill-detail';
 import { useCardBillsAction } from './card-bills.action';
-import { BILLS_ERROR_MESSAGE, HISTORY_ERROR_MESSAGE } from './card-bills.constant';
+import {
+  ACCOUNTS_ERROR_MESSAGE,
+  BILLS_ERROR_MESSAGE,
+  HISTORY_ERROR_MESSAGE,
+} from './card-bills.constant';
 import { CardTiles } from './card-tiles';
 import { InstallmentTracks } from './installment-tracks';
 import { MonthColumns } from './month-columns';
@@ -30,6 +34,7 @@ const CardBillsPage = () => {
     retryBills,
     accountsLoading,
     accountsError,
+    retryAccounts,
     history,
     historyLoading,
     historyStale,
@@ -44,7 +49,7 @@ const CardBillsPage = () => {
       {/* grid-cols-1 = minmax(0, 1fr): sem ele as colunas dos meses esticam a página em vez de rolar. */}
       <div className="grid grid-cols-1 content-start gap-3 overflow-y-auto p-3 pb-28 md:px-5 md:pt-4 tablet:pb-4">
         {accountsLoading && <Skeleton className="h-10 w-64" aria-label="Carregando cartões" />}
-        {accountsError && <BlockError message="Não foi possível carregar os cartões." />}
+        {accountsError && <BlockError message={ACCOUNTS_ERROR_MESSAGE} onRetry={retryAccounts} />}
         {!accountsLoading && !accountsError && !hasCards && (
           <p className="py-4 text-sm text-muted-foreground">
             Nenhum cartão cadastrado.{' '}

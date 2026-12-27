@@ -12,7 +12,12 @@ import { defaultCardId, selectBillOf } from './card-bills.helpers';
 import { CardBillsMapper } from './card-bills.mapper';
 
 export const useCardBillsAction = () => {
-  const { accounts, isLoading: accountsLoading, isError: accountsError } = useAccounts();
+  const {
+    accounts,
+    isLoading: accountsLoading,
+    isError: accountsError,
+    retry: retryAccounts,
+  } = useAccounts();
   const cards: CardOption[] = accounts
     .filter((account) => account.type === 'credit_card' && account.isActive)
     .map(({ id, name }) => ({ id, name }));
@@ -98,6 +103,7 @@ export const useCardBillsAction = () => {
     retryBills: () => openBills.refetch(),
     accountsLoading,
     accountsError,
+    retryAccounts,
     history: shown,
     historyLoading: history.isLoading || openBills.isLoading === true,
     // Trocando de cartão, o anterior fica na tela até o novo chegar.
