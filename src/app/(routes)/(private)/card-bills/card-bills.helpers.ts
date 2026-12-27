@@ -1,4 +1,9 @@
 import { BILL_DAY_PATTERN, DUE_DATE_PATTERN } from '@/components/cards/bill-payment.constant';
+import {
+  MAX_BILL_CATEGORIES,
+  OTHER_LABEL,
+  UNDETAILED_LABEL,
+} from '@/constants/card-bills.constant';
 import { FN_UTILS_DATE, format } from '@/lib/date';
 import type {
   BillPhase,
@@ -17,11 +22,6 @@ import type {
 } from '@/types/routes-card-bills.type';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import {
-  MAX_BILL_CATEGORIES,
-  OTHER_LABEL,
-  UNDETAILED_LABEL,
-} from '../dashboard/card-bills.constant';
 import {
   CELL_SEPARATOR,
   COLUMN_LABEL_PATTERN,

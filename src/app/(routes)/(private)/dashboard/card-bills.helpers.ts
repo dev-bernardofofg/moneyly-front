@@ -1,5 +1,10 @@
 import type { CardBills } from '@/api/generated/types/CardBills';
 import { BILL_DAY_PATTERN, DUE_DATE_PATTERN } from '@/components/cards/bill-payment.constant';
+import {
+  MAX_BILL_CATEGORIES,
+  OTHER_LABEL,
+  UNDETAILED_LABEL,
+} from '@/constants/card-bills.constant';
 import { FN_UTILS_DATE } from '@/lib/date';
 import type {
   BillItem,
@@ -7,13 +12,7 @@ import type {
   DashboardBill,
   DashboardBillLimit,
 } from '@/types/routes-dashboard.type';
-import {
-  CARD_BILLS_HEADING,
-  LIMIT_ALERT_RATIO,
-  MAX_BILL_CATEGORIES,
-  OTHER_LABEL,
-  UNDETAILED_LABEL,
-} from './card-bills.constant';
+import { CARD_BILLS_HEADING, LIMIT_ALERT_RATIO } from './card-bills.constant';
 
 export const billItems = (bill: DashboardBill): BillItem[] => {
   const ranked = [...bill.categories].sort((a, b) => b.amount - a.amount);
