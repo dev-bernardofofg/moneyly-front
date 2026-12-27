@@ -388,7 +388,7 @@ describe('buildFlowGraph in bills', () => {
 
     expect(nodes).toEqual([
       { id: 'bill:card-a:2026-12-07', name: 'Cartão A · dez', amount: 150 },
-      { id: 'bill:card-a:2026-10-05', name: 'Cartão A · 05/10', amount: 30 },
+      { id: 'bill:card-a:paid:2026-10-05', name: 'Cartão A · 05/10', amount: 30 },
       { id: 'bill:unknown:2026-10-05', name: 'Cartão não identificado · 05/10', amount: 20 },
     ]);
   });
@@ -399,18 +399,23 @@ describe('buildFlowGraph in bills', () => {
     expect(columns({ kind: 'bills' }, data)).toHaveProperty('bill:unknown:2026-10-05');
   });
 
-  it('gives a merged bill the same name in any order', () => {
+  it('never adds a payment without a bill to an identified one', () => {
     const dated = cardBill('main', 100, '2026-10-05T03:00:00.000Z');
     const partial = cardBill('daily', 40, null);
     const build = (billPayments: MoneyFlow['billPayments']) =>
       buildFlowGraph({ ...flow, billPayments }, { kind: 'bills' });
+    const graph = build([partial, dated]);
 
-    expect(build([partial, dated])).toEqual(build([dated, partial]));
-    expect(selectionOf(build([partial, dated]), 'bill:card-a:2026-10-05')).toMatchObject({
+    expect(graph).toEqual(build([dated, partial]));
+    expect(selectionOf(graph, 'bill:card-a:2026-10-05')).toMatchObject({
       title: 'Cartão A · out',
-      amount: 140,
-      share: 1,
-      detail: { kind: 'bills', payments: [partial, dated] },
+      amount: 100,
+      detail: { kind: 'bills', payments: [dated] },
+    });
+    expect(selectionOf(graph, 'bill:card-a:paid:2026-10-05')).toMatchObject({
+      title: 'Cartão A · 05/10',
+      amount: 40,
+      detail: { kind: 'bills', payments: [partial] },
     });
   });
 });

@@ -15,6 +15,7 @@ import {
   INCOME_CATEGORY_PREFIX,
   KEY_SEPARATOR,
   LEFT_COLUMN,
+  PARTIAL_BILL_KEY,
   RIGHT_COLUMN,
   UNKNOWN_CARD_KEY,
   UNKNOWN_CARD_LABEL,
@@ -68,18 +69,17 @@ export const buildExpensesGraph = (flow: MoneyFlow): IFlowGraph => {
 };
 
 const billKey = ({ cardId, cardName, dueDate, date }: FlowBillPayment): string => {
-  if (!cardId || !cardName) return `${UNKNOWN_CARD_KEY}:${FN_UTILS_DATE.businessDay(date)}`;
-  let day = date;
-  if (dueDate) day = dueDate;
-  return `${cardId}:${FN_UTILS_DATE.businessDay(day)}`;
+  const paidOn = FN_UTILS_DATE.businessDay(date);
+  if (!cardId || !cardName) return `${UNKNOWN_CARD_KEY}:${paidOn}`;
+  // Sem vencimento o valor não fecha a fatura: somar numa identificada mostraria mais que ela.
+  if (!dueDate) return `${cardId}:${PARTIAL_BILL_KEY}:${paidOn}`;
+  return `${cardId}:${FN_UTILS_DATE.businessDay(dueDate)}`;
 };
 
-// Um vencimento e um pagamento parcial podem cair no mesmo dia: o vencimento dá o nome.
-const billName = (payments: FlowBillPayment[]): string => {
-  const paidOn = FN_UTILS_DATE.formatInBusinessTZ(payments[0].date, BILL_PAYMENT_PATTERN);
-  const { cardId, cardName } = payments[0];
+const billName = ([payment]: FlowBillPayment[]): string => {
+  const { cardId, cardName, dueDate, date } = payment;
+  const paidOn = FN_UTILS_DATE.formatInBusinessTZ(date, BILL_PAYMENT_PATTERN);
   if (!cardId || !cardName) return `${UNKNOWN_CARD_LABEL} · ${paidOn}`;
-  const dueDate = payments.find((payment) => payment.dueDate)?.dueDate;
   if (!dueDate) return `${cardName} · ${paidOn}`;
   const month = FN_UTILS_DATE.formatInBusinessTZ(dueDate, BILL_MONTH_PATTERN, ptBR);
   return `${cardName} · ${month}`;

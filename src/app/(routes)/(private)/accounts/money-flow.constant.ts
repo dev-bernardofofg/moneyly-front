@@ -25,6 +25,7 @@ export const EXPENSE_CATEGORY_PREFIX = 'out:';
 export const REST_NODE_ID = 'out:rest';
 export const BILL_NODE_PREFIX = 'bill:';
 export const UNKNOWN_CARD_KEY = 'unknown';
+export const PARTIAL_BILL_KEY = 'paid';
 
 export const BILL_MONTH_PATTERN = 'MMM';
 export const BILL_PAYMENT_PATTERN = 'dd/MM';
