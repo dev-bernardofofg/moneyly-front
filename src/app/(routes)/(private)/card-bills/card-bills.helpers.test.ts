@@ -517,3 +517,14 @@ describe('defaultCardId', () => {
     expect(defaultCardId([], undefined)).toBeUndefined();
   });
 });
+
+describe('hasPostedPurchases with refunds', () => {
+  it('counts a refund that cancels the purchases out', () => {
+    const categories = [
+      { categoryId: 'a', name: 'A', amount: 1000 },
+      { categoryId: 'b', name: 'B', amount: -1000 },
+    ];
+
+    expect(hasPostedPurchases(bill({ total: 0, categories }))).toBe(true);
+  });
+});

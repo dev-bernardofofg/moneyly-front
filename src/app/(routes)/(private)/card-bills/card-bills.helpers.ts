@@ -194,8 +194,11 @@ export const billBreakdown = (bill: HistoryBill): IBreakdownItem[] => {
   return items;
 };
 
-export const hasPostedPurchases = (bill: HistoryBill): boolean =>
-  sumOf(bill.categories) !== bill.projected;
+// Parcela prevista nunca é negativa: categoria negativa é estorno lançado, mesmo com a soma zerada.
+export const hasPostedPurchases = (bill: HistoryBill): boolean => {
+  if (bill.categories.some((category) => category.amount < 0)) return true;
+  return sumOf(bill.categories) !== bill.projected;
+};
 
 const numbersOn = (item: HistoryInstallmentItem, day: string): number[] =>
   item.installments
