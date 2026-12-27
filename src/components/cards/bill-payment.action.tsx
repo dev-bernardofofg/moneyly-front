@@ -87,5 +87,7 @@ export const useBillPaymentAction = ({ undo, onMarked }: IBillPaymentActionInput
     unmarkPaid: (accountId: string, dueDate: string) =>
       unmarkMutation.mutate({ id: accountId, dueDate }),
     isPending: markMutation.isPending || unmarkMutation.isPending,
+    isMarked: markMutation.isSuccess,
+    isUnmarked: unmarkMutation.isSuccess,
   };
 };

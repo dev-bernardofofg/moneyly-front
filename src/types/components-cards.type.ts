@@ -94,6 +94,12 @@ export interface IBillPaymentActionInput {
   onMarked?: () => void;
 }
 
+export interface IPaymentOutcome {
+  isPaid: boolean;
+  isMarked: boolean;
+  isUnmarked: boolean;
+}
+
 export interface BillPaymentStatusProps {
   bill: Pick<DashboardBill, 'accountId' | 'dueDate' | 'payment' | 'total'>;
   predicted?: number;

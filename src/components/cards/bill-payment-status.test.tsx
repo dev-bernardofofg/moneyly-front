@@ -77,6 +77,28 @@ describe('BillPaymentStatus after leaving and coming back', () => {
   });
 });
 
+describe('BillPaymentStatus for screen readers', () => {
+  it('announces the payment and then the undo', async () => {
+    mocks.request.mockResolvedValue({});
+    const paid = {
+      ...BILL,
+      payment: { paidAt: '2026-12-20T03:00:00.000Z', source: 'manual' },
+    } as DashboardBill;
+    const { rerender } = render(<BillPaymentStatus bill={BILL} />, { wrapper });
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+    markAsPaid();
+    rerender(<BillPaymentStatus bill={paid} />);
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Fatura marcada como paga')
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Desfazer pagamento' }));
+    rerender(<BillPaymentStatus bill={BILL} />);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Pagamento desfeito'));
+  });
+});
+
 describe('BillPaymentStatus onMarked', () => {
   it('tells the screen once the mark succeeds, even after it is gone', async () => {
     let answer = () => {};
