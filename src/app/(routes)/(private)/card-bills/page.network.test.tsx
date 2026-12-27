@@ -72,6 +72,19 @@ afterEach(() => {
 });
 
 describe('CardBillsPage switching cards', () => {
+  it('keeps the columns, so they move to the new amounts, and brings in a new bill', async () => {
+    renderPage();
+    const bill = await title();
+    const column = () => screen.getByRole('button', { name: /^Fatura de janeiro de 2027/ });
+    const before = column();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Crédito Nubank/ }));
+
+    await waitFor(() => expect(bill).not.toBeInTheDocument());
+    expect((await title()).parentElement).toHaveTextContent('Crédito Nubank');
+    expect(column()).toBe(before);
+  });
+
   it('closes the list of finished purchases', async () => {
     const finished = {
       title: 'TV',

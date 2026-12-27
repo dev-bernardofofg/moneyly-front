@@ -49,7 +49,7 @@ export const MonthColumns = ({ bills, owedDue, value, onChange }: IMonthColumnsP
               aria-pressed={chosen}
               aria-label={`${BILL_TITLE_PREFIX} ${month}, ${amount}, ${situation}`}
               onClick={() => onChange(bill.dueDate)}
-              className="flex min-w-12 max-w-16 flex-1 shrink-0 flex-col items-center gap-1 rounded-md text-xs text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
+              className="flex min-w-12 max-w-16 flex-1 shrink-0 animate-in flex-col items-center gap-1 rounded-md text-xs fade-in-0 duration-300 text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
             >
               <span className="flex w-full flex-1 flex-col items-center justify-end gap-1">
                 <span className="whitespace-nowrap font-semibold tabular-nums text-foreground">
@@ -57,7 +57,7 @@ export const MonthColumns = ({ bills, owedDue, value, onChange }: IMonthColumnsP
                 </span>
                 <span
                   className={cn(
-                    'block min-h-[3px] w-full max-w-11 rounded-t-md',
+                    'block min-h-[3px] w-full max-w-11 rounded-t-md transition-[height,background-color] duration-300 ease-out motion-reduce:transition-none',
                     PHASE_BAR_CLASS[billPhase(bill, owedDue)],
                     chosen && 'outline-2 outline-offset-2 outline-foreground outline-solid'
                   )}

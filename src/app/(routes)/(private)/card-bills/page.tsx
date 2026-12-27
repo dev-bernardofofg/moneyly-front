@@ -12,6 +12,7 @@ import { useCardBillsAction } from './card-bills.action';
 import {
   ACCOUNTS_ERROR_MESSAGE,
   BILLS_ERROR_MESSAGE,
+  ENTER_CLASS,
   HISTORY_ERROR_MESSAGE,
 } from './card-bills.constant';
 import { CardTiles } from './card-tiles';
@@ -82,7 +83,10 @@ const CardBillsPage = () => {
                 aria-busy={historyStale}
                 // Ainda é o cartão anterior: sem clique nem foco até o novo chegar.
                 inert={historyStale}
-                className={cn('grid grid-cols-1 gap-3', historyStale && 'opacity-60')}
+                className={cn(
+                  'grid grid-cols-1 gap-3 transition-opacity duration-200 motion-reduce:transition-none',
+                  historyStale && 'opacity-60'
+                )}
               >
                 {selectedBill && (
                   <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
@@ -94,7 +98,11 @@ const CardBillsPage = () => {
                         onChange={selectBill}
                       />
                     </div>
-                    <div className="min-w-0 lg:col-span-2">
+                    {/* A chave refaz a entrada a cada fatura; as colunas ficam sem, para deslizar. */}
+                    <div
+                      key={`${history.accountId}:${selectedBill.dueDate}`}
+                      className={cn('min-w-0 lg:col-span-2', ENTER_CLASS)}
+                    >
                       <BillDetail
                         accountId={history.accountId}
                         cardName={shownName}
@@ -108,12 +116,10 @@ const CardBillsPage = () => {
                     </div>
                   </div>
                 )}
-                {/* A chave fecha a lista de concluídas ao trocar de cartão. */}
-                <InstallmentTracks
-                  key={history.accountId}
-                  items={history.installmentItems}
-                  owedDue={owedDue}
-                />
+                {/* A chave refaz a entrada e fecha a lista de concluídas ao trocar de cartão. */}
+                <div key={history.accountId} className={cn('min-w-0', ENTER_CLASS)}>
+                  <InstallmentTracks items={history.installmentItems} owedDue={owedDue} />
+                </div>
               </div>
             )}
           </>

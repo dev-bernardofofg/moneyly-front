@@ -60,6 +60,9 @@ export const SHORT_AMOUNT_FORMATTER = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 1,
 });
 
+// `prefers-reduced-motion` desliga pelo globals.css.
+export const ENTER_CLASS = 'animate-in fade-in-0 slide-in-from-bottom-2 duration-300 ease-out';
+
 // A maior coluna não chega ao topo: sobra lugar para o valor.
 export const TALLEST_COLUMN_PCT = 86;
 export const PHASE_BAR_CLASS = {
