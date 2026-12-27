@@ -1,6 +1,6 @@
 'use client';
 
-import { format, parseISO, startOfDay } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'motion/react';
 import { CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { FN_UTILS_DATE } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import { BaseButton } from '@/components/clickable/base-button';
 import {
@@ -47,7 +48,7 @@ export function BaseDatePicker<T extends FieldValues>({
   minDate,
   maxDate,
   fromYear = 1900,
-  toYear = new Date().getFullYear(),
+  toYear = parseISO(FN_UTILS_DATE.today()).getFullYear(),
   isDateAvailable,
   isDateDisabled,
   isDisabled = false,
@@ -57,7 +58,8 @@ export function BaseDatePicker<T extends FieldValues>({
   const finalControl = control || methods.control;
   const [calendarDate, setCalendarDate] = useState<Date | undefined>(undefined);
 
-  const currentMonth = calendarDate || new Date();
+  const today = parseISO(FN_UTILS_DATE.today());
+  const currentMonth = calendarDate || today;
   const currentYear = currentMonth.getFullYear();
   const years = visibleYears(fromYear, toYear, currentYear);
   const currentMonthName = format(currentMonth, 'MMMM', { locale: ptBR });
@@ -149,7 +151,8 @@ export function BaseDatePicker<T extends FieldValues>({
 
               <Calendar
                 mode="single"
-                month={calendarDate}
+                month={currentMonth}
+                today={today}
                 onMonthChange={setCalendarDate}
                 selected={field.value ? parseISO(field.value) : undefined}
                 onSelect={(date) => {
@@ -163,8 +166,10 @@ export function BaseDatePicker<T extends FieldValues>({
                   }
                 }}
                 disabled={(date) => {
-                  if (disableFutureDates && date > new Date()) return true;
-                  if (disablePastDates && date < startOfDay(new Date())) return true;
+                  // Lido na hora: abrir o calendário não renderiza de novo, e a página pode ter virado o dia.
+                  const currentDay = parseISO(FN_UTILS_DATE.today());
+                  if (disableFutureDates && date > currentDay) return true;
+                  if (disablePastDates && date < currentDay) return true;
                   if (minDate && date < minDate) return true;
                   if (maxDate && date > maxDate) return true;
                   if (isDateAvailable && !isDateAvailable(date)) return true;
