@@ -96,6 +96,12 @@ describe('BillPaymentStatus for screen readers', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Desfazer pagamento' }));
     rerender(<BillPaymentStatus bill={BILL} />);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Pagamento desfeito'));
+
+    mocks.request.mockRejectedValue(new Error('offline'));
+    await waitFor(() => expect(screen.getByRole('button')).toBeEnabled());
+    markAsPaid();
+    await waitFor(() => expect(mocks.error).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 });
 

@@ -22,6 +22,7 @@ export const BillPaymentStatus = ({
   const isPaid = Boolean(bill.payment);
   // Cobrança só prevista também entra no Saldo Livre: precisa poder ser baixada.
   const canMark = bill.total > 0 || predicted > 0;
+  if (!isPaid && !canMark) return null;
   let label = 'Marcar como paga';
   let submit = markPaid;
   if (isPaid) {
@@ -31,20 +32,19 @@ export const BillPaymentStatus = ({
 
   return (
     <>
-      {(isPaid || canMark) && (
-        <BaseButton
-          variant="outline"
-          size="sm"
-          isLoading={isPending}
-          disabled={disabled}
-          onClick={() => submit(bill.accountId, dueDay)}
-        >
-          {label}
-        </BaseButton>
-      )}
+      {/* Antes do botão: depois dele, o space-y do pai daria margem ao botão. */}
       <span role="status" className="sr-only">
         {paymentAnnouncement({ isPaid, isMarked, isUnmarked })}
       </span>
+      <BaseButton
+        variant="outline"
+        size="sm"
+        isLoading={isPending}
+        disabled={disabled}
+        onClick={() => submit(bill.accountId, dueDay)}
+      >
+        {label}
+      </BaseButton>
     </>
   );
 };
