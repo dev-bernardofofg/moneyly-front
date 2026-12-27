@@ -1,4 +1,5 @@
 import { FlatCompat } from '@eslint/eslintrc';
+import { builtinRules } from 'eslint/use-at-your-own-risk';
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -24,6 +25,24 @@ const STYLE_RULES = [
     message: 'Usar a lib de data do repo em vez de new Date.',
   },
 ];
+
+const BLOCKING_RULES = [
+  {
+    selector: 'CallExpression[callee.property.name=/^toLocale(Date|Time)String$/]',
+    message: 'Muda conforme o fuso da máquina: use o helper de data com fuso do repo.',
+  },
+  {
+    selector:
+      "JSXAttribute[name.name='key'] > JSXExpressionContainer > Identifier[name=/^(i|idx|index)$/]",
+    message: 'Não usar o índice como key: use o id do dado.',
+  },
+];
+
+// Uma regra só aceita uma severidade: esta cópia da no-restricted-syntax bloqueia (error) sem
+// promover o backlog da original, que segue em 'warn'.
+const BLOCKING_PLUGIN = {
+  rules: { 'no-restricted-syntax': builtinRules.get('no-restricted-syntax') },
+};
 
 const TYPE_LOCATION_RULES = [
   {
@@ -77,6 +96,12 @@ const eslintConfig = [
       'no-restricted-syntax': ['warn', ...STYLE_RULES],
       '@typescript-eslint/naming-convention': INTERFACE_NAMING,
     },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: GENERATED,
+    plugins: { blocking: BLOCKING_PLUGIN },
+    rules: { 'blocking/no-restricted-syntax': ['error', ...BLOCKING_RULES] },
   },
 ];
 
