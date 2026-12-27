@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import type { IMoneyFlowSectionProps } from '@/types/routes-accounts.type';
+import { useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import {
@@ -20,7 +21,7 @@ import {
 import { FlowBreadcrumb } from './flow-breadcrumb';
 import { MoneyFlowChart } from './money-flow-chart';
 import { MoneyFlowPanel } from './money-flow-panel';
-import { nodeIdOfParam } from './money-flow-panel.helpers';
+import { nodeIdOfParam, revealPanel } from './money-flow-panel.helpers';
 import { levelToParam } from './money-flow-trail.helpers';
 
 export const MoneyFlowSection = ({ action }: IMoneyFlowSectionProps) => {
@@ -28,6 +29,7 @@ export const MoneyFlowSection = ({ action }: IMoneyFlowSectionProps) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const reducedMotion = useReducedMotion();
   // undefined: nenhum nível mostrado ainda, e a primeira carga não mexe no foco.
   const shownRef = useRef<string | null>(undefined);
   const isReady = flow !== null;
@@ -47,6 +49,11 @@ export const MoneyFlowSection = ({ action }: IMoneyFlowSectionProps) => {
     if (origin) return origin.focus();
     card?.focus();
   }, [isReady, levelKey]);
+
+  const selectOnChart = (id: string | null) => {
+    action.select(id);
+    if (id) revealPanel(panelRef.current, reducedMotion);
+  };
 
   // Esc desfaz a seleção e só depois sobe um nível.
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -72,7 +79,7 @@ export const MoneyFlowSection = ({ action }: IMoneyFlowSectionProps) => {
         // Ainda é o período anterior: sem clique nem foco até o novo chegar.
         inert={isStale}
         className={cn(
-          'grid grid-cols-1 items-start gap-3 transition-opacity duration-200 motion-reduce:transition-none lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]',
+          'grid grid-cols-1 gap-3 transition-opacity duration-200 motion-reduce:transition-none lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]',
           isStale && 'opacity-60'
         )}
       >
@@ -80,7 +87,7 @@ export const MoneyFlowSection = ({ action }: IMoneyFlowSectionProps) => {
           ref={cardRef}
           tabIndex={-1}
           data-flow-card
-          className="glass min-w-0 rounded-2xl border p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring md:p-5"
+          className="glass flex min-w-0 flex-col rounded-2xl border p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring md:p-5"
         >
           <FlowBreadcrumb
             flow={flow}
@@ -93,7 +100,7 @@ export const MoneyFlowSection = ({ action }: IMoneyFlowSectionProps) => {
           {level.kind === 'bills' && (
             <p className="mt-2 text-xs text-muted-foreground">{MANUAL_BILLS_NOTE}</p>
           )}
-          <div className="mt-3">
+          <div className="mt-3 flex flex-1 flex-col">
             {graph.links.length > 0 ? (
               <>
                 <MoneyFlowChart
@@ -101,15 +108,17 @@ export const MoneyFlowSection = ({ action }: IMoneyFlowSectionProps) => {
                   level={level}
                   selectedId={selectedId}
                   onOpen={action.open}
-                  onSelect={action.select}
+                  onSelect={selectOnChart}
                   onHint={action.setHint}
                 />
-                <p className="mt-3 min-h-9 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+                {/* Sobra altura quando o painel é maior: a dica fica no pé do card. */}
+                <span aria-hidden className="h-3 shrink-0" />
+                <p className="mt-auto min-h-9 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
                   {action.hint || (level.kind === 'all' ? FLOW_HINT_ALL : FLOW_HINT_LEVEL)}
                 </p>
               </>
             ) : (
-              <div className="flex min-h-64 flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+              <div className="flex min-h-64 flex-1 flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
                 <p>{FLOW_EMPTY_MESSAGE}</p>
                 {action.lateDay && (
                   <>

@@ -89,7 +89,7 @@ export const MoneyFlowPanel = ({ action, flow, graph, panelRef }: IMoneyFlowPane
               <Button
                 variant="secondary"
                 size="sm"
-                className="h-9 shrink-0"
+                className="h-11 shrink-0 md:h-9"
                 onClick={() => select(null)}
               >
                 {CLOSE_LABEL}

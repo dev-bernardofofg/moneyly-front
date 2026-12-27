@@ -14,3 +14,6 @@ if (!window.matchMedia) {
       dispatchEvent: () => false,
     }) as MediaQueryList;
 }
+
+// jsdom também não implementa scrollIntoView.
+if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {};

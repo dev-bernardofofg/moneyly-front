@@ -16,7 +16,7 @@ export const FlowCategories = ({ items, opens, onOpen }: IFlowCategoriesProps) =
       ))}
     </ul>
     {opens && (
-      <BaseButton className="self-start" onClick={() => onOpen({ kind: opens })}>
+      <BaseButton className="h-11 self-start md:h-10" onClick={() => onOpen({ kind: opens })}>
         {opens === 'income' ? OPEN_INCOME_LABEL : OPEN_EXPENSES_LABEL}
       </BaseButton>
     )}

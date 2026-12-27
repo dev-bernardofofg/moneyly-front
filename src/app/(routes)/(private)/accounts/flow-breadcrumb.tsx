@@ -30,19 +30,23 @@ export const FlowBreadcrumb = ({
 }: IFlowBreadcrumbProps) => {
   const { accounts } = useAccounts();
   if (level.kind === 'all') {
-    return <h2 className="flex min-h-9 items-center text-[17px] font-semibold">{FLOW_TITLE}</h2>;
+    return (
+      <h2 className="flex min-h-11 items-center md:min-h-9 text-[17px] font-semibold">
+        {FLOW_TITLE}
+      </h2>
+    );
   }
   const current = levelToParam(level);
   const between = trail.filter((step) => step.kind !== 'all' && levelToParam(step) !== current);
   const crumbs = [ALL_LEVEL, ...between];
 
   return (
-    <div className="flex min-h-9 min-w-0 items-center gap-2">
+    <div className="flex min-h-11 min-w-0 md:min-h-9 items-center gap-2">
       <Button
         ref={backRef}
         variant="secondary"
         size="icon"
-        className="size-9 shrink-0"
+        className="size-11 shrink-0 md:size-9"
         aria-label={FLOW_BACK_LABEL}
         onClick={onBack}
       >
@@ -55,7 +59,7 @@ export const FlowBreadcrumb = ({
               <BreadcrumbItem>
                 <button
                   type="button"
-                  className="min-h-9 cursor-pointer rounded-md px-1.5 transition-colors hover:text-foreground"
+                  className="min-h-11 min-w-11 cursor-pointer md:min-h-9 md:min-w-0 rounded-md px-1.5 transition-colors hover:text-foreground"
                   onClick={() => onOpen(step)}
                 >
                   {step.kind === 'all' ? FLOW_ROOT_CRUMB : levelTitle(flow, step, accounts)}
@@ -65,7 +69,7 @@ export const FlowBreadcrumb = ({
             </Fragment>
           ))}
           <BreadcrumbItem className="min-w-0">
-            <BreadcrumbPage className="truncate px-1.5 font-semibold">
+            <BreadcrumbPage className="block truncate px-1.5 font-semibold leading-11 md:leading-9">
               {levelTitle(flow, level, accounts)}
             </BreadcrumbPage>
           </BreadcrumbItem>

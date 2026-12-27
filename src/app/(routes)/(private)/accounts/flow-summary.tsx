@@ -24,13 +24,12 @@ import {
   NO_TRANSFERS_MESSAGE,
   OUTCOME_TOTAL_ACCOUNT,
   OUTCOME_TOTAL_ALL,
-  PATHS_TITLE,
   SURPLUS_LABEL,
   TRANSFER_LABEL,
   transferCountLabel,
   TRANSFERS_ERROR_MESSAGE,
 } from './accounts.constant';
-import { FLOW_TONE_COLOR, PATH_SEPARATOR } from './money-flow.constant';
+import { FlowPaths } from './flow-paths';
 import { flowTotals } from './money-flow.helpers';
 import { dayMonth, levelTitle } from './money-flow-panel.helpers';
 import { SavingsYieldNote } from './savings-yield-note';
@@ -73,7 +72,6 @@ export const FlowSummary = ({
   if (account?.openingBalanceDate && account.currentBalance != null) {
     since = dayMonth(account.openingBalanceDate);
   }
-  const nameOf = (id: string) => graph.nodes.find((node) => node.id === id)!;
 
   return (
     <div className="flex flex-col gap-3">
@@ -129,35 +127,9 @@ export const FlowSummary = ({
         </div>
       )}
       {account?.type === 'savings' && <SavingsYieldNote account={account} />}
+      {/* A chave fecha a lista no período novo; no nível novo, o SwapFade já remonta. */}
       {graph.links.length > 0 && (
-        <div>
-          <h3 className="text-[13px] font-medium text-muted-foreground">{PATHS_TITLE}</h3>
-          <ul aria-label={PATHS_TITLE} className="lg:max-h-72 lg:overflow-y-auto">
-            {graph.links.map((link) => (
-              <li key={link.id}>
-                <button
-                  type="button"
-                  className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-left text-sm transition-colors hover:bg-muted md:min-h-9"
-                  onClick={() => onSelect(link.id)}
-                >
-                  <span
-                    aria-hidden
-                    className="size-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: FLOW_TONE_COLOR[nameOf(link.to).tone] }}
-                  />
-                  <span className="min-w-0 flex-1 break-words">
-                    {nameOf(link.from).plainName}
-                    {PATH_SEPARATOR}
-                    {nameOf(link.to).plainName}
-                  </span>{' '}
-                  <span className="shrink-0 font-semibold tabular-nums">
-                    {FN_UTILS_NUMBERS.formatCurrency(link.amount)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <FlowPaths key={flow.periodId} graph={graph} onSelect={onSelect} />
       )}
       {level.kind === 'all' && (
         <>
@@ -187,7 +159,7 @@ export const FlowSummary = ({
           <BaseDialog
             title={NEW_TRANSFER_TITLE}
             description={NEW_TRANSFER_DESCRIPTION}
-            trigger={<BaseButton>{TRANSFER_LABEL}</BaseButton>}
+            trigger={<BaseButton className="h-11 md:h-10">{TRANSFER_LABEL}</BaseButton>}
           >
             <UpsertTransferForm fromAccountId={account?.id} />
           </BaseDialog>
@@ -195,7 +167,11 @@ export const FlowSummary = ({
             <BaseDialog
               title={EDIT_ACCOUNT_LABEL}
               description={account.name}
-              trigger={<BaseButton variant="outline">{EDIT_ACCOUNT_LABEL}</BaseButton>}
+              trigger={
+                <BaseButton variant="outline" className="h-11 md:h-10">
+                  {EDIT_ACCOUNT_LABEL}
+                </BaseButton>
+              }
             >
               <UpsertAccountForm account={account} />
             </BaseDialog>

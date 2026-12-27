@@ -726,6 +726,82 @@ describe('money flow going up after the history moved without it', () => {
   });
 });
 
+describe('money flow panel size and place', () => {
+  const paths = () =>
+    within(inPanel().getByRole('list', { name: 'Maiores caminhos' })).getAllByRole('button');
+  const scroll = () => vi.spyOn(Element.prototype, 'scrollIntoView');
+  const screenWidth = (wide: boolean) =>
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: wide && query === '(min-width: 1024px)',
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList
+    );
+
+  it('shows six paths and the rest on demand, closing again on a new level', async () => {
+    await open(MAIN);
+    await inPanel().findByRole('list', { name: 'Maiores caminhos' });
+    expect(paths()).toHaveLength(6);
+
+    await click('Mais 1 caminho');
+    expect(paths()).toHaveLength(7);
+    expect(paths()[6]).toHaveFocus();
+    await click('Tudo');
+    await inPanel().findByText('Entrou nas contas');
+    fireEvent.click(node(`account:${MAIN}`)!);
+
+    await inPanel().findByRole('button', { name: 'Mais 1 caminho' });
+    expect(paths()).toHaveLength(6);
+  });
+
+  it('closes the other paths on a period change', async () => {
+    const view = await open(MAIN);
+    await click('Mais 1 caminho');
+    mocks.periodId = 'period-old';
+    view.rerender(realTree(client));
+
+    await inPanel().findByRole('button', { name: 'Mais 1 caminho' });
+    expect(paths()).toHaveLength(6);
+  });
+
+  it('shows five paths on a phone', async () => {
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(360);
+    await open(MAIN);
+    await inPanel().findByRole('button', { name: 'Mais 2 caminhos' });
+
+    expect(paths()).toHaveLength(5);
+  });
+
+  it('brings the panel into view after a selection on the chart, below lg', async () => {
+    screenWidth(false);
+    const scrolled = scroll();
+    await open();
+
+    fireEvent.click(await chartButton('Principal para Diária, R$ 975,00'));
+
+    expect(scrolled).toHaveBeenCalledWith({ block: 'nearest', behavior: 'smooth' });
+    expect(scrolled.mock.contexts[0]).toBe(panel());
+  });
+
+  it('does not scroll for a selection made in the panel or with the panel beside', async () => {
+    screenWidth(false);
+    const scrolled = scroll();
+    await open();
+    await click('Entrou → Principal R$ 5.000,00');
+    expect(scrolled).not.toHaveBeenCalled();
+    cleanup();
+
+    screenWidth(true);
+    await open();
+    fireEvent.click(await chartButton('Principal para Diária, R$ 975,00'));
+
+    expect(scrolled).not.toHaveBeenCalled();
+  });
+});
+
 describe('money flow note of the discounted transfers', () => {
   const answerTransfers = (transfers: typeof flow.transfers) =>
     mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {

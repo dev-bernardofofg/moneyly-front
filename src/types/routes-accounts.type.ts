@@ -240,6 +240,11 @@ export interface IFlowSummaryProps {
   onListTransfers: () => void;
 }
 
+export interface IFlowPathsProps {
+  graph: IFlowGraph;
+  onSelect: (id: string) => void;
+}
+
 export interface IFlowCategoriesProps {
   items: IFlowCategory[];
   opens: 'income' | 'expenses' | null;

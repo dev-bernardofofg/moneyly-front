@@ -31,6 +31,13 @@ export const DEFICIT_LABEL = 'Faltou';
 export const alreadyThereMessage = (amount: string) => `${amount} já estavam na conta`;
 export const balanceSinceLabel = (day: string) => `saldo desde ${day}`;
 export const PATHS_TITLE = 'Maiores caminhos';
+export const PATHS_SHOWN = 6;
+export const PATHS_SHOWN_PHONE = 5;
+export const morePathsLabel = (count: number) => {
+  if (count === 1) return 'Mais 1 caminho';
+  return `Mais ${count} caminhos`;
+};
+export const PANEL_BESIDE_QUERY = '(min-width: 1024px)';
 
 export const TRANSFER_LABEL = 'Transferir';
 export const EDIT_ACCOUNT_LABEL = 'Editar conta';

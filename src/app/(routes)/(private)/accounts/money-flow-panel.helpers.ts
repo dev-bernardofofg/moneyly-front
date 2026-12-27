@@ -12,7 +12,7 @@ import {
   INCOME_LABEL,
 } from './money-flow.constant';
 import { accountInfo, compareIds, sumAmounts } from './money-flow-parts.helpers';
-import { PERIOD_SUMMARY_TITLE } from './accounts.constant';
+import { PANEL_BESIDE_QUERY, PERIOD_SUMMARY_TITLE } from './accounts.constant';
 
 export const dayMonth = (value: string): string =>
   FN_UTILS_DATE.formatInBusinessTZ(value, DAY_MONTH_PATTERN);
@@ -67,6 +67,14 @@ export const grossSent = (flow: MoneyFlow, { from, to }: IFlowTransferPath): num
   sumAmounts(
     flow.transfers.filter((item) => item.fromAccountId === from && item.toAccountId === to)
   );
+
+// Abaixo de lg o painel fica sob o gráfico, e o detalhe nasceria fora da tela.
+export const revealPanel = (panel: HTMLElement | null, reducedMotion: boolean | null): void => {
+  if (window.matchMedia(PANEL_BESIDE_QUERY).matches) return;
+  let behavior: ScrollBehavior = 'smooth';
+  if (reducedMotion) behavior = 'auto';
+  panel?.scrollIntoView({ block: 'nearest', behavior });
+};
 
 // A data mais antiga entre as contas atrasadas é até onde o período está completo.
 export const lateDataDay = (accounts: Account[], level: FlowLevel): string | null => {
