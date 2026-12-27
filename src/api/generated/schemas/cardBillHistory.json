@@ -30,9 +30,32 @@
               "source": { "type": "string", "enum": ["manual", "import"] }
             },
             "required": ["paidAt", "source"]
+          },
+          "projected": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryId": { "type": "string", "format": "uuid" },
+                "name": { "type": "string" },
+                "amount": { "type": "number" }
+              },
+              "required": ["categoryId", "name", "amount"]
+            }
           }
         },
-        "required": ["dueDate", "status", "total", "installments", "other", "informed", "payment"]
+        "required": [
+          "dueDate",
+          "status",
+          "total",
+          "installments",
+          "other",
+          "informed",
+          "payment",
+          "projected",
+          "categories"
+        ]
       }
     },
     "installmentItems": {

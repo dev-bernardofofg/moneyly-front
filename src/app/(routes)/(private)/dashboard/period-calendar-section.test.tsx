@@ -98,6 +98,7 @@ const bill = (
     closingDay: 27,
     dueDay: 4,
     dueDate,
+    closingDate: null,
     payment: null,
     lastPaid: null,
     limit: null,

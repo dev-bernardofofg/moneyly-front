@@ -19,6 +19,8 @@ const BILLS: HistoryBill[] = [
     other: 454846,
     informed: null,
     payment: { paidAt: '2026-12-04T12:00:00.000Z', source: 'manual' },
+    projected: 0,
+    categories: [],
   },
   {
     dueDate: '2027-01-07T03:00:00.000Z',
@@ -28,6 +30,8 @@ const BILLS: HistoryBill[] = [
     other: 137703,
     informed: 233637,
     payment: null,
+    projected: 0,
+    categories: [],
   },
   {
     dueDate: '2027-02-07T03:00:00.000Z',
@@ -37,6 +41,8 @@ const BILLS: HistoryBill[] = [
     other: 0,
     informed: null,
     payment: null,
+    projected: 0,
+    categories: [],
   },
 ];
 

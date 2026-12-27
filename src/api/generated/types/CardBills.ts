@@ -55,6 +55,10 @@ export type CardBills = {
      */
     dueDate: string | null;
     /**
+     * @type string
+     */
+    closingDate: string | null;
+    /**
      * @type object
      */
     payment: {

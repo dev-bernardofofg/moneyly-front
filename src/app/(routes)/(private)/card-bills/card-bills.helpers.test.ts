@@ -16,6 +16,8 @@ const bill = (overrides: Partial<HistoryBill>): HistoryBill => ({
   other: 454846,
   informed: null,
   payment: null,
+  projected: 0,
+  categories: [],
   ...overrides,
 });
 

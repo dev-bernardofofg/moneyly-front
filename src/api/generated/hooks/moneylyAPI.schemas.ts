@@ -755,6 +755,8 @@ export type CardBillsBillsItem = {
   /** @nullable */
   dueDate: string | null;
   /** @nullable */
+  closingDate: string | null;
+  /** @nullable */
   payment: CardBillsBillsItemPayment;
   /** @nullable */
   lastPaid: CardBillsBillsItemLastPaid;
@@ -800,6 +802,12 @@ export type CardBillHistoryBillsItemPayment = {
   source: CardBillHistoryBillsItemPaymentSource;
 } | null;
 
+export type CardBillHistoryBillsItemCategoriesItem = {
+  categoryId: string;
+  name: string;
+  amount: number;
+};
+
 export type CardBillHistoryBillsItem = {
   dueDate: string;
   status: CardBillHistoryBillsItemStatus;
@@ -816,6 +824,9 @@ export type CardBillHistoryBillsItem = {
   informed: number | null;
   /** @nullable */
   payment: CardBillHistoryBillsItemPayment;
+  /** Valor em centavos */
+  projected: number;
+  categories: CardBillHistoryBillsItemCategoriesItem[];
 };
 
 export type CardBillHistoryInstallmentItemsItemInstallmentsItem = {

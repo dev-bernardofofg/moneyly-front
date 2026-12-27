@@ -68,6 +68,28 @@ export type CardBillHistory = {
        */
       source: PaymentSourceEnum2Key;
     } | null;
+    /**
+     * @description Valor em centavos
+     * @type integer
+     */
+    projected: number;
+    /**
+     * @type array
+     */
+    categories: {
+      /**
+       * @type string, uuid
+       */
+      categoryId: string;
+      /**
+       * @type string
+       */
+      name: string;
+      /**
+       * @type number
+       */
+      amount: number;
+    }[];
   }[];
   /**
    * @type array
