@@ -299,7 +299,7 @@ export interface ITotalEntry {
 
 export interface IAccountTotalsProps {
   totals: IAccountTotals;
-  hasCards: boolean;
+  showOwed: boolean;
   owed: number | undefined;
   owedLoading: boolean;
 }

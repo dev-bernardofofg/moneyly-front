@@ -11,7 +11,7 @@ import {
   TOTALS_LABEL,
 } from './accounts.constant';
 
-export const AccountTotals = ({ totals, hasCards, owed, owedLoading }: IAccountTotalsProps) => {
+export const AccountTotals = ({ totals, showOwed, owed, owedLoading }: IAccountTotalsProps) => {
   const entries: ITotalEntry[] = [];
   if (totals.checking !== null) {
     const entry: ITotalEntry = { label: CHECKING_TOTAL_LABEL, amount: totals.checking };
@@ -19,7 +19,7 @@ export const AccountTotals = ({ totals, hasCards, owed, owedLoading }: IAccountT
     entries.push(entry);
   }
   if (totals.saved !== null) entries.push({ label: SAVED_TOTAL_LABEL, amount: totals.saved });
-  if (hasCards) {
+  if (showOwed) {
     const entry: ITotalEntry = { label: OWED_TOTAL_LABEL, isLoading: owedLoading };
     if (owed !== undefined) entry.amount = owed;
     entries.push(entry);

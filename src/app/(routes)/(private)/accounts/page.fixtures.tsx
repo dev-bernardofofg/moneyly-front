@@ -80,11 +80,19 @@ export const cardBills = {
   bills: [bill(CARD, 123000, 500000), bill(BARE_CARD, 30000, null)],
 } as unknown as CardBills;
 
+// Como o back: só há fatura de cartão cadastrado.
+const billsOf = (list: Account[]): CardBills => {
+  const bills = cardBills.bills.filter(({ accountId }) => list.some(({ id }) => id === accountId));
+  let total = 0;
+  for (const item of bills) total += item.total;
+  return { ...cardBills, bills, total };
+};
+
 export const answerWith =
   (list: Account[] = accounts) =>
   async ({ url, params }: AxiosRequestConfig) => {
     if (url === '/accounts/') return { data: list };
-    if (url === '/overview/card-bills') return { data: cardBills };
+    if (url === '/overview/card-bills') return { data: billsOf(list) };
     if (url === '/overview/money-flow') return { data: { ...flow, periodId: params.periodId } };
     return { data: [] };
   };

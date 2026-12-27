@@ -36,6 +36,7 @@ const AccountsPage = () => {
   const {
     holdings,
     cards,
+    showOwed,
     totals,
     isLoading,
     hasError,
@@ -106,7 +107,7 @@ const AccountsPage = () => {
         )}
         <AccountTotals
           totals={totals}
-          hasCards={cards.length > 0}
+          showOwed={showOwed}
           owed={owedTotal}
           owedLoading={billsLoading}
         />

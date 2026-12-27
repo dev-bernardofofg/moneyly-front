@@ -89,6 +89,16 @@ describe('AccountsPage with one block failing', () => {
     await waitFor(() => expect(screen.queryByText(ACCOUNTS_ERROR)).not.toBeInTheDocument());
   });
 
+  it('still says what is owed in bills when the accounts fail', async () => {
+    failing('/accounts/');
+    renderPage(client);
+
+    const totals = await screen.findByRole('region', { name: 'Saldos de agora' });
+    await waitFor(() =>
+      expect(totals.textContent?.replaceAll('\u00a0', ' ')).toContain('Faturas a pagarR$ 1.530,00')
+    );
+  });
+
   it('asks a bounded number of times for the accounts that fail, and keeps the chart', async () => {
     const state = failing('/accounts/');
     renderPage(client);
