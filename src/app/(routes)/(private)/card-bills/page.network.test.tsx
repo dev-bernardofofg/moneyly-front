@@ -265,7 +265,7 @@ describe('CardBillsPage marking a bill as paid', () => {
   let succeedUndo = () => {};
 
   const billOn = (dueDate: string, status: string) => ({
-    ...historyOf(accounts[0].id).bills[0],
+    ...historyOf(INTER).bills[0],
     dueDate,
     status,
   });
