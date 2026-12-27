@@ -37,6 +37,7 @@ import {
   SITUATION_LABEL,
   THOUSAND,
   THOUSAND_SUFFIX,
+  UNDETAILED_KEY,
   UNDETAILED_TONE,
 } from './card-bills.constant';
 
@@ -193,7 +194,7 @@ export const billBreakdown = (bill: HistoryBill): IBreakdownItem[] => {
   if (undetailed !== 0) {
     let tone: number | null = null;
     if (undetailed > 0) tone = UNDETAILED_TONE;
-    items.push({ key: 'undetailed', name: UNDETAILED_LABEL, amount: undetailed, tone });
+    items.push({ key: UNDETAILED_KEY, name: UNDETAILED_LABEL, amount: undetailed, tone });
   }
   return items;
 };

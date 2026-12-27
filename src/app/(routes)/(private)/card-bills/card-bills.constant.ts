@@ -60,6 +60,7 @@ export const BREAKDOWN_TONES = [
 ];
 export const OTHER_TONE = 5;
 export const UNDETAILED_TONE = 6;
+export const UNDETAILED_KEY = 'undetailed';
 
 export const BILL_MONTH_PATTERN = "MMMM 'de' yyyy";
 export const BILL_TITLE_PREFIX = 'Fatura de';
