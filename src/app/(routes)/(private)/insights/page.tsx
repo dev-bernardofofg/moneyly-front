@@ -6,7 +6,7 @@ import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import type { InsightCategory } from '@/types/routes-insights.type';
 import { AdjustmentsSection } from './adjustments-section';
-import { FreeBalanceBreakdownSection } from './free-balance-breakdown-section';
+import { FreeBalanceBreakdownBlock } from './free-balance-breakdown-block';
 import { useInsightsAction } from './insights.action';
 import { SpendingByCategorySection } from './spending-by-category-section';
 import { SpendingHistorySection } from './spending-history-section';
@@ -35,7 +35,7 @@ const InsightsPage = () => {
         itemClassNames={['tablet:-mb-3']}
       >
         <PeriodRow />
-        <FreeBalanceBreakdownSection
+        <FreeBalanceBreakdownBlock
           forecast={forecast}
           loading={forecastLoading}
           error={forecastError}

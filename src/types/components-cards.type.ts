@@ -111,3 +111,32 @@ export interface IBillPaymentStatusProps {
   disabled?: boolean;
   onMark?: () => void;
 }
+
+export interface ICompositionSegment {
+  key: 'free' | 'recurring' | 'cards';
+  label: string;
+  value: number;
+  color: string;
+}
+
+export interface IFreeBalanceBreakdownProps {
+  forecast: ForecastResponse;
+}
+
+export interface IBreakdownLineProps {
+  label: string;
+  value: number;
+  sign: '+' | '−';
+  note?: string;
+}
+
+export interface ICompositionBarProps {
+  forecast: ForecastResponse;
+}
+
+export interface IForecastOverrides {
+  components?: Partial<ForecastResponse['freeBalance']['components']>;
+  total?: number;
+  confidence?: ForecastResponse['freeBalance']['confidence'];
+  informedBills?: ForecastResponse['freeBalance']['informedBills'];
+}
