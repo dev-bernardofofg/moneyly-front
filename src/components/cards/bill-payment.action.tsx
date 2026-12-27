@@ -22,13 +22,16 @@ import { describePaidBill } from './bill-payment.helpers';
 export const useBillPaymentAction = ({ undo, onMarked }: IBillPaymentActionInput = {}) => {
   const queryClient = useQueryClient();
   const mutation = {
+    // A promise segura a mutação pendente: senão o botão reativa antes de a tela atualizar.
     onSuccess: () =>
-      [
-        getGetOverviewCardBillsQueryKey(),
-        // Sem parâmetros é prefixo: vale para o histórico de qualquer cartão.
-        getGetOverviewCardBillsHistoryQueryKey(),
-        ...freeBalanceQueryKeys(),
-      ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      Promise.all(
+        [
+          getGetOverviewCardBillsQueryKey(),
+          // Sem parâmetros é prefixo: vale para o histórico de qualquer cartão.
+          getGetOverviewCardBillsHistoryQueryKey(),
+          ...freeBalanceQueryKeys(),
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey }))
+      ),
     onError: (error: unknown) => toastError(getErrorMessage(error as CustomAxiosError)),
   };
   const unmarkMutation = useDeleteAccountsIdBillPaymentDueDate({ mutation });
@@ -37,9 +40,9 @@ export const useBillPaymentAction = ({ undo, onMarked }: IBillPaymentActionInput
     mutation: {
       onError: mutation.onError,
       onSuccess: (_response, variables) => {
-        mutation.onSuccess();
+        const refreshed = mutation.onSuccess();
         if (onMarked) onMarked();
-        if (!undo || !variables.data) return;
+        if (!undo || !variables.data) return refreshed;
         const { id, data } = variables;
         toast.success(BILL_PAID_TOAST.message, {
           description: describePaidBill(undo.billName, data.dueDate),
@@ -50,6 +53,7 @@ export const useBillPaymentAction = ({ undo, onMarked }: IBillPaymentActionInput
           },
         });
         undo.onOffered();
+        return refreshed;
       },
     },
   });

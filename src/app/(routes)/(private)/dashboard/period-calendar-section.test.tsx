@@ -479,9 +479,10 @@ describe('PeriodCalendarSection day detail', () => {
     fireEvent.keyDown(first, { key: 'Escape' });
     openDay(dayOnScreen);
 
-    act(() =>
-      options.mutation.onSuccess(undefined, { id: 'card', data: { dueDate: '2026-12-30' } })
-    );
+    // Com chaves: onSuccess devolve uma promise, que tornaria o act assíncrono.
+    act(() => {
+      options.mutation.onSuccess(undefined, { id: 'card', data: { dueDate: '2026-12-30' } });
+    });
 
     expect(screen.queryByRole('dialog') !== null).toBe(staysOpen);
   });

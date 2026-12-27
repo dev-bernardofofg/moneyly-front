@@ -1,3 +1,4 @@
+import { useGetOverviewCardBills } from '@/api/generated/hooks/overview/overview';
 import type { CardBillsTestWrapperProps, DashboardBill } from '@/types/routes-dashboard.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -26,6 +27,32 @@ const markAsPaid = () => fireEvent.click(screen.getByRole('button', { name: 'Mar
 afterEach(() => {
   cleanup();
   vi.resetAllMocks();
+});
+
+const Watched = () => {
+  useGetOverviewCardBills();
+  return <BillPaymentStatus bill={BILL} />;
+};
+
+describe('BillPaymentStatus while the screen refreshes', () => {
+  it('stays busy until the bills come back, so the same bill is not marked twice', async () => {
+    let refresh = () => {};
+    mocks.request
+      .mockResolvedValueOnce({ data: { total: 0, bills: [] } })
+      .mockResolvedValueOnce({})
+      .mockImplementationOnce(() => new Promise<void>((resolve) => (refresh = () => resolve())));
+    render(<Watched />, { wrapper });
+    await waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(1));
+
+    markAsPaid();
+    await waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(3));
+    expect(screen.getByRole('button', { name: 'Marcar como paga' })).toBeDisabled();
+
+    await act(async () => refresh());
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Marcar como paga' })).toBeEnabled()
+    );
+  });
 });
 
 describe('BillPaymentStatus onMarked', () => {
