@@ -350,6 +350,23 @@ describe('installmentsOf', () => {
   });
 });
 
+describe('installmentsOf with installments that differ by cents', () => {
+  it('adds up the real amount of each one, not the series amount', () => {
+    const uneven: HistoryInstallmentItem = {
+      title: 'LG',
+      amount: 3333,
+      count: 3,
+      remaining: 6667,
+      installments: [
+        { number: 2, dueDate: '2026-12-07', projected: false, amount: 3334 },
+        { number: 3, dueDate: '2026-12-07', projected: false, amount: 3331 },
+      ],
+    };
+
+    expect(installmentsOf([uneven], '2026-12-07')[0]!.amount).toBe(6665);
+  });
+});
+
 describe('installmentTracks', () => {
   it('tracks an ongoing purchase around the owed bill', () => {
     const { ongoing, finished, remaining } = installmentTracks(

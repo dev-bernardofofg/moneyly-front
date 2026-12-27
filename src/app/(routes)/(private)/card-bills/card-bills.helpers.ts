@@ -205,9 +205,11 @@ export const hasPostedPurchases = (bill: HistoryBill): boolean => {
   return sumOf(bill.categories) !== bill.projected;
 };
 
+const cellsOn = (item: HistoryInstallmentItem, day: string) =>
+  item.installments.filter((installment) => toDay(installment.dueDate) === day);
+
 const numbersOn = (item: HistoryInstallmentItem, day: string): number[] =>
-  item.installments
-    .filter((installment) => toDay(installment.dueDate) === day)
+  cellsOn(item, day)
     .map((installment) => installment.number)
     .sort((a, b) => a - b);
 
@@ -227,7 +229,7 @@ export const installmentsOf = (
         key: itemKey(item, index),
         title: item.title,
         position: numbers.map((number) => `${number}/${item.count}`).join(CELL_SEPARATOR),
-        amount: item.amount * numbers.length,
+        amount: sumOf(cellsOn(item, day)),
       },
     ];
   });
