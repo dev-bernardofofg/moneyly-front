@@ -195,8 +195,10 @@ describe('CardBillsPage marking a bill as paid', () => {
   const FEB = '2027-02-07T03:00:00.000Z';
   const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
   let isPaid = false;
+  let isDecemberPaid = false;
   let succeed = () => {};
   let fail = () => {};
+  let succeedUndo = () => {};
 
   const billOn = (dueDate: string, status: string) => ({
     ...historyOf(INTER).bills[0],
@@ -216,14 +218,25 @@ describe('CardBillsPage marking a bill as paid', () => {
         fail = () => reject(new Error('500'));
       });
     }
+    if (method?.toUpperCase() === 'DELETE') {
+      return new Promise<object>((resolve) => {
+        succeedUndo = () => {
+          isPaid = false;
+          resolve({});
+        };
+      });
+    }
     if (url === '/overview/card-bills' && isPaid) {
       return { data: { ...openBills, bills: [{ ...openBills.bills[0], dueDate: FEB }] } };
     }
     if (!url?.endsWith('/history')) return answer(config);
+    const paidBy = { paidAt: JAN, source: 'manual' };
     let payment = null;
-    if (isPaid) payment = { paidAt: JAN, source: 'manual' };
+    if (isPaid) payment = paidBy;
+    let decemberPayment = null;
+    if (isDecemberPaid) decemberPayment = paidBy;
     const bills = [
-      billOn(DEC, 'closed'),
+      { ...billOn(DEC, 'closed'), payment: decemberPayment },
       { ...billOn(JAN, 'open'), payment },
       billOn(FEB, 'projected'),
     ];
@@ -249,6 +262,7 @@ describe('CardBillsPage marking a bill as paid', () => {
 
   beforeEach(() => {
     isPaid = false;
+    isDecemberPaid = false;
     onUrlUpdate.mockClear();
     mocks.request.mockImplementation(answerPayment);
   });
@@ -320,6 +334,68 @@ describe('CardBillsPage marking a bill as paid', () => {
     expect(screen.queryByRole('button', { name: 'Marcar como paga' })).not.toBeInTheDocument();
     const posts = mocks.request.mock.calls.filter(([config]) => config.method === 'POST');
     expect(posts.map(([config]) => config.data)).toEqual([{ dueDate: '2027-01-07' }]);
+  });
+
+  const press = async (name: string | RegExp) => {
+    fireEvent.click(screen.getByRole('button', { name }));
+    await flush();
+  };
+  const showCard = async (name: string, month: string) => {
+    await press(new RegExp(`^${name}`));
+    await waitFor(async () => expect((await heading(month)).parentElement).toHaveTextContent(name));
+  };
+  const showMonth = async (column: string, month: string) => {
+    await press(new RegExp(`^Fatura de ${column}`));
+    await waitFor(() =>
+      expect(screen.getAllByRole('heading', { level: 2 })[1]).toHaveTextContent(month)
+    );
+  };
+  const sent = (method: string) =>
+    mocks.request.mock.calls.filter(([config]) => config.method === method);
+
+  it('returns to the bill still being undone when the card is left and tapped again', async () => {
+    isPaid = true;
+    render(page(`?card=${INTER}&due=2027-01-07`));
+    await heading('janeiro de 2027');
+    await press('Desfazer pagamento');
+
+    await showCard('Crédito Nubank', 'janeiro de 2027');
+    await showCard('Crédito Inter', 'janeiro de 2027');
+    await act(async () => succeedUndo());
+    await flush();
+
+    expect(await screen.findByRole('button', { name: 'Marcar como paga' })).toBeEnabled();
+    expect(await heading('janeiro de 2027')).toBeInTheDocument();
+    expect(sent('DELETE')).toHaveLength(1);
+    expect(sent('POST')).toHaveLength(0);
+  });
+
+  it.each([
+    ['the undo', 'dezembro de 2026'],
+    ['the mark', 'janeiro de 2027'],
+  ])('returns to the month of %s when it was the last one sent', async (last, month) => {
+    isDecemberPaid = true;
+    render(page(`?card=${INTER}&due=2027-01-07`));
+    await heading('janeiro de 2027');
+    const mark = () => press('Marcar como paga');
+    const undo = async () => {
+      await showMonth('dezembro', 'dezembro de 2026');
+      await press('Desfazer pagamento');
+    };
+    if (last === 'the undo') {
+      await mark();
+      await undo();
+    } else {
+      await undo();
+      await showMonth('janeiro', 'janeiro de 2027');
+      await mark();
+    }
+
+    await showCard('Crédito Nubank', 'janeiro de 2027');
+    await showCard('Crédito Inter', month);
+
+    expect(sent('DELETE')).toHaveLength(1);
+    expect(sent('POST')).toHaveLength(1);
   });
 
   it('never asks for the default card when the URL names another', async () => {

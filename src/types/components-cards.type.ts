@@ -93,6 +93,12 @@ export interface IBillPaymentActionInput {
   undo?: IBillPaymentUndo;
 }
 
+export interface ISentPayment {
+  id: string;
+  dueDate?: string;
+  submittedAt: number;
+}
+
 export interface IPaymentOutcome {
   isPaid: boolean;
   isMarked: boolean;
