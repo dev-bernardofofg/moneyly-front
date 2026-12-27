@@ -5,10 +5,12 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { IMonthColumnsProps } from '@/types/routes-card-bills.type';
 import { ptBR } from 'date-fns/locale';
+import { motion } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import {
   BILL_MONTH_PATTERN,
   BILL_TITLE_PREFIX,
+  COLUMN_SPRING,
   PHASE_BAR_CLASS,
   TALLEST_COLUMN_PCT,
 } from './card-bills.constant';
@@ -49,19 +51,21 @@ export const MonthColumns = ({ bills, owedDue, value, onChange }: IMonthColumnsP
               aria-pressed={chosen}
               aria-label={`${BILL_TITLE_PREFIX} ${month}, ${amount}, ${situation}`}
               onClick={() => onChange(bill.dueDate)}
-              className="flex min-w-12 max-w-16 flex-1 shrink-0 animate-in flex-col items-center gap-1 rounded-md text-xs fade-in-0 duration-300 text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
+              className="flex min-w-12 max-w-16 flex-1 shrink-0 flex-col items-center gap-1 rounded-md text-xs text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
             >
               <span className="flex w-full flex-1 flex-col items-center justify-end gap-1">
                 <span className="whitespace-nowrap font-semibold tabular-nums text-foreground">
                   {shortAmount(bill.total)}
                 </span>
-                <span
+                <motion.span
+                  initial={{ height: 0 }}
+                  animate={{ height: `${height}%` }}
+                  transition={COLUMN_SPRING}
                   className={cn(
-                    'block min-h-[3px] w-full max-w-11 rounded-t-md transition-[height,background-color] duration-300 ease-out motion-reduce:transition-none',
+                    'block min-h-[3px] w-full max-w-11 rounded-t-md transition-colors duration-300 motion-reduce:transition-none',
                     PHASE_BAR_CLASS[billPhase(bill, owedDue)],
                     chosen && 'outline-2 outline-offset-2 outline-foreground outline-solid'
                   )}
-                  style={{ height: `${height}%` }}
                 />
               </span>
               <span className={cn(chosen && 'font-bold text-primary-strong')}>

@@ -126,12 +126,15 @@ describe('CardBillsPage', () => {
     expect(tile.compareDocumentPosition(months) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('opens the bill of the month that was clicked', () => {
+  it('opens the bill of the month that was clicked', async () => {
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: /^Fatura de dezembro/ }));
 
-    expect(screen.getByRole('heading', { name: 'Fatura de dezembro de 2026' })).toBeInTheDocument();
+    // A anterior sai antes de a nova entrar.
+    expect(
+      await screen.findByRole('heading', { name: 'Fatura de dezembro de 2026' })
+    ).toBeInTheDocument();
   });
 
   it('keeps the cards and offers to try again when the history fails', () => {

@@ -2,6 +2,7 @@
 
 import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
+import { SwapFade } from '@/components/motions/swap-fade';
 import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/lib/routes';
@@ -12,7 +13,6 @@ import { useCardBillsAction } from './card-bills.action';
 import {
   ACCOUNTS_ERROR_MESSAGE,
   BILLS_ERROR_MESSAGE,
-  ENTER_CLASS,
   HISTORY_ERROR_MESSAGE,
 } from './card-bills.constant';
 import { CardTiles } from './card-tiles';
@@ -98,10 +98,10 @@ const CardBillsPage = () => {
                         onChange={selectBill}
                       />
                     </div>
-                    {/* A chave refaz a entrada a cada fatura; as colunas ficam sem, para deslizar. */}
-                    <div
-                      key={`${history.accountId}:${selectedBill.dueDate}`}
-                      className={cn('min-w-0 lg:col-span-2', ENTER_CLASS)}
+                    {/* As colunas ficam fora da troca, para deslizar até os valores novos. */}
+                    <SwapFade
+                      swapKey={`${history.accountId}:${selectedBill.dueDate}`}
+                      className="min-w-0 lg:col-span-2"
                     >
                       <BillDetail
                         accountId={history.accountId}
@@ -113,13 +113,13 @@ const CardBillsPage = () => {
                         owedDue={owedDue}
                         onMarked={keepBill}
                       />
-                    </div>
+                    </SwapFade>
                   </div>
                 )}
-                {/* A chave refaz a entrada e fecha a lista de concluídas ao trocar de cartão. */}
-                <div key={history.accountId} className={cn('min-w-0', ENTER_CLASS)}>
+                {/* A troca também fecha a lista de concluídas do cartão anterior. */}
+                <SwapFade swapKey={history.accountId} className="min-w-0">
                   <InstallmentTracks items={history.installmentItems} owedDue={owedDue} />
-                </div>
+                </SwapFade>
               </div>
             )}
           </>

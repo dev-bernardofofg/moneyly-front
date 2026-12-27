@@ -19,3 +19,13 @@ export interface StaggeredFadeProps {
   variant?: 'default' | 'wrapper' | 'page' | 'slide-up' | 'slide-down' | 'scale';
   itemClassNames?: (string | undefined)[];
 }
+
+export interface ISwapFadePanelProps {
+  className?: string;
+  children: ReactNode;
+}
+
+export interface ISwapFadeProps extends ISwapFadePanelProps {
+  // Muda junto com o conteúdo: é o que dispara a troca.
+  swapKey: string;
+}
