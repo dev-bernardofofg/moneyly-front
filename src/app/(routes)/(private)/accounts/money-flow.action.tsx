@@ -3,7 +3,7 @@
 import { useGetOverviewMoneyFlow } from '@/api/generated/hooks/overview/overview';
 import { usePeriod } from '@/contexts/period-provider';
 import { useAccounts } from '@/hooks/use-accounts';
-import type { FlowLevel, IMoneyFlowAction } from '@/types/routes-accounts.type';
+import type { FlowLevel, IFlowHint, IMoneyFlowAction } from '@/types/routes-accounts.type';
 import { keepPreviousData } from '@tanstack/react-query';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useEffect, useRef, useState } from 'react';
@@ -32,7 +32,7 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
   const [param, setParam] = useQueryState(MONEY_FLOW_PARAM, parseAsString);
   const [trail, setTrail] = useState(() => initialTrail(recallTrail(), param));
   const [picked, setPicked] = useState(NOTHING_PICKED);
-  const [hint, setHint] = useState<string | null>(null);
+  const [hint, setHint] = useState<IFlowHint | null>(null);
   const backLock = useRef<number | null>(null);
 
   // Pausado (offline) na troca de período, o que sobra é o período anterior: não vale como resposta.
@@ -66,6 +66,9 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
     } else if (picked.id && !selection) {
       setPicked(NOTHING_PICKED);
       setHint(null);
+    } else if (hint && hint.flow !== flow) {
+      // A dica é um texto pronto: com outro período na tela, diria o valor antigo.
+      setHint(null);
     }
   }
 
@@ -81,7 +84,10 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
 
   useEffect(() => unlockBack, [levelKey]);
 
-  const select = (id: string | null) => setPicked({ id, isListingTransfers: false });
+  const select = (id: string | null) => {
+    setPicked({ id, isListingTransfers: false });
+    if (id === null) setHint(null);
+  };
 
   const open = (next: FlowLevel) => {
     // Sem fluxo não há trilha: empilhar agora faria o "Voltar" contar entradas que não existem.
@@ -109,6 +115,13 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
     open(previous);
   };
 
+  let shownHint: string | null = null;
+  if (hint && hint.flow === flow) shownHint = hint.text;
+  const showHint = (text: string | null) => {
+    if (text === null || !flow) return setHint(null);
+    setHint({ text, flow });
+  };
+
   const isCurrentPeriod = periods.some(
     (period) => period.id === flow?.periodId && period.isCurrent
   );
@@ -121,7 +134,7 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
     selectedId: selection ? picked.id : null,
     selection,
     isListingTransfers: picked.isListingTransfers && level.kind === 'all',
-    hint,
+    hint: shownHint,
     lateDay: isCurrentPeriod ? lateDataDay(accounts, level) : null,
     isStale,
     hasError: query.isError || unanswered,
@@ -129,7 +142,7 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
     back,
     select,
     listTransfers: () => setPicked({ id: null, isListingTransfers: true }),
-    setHint,
+    setHint: showHint,
     retry: () => query.refetch(),
   };
 };

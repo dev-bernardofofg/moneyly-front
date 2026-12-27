@@ -189,6 +189,45 @@ describe('money flow with a failing network', () => {
     await waitFor(() => expect(panel()).toHaveFocus());
   });
 
+  it('drops the hint of a touch when the period changes', async () => {
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.url !== '/overview/money-flow') return answer(config);
+      if (config.params.periodId === NOW_PERIOD) return { data: flow };
+      return { data: { ...flow, periodId: OLD_PERIOD } };
+    });
+    const view = renderBlock(client);
+    await chart();
+    const ribbon = () =>
+      document.querySelector(`[data-flow-link="account:${MAIN}>account:${DAILY}"]`)!;
+    const hint = () => screen.queryByText(/^Principal → Diária, .*do que saiu de Principal$/);
+    const touch = () => {
+      fireEvent.pointerEnter(ribbon(), { pointerType: 'touch' });
+      fireEvent.click(ribbon());
+      fireEvent.pointerLeave(ribbon(), { pointerType: 'touch' });
+    };
+    touch();
+    expect(hint()).toBeInTheDocument();
+
+    changePeriod(view, OLD_PERIOD);
+    await waitFor(() => expect(hint()).toBeNull());
+    changePeriod(view, NOW_PERIOD);
+    await chart();
+
+    expect(hint()).toBeNull();
+  });
+
+  it('drops the hint with "fechar"', async () => {
+    renderBlock(client);
+    fireEvent.pointerEnter(
+      (await chart()).querySelector(`[data-flow-link="account:${MAIN}>account:${DAILY}"]`)!,
+      { pointerType: 'touch' }
+    );
+    fireEvent.click(await link('Principal para Diária, R$ 975,00'));
+    await click('fechar');
+
+    expect(screen.queryByText(/^Principal → Diária, .*do que saiu de Principal$/)).toBeNull();
+  });
+
   it('says there is nothing in the period', async () => {
     answerFlow(empty);
     renderBlock(client);

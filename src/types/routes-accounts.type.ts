@@ -201,6 +201,12 @@ export interface IMoneyFlowAction {
   retry: () => void;
 }
 
+export interface IFlowHint {
+  text: string;
+  // O fluxo de onde a frase saiu.
+  flow: MoneyFlow;
+}
+
 export interface IFlowPick {
   id: string | null;
   isListingTransfers: boolean;
