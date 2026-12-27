@@ -4,13 +4,14 @@ import { UpsertAccountForm } from '@/forms/upsert-account.form';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { IAccountTileProps } from '@/types/routes-accounts.type';
-import { Landmark, PiggyBank } from 'lucide-react';
+import { Clock, Landmark, PiggyBank } from 'lucide-react';
 import { AccountActions } from './account-actions';
 import {
   ASK_BALANCE_LABEL,
   CHECKING_TYPE_LABEL,
   DEFAULT_ACCOUNT_LABEL,
   EDIT_ACCOUNT_LABEL,
+  LATE_SPOKEN,
   NO_BALANCE_SPOKEN,
   SAVINGS_TYPE_LABEL,
 } from './accounts.constant';
@@ -39,6 +40,7 @@ export const AccountTile = ({
   if (account.isDefault) spoken.push(DEFAULT_ACCOUNT_LABEL);
   spoken.push(spokenBalance);
   if (badge) spoken.push(badge.text);
+  if (badge?.late) spoken.push(LATE_SPOKEN);
 
   return (
     <li
@@ -101,6 +103,7 @@ export const AccountTile = ({
                 badge.late ? 'bg-warn text-warn-foreground' : 'bg-muted text-muted-foreground'
               )}
             >
+              {badge.late && <Clock />}
               {badge.text}
             </Badge>
           )}

@@ -97,6 +97,7 @@ export const CHECKING_TYPE_LABEL = 'conta corrente';
 export const SAVINGS_TYPE_LABEL = 'caixinha';
 export const DATA_THROUGH_PREFIX = 'dados até';
 export const NO_DATA_LABEL = 'sem dados';
+export const LATE_SPOKEN = 'em atraso';
 export const ASK_BALANCE_LABEL = 'Informar saldo';
 export const NO_BALANCE_SPOKEN = 'saldo não informado';
 export const ASK_LIMIT_LABEL = 'Informar limite';

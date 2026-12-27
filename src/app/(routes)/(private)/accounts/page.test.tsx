@@ -114,6 +114,16 @@ describe('AccountsPage account tiles', () => {
     expect(within(list).queryByRole('button', { name: /^Cartão/ })).not.toBeInTheDocument();
   });
 
+  it('tells the late data without depending on the color', async () => {
+    renderPage(client);
+
+    expect(await tile('Diária')).toHaveAccessibleName(/, dados até 13\/12, em atraso$/);
+    expect(await tile('Principal')).not.toHaveAccessibleName(/em atraso/);
+    const list = await tiles();
+    expect(within(list).getByText('dados até 13/12').querySelector('svg')).toBeInTheDocument();
+    expect(within(list).getByText('dados até 20/12').querySelector('svg')).not.toBeInTheDocument();
+  });
+
   it('opens the account in the chart and marks its tile', async () => {
     renderPage(client);
     await waitFor(async () => expect(await tile('Diária')).toBeEnabled());
