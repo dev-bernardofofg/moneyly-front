@@ -1,0 +1,596 @@
+import type { QueryClient } from '@tanstack/react-query';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import type { AxiosRequestConfig } from 'axios';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  accounts,
+  answer,
+  CARD,
+  DAILY,
+  flow,
+  FOOD,
+  HOME,
+  IDLE,
+  MAIN,
+  NOW_PERIOD,
+  OLD,
+  payment,
+  SAVINGS,
+} from './money-flow-section.fixtures';
+import {
+  click,
+  createClient,
+  escape,
+  findButton,
+  inPanel,
+  money,
+  named,
+  panel,
+  renderBlock,
+  renderWithSpy,
+  stubChartSize,
+} from './money-flow-section.test-utils';
+
+const mocks = vi.hoisted(() => ({ request: vi.fn() }));
+
+vi.mock('@/lib/axios-instance', () => ({ customInstance: mocks.request }));
+vi.mock('@/contexts/period-provider', () => ({
+  usePeriod: () => ({
+    selectedPeriodId: 'period-now',
+    periods: [{ id: 'period-now', isCurrent: true }],
+  }),
+}));
+
+let client: QueryClient;
+
+const open = async (param?: string) => {
+  const view = renderBlock(client, param);
+  await screen.findByRole('group', { name: 'Caminho do dinheiro' });
+  return view;
+};
+
+const level = () => screen.getByTestId('open-level').textContent;
+const flowParam = () => new URLSearchParams(window.location.search).get('flow');
+const back = () => screen.queryByRole('button', { name: 'Voltar' });
+const node = (id: string) => document.querySelector<HTMLElement>(`[data-flow-node="${id}"]`);
+const chartButton = async (text: string) =>
+  within(await screen.findByRole('group', { name: 'Caminho do dinheiro' })).findByRole(
+    'button',
+    named(text)
+  );
+const rowsOf = async (name: string) =>
+  within(await inPanel().findByRole('list', { name })).getAllByRole('listitem');
+const HINT_ALL = 'Toque num nome para abrir, numa faixa para ver os lançamentos.';
+const HINT_LEVEL = 'Toque numa faixa ou categoria para ver os lançamentos.';
+const requestsTo = (url: string) =>
+  mocks.request.mock.calls
+    .map(([config]) => config as AxiosRequestConfig)
+    .filter((config) => config.url === url);
+
+beforeEach(() => {
+  client = createClient();
+  stubChartSize();
+  mocks.request.mockImplementation(answer);
+});
+
+afterEach(() => {
+  cleanup();
+  client.clear();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.resetAllMocks();
+});
+
+describe('money flow in "Tudo"', () => {
+  it('sums what came in and went out, and lists the paths from the largest', async () => {
+    await open();
+
+    expect(panel()).toHaveTextContent('Entrou nas contasR$ 5.000,00');
+    expect(panel()).toHaveTextContent('Saiu das contasR$ 1.818,75');
+    expect(panel()).toHaveTextContent('R$ 3.181,25');
+    const paths = within(inPanel().getByRole('list', { name: 'Maiores caminhos' }))
+      .getAllByRole('button')
+      .map((item) => item.textContent);
+    expect(paths[0]).toBe(money('Entrou → Principal R$ 5.000,00'));
+    expect(paths[1]).toBe(money('Diária → Gastos R$ 998,75'));
+    expect(screen.getByText(HINT_ALL)).toBeInTheDocument();
+    expect(back()).toBeNull();
+  });
+
+  it('asks for the flow of the selected period', async () => {
+    await open();
+
+    expect(requestsTo('/overview/money-flow')[0].params).toEqual({ periodId: NOW_PERIOD });
+  });
+
+  it('opens every transfer of the period, newest first', async () => {
+    await open();
+    await click('4 transferências no período');
+
+    const rows = await rowsOf('Transferências');
+    expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringContaining('10/12'),
+      expect.stringContaining('04/12'),
+      expect.stringContaining('03/12'),
+      expect.stringContaining('02/12'),
+    ]);
+    expect(rows[2]).toHaveTextContent('Diária → Principal');
+    expect(rows[2]).not.toHaveTextContent('voltou');
+  });
+
+  it('says when there is no transfer', async () => {
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.url === '/transfers/') return { data: [] };
+      return answer(config);
+    });
+    await open();
+
+    expect(await inPanel().findByText('Nenhuma transferência neste período.')).toBeInTheDocument();
+  });
+
+  it('opens the transfer form', async () => {
+    await open();
+    await click('Transferir');
+
+    expect(screen.getByRole('dialog', { name: 'Nova transferência' })).toBeInTheDocument();
+  });
+
+  it('shows both ways behind a transfer path, marking what came back', async () => {
+    await open();
+    fireEvent.click(await chartButton('Principal para Diária, R$ 975,00'));
+
+    expect(
+      await inPanel().findByRole('heading', { name: 'Principal → Diária' })
+    ).toBeInTheDocument();
+    expect(panel()).toHaveTextContent('do que saiu de Principal, já descontado o que voltou');
+    const rows = await rowsOf('Transferências');
+    expect(rows).toHaveLength(3);
+    expect(rows[1]).toHaveTextContent('voltou');
+    expect(rows[0]).not.toHaveTextContent('voltou');
+  });
+
+  it('shows the categories behind a spending path and opens the level', async () => {
+    await open();
+    await click('Principal → Gastos R$ 420,00');
+
+    expect(await inPanel().findByText('Casa')).toBeInTheDocument();
+    expect(inPanel().getByText('Mercado')).toBeInTheDocument();
+    await click('Abrir gastos');
+
+    await waitFor(() => expect(level()).toBe('expenses'));
+  });
+
+  it('clears the selection with "fechar" or by choosing the same path again', async () => {
+    await open();
+    const link = await chartButton('Principal para Diária, R$ 975,00');
+    fireEvent.click(link);
+    expect(link).toHaveAttribute('aria-pressed', 'true');
+
+    await click('fechar');
+    expect(link).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(link);
+    fireEvent.click(link);
+    expect(link).toHaveAttribute('aria-pressed', 'false');
+    expect(await inPanel().findByText('Entrou nas contas')).toBeInTheDocument();
+  });
+
+  it('announces the selection politely', async () => {
+    await open();
+    await click('Entrou → Principal R$ 5.000,00');
+
+    const announcement = panel().querySelector('[aria-live="polite"]');
+    expect(announcement).toHaveTextContent('Entrou → Principal, R$ 5.000,00, 100% do que entrou');
+  });
+
+  it('gives the hint of the path under the focus', async () => {
+    await open();
+    fireEvent.focus(await chartButton('Principal para Diária, R$ 975,00'));
+
+    expect(screen.getByText(/^Principal → Diária, .* do que saiu de Principal$/)).toBeVisible();
+  });
+});
+
+describe('money flow of one account', () => {
+  it('opens from the node and says what was already there', async () => {
+    await open();
+    fireEvent.click(node(`account:${DAILY}`)!);
+
+    expect(await inPanel().findByRole('heading', { name: 'Diária' })).toBeInTheDocument();
+    expect(panel()).toHaveTextContent('EntrouR$ 1.000,00');
+    expect(panel()).toHaveTextContent('SaiuR$ 1.023,75');
+    expect(panel()).toHaveTextContent('R$ 23,75 já estavam na conta');
+    expect(screen.getByText(HINT_LEVEL)).toBeInTheDocument();
+  });
+
+  it('opens from a tile of the page', async () => {
+    await open();
+    await click('bloco Diária');
+
+    await waitFor(() => expect(level()).toBe('account'));
+    expect(flowParam()).toBe(DAILY);
+  });
+
+  it('transfers from this account and edits it', async () => {
+    await open(MAIN);
+
+    expect(await inPanel().findByText('saldo desde 02/11')).toBeInTheDocument();
+    await click('Transferir');
+    const dialog = screen.getByRole('dialog', { name: 'Nova transferência' });
+    await waitFor(() => expect(dialog).toHaveTextContent('Principal'));
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    await click('Editar conta');
+    expect(screen.getByRole('dialog', { name: 'Editar conta' })).toBeInTheDocument();
+  });
+
+  it('offers no action on a removed account', async () => {
+    const removed = { accountId: OLD, name: 'Antiga', type: 'checking', isActive: false };
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.url !== '/overview/money-flow') return answer(config);
+      return {
+        data: {
+          ...flow,
+          accounts: [...flow.accounts, removed],
+          income: [{ ...flow.income[0], accountId: OLD }],
+        },
+      };
+    });
+    await open(OLD);
+
+    expect(
+      await inPanel().findByRole('heading', { name: 'Antiga (removida)' })
+    ).toBeInTheDocument();
+    expect(inPanel().queryByRole('button', { name: 'Transferir' })).toBeNull();
+    expect(inPanel().queryByRole('button', { name: 'Editar conta' })).toBeNull();
+  });
+
+  it('tells the yield of a savings account', async () => {
+    await open(SAVINGS);
+
+    expect(await inPanel().findByText(/rendimento estimado até 24\/12/)).toHaveTextContent(
+      '+R$ 12,34'
+    );
+    expect(inPanel().getByText('Estimativa bruta pelo CDI do Banco Central')).toBeInTheDocument();
+  });
+
+  it('lists only the transfers in the direction of the path', async () => {
+    await open(DAILY);
+    await click('Principal → Diária R$ 1.000,00');
+
+    const rows = await rowsOf('Transferências');
+    expect(rows).toHaveLength(2);
+    expect(panel()).not.toHaveTextContent('voltou');
+  });
+
+  it('says there is nothing for an account without movement', async () => {
+    renderBlock(client, IDLE);
+
+    expect(await screen.findByText('Nada por aqui neste período.')).toBeInTheDocument();
+    expect(inPanel().getByRole('heading', { name: 'Parada' })).toBeInTheDocument();
+  });
+});
+
+describe('money flow categories', () => {
+  it('asks each account for its largest entries and keeps the eight largest', async () => {
+    await open('expenses');
+    fireEvent.click(await chartButton('Mercado, R$ 1.098,75'));
+
+    const rows = await rowsOf('Lançamentos');
+    expect(rows).toHaveLength(8);
+    const params = requestsTo('/transactions/').map((config) => config.params);
+    const common = {
+      page: 1,
+      limit: 8,
+      sort: 'amount',
+      periodId: NOW_PERIOD,
+      type: 'expense',
+      category: FOOD,
+    };
+    expect(params).toHaveLength(2);
+    expect(params).toContainEqual({ ...common, accountId: MAIN });
+    expect(params).toContainEqual({ ...common, accountId: DAILY });
+    const titles = rows.map((row) => row.textContent!.match(/Compra \d+/)![0]);
+    expect(titles.slice(0, 3)).toEqual(['Compra 1500', 'Compra 1400', 'Compra 1300']);
+    expect(titles).not.toContain('Compra 600');
+  });
+
+  it('links to the transactions of each account', async () => {
+    await open('expenses');
+    fireEvent.click(await chartButton('Mercado, R$ 1.098,75'));
+
+    const link = await inPanel().findByRole('link', { name: 'Ver em Transações, Diária' });
+    expect(link).toHaveAttribute(
+      'href',
+      `/transactions?type=expense&account=${DAILY}&category=${FOOD}`
+    );
+    expect(inPanel().getByRole('link', { name: 'Ver em Transações, Principal' })).toHaveAttribute(
+      'href',
+      `/transactions?type=expense&account=${MAIN}&category=${FOOD}`
+    );
+  });
+
+  it('has one link when only one account spent on it', async () => {
+    await open('expenses');
+    fireEvent.click(await chartButton('Casa, R$ 320,00'));
+
+    expect(await inPanel().findByRole('link', { name: 'Ver em Transações' })).toHaveAttribute(
+      'href',
+      `/transactions?type=expense&account=${MAIN}&category=${HOME}`
+    );
+  });
+});
+
+describe('money flow bills', () => {
+  const billLink = async (changes: Partial<typeof payment>) => {
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.url !== '/overview/money-flow') return answer(config);
+      return { data: { ...flow, billPayments: [{ ...payment, ...changes }] } };
+    });
+    await open('bills');
+    fireEvent.click(await chartButton('Principal para ' + billName(changes) + ', R$ 400,00'));
+    await inPanel().findByText('pago em 05/12');
+  };
+  const billName = (changes: Partial<typeof payment>) => {
+    if (changes.cardId === null) return 'Cartão não identificado · 05/12';
+    if (changes.dueDate === null) return 'Cartão Azul · 05/12';
+    return 'Cartão Azul · dez';
+  };
+  const link = () => inPanel().queryByRole('link', { name: 'Ver em Faturas' });
+
+  it('says that bills marked by hand are not here', async () => {
+    await open('bills');
+
+    expect(
+      screen.getByText(
+        'Faturas marcadas como pagas à mão não aparecem: não dá para saber de qual conta o dinheiro saiu.'
+      )
+    ).toBeInTheDocument();
+    expect(panel()).toHaveTextContent('R$ 400,00');
+    expect(inPanel().queryByRole('button', { name: 'Transferir' })).toBeNull();
+  });
+
+  it('links to the card on the month of the bill', async () => {
+    await billLink({});
+
+    expect(link()).toHaveAttribute('href', `/card-bills?card=${CARD}&due=2026-12-07`);
+  });
+
+  it('links only to the card without a due day', async () => {
+    await billLink({ dueDate: null });
+
+    expect(link()).toHaveAttribute('href', `/card-bills?card=${CARD}`);
+  });
+
+  it('has no link without a card', async () => {
+    await billLink({ cardId: null, cardName: null, dueDate: null });
+
+    expect(link()).toBeNull();
+  });
+
+  it('has no link to a removed card', async () => {
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.url !== '/accounts/') return answer(config);
+      return { data: accounts.filter((account) => account.id !== CARD) };
+    });
+    await open('bills');
+    fireEvent.click(await chartButton('Principal para Cartão Azul · dez, R$ 400,00'));
+    await inPanel().findByText('pago em 05/12');
+
+    expect(link()).toBeNull();
+  });
+});
+
+describe('money flow navigation', () => {
+  it('pushes each opened level into the history', async () => {
+    const onUrlUpdate = vi.fn();
+    renderWithSpy(client, onUrlUpdate);
+    fireEvent.click(await chartButton('Gastos, R$ 1.418,75, abrir'));
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+    const [update] = onUrlUpdate.mock.lastCall!;
+    expect(update.queryString).toBe('?flow=expenses');
+    expect(update.options.history).toBe('push');
+  });
+
+  it('replaces the level when "Voltar" has nothing to go back to', async () => {
+    const onUrlUpdate = vi.fn();
+    const go = vi.spyOn(window.history, 'go');
+    renderWithSpy(client, onUrlUpdate, '?flow=expenses');
+    await click('Voltar');
+
+    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+    const [update] = onUrlUpdate.mock.lastCall!;
+    expect(update.queryString).toBe('');
+    expect(update.options.history).toBe('replace');
+    expect(go).not.toHaveBeenCalled();
+  });
+
+  it('goes back through the history, once even if tapped twice', async () => {
+    await open();
+    fireEvent.click(await chartButton('Gastos, R$ 1.418,75, abrir'));
+    await waitFor(() => expect(flowParam()).toBe('expenses'));
+    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
+
+    await click('Voltar');
+    await click('Voltar');
+
+    expect(go.mock.calls).toEqual([[-1]]);
+  });
+
+  it('climbs one level at a time after going in and out of accounts', async () => {
+    await open();
+    fireEvent.click(node(`account:${MAIN}`)!);
+    await waitFor(() => expect(flowParam()).toBe(MAIN));
+    fireEvent.click(await chartButton('Diária, R$ 1.000,00, abrir'));
+    await waitFor(() => expect(flowParam()).toBe(DAILY));
+    fireEvent.click(await chartButton('Principal, R$ 25,00, abrir'));
+    await waitFor(() => expect(flowParam()).toBe(MAIN));
+
+    await click('Voltar');
+    await waitFor(() => expect(flowParam()).toBeNull());
+    await waitFor(() => expect(level()).toBe('all'));
+  });
+
+  it('follows the back button of the browser', async () => {
+    await open();
+    fireEvent.click(node(`account:${MAIN}`)!);
+    await waitFor(() => expect(flowParam()).toBe(MAIN));
+    fireEvent.click(await chartButton('Faturas, R$ 400,00, abrir'));
+    await waitFor(() => expect(flowParam()).toBe('bills'));
+    const trail = () => screen.getByRole('navigation', { name: 'Caminho até aqui' });
+    expect(trail()).toHaveTextContent('TudoPrincipalFaturas');
+
+    act(() => window.history.back());
+
+    await waitFor(() => expect(level()).toBe('account'));
+    expect(trail()).toHaveTextContent('TudoPrincipal');
+    expect(trail()).not.toHaveTextContent('Faturas');
+    await click('Voltar');
+    await waitFor(() => expect(level()).toBe('all'));
+  });
+
+  it('goes straight to a level of the breadcrumb', async () => {
+    await open();
+    fireEvent.click(node(`account:${MAIN}`)!);
+    await waitFor(() => expect(flowParam()).toBe(MAIN));
+    fireEvent.click(await chartButton('Faturas, R$ 400,00, abrir'));
+    await waitFor(() => expect(level()).toBe('bills'));
+
+    await click('Tudo');
+
+    await waitFor(() => expect(level()).toBe('all'));
+    expect(flowParam()).toBeNull();
+  });
+
+  it('keeps an unknown address and shows "Tudo"', async () => {
+    await open('not-an-account');
+
+    expect(level()).toBe('all');
+    expect(flowParam()).toBe('not-an-account');
+  });
+
+  it('waits for the accounts before reading the account of the address', async () => {
+    let arrive = () => {};
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.url !== '/accounts/') return answer(config);
+      await new Promise<void>((resolve) => (arrive = resolve));
+      return answer(config);
+    });
+    renderBlock(client, IDLE);
+    await waitFor(() => expect(requestsTo('/overview/money-flow')).toHaveLength(1));
+    await act(async () => {});
+
+    expect(screen.getByLabelText('Carregando o caminho do dinheiro')).toBeInTheDocument();
+    expect(screen.queryByRole('complementary')).toBeNull();
+    await act(async () => arrive());
+    await screen.findByRole('complementary');
+
+    expect(await inPanel().findByRole('heading', { name: 'Parada' })).toBeInTheDocument();
+    expect(flowParam()).toBe(IDLE);
+  });
+
+  it('clears the selection and the hint when the level changes', async () => {
+    await open();
+    fireEvent.click(node(`account:${MAIN}`)!);
+    await waitFor(() => expect(flowParam()).toBe(MAIN));
+    const link = await chartButton('Principal para Diária, R$ 1.000,00');
+    fireEvent.click(link);
+    fireEvent.focus(link);
+
+    act(() => window.history.back());
+
+    await waitFor(() => expect(level()).toBe('all'));
+    expect(screen.getByText(HINT_ALL)).toBeInTheDocument();
+    expect(await inPanel().findByText('Entrou nas contas')).toBeInTheDocument();
+  });
+});
+
+describe('money flow with the Esc key', () => {
+  it('undoes the selection first, then goes up one level', async () => {
+    await open('expenses');
+    fireEvent.click(await chartButton('Casa, R$ 320,00'));
+    const category = await chartButton('Casa, R$ 320,00');
+    category.focus();
+
+    escape();
+    expect(category).toHaveAttribute('aria-pressed', 'false');
+    expect(level()).toBe('expenses');
+
+    escape();
+    await waitFor(() => expect(level()).toBe('all'));
+  });
+
+  it('keeps working after the focused row of the panel leaves', async () => {
+    await open();
+    const row = await findButton('Entrou → Principal R$ 5.000,00');
+    row.focus();
+    fireEvent.click(row);
+
+    expect(panel()).toHaveFocus();
+    escape();
+
+    expect(await inPanel().findByText('Entrou nas contas')).toBeInTheDocument();
+  });
+
+  it('keeps the focus in the block after "fechar"', async () => {
+    await open();
+    await click('Entrou → Principal R$ 5.000,00');
+    const close = await findButton('fechar');
+    close.focus();
+    fireEvent.click(close);
+
+    expect(panel()).toHaveFocus();
+  });
+
+  it('does nothing outside the block', async () => {
+    await open('expenses');
+    screen.getByRole('button', { name: 'bloco Diária' }).focus();
+
+    escape();
+
+    expect(level()).toBe('expenses');
+  });
+
+  it('only closes the dialog that is open', async () => {
+    await open();
+    await click('4 transferências no período');
+    const rows = await rowsOf('Transferências');
+    fireEvent.click(within(rows[0]).getByRole('button', named('Remover transferência')));
+    const dialog = screen.getByRole('dialog', { name: 'Remover transferência' });
+
+    fireEvent.keyDown(within(dialog).getByRole('button', { name: 'Cancelar' }), { key: 'Escape' });
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(
+      inPanel().getByRole('heading', { name: 'Transferências do período' })
+    ).toBeInTheDocument();
+  });
+});
+
+describe('money flow focus', () => {
+  it('stays put on the first load', async () => {
+    await open('expenses');
+
+    expect(document.body).toHaveFocus();
+  });
+
+  it('goes to "Voltar" on opening and back to the name it came from', async () => {
+    await open();
+    fireEvent.click(node('expenses')!);
+    await waitFor(() => expect(back()).toHaveFocus());
+
+    fireEvent.click(back()!);
+
+    await waitFor(() => expect(node('expenses')).toHaveFocus());
+  });
+
+  it('goes to the chart when the name it came from is gone', async () => {
+    renderBlock(client, IDLE);
+    await click('Voltar');
+
+    await waitFor(() => expect(level()).toBe('all'));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(document.querySelector('[data-flow-card]'))
+    );
+  });
+});
