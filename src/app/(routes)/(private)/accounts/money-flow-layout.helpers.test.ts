@@ -160,17 +160,40 @@ describe.each(scenarios)('layoutFlow of $title at $width', (scenario) => {
   });
 
   it('never gives the same spot to two names', () => {
-    layout.nodes.forEach((node, index) => {
-      for (const other of layout.nodes.slice(index + 1)) {
+    const areas = layout.nodes.flatMap((node) => node.hitAreas.map((area) => ({ node, area })));
+    for (const { node, area } of areas) {
+      for (const other of areas) {
+        if (other.node.id === node.id) continue;
         const sideBySide =
-          node.hitX + node.hitWidth <= other.hitX + 0.01 ||
-          other.hitX + other.hitWidth <= node.hitX + 0.01;
+          area.x + area.width <= other.area.x + 0.01 ||
+          other.area.x + other.area.width <= area.x + 0.01;
         const oneOverTheOther =
-          node.slotY + node.slotHeight <= other.slotY + 0.01 ||
-          other.slotY + other.slotHeight <= node.slotY + 0.01;
+          area.y + area.height <= other.area.y + 0.01 ||
+          other.area.y + other.area.height <= area.y + 0.01;
         expect(sideBySide || oneOverTheOther).toBe(true);
       }
-    });
+    }
+  });
+
+  it('leaves the ribbons free beside a name above its bar', () => {
+    const nodeWidth = scenario.compact ? 10 : 13;
+    for (const node of layout.nodes.filter((item) => item.labelSide === 'above')) {
+      for (const area of node.hitAreas) {
+        // Ao lado da barra é onde as faixas passam: ali só uma tira estreita.
+        const besideBar = area.y + area.height > node.y + 0.01;
+        if (besideBar) expect(area.width).toBeLessThanOrEqual(nodeWidth + 8);
+      }
+    }
+  });
+
+  it('covers the label and the bar with a tall enough area', () => {
+    for (const node of layout.nodes) {
+      const top = Math.min(...node.hitAreas.map((area) => area.y));
+      const bottom = Math.max(...node.hitAreas.map((area) => area.y + area.height));
+      expect(top).toBeLessThanOrEqual(node.y + 0.01);
+      expect(bottom).toBeGreaterThanOrEqual(node.y + node.height - 0.01);
+      if (scenario.compact) expect(bottom - top).toBeGreaterThanOrEqual(43.99);
+    }
   });
 
   it('uses one scale for every link', () => {

@@ -2,9 +2,11 @@ import type {
   FlowLabelAnchor,
   IFlowLabelBox,
   IFlowNode,
+  IFlowRect,
   IPlacedNode,
 } from '@/types/routes-accounts.type';
 import {
+  BAR_TOUCH_PADDING,
   LABEL_CLEARANCE,
   LABEL_GAP,
   LABEL_LINE_HEIGHT,
@@ -129,6 +131,24 @@ const hitSpan = (
   return { hitX, hitWidth: Math.min(band.right, to) - hitX };
 };
 
+// Nome sobre a barra: as faixas saem do lado dela, então o alvo é o nome e uma tira na barra.
+const hitAreasOf = (
+  node: IPlacedNode,
+  span: { hitX: number; hitWidth: number },
+  nodeWidth: number
+): IFlowRect[] => {
+  const slot = { x: span.hitX, y: node.slotY, width: span.hitWidth, height: node.slotHeight };
+  if (node.labelSide !== 'above') return [slot];
+  const label = { ...slot, height: node.y - node.slotY };
+  const bar = {
+    x: node.x - BAR_TOUCH_PADDING,
+    y: node.y,
+    width: nodeWidth + BAR_TOUCH_PADDING * 2,
+    height: node.slotY + node.slotHeight - node.y,
+  };
+  return [label, bar];
+};
+
 export const withLabelRoom = (
   nodes: IPlacedNode[],
   width: number,
@@ -142,6 +162,7 @@ export const withLabelRoom = (
     if (node.labelSide === 'left') labelWidth = Math.max(0, anchorX);
     if (node.labelSide === 'right') labelWidth = Math.max(0, width - anchorX);
     const hit = hitSpan(box, nodes, labelWidth, width, nodeWidth, compact);
-    return { ...node, ...hit, labelWidth };
+    const hitAreas = hitAreasOf(node, hit, nodeWidth);
+    return { ...node, ...hit, hitAreas, labelWidth };
   });
 };

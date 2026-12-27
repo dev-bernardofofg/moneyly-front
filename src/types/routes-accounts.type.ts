@@ -101,6 +101,13 @@ export interface IFlowLayoutOptions {
 export type FlowLabelSide = 'above' | 'left' | 'right';
 export type FlowLabelAnchor = 'start' | 'middle' | 'end';
 
+export interface IFlowRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface IPlacedNode extends IFlowNode {
   x: number;
   y: number;
@@ -112,6 +119,7 @@ export interface IPlacedNode extends IFlowNode {
   labelWidth: number;
   hitX: number;
   hitWidth: number;
+  hitAreas: IFlowRect[];
 }
 
 export interface IPlacedLink extends IFlowLink {

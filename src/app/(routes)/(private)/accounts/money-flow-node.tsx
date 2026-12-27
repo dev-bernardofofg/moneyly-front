@@ -68,8 +68,21 @@ export const MoneyFlowNode = ({
         height={node.slotHeight}
         rx={9}
         strokeWidth={2}
+        // Só o realce e o anel de foco: quem recebe o toque são as áreas abaixo.
+        pointerEvents="none"
         className="group-hover:fill-foreground/10 group-focus-visible:stroke-ring fill-transparent"
       />
+      {node.hitAreas.map((area) => (
+        <rect
+          key={area.y}
+          data-flow-hit
+          x={area.x}
+          y={area.y}
+          width={area.width}
+          height={area.height}
+          fill="transparent"
+        />
+      ))}
       <rect
         x={node.x}
         y={node.y}

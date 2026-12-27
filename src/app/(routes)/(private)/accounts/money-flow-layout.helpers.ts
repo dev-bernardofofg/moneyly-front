@@ -184,6 +184,7 @@ export const layoutFlow = (graph: IFlowGraph, options: IFlowLayoutOptions): IFlo
         labelWidth: 0,
         hitX: 0,
         hitWidth: 0,
+        hitAreas: [],
       });
       slotY += slotHeight + gap;
     }
