@@ -1,4 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
+import { UNAVAILABLE_AMOUNT } from '@/constants/card-bills.constant';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { IAccountTotalsProps, ITotalEntry } from '@/types/routes-accounts.type';
@@ -9,7 +10,6 @@ import {
   SAVED_TOTAL_LABEL,
   TOTALS_LABEL,
 } from './accounts.constant';
-import { UNAVAILABLE_AMOUNT } from '../card-bills/card-bills.constant';
 
 export const AccountTotals = ({ totals, hasCards, owed, owedLoading }: IAccountTotalsProps) => {
   const entries: ITotalEntry[] = [];

@@ -12,7 +12,6 @@ import {
   installmentsOf,
   installmentTracks,
   isInformedTotal,
-  limitUsedPct,
   monthLabel,
   selectBillOf,
 } from './card-bills.helpers';
@@ -497,14 +496,6 @@ describe('selectBillOf', () => {
     expect(selectBillOf(bills, null, null)).toBe(open);
     expect(selectBillOf([closed], null, null)).toBe(closed);
     expect(selectBillOf([], null, null)).toBeNull();
-  });
-});
-
-describe('limitUsedPct', () => {
-  it('rounds the used share and has none without a limit', () => {
-    expect(limitUsedPct({ total: 1101000, used: 530929, available: 0 })).toBe(48);
-    expect(limitUsedPct({ total: 0, used: 100, available: 0 })).toBeNull();
-    expect(limitUsedPct(null)).toBeNull();
   });
 });
 

@@ -299,11 +299,6 @@ export const selectBillOf = (
   return null;
 };
 
-export const limitUsedPct = (limit: NonNullable<ICardTile['bill']>['limit']): number | null => {
-  if (!limit || limit.total <= 0) return null;
-  return Math.round((limit.used / limit.total) * 100);
-};
-
 // O back só usa o valor informado quando ele passa do que já se conhece.
 export const isInformedTotal = ({
   informed,

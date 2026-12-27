@@ -5,16 +5,13 @@ import { Fade } from '@/components/motions/fade';
 import { SwapFade } from '@/components/motions/swap-fade';
 import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
+import { BILLS_ERROR_MESSAGE } from '@/constants/card-bills.constant';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { BillDetail } from './bill-detail';
 import { useCardBillsAction } from './card-bills.action';
-import {
-  ACCOUNTS_ERROR_MESSAGE,
-  BILLS_ERROR_MESSAGE,
-  HISTORY_ERROR_MESSAGE,
-} from './card-bills.constant';
+import { ACCOUNTS_ERROR_MESSAGE, HISTORY_ERROR_MESSAGE } from './card-bills.constant';
 import { CardTiles } from './card-tiles';
 import { InstallmentTracks } from './installment-tracks';
 import { MonthColumns } from './month-columns';

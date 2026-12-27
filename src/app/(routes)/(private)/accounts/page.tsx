@@ -6,6 +6,7 @@ import { PeriodRow } from '@/components/layout/period-row';
 import { Fade } from '@/components/motions/fade';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BlockError } from '@/components/states/block-error';
+import { BILLS_ERROR_MESSAGE } from '@/constants/card-bills.constant';
 import { UpsertAccountForm } from '@/forms/upsert-account.form';
 import { WalletCards } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
@@ -30,7 +31,6 @@ import { CardsSkeleton } from './cards-skeleton';
 import { revealPanel } from './money-flow-panel.helpers';
 import { MoneyFlowSection } from './money-flow-section';
 import { useMoneyFlowAction } from './money-flow.action';
-import { BILLS_ERROR_MESSAGE } from '../card-bills/card-bills.constant';
 
 const AccountsPage = () => {
   const {

@@ -1,8 +1,8 @@
 import { GAUGE_STROKE_WIDTH, GAUGE_VIEW_BOX } from '@/components/cards/free-balance-gauge.constant';
 import { buildGaugeTicks } from '@/components/cards/free-balance-gauge.helpers';
+import { UNAVAILABLE_AMOUNT } from '@/constants/card-bills.constant';
 import { cn } from '@/lib/utils';
 import type { ICardGaugeProps } from '@/types/routes-accounts.type';
-import { UNAVAILABLE_AMOUNT } from '../card-bills/card-bills.constant';
 
 export const CardGauge = ({ usedPct }: ICardGaugeProps) => {
   let fill = 0;

@@ -1,5 +1,12 @@
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { limitUsedPct } from '@/components/cards/card-limit.helpers';
+import {
+  LIMIT_SUFFIX,
+  LOADING_LABEL,
+  UNAVAILABLE_AMOUNT,
+  UNAVAILABLE_LABEL,
+} from '@/constants/card-bills.constant';
 import { UpsertAccountForm } from '@/forms/upsert-account.form';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cardBillsHref } from '@/lib/search-params';
@@ -8,13 +15,6 @@ import Link from 'next/link';
 import { AccountActions } from './account-actions';
 import { ASK_LIMIT_LABEL, cardDaysLabel, EDIT_ACCOUNT_LABEL } from './accounts.constant';
 import { CardGauge } from './card-gauge';
-import {
-  LIMIT_SUFFIX,
-  LOADING_LABEL,
-  UNAVAILABLE_AMOUNT,
-  UNAVAILABLE_LABEL,
-} from '../card-bills/card-bills.constant';
-import { limitUsedPct } from '../card-bills/card-bills.helpers';
 
 export const CardTile = ({ card, bill, isLoading, isRemoving, onRemove }: ICardTileProps) => {
   // Se há limite vem da conta: com as faturas fora do ar ninguém é convidado a informar de novo.
