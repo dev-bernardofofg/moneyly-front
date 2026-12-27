@@ -3,11 +3,6 @@ import type { CardBills } from '@/api/generated/types/CardBills';
 import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
 import type { RefObject } from 'react';
 
-export interface AccountPeriodSummaryProps {
-  accountId: string;
-  isCard: boolean;
-}
-
 export interface SavingsYieldNoteProps {
   account: Account;
 }
