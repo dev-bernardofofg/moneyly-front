@@ -1,23 +1,24 @@
+import { parseISO } from 'date-fns';
 import { describe, expect, it } from 'vitest';
 import { shiftMonth, visibleYears, withYear } from './base-date-picker.helpers';
 
 describe('shiftMonth', () => {
   it('goes back from March 31st to February', () => {
-    expect(shiftMonth(new Date(2026, 2, 31), -1)).toEqual(new Date(2026, 1, 1));
+    expect(shiftMonth(parseISO('2026-03-31'), -1)).toEqual(parseISO('2026-02-01'));
   });
 
   it('goes forward from January 31st to February', () => {
-    expect(shiftMonth(new Date(2026, 0, 31), 1)).toEqual(new Date(2026, 1, 1));
+    expect(shiftMonth(parseISO('2026-01-31'), 1)).toEqual(parseISO('2026-02-01'));
   });
 
   it('crosses the year boundary', () => {
-    expect(shiftMonth(new Date(2026, 11, 15), 1)).toEqual(new Date(2027, 0, 1));
+    expect(shiftMonth(parseISO('2026-12-15'), 1)).toEqual(parseISO('2027-01-01'));
   });
 });
 
 describe('withYear', () => {
   it('keeps the month when the day would not exist in the new year', () => {
-    expect(withYear(new Date(2024, 1, 29), 2025)).toEqual(new Date(2025, 1, 1));
+    expect(withYear(parseISO('2024-02-29'), 2025)).toEqual(parseISO('2025-02-01'));
   });
 });
 

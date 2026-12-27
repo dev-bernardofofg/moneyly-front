@@ -106,3 +106,7 @@ export interface IClockPickerProps {
   value: string;
   onChange: (value: string) => void;
 }
+
+export interface IFieldErrorsHarnessProps {
+  invalid: boolean;
+}

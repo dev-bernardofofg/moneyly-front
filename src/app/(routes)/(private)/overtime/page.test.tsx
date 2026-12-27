@@ -80,7 +80,7 @@ vi.mock('@/api/generated/hooks/overtime/overtime', async (importOriginal) => ({
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date('2026-12-18T15:00:00Z'));
+  vi.setSystemTime('2026-12-18T15:00:00Z');
   mocks.exportCsv.mockResolvedValue('csv');
   mocks.exportPdf.mockResolvedValue(undefined);
   URL.createObjectURL = vi.fn(() => 'blob:x');

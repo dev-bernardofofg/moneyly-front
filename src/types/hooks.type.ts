@@ -66,3 +66,7 @@ export interface IElementSize {
   width: number;
   height: number;
 }
+
+export interface IUpsertDialogTestValues {
+  date: string;
+}

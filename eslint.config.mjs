@@ -1,5 +1,4 @@
 import { FlatCompat } from '@eslint/eslintrc';
-import { builtinRules } from 'eslint/use-at-your-own-risk';
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -26,9 +25,6 @@ const STYLE_RULES = [
     message: 'Não usar await direto dentro de objeto: resolva antes em uma variável.',
   },
   RAW_DATE_RULE,
-];
-
-const BLOCKING_RULES = [
   {
     selector: 'CallExpression[callee.property.name=/^toLocale(Date|Time)String$/]',
     message: 'Muda conforme o fuso da máquina: use o helper de data com fuso do repo.',
@@ -40,12 +36,6 @@ const BLOCKING_RULES = [
   },
 ];
 
-// Uma regra só aceita uma severidade: esta cópia da no-restricted-syntax bloqueia (error) sem
-// promover o backlog da original, que segue em 'warn'.
-const BLOCKING_PLUGIN = {
-  rules: { 'no-restricted-syntax': builtinRules.get('no-restricted-syntax') },
-};
-
 const TYPE_LOCATION_RULES = [
   {
     selector: 'TSInterfaceDeclaration, TSTypeAliasDeclaration',
@@ -55,7 +45,7 @@ const TYPE_LOCATION_RULES = [
 ];
 
 const INTERFACE_NAMING = [
-  'warn',
+  'error',
   { selector: 'interface', format: ['PascalCase'], custom: { regex: '^I[A-Z]', match: true } },
 ];
 
@@ -81,13 +71,13 @@ const eslintConfig = [
       '@typescript-eslint/no-explicit-any': 'off',
     },
   },
-  // Regras de padrão de código: 'warn' até zerar o backlog; depois virar 'error'.
+  // Regras de padrão de código da casa.
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: [...TYPE_FILES, ...GENERATED],
     rules: {
-      'no-restricted-syntax': ['warn', ...STYLE_RULES, ...TYPE_LOCATION_RULES],
-      '@typescript-eslint/consistent-type-definitions': ['warn', 'interface'],
+      'no-restricted-syntax': ['error', ...STYLE_RULES, ...TYPE_LOCATION_RULES],
+      '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
       '@typescript-eslint/naming-convention': INTERFACE_NAMING,
     },
   },
@@ -96,7 +86,7 @@ const eslintConfig = [
     files: ['src/lib/date.ts'],
     rules: {
       'no-restricted-syntax': [
-        'warn',
+        'error',
         ...STYLE_RULES.filter((rule) => rule !== RAW_DATE_RULE),
         ...TYPE_LOCATION_RULES,
       ],
@@ -106,15 +96,9 @@ const eslintConfig = [
     files: TYPE_FILES,
     ignores: GENERATED,
     rules: {
-      'no-restricted-syntax': ['warn', ...STYLE_RULES],
+      'no-restricted-syntax': ['error', ...STYLE_RULES],
       '@typescript-eslint/naming-convention': INTERFACE_NAMING,
     },
-  },
-  {
-    files: ['src/**/*.{ts,tsx}'],
-    ignores: GENERATED,
-    plugins: { blocking: BLOCKING_PLUGIN },
-    rules: { 'blocking/no-restricted-syntax': ['error', ...BLOCKING_RULES] },
   },
 ];
 

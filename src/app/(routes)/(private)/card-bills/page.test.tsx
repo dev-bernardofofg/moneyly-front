@@ -1,5 +1,12 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
-import type { HistoryBill } from '@/types/routes-card-bills.type';
+import type { IHeaderTitleMockProps } from '@/types/components-layout.type';
+import type {
+  HistoryBill,
+  ICardAccountMock,
+  ICardHistoryMock,
+  ICardHistoryMockParams,
+  IOpenBillMock,
+} from '@/types/routes-card-bills.type';
 import type { ICardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -8,13 +15,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CardBillsPage from './page';
 
 const mocks = vi.hoisted(() => ({
-  accounts: [] as { id: string; name: string; type: string; isActive: boolean }[],
-  bills: [] as { accountId: string; total: number; dueDate: string }[],
+  accounts: [] as ICardAccountMock[],
+  bills: [] as IOpenBillMock[],
   billsError: false,
   billsRefetch: vi.fn(),
   historyParams: vi.fn(),
-  history: undefined as
-    { accountId: string; bills: unknown[]; installmentItems: unknown[] } | undefined,
+  history: undefined as ICardHistoryMock | undefined,
   historyLoading: false,
   historyError: false,
   historyStale: false,
@@ -24,7 +30,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/axios-instance', () => ({ customInstance: mocks.request }));
 vi.mock('@/components/layout/header', () => ({
-  Header: ({ title }: { title: string }) => <h1>{title}</h1>,
+  Header: ({ title }: IHeaderTitleMockProps) => <h1>{title}</h1>,
 }));
 vi.mock('@/hooks/use-accounts', () => ({
   useAccounts: () => ({ accounts: mocks.accounts, isLoading: false, isError: false }),
@@ -36,7 +42,7 @@ vi.mock('@/api/generated/hooks/overview/overview', async (importOriginal) => ({
     isError: mocks.billsError,
     refetch: mocks.billsRefetch,
   }),
-  useGetOverviewCardBillsHistory: (params: { accountId: string }) => {
+  useGetOverviewCardBillsHistory: (params: ICardHistoryMockParams) => {
     mocks.historyParams(params);
     return {
       data: mocks.history && { data: mocks.history },

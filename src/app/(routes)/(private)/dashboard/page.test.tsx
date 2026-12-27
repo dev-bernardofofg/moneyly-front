@@ -1,6 +1,7 @@
 import type { DashboardStats } from '@/api/generated/types/DashboardStats';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import type { IHeaderTitleMockProps } from '@/types/components-layout.type';
 import type {
   ICardBillsTestWrapperProps,
   DashboardChartSeries,
@@ -17,7 +18,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/components/layout/header', () => ({
-  Header: ({ title }: { title: string }) => <h1>{title}</h1>,
+  Header: ({ title }: IHeaderTitleMockProps) => <h1>{title}</h1>,
 }));
 vi.mock('@/components/layout/period-row', () => ({ PeriodRow: () => null }));
 vi.mock('@/components/cards/free-balance-section', () => ({ FreeBalanceSection: () => null }));

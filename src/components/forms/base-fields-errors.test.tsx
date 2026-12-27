@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Form } from '@/components/ui/form';
+import type { IFieldErrorsHarnessProps } from '@/types/components-forms.type';
 import { BaseDatePicker } from './base-date-picker';
 import { BaseInput } from './base-input';
 import { BaseSelect } from './base-select';
@@ -18,7 +19,7 @@ const ERRORS = {
   shiftDate: { type: 'required', message: 'Informe o dia do turno' },
 };
 
-const Harness = ({ invalid }: { invalid: boolean }) => {
+const Harness = ({ invalid }: IFieldErrorsHarnessProps) => {
   const form = useForm({
     defaultValues: {
       amount: '',

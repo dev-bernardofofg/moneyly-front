@@ -1,13 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
-import type { HistoryBill } from '@/types/routes-card-bills.type';
+import type {
+  HistoryBill,
+  ICardAccountMock,
+  ICardHistoryMockParams,
+  IOpenBillMock,
+} from '@/types/routes-card-bills.type';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCardBillsAction } from './card-bills.action';
 
 const mocks = vi.hoisted(() => ({
-  accounts: [] as { id: string; name: string; type: string; isActive: boolean }[],
-  open: [] as { accountId: string; total: number; dueDate: string }[] | undefined,
+  accounts: [] as ICardAccountMock[],
+  open: [] as IOpenBillMock[] | undefined,
   openTotal: 253583,
   openError: false,
   openRefetch: vi.fn(),
@@ -26,7 +31,7 @@ vi.mock('@/api/generated/hooks/overview/overview', () => ({
     isError: mocks.openError,
     refetch: mocks.openRefetch,
   }),
-  useGetOverviewCardBillsHistory: ({ accountId }: { accountId: string }) => ({
+  useGetOverviewCardBillsHistory: ({ accountId }: ICardHistoryMockParams) => ({
     data: { data: mocks.histories[mocks.staleId || accountId] },
     isLoading: false,
     isError: false,

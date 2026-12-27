@@ -2,6 +2,7 @@ import { getGetOverviewMoneyFlowQueryKey } from '@/api/generated/hooks/overview/
 import type { Account } from '@/api/generated/types/Account';
 import { transferQueryKeys } from '@/api/transfer-query-keys';
 import { Dialog } from '@/components/ui/dialog';
+import type { IMutationMockOptions } from '@/types/forms.type';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UpsertTransferForm } from './upsert-transfer.form';
@@ -9,12 +10,12 @@ import { UpsertTransferForm } from './upsert-transfer.form';
 const { createMutate, invalidateQueries, mutationOptions } = vi.hoisted(() => ({
   createMutate: vi.fn(),
   invalidateQueries: vi.fn(),
-  mutationOptions: { current: undefined as { mutation?: { onSuccess?: () => void } } | undefined },
+  mutationOptions: { current: undefined as IMutationMockOptions | undefined },
 }));
 
 vi.mock('@/api/generated/hooks/transfers/transfers', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  usePostTransfers: (options: { mutation?: { onSuccess?: () => void } }) => {
+  usePostTransfers: (options: IMutationMockOptions) => {
     mutationOptions.current = options;
     return { isPending: false, mutate: createMutate };
   },
