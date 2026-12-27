@@ -1,4 +1,5 @@
 import { getGetAccountsQueryKey } from '@/api/generated/hooks/accounts/accounts';
+import { SWAP_FADE_LEAVE_MS } from '@/components/motions/swap-fade.constant';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { AxiosRequestConfig } from 'axios';
@@ -15,6 +16,7 @@ vi.mock('@/components/layout/header', () => ({
 }));
 
 const JAN = '2027-01-07T03:00:00.000Z';
+const FEB = '2027-02-07T03:00:00.000Z';
 
 const card = (id: string, name: string) => ({ id, name, type: 'credit_card', isActive: true });
 const accounts = [card('inter', 'Crédito Inter'), card('nubank', 'Crédito Nubank')];
@@ -65,6 +67,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   client.clear();
   onlineManager.setOnline(true);
@@ -118,6 +121,67 @@ describe('CardBillsPage switching cards', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Crédito Nubank/ }));
 
     await waitFor(() => expect(list()).not.toHaveAttribute('open'));
+  });
+});
+
+describe('CardBillsPage changing the month with a payment in flight', () => {
+  it('ends on the chosen month when the answer arrives while the paid bill is leaving', async () => {
+    let answerPayment = () => {};
+    let isPaid = false;
+    const [january] = historyOf('inter').bills;
+    const february = { ...january, dueDate: FEB, total: 31000, other: 31000, categories: [] };
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.method === 'POST') {
+        await new Promise<void>((resolve) => {
+          answerPayment = resolve;
+        });
+        isPaid = true;
+        return { data: {} };
+      }
+      if (config.url === '/overview/card-bills') {
+        const [owed] = openBills.bills;
+        return { data: { ...openBills, bills: [{ ...owed, dueDate: isPaid ? FEB : JAN }] } };
+      }
+      if (!config.url?.endsWith('/history')) return answer(config);
+      const payment = isPaid ? { source: 'manual', paidAt: JAN } : null;
+      return { data: { ...historyOf('inter'), bills: [{ ...january, payment }, february] } };
+    });
+    renderPage();
+    const paid = await title();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const details = () => screen.getAllByRole('heading', { name: /^Fatura de/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar como paga' }));
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(mocks.request).toHaveBeenLastCalledWith(
+      expect.objectContaining({ method: 'POST', data: { dueDate: '2027-01-07' } })
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Fatura de fevereiro de 2027/ }));
+    answerPayment();
+    await act(() => vi.advanceTimersByTimeAsync(SWAP_FADE_LEAVE_MS / 2));
+
+    // A resposta já está na tela, e o detalhe que sai continua sendo o de janeiro.
+    expect(
+      screen.getByRole('button', { name: /^Fatura de janeiro de 2027, .+, paga em/i })
+    ).toBeInTheDocument();
+    expect(details()).toEqual([paid]);
+    expect(paid.closest('[inert]')).toHaveTextContent('R$ 529,44');
+
+    await act(() => vi.advanceTimersByTimeAsync(SWAP_FADE_LEAVE_MS));
+
+    const [chosen, ...others] = details();
+    expect(others).toEqual([]);
+    expect(chosen).toHaveTextContent('Fatura de fevereiro de 2027');
+    expect(chosen.closest('[inert]')).toBeNull();
+    expect(chosen.closest('.glass')).toHaveTextContent('R$ 310,00');
+    expect(chosen.closest('.glass')).not.toHaveTextContent('R$ 529,44');
+
+    // Paga a de janeiro, a devida é fevereiro: o botão ativo é o dela.
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar como paga' }));
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(mocks.request).toHaveBeenLastCalledWith(
+      expect.objectContaining({ method: 'POST', data: { dueDate: '2027-02-07' } })
+    );
   });
 });
 

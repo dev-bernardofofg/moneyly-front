@@ -28,7 +28,9 @@ const frames = vi.hoisted(() => {
   };
 });
 
+// Saída de 120 ms: antes disso cortaria a transição, muito depois pareceria travado.
 const EXIT_MS = 120;
+const LONGEST_LEAVE_MS = 150;
 // Uma troca inteira, com folga: o que está na tela depois disso é definitivo.
 const WHOLE_SWAP_MS = 600;
 const INTERVALS = Array.from({ length: 41 }, (_, index) => index * 10);
@@ -113,6 +115,23 @@ describe('SwapFade sequence', () => {
     );
   });
 
+  it('keeps the old content for the whole exit and no longer', () => {
+    const { container, rerender } = render(swap('A', 'old'));
+    rerender(swap('B', 'new'));
+    const [old] = panelsOf(container);
+    const durations = rulesOf(old, 'transition-duration').map(
+      ({ declarations }) => declarations['transition-duration']
+    );
+    expect(durations.map((duration) => parseFloat(duration) * 1000)).toContain(EXIT_MS);
+
+    advance(EXIT_MS);
+    expect(container).toHaveTextContent(/^old$/);
+
+    advance(SWAP_FADE_LEAVE_MS - EXIT_MS);
+    expect(container).toHaveTextContent(/^new$/);
+    expect(SWAP_FADE_LEAVE_MS).toBeLessThanOrEqual(LONGEST_LEAVE_MS);
+  });
+
   it('takes the old content out, inert and unchanged, before the new one comes in', async () => {
     const { container, rerender } = render(swap('A', 'old'));
     const [old] = panelsOf(container);
@@ -133,6 +152,15 @@ describe('SwapFade sequence', () => {
     expect(old).not.toBeInTheDocument();
     expect(describeScreen(container)).toEqual(['newer active opacity 1']);
     expect(seen).toEqual(['newer']);
+  });
+
+  it('takes out the last live content of the old key, not the one it came in with', () => {
+    const { container, rerender } = render(swap('A', 'first'));
+    rerender(swap('A', 'old'));
+
+    rerender(swap('B', 'new'));
+
+    expect(describeScreen(container)).toEqual(['old inert opacity 0']);
   });
 
   it('keeps the first content when its key comes back while it is leaving', () => {
