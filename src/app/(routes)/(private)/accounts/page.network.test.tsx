@@ -1,5 +1,5 @@
 import { onlineManager, type QueryClient } from '@tanstack/react-query';
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AxiosRequestConfig } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerWith, createClient, DAILY, pageTree, renderPage } from './page.fixtures';
@@ -97,6 +97,22 @@ describe('AccountsPage with one block failing', () => {
     await waitFor(() =>
       expect(totals.textContent?.replaceAll('\u00a0', ' ')).toContain('Faturas a pagarR$ 1.530,00')
     );
+  });
+
+  it('waits for the accounts to say what is owed, so nothing jumps', async () => {
+    let arrive = () => {};
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.url === '/accounts/') await new Promise<void>((resolve) => (arrive = resolve));
+      return answerWith()(config);
+    });
+    renderPage(client);
+    await waitFor(() => expect(client.getQueryData(['/overview/card-bills'])).toBeDefined());
+    await act(async () => {});
+
+    expect(screen.queryByText('Faturas a pagar')).not.toBeInTheDocument();
+
+    await act(async () => arrive());
+    expect(await screen.findByText('Faturas a pagar')).toBeInTheDocument();
   });
 
   it('asks a bounded number of times for the accounts that fail, and keeps the chart', async () => {

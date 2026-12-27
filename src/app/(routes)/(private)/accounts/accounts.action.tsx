@@ -28,8 +28,8 @@ export const useAccountsAction = () => {
   const holdings = active.filter((account) => account.type !== 'credit_card');
   const cards = active.filter((account) => account.type === 'credit_card');
   const hasError = isError || isUnanswered;
-  // Com as contas fora do ar, são as faturas que dizem que há o que pagar.
-  const hasBills = Boolean(bills?.bills.length);
+  // Com as contas fora do ar, são as faturas que dizem que há o que pagar. Só carregando, espera.
+  const hasBills = hasError && Boolean(bills?.bills.length);
 
   const remove = useDeleteAccountsId({
     mutation: {
