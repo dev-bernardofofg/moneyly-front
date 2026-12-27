@@ -10,6 +10,11 @@ const compat = new FlatCompat({
   baseDirectory: __dirname,
 });
 
+const RAW_DATE_RULE = {
+  selector: "NewExpression[callee.name='Date']",
+  message: 'Usar a lib de data do repo em vez de new Date.',
+};
+
 const STYLE_RULES = [
   {
     selector: 'SpreadElement > ConditionalExpression, SpreadElement > LogicalExpression',
@@ -20,10 +25,7 @@ const STYLE_RULES = [
     selector: 'Property > AwaitExpression',
     message: 'Não usar await direto dentro de objeto: resolva antes em uma variável.',
   },
-  {
-    selector: "NewExpression[callee.name='Date']",
-    message: 'Usar a lib de data do repo em vez de new Date.',
-  },
+  RAW_DATE_RULE,
 ];
 
 const BLOCKING_RULES = [
@@ -87,6 +89,17 @@ const eslintConfig = [
       'no-restricted-syntax': ['warn', ...STYLE_RULES, ...TYPE_LOCATION_RULES],
       '@typescript-eslint/consistent-type-definitions': ['warn', 'interface'],
       '@typescript-eslint/naming-convention': INTERFACE_NAMING,
+    },
+  },
+  // O próprio helper de data é o único lugar que pode usar new Date.
+  {
+    files: ['src/lib/date.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'warn',
+        ...STYLE_RULES.filter((rule) => rule !== RAW_DATE_RULE),
+        ...TYPE_LOCATION_RULES,
+      ],
     },
   },
   {
