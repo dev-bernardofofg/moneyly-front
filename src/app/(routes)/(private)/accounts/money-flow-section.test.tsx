@@ -725,3 +725,39 @@ describe('money flow going up after the history moved without it', () => {
     expect(level()).toBe('all');
   });
 });
+
+describe('money flow note of the discounted transfers', () => {
+  const answerTransfers = (transfers: typeof flow.transfers) =>
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.url !== '/overview/money-flow') return answer(config);
+      return { data: { ...flow, transfers } };
+    });
+  const send = (fromAccountId: string, toAccountId: string, amount: number) => ({
+    fromAccountId,
+    toAccountId,
+    amount,
+    count: 1,
+  });
+
+  it('is there when a circle of three accounts was discounted', async () => {
+    answerTransfers([
+      send(MAIN, DAILY, 100000),
+      send(DAILY, SAVINGS, 30000),
+      send(SAVINGS, MAIN, 10000),
+    ]);
+    await open();
+    fireEvent.click(await chartButton('Principal para Diária, R$ 900,00'));
+
+    await inPanel().findByRole('heading', { name: 'Principal → Diária' });
+    expect(panel()).toHaveTextContent('já descontado o que voltou');
+  });
+
+  it('is not there when nothing was discounted', async () => {
+    answerTransfers([send(MAIN, DAILY, 100000)]);
+    await open();
+    fireEvent.click(await chartButton('Principal para Diária, R$ 1.000,00'));
+
+    await inPanel().findByRole('heading', { name: 'Principal → Diária' });
+    expect(panel()).not.toHaveTextContent('já descontado');
+  });
+});

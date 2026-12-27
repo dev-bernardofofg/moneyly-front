@@ -11,7 +11,7 @@ import {
   EXPENSES_LABEL,
   INCOME_LABEL,
 } from './money-flow.constant';
-import { accountInfo, compareIds } from './money-flow-parts.helpers';
+import { accountInfo, compareIds, sumAmounts } from './money-flow-parts.helpers';
 import { PERIOD_SUMMARY_TITLE } from './accounts.constant';
 
 export const dayMonth = (value: string): string =>
@@ -62,6 +62,11 @@ export const billHref = (
   if (!dueDate) return cardBillsHref({ card: card.id });
   return cardBillsHref({ card: card.id, due: FN_UTILS_DATE.businessDay(dueDate) });
 };
+
+export const grossSent = (flow: MoneyFlow, { from, to }: IFlowTransferPath): number =>
+  sumAmounts(
+    flow.transfers.filter((item) => item.fromAccountId === from && item.toAccountId === to)
+  );
 
 // A data mais antiga entre as contas atrasadas é até onde o período está completo.
 export const lateDataDay = (accounts: Account[], level: FlowLevel): string | null => {

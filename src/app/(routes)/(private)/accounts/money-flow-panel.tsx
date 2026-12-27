@@ -15,6 +15,7 @@ import { FlowEntries } from './flow-entries';
 import { FlowSummary } from './flow-summary';
 import { FlowTransfers } from './flow-transfers';
 import { formatShare } from './money-flow.helpers';
+import { grossSent } from './money-flow-panel.helpers';
 import { levelToParam } from './money-flow-trail.helpers';
 
 export const MoneyFlowPanel = ({ action, flow, graph, panelRef }: IMoneyFlowPanelProps) => {
@@ -40,8 +41,10 @@ export const MoneyFlowPanel = ({ action, flow, graph, panelRef }: IMoneyFlowPane
   if (selection) {
     title = selection.title;
     detail = `${formatShare(selection.share)} ${selection.shareOf}`;
-    const { kind } = selection.detail;
-    if (level.kind === 'all' && kind === 'transfers' && selection.detail.bothWays) {
+    // Menor que o bruto: descontou a volta direta ou um círculo entre três contas.
+    const discounted =
+      selection.detail.kind === 'transfers' && selection.amount < grossSent(flow, selection.detail);
+    if (level.kind === 'all' && discounted) {
       detail = `${detail}, ${NET_TRANSFER_NOTE}`;
     }
   }
