@@ -9,6 +9,7 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { ptBR } from 'date-fns/locale';
 import {
   BILL_MONTH_PATTERN,
+  BILL_NAME_SEPARATOR,
   BILL_NODE_PREFIX,
   BILL_PAYMENT_PATTERN,
   EXPENSE_CATEGORIES_SHOWN,
@@ -79,10 +80,10 @@ const billKey = ({ cardId, cardName, dueDate, date }: FlowBillPayment): string =
 const billName = ([payment]: FlowBillPayment[]): string => {
   const { cardId, cardName, dueDate, date } = payment;
   const paidOn = FN_UTILS_DATE.formatInBusinessTZ(date, BILL_PAYMENT_PATTERN);
-  if (!cardId || !cardName) return `${UNKNOWN_CARD_LABEL} · ${paidOn}`;
-  if (!dueDate) return `${cardName} · ${paidOn}`;
+  if (!cardId || !cardName) return `${UNKNOWN_CARD_LABEL}${BILL_NAME_SEPARATOR}${paidOn}`;
+  if (!dueDate) return `${cardName}${BILL_NAME_SEPARATOR}${paidOn}`;
   const month = FN_UTILS_DATE.formatInBusinessTZ(dueDate, BILL_MONTH_PATTERN, ptBR);
-  return `${cardName} · ${month}`;
+  return `${cardName}${BILL_NAME_SEPARATOR}${month}`;
 };
 
 const billSeed = (key: string, payments: FlowBillPayment[]): FlowNodeSeed => ({

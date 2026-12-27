@@ -139,6 +139,9 @@ export const hasTransfer = (flow: MoneyFlow, from: string, to: string): boolean 
     (item) => item.fromAccountId === from && item.toAccountId === to && item.amount > 0
   );
 
+export const isLevelAccount = (node: IFlowNode): boolean =>
+  !node.opens && node.id.startsWith(ACCOUNT_NODE_PREFIX);
+
 const restLast = ({ id }: IFlowNode): number => {
   if (id === REST_NODE_ID) return REST_NODE_RANK;
   return DEFAULT_NODE_RANK;

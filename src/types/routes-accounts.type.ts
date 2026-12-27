@@ -91,3 +91,74 @@ export interface IFlowDraft {
   amount: number;
   detail: FlowDetail;
 }
+
+export interface IFlowLayoutOptions {
+  width: number;
+  compact: boolean;
+  labelsAside: boolean;
+}
+
+export type FlowLabelSide = 'above' | 'left' | 'right';
+export type FlowLabelAnchor = 'start' | 'middle' | 'end';
+
+export interface IPlacedNode extends IFlowNode {
+  x: number;
+  y: number;
+  height: number;
+  slotY: number;
+  slotHeight: number;
+  labelSide: FlowLabelSide;
+  labelAnchor: FlowLabelAnchor;
+  labelWidth: number;
+  hitX: number;
+  hitWidth: number;
+}
+
+export interface IPlacedLink extends IFlowLink {
+  path: string;
+  centerPath: string;
+  thickness: number;
+}
+
+export interface IFlowLayout {
+  height: number;
+  nodes: IPlacedNode[];
+  links: IPlacedLink[];
+}
+
+export interface IFlowLabelBox {
+  node: IPlacedNode;
+  anchorX: number;
+  top: number;
+  bottom: number;
+}
+
+export interface IMoneyFlowChartProps {
+  graph: IFlowGraph;
+  level: FlowLevel;
+  selectedId: string | null;
+  onOpen: (level: FlowLevel) => void;
+  onSelect: (id: string | null) => void;
+  onHint: (text: string | null) => void;
+}
+
+export interface IMoneyFlowNodeProps {
+  node: IPlacedNode;
+  compact: boolean;
+  selected: boolean;
+  onOpen: (level: FlowLevel) => void;
+  onSelect: (id: string | null) => void;
+}
+
+export interface IMoneyFlowLinkProps {
+  link: IPlacedLink;
+  from: IPlacedNode;
+  to: IPlacedNode;
+  // "ribbon" é o desenho e o alvo do mouse; "control" é o botão do teclado, acima dos nomes.
+  layer: 'ribbon' | 'control';
+  gradientId: string;
+  selected: boolean;
+  dimmed: boolean;
+  onSelect: (id: string | null) => void;
+  onHint: (text: string | null) => void;
+}

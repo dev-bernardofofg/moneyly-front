@@ -1,0 +1,230 @@
+import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
+import type { FlowLevel } from '@/types/routes-accounts.type';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MoneyFlowChart } from './money-flow-chart';
+import { buildFlowGraph } from './money-flow.helpers';
+
+const account = (accountId: string, name: string) => ({
+  accountId,
+  name,
+  type: 'checking' as const,
+  isActive: true,
+});
+
+const flow: MoneyFlow = {
+  periodId: 'period',
+  accounts: [account('main', 'Principal'), account('daily', 'Diária')],
+  income: [{ accountId: 'main', categoryId: 'salary', name: 'Salário', amount: 15500, count: 1 }],
+  expenses: [
+    { accountId: 'daily', categoryId: 'food', name: 'Mercado', amount: 6000, count: 1 },
+    { accountId: 'main', categoryId: 'home', name: 'Casa', amount: 3200, count: 1 },
+  ],
+  transfers: [{ fromAccountId: 'main', toAccountId: 'daily', amount: 6975, count: 1 }],
+  billPayments: [],
+};
+
+let width = 900;
+
+beforeEach(() => {
+  width = 900;
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(private callback: ResizeObserverCallback) {}
+      observe() {
+        const entry = { contentRect: { width, height: 340 } } as ResizeObserverEntry;
+        this.callback([entry], {} as ResizeObserver);
+      }
+      disconnect() {}
+    }
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const setup = (level: FlowLevel = { kind: 'all' }, selectedId: string | null = null) => {
+  const handlers = { onOpen: vi.fn(), onSelect: vi.fn(), onHint: vi.fn() };
+  const view = render(
+    <MoneyFlowChart
+      graph={buildFlowGraph(flow, level)}
+      level={level}
+      selectedId={selectedId}
+      {...handlers}
+    />
+  );
+  return { ...handlers, ...view };
+};
+
+// O formatador separa "R$" do número com espaço que não quebra.
+const named = (text: string) => ({ name: text.replaceAll('R$ ', 'R$\u00a0') });
+const button = (text: string) => screen.getByRole('button', named(text));
+const press = (target: Element) => {
+  fireEvent.keyDown(target, { key: 'Enter' });
+  fireEvent.keyDown(target, { key: ' ' });
+};
+const LINK = 'Principal para Diária, R$ 69,75';
+const HINT = 'Principal → Diária, R$\u00a069,75, 69% do que saiu de Principal';
+
+describe('MoneyFlowChart', () => {
+  it('names every node and link as a button', () => {
+    setup();
+
+    expect(button('Gastos, R$ 92,00, abrir')).toHaveAttribute('tabindex', '0');
+    expect(button('Gastos, R$ 92,00, abrir')).toHaveAttribute('data-flow-node', 'expenses');
+    expect(button('Gastos, R$ 92,00, abrir')).not.toHaveAttribute('aria-pressed');
+    expect(button(LINK)).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getAllByRole('button')).toHaveLength(4 + 4);
+  });
+
+  it('walks the nodes column by column before the links', () => {
+    setup();
+    const order = screen.getAllByRole('button').map((item) => item.getAttribute('aria-label'));
+
+    expect(order.slice(0, 4).map((label) => label!.split(',')[0])).toEqual([
+      'Entrou',
+      'Principal',
+      'Diária',
+      'Gastos',
+    ]);
+    for (const label of order.slice(4)) expect(label).toContain(' para ');
+    const extra = screen.getByRole('group').querySelectorAll('[tabindex]');
+    expect(extra).toHaveLength(8);
+  });
+
+  it('opens a level by click, Enter and Space', () => {
+    const { onOpen, onSelect } = setup();
+    const node = button('Gastos, R$ 92,00, abrir');
+
+    fireEvent.click(node);
+    press(node);
+
+    expect(onOpen.mock.calls).toEqual([
+      [{ kind: 'expenses' }],
+      [{ kind: 'expenses' }],
+      [{ kind: 'expenses' }],
+    ]);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('selects a category and a link by click, Enter and Space', () => {
+    const { onSelect, onOpen } = setup({ kind: 'expenses' });
+
+    for (const name of ['Mercado, R$ 60,00', 'Diária para Mercado, R$ 60,00']) {
+      const item = button(name);
+      fireEvent.click(item);
+      press(item);
+    }
+
+    expect(onSelect.mock.calls).toEqual([
+      ...Array(3).fill(['out:food']),
+      ...Array(3).fill(['account:daily>out:food']),
+    ]);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('selects a link by its ribbon', () => {
+    const { onSelect, container } = setup();
+
+    fireEvent.click(container.querySelector('[data-flow-link="account:main>account:daily"]')!);
+
+    expect(onSelect).toHaveBeenCalledWith('account:main>account:daily');
+  });
+
+  it('clears the selection when the selected one is chosen again', () => {
+    const { onSelect } = setup({ kind: 'expenses' }, 'out:food');
+    const node = button('Mercado, R$ 60,00');
+
+    expect(node).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(node);
+
+    expect(onSelect).toHaveBeenCalledWith(null);
+  });
+
+  it('dims the other links', () => {
+    setup({ kind: 'all' }, 'account:main>account:daily');
+
+    expect(button(LINK)).toHaveAttribute('aria-pressed', 'true');
+    expect(button(LINK)).toHaveAttribute('data-dimmed', 'false');
+    expect(button('Entrou para Principal, R$ 155,00')).toHaveAttribute('data-dimmed', 'true');
+  });
+
+  it('keeps the account of the level as a button that only clears the selection', () => {
+    const { onSelect, onOpen } = setup({ kind: 'account', accountId: 'daily' });
+    const own = button('Diária, R$ 69,75');
+
+    expect(own).not.toHaveAttribute('aria-pressed');
+    fireEvent.click(own);
+
+    expect(onSelect).toHaveBeenCalledWith(null);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('tells a link on focus and on hover, and clears it after', () => {
+    const { onHint, container } = setup();
+
+    fireEvent.focus(button(LINK));
+    fireEvent.blur(button(LINK));
+    const ribbon = container.querySelector('[data-flow-link="account:main>account:daily"]')!;
+    fireEvent.pointerEnter(ribbon);
+    fireEvent.pointerLeave(ribbon);
+
+    expect(onHint.mock.calls).toEqual([[HINT], [null], [HINT], [null]]);
+  });
+
+  it('keeps the month of a bill when its card name is cut', () => {
+    width = 298;
+    const payment = {
+      accountId: 'main',
+      date: '2026-12-05T15:00:00.000Z',
+      amount: 5000,
+      cardId: 'card',
+      cardName: 'Cartão de nome muito comprido',
+      dueDate: '2026-12-07T03:00:00.000Z',
+    };
+    const level: FlowLevel = { kind: 'bills' };
+    const graph = buildFlowGraph({ ...flow, billPayments: [payment] }, level);
+
+    const { container } = render(
+      <MoneyFlowChart
+        graph={graph}
+        level={level}
+        selectedId={null}
+        onOpen={vi.fn()}
+        onSelect={vi.fn()}
+        onHint={vi.fn()}
+      />
+    );
+
+    expect(container).toHaveTextContent(/Cart[^·]*… · dez/);
+  });
+
+  it('shortens the amounts and cuts a long name only on screen', () => {
+    width = 330;
+    const long = 'Uma categoria de nome muito comprido';
+    const expenses = [
+      { accountId: 'main', categoryId: 'long', name: long, amount: 710000, count: 1 },
+    ];
+    const graph = buildFlowGraph({ ...flow, expenses }, { kind: 'expenses' });
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(360);
+
+    const { container } = render(
+      <MoneyFlowChart
+        graph={graph}
+        level={{ kind: 'expenses' }}
+        selectedId={null}
+        onOpen={vi.fn()}
+        onSelect={vi.fn()}
+        onHint={vi.fn()}
+      />
+    );
+
+    expect(button(`${long}, R$ 7.100,00`)).toBeInTheDocument();
+    expect(container).toHaveTextContent('R$ 7,1 mil');
+    expect(container).toHaveTextContent('…');
+    expect(container).not.toHaveTextContent(long);
+  });
+});

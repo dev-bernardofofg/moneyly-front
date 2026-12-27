@@ -1,4 +1,4 @@
-import type { FlowLevel } from '@/types/routes-accounts.type';
+import type { FlowLevel, FlowTone } from '@/types/routes-accounts.type';
 
 export const EXPENSE_CATEGORIES_SHOWN = 7;
 export const ACCOUNT_CATEGORIES_SHOWN = 5;
@@ -27,6 +27,7 @@ export const BILL_NODE_PREFIX = 'bill:';
 export const UNKNOWN_CARD_KEY = 'unknown';
 export const PARTIAL_BILL_KEY = 'paid';
 
+export const BILL_NAME_SEPARATOR = ' · ';
 export const BILL_MONTH_PATTERN = 'MMM';
 export const BILL_PAYMENT_PATTERN = 'dd/MM';
 
@@ -47,3 +48,58 @@ export const EXPENSES_NODE_RANK = 2;
 
 export const KEY_SEPARATOR = '|';
 export const ALL_LEVEL: FlowLevel = { kind: 'all' };
+
+export const NODE_WIDTH = 13;
+export const COMPACT_NODE_WIDTH = 10;
+export const MIN_NODE_HEIGHT = 3;
+export const MIN_LINK_THICKNESS = 2;
+export const LINK_TOUCH_WIDTH = 14;
+export const MIN_SLOT = 38;
+export const COMPACT_MIN_SLOT = 44;
+export const BASE_HEIGHT = 340;
+export const SCALE_SEARCH_STEPS = 40;
+
+// Entre os espaços de uma coluna: em Tudo o nome fica sobre a barra e pede mais respiro.
+export const ASIDE_NODE_GAP = 6;
+export const ABOVE_NODE_GAP = 12;
+
+export const LEFT_MARGIN = 128;
+export const RIGHT_MARGIN = 150;
+export const COMPACT_LEFT_MARGIN = 92;
+export const COMPACT_RIGHT_MARGIN = 98;
+
+export const LABEL_LINE_HEIGHT = 15;
+export const LABEL_GAP = 5;
+// Corrente comprida em tela estreita: coluna sim, coluna não desce o bastante para os nomes
+// não dividirem a mesma linha.
+export const CROWDED_PITCH = 80;
+export const STAGGER_OFFSET = 36;
+export const LABEL_OFFSET = 9;
+export const LABEL_CLEARANCE = 4;
+export const SIDE_LABEL_HALF_HEIGHT = 16;
+export const MIN_TOUCH_WIDTH = 44;
+// Largura média de um caractere da Outfit em relação ao corpo: o SVG não corta texto sozinho.
+export const CHARACTER_WIDTH_RATIO = 0.53;
+export const MIN_LABEL_CHARACTERS = 2;
+export const ELLIPSIS = '…';
+export const OPEN_MARK = ' ›';
+
+export const LABEL_SIZE = 12.5;
+export const COMPACT_LABEL_SIZE = 11.5;
+export const ACCOUNT_LABEL_SIZE = 14;
+export const COMPACT_ACCOUNT_LABEL_SIZE = 12.5;
+
+export const SHORT_CURRENCY_PREFIX = 'R$ ';
+export const CHART_LABEL = 'Caminho do dinheiro';
+export const OPEN_ACTION_LABEL = 'abrir';
+export const LINK_NAME_SEPARATOR = ' para ';
+export const HINT_SHARE_PREFIX = 'do que saiu de';
+export const REVEAL_SECONDS = 0.5;
+
+export const FLOW_TONE_COLOR: Record<FlowTone, string> = {
+  income: 'hsl(var(--income))',
+  account: 'hsl(var(--primary-strong))',
+  savings: 'hsl(var(--flow-savings))',
+  expense: 'hsl(var(--expense))',
+  bill: 'hsl(var(--flow-bill))',
+};
