@@ -92,7 +92,7 @@ export interface IBillDetailProps {
   bills: HistoryBill[];
   items: HistoryInstallmentItem[];
   owedDue: string | null;
-  onMarked: () => void;
+  onMark: () => void;
 }
 
 export interface IBillPartProps {

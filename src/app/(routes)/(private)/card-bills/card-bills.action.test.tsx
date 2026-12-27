@@ -125,25 +125,18 @@ describe('useCardBillsAction', () => {
     expect(result.current.selectedBill?.dueDate).toBe(JAN);
   });
 
-  it('does not undo a later choice when a mark answers late', () => {
-    const { result } = render();
-    const lateKeep = result.current.keepBill;
+  it('pins nothing while the screen still shows the previous card', async () => {
+    const { result, rerender } = render();
 
-    act(() => result.current.selectBill(DEC));
-    act(() => lateKeep());
-
-    expect(result.current.selectedBill?.dueDate).toBe(DEC);
-  });
-
-  it('does not bring the old card back when a mark answers after the switch', () => {
-    const { result } = render();
-    const lateKeep = result.current.keepBill;
-
+    mocks.staleId = INTER;
     act(() => result.current.selectCard(NUBANK));
-    act(() => lateKeep());
+    rerender();
+    await flushUrl();
+    onUrlUpdate.mockClear();
+    act(() => result.current.keepBill());
+    await flushUrl();
 
-    expect(result.current.cardId).toBe(NUBANK);
-    expect(result.current.selectedBill?.dueDate).toBe(JAN);
+    expect(onUrlUpdate).not.toHaveBeenCalled();
   });
 
   it('lets go of the chosen month when the card changes', () => {
@@ -281,16 +274,5 @@ describe('useCardBillsAction with the choice in the URL', () => {
 
     expect(current.result.current.cardId).toBe(INTER);
     expect(current.result.current.selectedBill?.dueDate).toBe(JAN);
-  });
-
-  it('writes nothing when a mark answers after the screen is gone', async () => {
-    const { result, unmount } = render();
-    const lateKeep = result.current.keepBill;
-
-    unmount();
-    act(() => lateKeep());
-    await flushUrl();
-
-    expect(onUrlUpdate).not.toHaveBeenCalled();
   });
 });

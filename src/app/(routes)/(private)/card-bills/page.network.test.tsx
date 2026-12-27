@@ -3,7 +3,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { AxiosRequestConfig } from 'axios';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CardBillsPage from './page';
 
@@ -187,5 +187,116 @@ describe('CardBillsPage with a failing network', () => {
     ).toBeInTheDocument();
     expect(await title()).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Crédito Inter, R\$/ })).toBeInTheDocument();
+  });
+});
+
+describe('CardBillsPage marking a bill as paid', () => {
+  const DEC = '2026-12-07T03:00:00.000Z';
+  const FEB = '2027-02-07T03:00:00.000Z';
+  const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
+  let isPaid = false;
+  let succeed = () => {};
+  let fail = () => {};
+
+  const billOn = (dueDate: string, status: string) => ({
+    ...historyOf(INTER).bills[0],
+    dueDate,
+    status,
+  });
+
+  // Depois de paga, a devida passa para a seguinte e a fatura volta com o pagamento.
+  const answerPayment = async (config: AxiosRequestConfig) => {
+    const { url, method, params } = config;
+    if (method?.toUpperCase() === 'POST') {
+      return new Promise((resolve, reject) => {
+        succeed = () => {
+          isPaid = true;
+          resolve({});
+        };
+        fail = () => reject(new Error('500'));
+      });
+    }
+    if (url === '/overview/card-bills' && isPaid) {
+      return { data: { ...openBills, bills: [{ ...openBills.bills[0], dueDate: FEB }] } };
+    }
+    if (!url?.endsWith('/history')) return answer(config);
+    let payment = null;
+    if (isPaid) payment = { paidAt: JAN, source: 'manual' };
+    const bills = [
+      billOn(DEC, 'closed'),
+      { ...billOn(JAN, 'open'), payment },
+      billOn(FEB, 'projected'),
+    ];
+    return { data: { ...historyOf(String(params.accountId)), bills } };
+  };
+
+  const page = (searchParams: string) => (
+    <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate} hasMemory>
+      <QueryClientProvider client={client}>
+        <SidebarProvider>
+          <CardBillsPage />
+        </SidebarProvider>
+      </QueryClientProvider>
+    </NuqsTestingAdapter>
+  );
+  // O nuqs escreve a URL depois de um timer.
+  const flush = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 100)));
+  const heading = (month: string) => screen.findByRole('heading', { name: `Fatura de ${month}` });
+  const tap = async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar como paga' }));
+    await flush();
+  };
+
+  beforeEach(() => {
+    isPaid = false;
+    onUrlUpdate.mockClear();
+    mocks.request.mockImplementation(answerPayment);
+  });
+
+  it('does not bring back a card that was left before the answer', async () => {
+    const { rerender } = render(page(`?card=${NUBANK}&due=2026-12-07`));
+    expect((await heading('dezembro de 2026')).parentElement).toHaveTextContent('Crédito Nubank');
+    await tap();
+
+    // O link "Faturas" do menu: mesma tela, URL sem query.
+    rerender(page(''));
+    await waitFor(async () =>
+      expect((await heading('janeiro de 2027')).parentElement).toHaveTextContent('Crédito Inter')
+    );
+    onUrlUpdate.mockClear();
+    await act(async () => succeed());
+    await flush();
+
+    expect(onUrlUpdate).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /^Crédito Inter/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.queryByText('Crédito Nubank', { selector: 'h2 + p' })).not.toBeInTheDocument();
+  });
+
+  it('pins the bill in the URL at the tap and writes nothing on the answer', async () => {
+    render(page(''));
+    await heading('janeiro de 2027');
+    await tap();
+
+    expect(onUrlUpdate.mock.lastCall?.[0].queryString).toBe(`?card=${INTER}&due=2027-01-07`);
+    onUrlUpdate.mockClear();
+    await act(async () => succeed());
+    await flush();
+
+    expect(onUrlUpdate).not.toHaveBeenCalled();
+    expect(await screen.findByRole('button', { name: 'Desfazer pagamento' })).toBeInTheDocument();
+    expect(await heading('janeiro de 2027')).toBeInTheDocument();
+  });
+
+  it('keeps the same bill on screen when the payment fails', async () => {
+    render(page(''));
+    await heading('janeiro de 2027');
+    await tap();
+    await act(async () => fail());
+
+    expect(await heading('janeiro de 2027')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Marcar como paga' })).toBeEnabled();
   });
 });

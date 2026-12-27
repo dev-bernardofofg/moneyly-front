@@ -42,7 +42,7 @@ export const useIsBillPaymentPending = (accountId: string, dueDay: string | null
   );
 };
 
-export const useBillPaymentAction = ({ undo, onMarked }: IBillPaymentActionInput = {}) => {
+export const useBillPaymentAction = ({ undo }: IBillPaymentActionInput = {}) => {
   const queryClient = useQueryClient();
   const mutation = {
     // A promise segura a mutação pendente: senão o botão reativa antes de a tela atualizar.
@@ -64,7 +64,6 @@ export const useBillPaymentAction = ({ undo, onMarked }: IBillPaymentActionInput
       onError: mutation.onError,
       onSuccess: (_response, variables) => {
         const refreshed = mutation.onSuccess();
-        if (onMarked) onMarked();
         if (!undo || !variables.data) return refreshed;
         const { id, data } = variables;
         toast.success(BILL_PAID_TOAST.message, {

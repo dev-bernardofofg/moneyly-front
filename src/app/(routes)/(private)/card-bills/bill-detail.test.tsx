@@ -61,14 +61,14 @@ const items: HistoryInstallmentItem[] = [
   },
 ];
 
-const onMarked = vi.fn();
+const onMark = vi.fn();
 const props: Omit<IBillDetailProps, 'bill'> = {
   accountId: 'inter',
   cardName: 'Crédito Inter',
   bills: [november, december, january, february],
   items,
   owedDue: january.dueDate,
-  onMarked,
+  onMark,
 };
 
 const wrapper = ({ children }: CardBillsTestWrapperProps) => (
@@ -196,6 +196,6 @@ describe('BillDetail', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Marcar como paga' }));
 
-    await waitFor(() => expect(onMarked).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(onMark).toHaveBeenCalledTimes(1));
   });
 });

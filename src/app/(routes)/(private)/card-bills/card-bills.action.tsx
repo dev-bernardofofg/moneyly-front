@@ -9,7 +9,6 @@ import { cardBillsParams } from '@/lib/search-params';
 import type { CardOption } from '@/types/routes-card-bills.type';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useQueryStates } from 'nuqs';
-import { useEffect, useRef } from 'react';
 import { defaultCardId, selectBillOf, toDay } from './card-bills.helpers';
 import { CardBillsMapper } from './card-bills.mapper';
 
@@ -29,18 +28,9 @@ export const useCardBillsAction = () => {
   // Offline o request fica pausado: sem loading nem erro, e sem resposta.
   const isOpenUnanswered = openBills.fetchStatus === 'paused' && openBills.isPending;
   const [picked, setPicked] = useQueryStates(cardBillsParams, { history: 'replace' });
-  const isOnScreen = useRef(false);
-  useEffect(() => {
-    isOnScreen.current = true;
-    return () => {
-      isOnScreen.current = false;
-    };
-  }, []);
-  const isListed = (id: string | null) => cards.some((card) => card.id === id);
-
   let cardId = defaultCardId(cards, open?.bills);
   // Cartão da URL que não está na lista (removido, link velho) volta ao padrão.
-  if (picked.card && isListed(picked.card)) cardId = picked.card;
+  if (picked.card && cards.some((card) => card.id === picked.card)) cardId = picked.card;
 
   let accountId = '';
   if (cardId) accountId = cardId;
@@ -94,21 +84,10 @@ export const useCardBillsAction = () => {
   };
 
   // Paga, a devida passa para a seguinte: prende a que está na tela para o "Desfazer" ficar.
-  // A resposta chega depois: não desfaz um mês ou cartão escolhido no meio tempo.
+  // Só no toque: escrever na resposta traria de volta um cartão que a pessoa já deixou.
   const keepBill = () => {
-    // Fora da tela, o nuqs ainda escreveria na URL de onde a pessoa estiver.
-    if (!isOnScreen.current || !selectedBill || !shown) return;
-    const kept = { card: shownId, due: toDay(selectedBill.dueDate) };
-    const days = shown.bills.map((bill) => toDay(bill.dueDate));
-    setPicked((current) => {
-      // Mês que o cartão não tem (link velho) não é escolha: a tela mostrava a devida.
-      if (current.card === kept.card) {
-        if (current.due && days.includes(current.due)) return {};
-        return kept;
-      }
-      if (isListed(current.card)) return {};
-      return kept;
-    });
+    if (!selectedBill || shownId !== accountId) return;
+    setPicked({ card: shownId, due: toDay(selectedBill.dueDate) });
   };
 
   return {

@@ -111,7 +111,7 @@ const CardBillsPage = () => {
                         bills={history.bills}
                         items={history.installmentItems}
                         owedDue={owedDue}
-                        onMarked={keepBill}
+                        onMark={keepBill}
                       />
                     </SwapFade>
                   </div>

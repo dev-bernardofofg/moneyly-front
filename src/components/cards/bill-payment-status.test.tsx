@@ -105,32 +105,28 @@ describe('BillPaymentStatus for screen readers', () => {
   });
 });
 
-describe('BillPaymentStatus onMarked', () => {
-  it('tells the screen once the mark succeeds, even after it is gone', async () => {
-    let answer = () => {};
-    mocks.request.mockImplementationOnce(
-      () => new Promise<void>((resolve) => (answer = () => resolve()))
-    );
-    const onMarked = vi.fn();
-    const { unmount } = render(<BillPaymentStatus bill={BILL} onMarked={onMarked} />, { wrapper });
+describe('BillPaymentStatus onMark', () => {
+  it('tells the screen at the tap, before the request answers', async () => {
+    mocks.request.mockImplementation(() => new Promise<void>(() => {}));
+    const onMark = vi.fn();
+    render(<BillPaymentStatus bill={BILL} onMark={onMark} />, { wrapper });
 
     markAsPaid();
-    await waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(1));
-    expect(onMarked).not.toHaveBeenCalled();
-    unmount();
-    await act(async () => answer());
 
-    await waitFor(() => expect(onMarked).toHaveBeenCalledTimes(1));
+    expect(onMark).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(1));
+    expect(onMark).toHaveBeenCalledTimes(1);
   });
 
-  it('says nothing when marking fails', async () => {
-    mocks.request.mockRejectedValue(new Error('offline'));
-    const onMarked = vi.fn();
-    render(<BillPaymentStatus bill={BILL} onMarked={onMarked} />, { wrapper });
+  it('does not call it when the payment is undone', async () => {
+    mocks.request.mockResolvedValue({});
+    const onMark = vi.fn();
+    const payment = { paidAt: '2026-12-09T12:00:00.000Z', source: 'manual' as const };
+    render(<BillPaymentStatus bill={{ ...BILL, payment }} onMark={onMark} />, { wrapper });
 
-    markAsPaid();
+    fireEvent.click(screen.getByRole('button', { name: 'Desfazer pagamento' }));
 
-    await waitFor(() => expect(mocks.error).toHaveBeenCalledTimes(1));
-    expect(onMarked).not.toHaveBeenCalled();
+    await waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(1));
+    expect(onMark).not.toHaveBeenCalled();
   });
 });
