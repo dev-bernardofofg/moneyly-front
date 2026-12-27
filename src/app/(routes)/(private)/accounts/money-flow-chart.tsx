@@ -6,7 +6,13 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import type { IMoneyFlowChartProps, IPlacedLink } from '@/types/routes-accounts.type';
 import { motion, useReducedMotion } from 'motion/react';
 import { useId, useRef } from 'react';
-import { BASE_HEIGHT, CHART_LABEL, FLOW_TONE_COLOR, REVEAL_SECONDS } from './money-flow.constant';
+import {
+  BASE_HEIGHT,
+  CHART_LABEL,
+  COMPACT_CHART_WIDTH,
+  FLOW_TONE_COLOR,
+  REVEAL_SECONDS,
+} from './money-flow.constant';
 import { linkHint } from './money-flow-chart.helpers';
 import { layoutFlow } from './money-flow-layout.helpers';
 import { MoneyFlowLink } from './money-flow-link';
@@ -22,7 +28,7 @@ export const MoneyFlowChart = ({
   onHint,
 }: IMoneyFlowChartProps) => {
   const [boxRef, boxSize] = useElementSize<HTMLDivElement>();
-  const compact = useIsMobile();
+  const isMobile = useIsMobile();
   const focusedLink = useRef<string | null>(null);
   const reducedMotion = useReducedMotion();
   // O useId traz caracteres que quebram o url(#...).
@@ -37,6 +43,7 @@ export const MoneyFlowChart = ({
   }
 
   const { width } = boxSize;
+  const compact = isMobile || width < COMPACT_CHART_WIDTH;
   const labelsAside = level.kind !== 'all';
   const { height, nodes, links } = layoutFlow(graph, { width, compact, labelsAside });
   const byId = new Map(nodes.map((node) => [node.id, node]));

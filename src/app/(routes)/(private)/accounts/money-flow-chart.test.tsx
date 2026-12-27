@@ -255,6 +255,14 @@ describe('MoneyFlowChart', () => {
     expect(onHint).toHaveBeenLastCalledWith(null);
   });
 
+  it('is compact when the chart itself is narrow', () => {
+    width = 479;
+    const { container } = setup();
+
+    expect(container).toHaveTextContent('R$ 155');
+    expect(container).not.toHaveTextContent('155,00');
+  });
+
   it('shortens the amounts and cuts a long name only on screen', () => {
     width = 330;
     const long = 'Uma categoria de nome muito comprido';
