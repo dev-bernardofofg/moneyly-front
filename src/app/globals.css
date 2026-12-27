@@ -172,6 +172,9 @@
     --expense-foreground: 0 0% 100%;
     --income-strong: 142 64% 24%; /* #166534 — texto de receita, AA em tamanho pequeno */
     --expense-strong: 0 74% 42%; /* #b91c1c — texto de despesa, AA em tamanho pequeno */
+    /* Só o gráfico de fluxo usa: faturas e caixinhas. */
+    --flow-bill: 17 88% 40%;
+    --flow-savings: 175 77% 26%;
     --info: 221 83% 53%; /* #2563eb — informativo */
     --info-foreground: 0 0% 100%;
     --highlight: 71 86% 89%;
@@ -249,6 +252,8 @@
     --expense-foreground: 0 0% 100%;
     --income-strong: 142 69% 58%; /* #4ade80 */
     --expense-strong: 0 91% 71%; /* #f87171 */
+    --flow-bill: 27 96% 61%;
+    --flow-savings: 172 66% 50%;
     --info: 221 83% 53%;
     --info-foreground: 0 0% 100%;
     --highlight: 74 61% 8%;
