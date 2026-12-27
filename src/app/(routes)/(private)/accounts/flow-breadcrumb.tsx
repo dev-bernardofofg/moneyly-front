@@ -1,6 +1,5 @@
 import {
   Breadcrumb,
-  BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
@@ -9,7 +8,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { IFlowBreadcrumbProps } from '@/types/routes-accounts.type';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, MoreHorizontal } from 'lucide-react';
 import { Fragment } from 'react';
 import {
   CRUMB_CLASS,
@@ -55,7 +54,7 @@ export const FlowBreadcrumb = ({
         <ChevronLeft aria-hidden />
       </Button>
       <Breadcrumb aria-label={FLOW_TRAIL_LABEL} className="min-w-0">
-        {/* Uma linha só: quem encolhe são os nomes. No celular, dos níveis do meio só cabe o último. */}
+        {/* Uma linha só, e quem encolhe são os nomes. No celular os níveis do meio dão lugar a "…". */}
         <BreadcrumbList className="flex-nowrap gap-1 sm:gap-1">
           <BreadcrumbItem className="shrink-0">
             <button type="button" className={CRUMB_CLASS} onClick={() => onOpen(ALL_LEVEL)}>
@@ -63,19 +62,17 @@ export const FlowBreadcrumb = ({
             </button>
           </BreadcrumbItem>
           <BreadcrumbSeparator className="shrink-0" />
-          {between.length > 1 && (
+          {between.length > 0 && (
             <>
-              <BreadcrumbItem className="shrink-0 sm:hidden">
-                <BreadcrumbEllipsis className="h-auto w-auto" />
+              <BreadcrumbItem aria-hidden className="shrink-0 sm:hidden">
+                <MoreHorizontal className="size-4" />
               </BreadcrumbItem>
               <BreadcrumbSeparator className="shrink-0 sm:hidden" />
             </>
           )}
-          {between.map((step, index) => (
+          {between.map((step) => (
             <Fragment key={levelToParam(step)}>
-              <BreadcrumbItem
-                className={cn('min-w-0', index < between.length - 1 && 'max-sm:hidden')}
-              >
+              <BreadcrumbItem className="min-w-0 max-sm:hidden">
                 <button
                   type="button"
                   className={cn(CRUMB_CLASS, 'max-w-full')}
@@ -84,12 +81,10 @@ export const FlowBreadcrumb = ({
                   <FlowCrumbName title={levelTitle(flow, step, accounts)} />
                 </button>
               </BreadcrumbItem>
-              <BreadcrumbSeparator
-                className={cn('shrink-0', index < between.length - 1 && 'max-sm:hidden')}
-              />
+              <BreadcrumbSeparator className="shrink-0 max-sm:hidden" />
             </Fragment>
           ))}
-          <BreadcrumbItem className="min-w-0 max-sm:shrink-2">
+          <BreadcrumbItem className="min-w-0">
             <BreadcrumbPage className="min-w-0 px-1.5 font-semibold leading-11 md:leading-9">
               <FlowCrumbName title={levelTitle(flow, level, accounts)} />
             </BreadcrumbPage>

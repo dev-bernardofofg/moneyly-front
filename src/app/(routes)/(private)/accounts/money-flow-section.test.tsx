@@ -518,6 +518,66 @@ describe('money flow navigation', () => {
   });
 });
 
+describe('money flow trail on a phone', () => {
+  // O jsdom não aplica o Tailwind: a classe diz em que largura cada item aparece.
+  const itemsOfTrail = () =>
+    [...screen.getByRole('navigation', { name: 'Caminho até aqui' }).querySelectorAll('li')].map(
+      (item) => {
+        let text = '…';
+        if (item.querySelector('button, [aria-current]')) text = item.textContent!;
+        else if (item.getAttribute('role') === 'presentation') text = '>';
+        let shown = 'always';
+        if (item.classList.contains('max-sm:hidden')) shown = 'from sm';
+        if (item.classList.contains('sm:hidden')) shown = 'below sm';
+        return `${text} ${shown}`;
+      }
+    );
+  const openOne = async () => {
+    await open();
+    fireEvent.click(node(`account:${MAIN}`)!);
+    await waitFor(() => expect(flowParam()).toBe(MAIN));
+  };
+
+  const openThree = async () => {
+    await openOne();
+    fireEvent.click(await chartButton('Faturas, R$ 400,00, abrir'));
+    await waitFor(() => expect(level()).toBe('bills'));
+    await click('bloco Diária');
+    await waitFor(() => expect(level()).toBe('account'));
+  };
+
+  it('has no ellipsis with a single level', async () => {
+    await openOne();
+
+    expect(itemsOfTrail()).toEqual(['Tudo always', '> always', 'Principal always']);
+  });
+
+  it('trades every level in between for one ellipsis', async () => {
+    await openThree();
+
+    expect(itemsOfTrail()).toEqual([
+      'Tudo always',
+      '> always',
+      '… below sm',
+      '> below sm',
+      'Principal from sm',
+      '> from sm',
+      'Faturas from sm',
+      '> from sm',
+      'Diária always',
+    ]);
+  });
+
+  it('says nothing of the ellipsis to a screen reader', async () => {
+    await openThree();
+
+    const spoken = within(screen.getByRole('navigation', { name: 'Caminho até aqui' }))
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+    expect(spoken).toEqual(['Tudo', 'Principal', 'Faturas', 'Diária']);
+  });
+});
+
 describe('money flow with the Esc key', () => {
   it('undoes the selection first, then goes up one level', async () => {
     await open('expenses');

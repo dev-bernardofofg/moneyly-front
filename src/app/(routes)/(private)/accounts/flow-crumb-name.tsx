@@ -6,9 +6,15 @@ export const FlowCrumbName = ({ title }: IFlowCrumbNameProps) => {
   const { base, isRemoved } = splitRemoved(title);
 
   return (
-    <span className="flex min-w-0">
+    // No celular "(removida)" vai para baixo do nome: ao lado, não sobraria largura para ele.
+    <span className="flex min-w-0 max-sm:flex-col max-sm:leading-tight">
       <span className="truncate">{base}</span>
-      {isRemoved && <span className="shrink-0 whitespace-pre"> {REMOVED_SUFFIX}</span>}
+      {isRemoved && (
+        <span className="shrink-0 whitespace-pre max-sm:whitespace-normal max-sm:text-xs max-sm:font-normal max-sm:text-muted-foreground">
+          {' '}
+          {REMOVED_SUFFIX}
+        </span>
+      )}
     </span>
   );
 };
