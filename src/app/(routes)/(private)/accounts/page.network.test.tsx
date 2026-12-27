@@ -2,7 +2,7 @@ import { onlineManager, type QueryClient } from '@tanstack/react-query';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AxiosRequestConfig } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { answerWith, createClient, renderPage } from './page.fixtures';
+import { answerWith, createClient, DAILY, renderPage } from './page.fixtures';
 import { stubChartSize } from './money-flow-section.test-utils';
 import { rememberTrail } from './money-flow-trail.memory';
 
@@ -25,6 +25,7 @@ const ACCOUNTS_ERROR = 'Não foi possível carregar as contas.';
 const BILLS_ERROR = 'Não foi possível carregar as faturas dos cartões.';
 const FLOW_ERROR = 'Não foi possível carregar o caminho do dinheiro.';
 const chart = () => screen.findByRole('group', { name: 'Caminho do dinheiro' });
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Falha só o endereço pedido, até alguém destravar.
 const failing = (url: string) => {
@@ -69,6 +70,69 @@ describe('AccountsPage with one block failing', () => {
       name: /^Principal/,
     });
     expect(tile).toBeDisabled();
+  });
+
+  it('keeps the chart when the accounts fail, and tries again', async () => {
+    const state = failing('/accounts/');
+    renderPage(client);
+
+    expect(await screen.findByText(ACCOUNTS_ERROR)).toBeInTheDocument();
+    expect(await chart()).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cadastre uma conta' })).not.toBeInTheDocument();
+
+    state.isDown = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    expect(await screen.findByRole('list', { name: 'Contas' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(ACCOUNTS_ERROR)).not.toBeInTheDocument());
+  });
+
+  it('asks a bounded number of times for the accounts that fail, and keeps the chart', async () => {
+    const state = failing('/accounts/');
+    renderPage(client);
+    const shown = await chart();
+    const asked = () =>
+      mocks.request.mock.calls.filter(([config]) => config.url === '/accounts/').length;
+    let skeletons = 0;
+    const watch = new MutationObserver(() => {
+      if (screen.queryByLabelText('Carregando o caminho do dinheiro')) skeletons += 1;
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+
+    await wait(150);
+    const settled = asked();
+    await wait(200);
+    watch.disconnect();
+
+    expect(asked()).toBe(settled);
+    expect(settled).toBeLessThanOrEqual(3);
+    expect(skeletons).toBe(0);
+    expect(await chart()).toBe(shown);
+
+    state.isDown = false;
+    fireEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
+
+    expect(await screen.findByRole('list', { name: 'Contas' })).toBeInTheDocument();
+  });
+
+  it('opens from the link an account the flow knows, with the accounts failing', async () => {
+    failing('/accounts/');
+    renderPage(client, `?flow=${DAILY}`);
+
+    const trail = await screen.findByRole('navigation', { name: 'Caminho até aqui' });
+    await waitFor(() => expect(trail).toHaveTextContent('Diária'));
+  });
+
+  it('falls back to everything for an unknown account, without rewriting the link', async () => {
+    failing('/accounts/');
+    const onUrlUpdate = vi.fn();
+    renderPage(client, '?flow=99999999-9999-4999-8999-999999999999', onUrlUpdate);
+
+    expect(await chart()).toBeInTheDocument();
+    await wait(150);
+
+    expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument();
+    expect(onUrlUpdate).not.toHaveBeenCalled();
   });
 
   it('keeps the cards usable, without amounts, when the bills fail', async () => {

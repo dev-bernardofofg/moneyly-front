@@ -22,7 +22,7 @@ import {
 
 export const useMoneyFlowAction = (): IMoneyFlowAction => {
   const { selectedPeriodId, periods } = usePeriod();
-  const { accounts, isLoading: accountsLoading } = useAccounts();
+  const { accounts, isFetched: accountsFetched } = useAccounts();
   let periodId: string | undefined;
   if (selectedPeriodId != null) periodId = selectedPeriodId;
   const query = useGetOverviewMoneyFlow(
@@ -48,7 +48,9 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
 
   let flow = null;
   let level = ALL_LEVEL;
-  if (data && !accountsLoading) {
+  // Basta a primeira resposta, mesmo de erro: cada observador novo refaz a busca que falhou, e voltar
+  // ao esqueleto remontaria o painel, num laço de pedidos.
+  if (data && accountsFetched) {
     flow = data;
     level = paramToLevel(param, accountIds);
   }
