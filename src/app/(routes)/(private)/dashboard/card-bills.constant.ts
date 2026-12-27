@@ -15,6 +15,3 @@ export const BILLS_IN_CALENDAR_CAPTION = 'Inclui as faturas que estão no calend
 export const PREDICTED_CHARGES_LABEL = 'cobranças previstas no cartão';
 export const PREVIOUS_CREDIT_LABEL = 'crédito da fatura anterior';
 export const PENDING_LABEL = 'pendente';
-export const BILL_PAID_TOAST = { message: 'Fatura marcada como paga', undo: 'Desfazer' } as const;
-export const DUE_DATE_PATTERN = 'dd/MM';
-export const BILL_DAY_PATTERN = 'yyyy-MM-dd';

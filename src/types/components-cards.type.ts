@@ -1,5 +1,6 @@
 import type React from 'react';
 import type { Account } from '@/api/generated/types/Account';
+import type { DashboardBill } from '@/types/routes-dashboard.type';
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import type { LucideIcon } from 'lucide-react';
 
@@ -79,4 +80,22 @@ export interface SectionProps {
   classNameContent?: string;
   titleRef?: React.Ref<HTMLHeadingElement>;
   action?: React.ReactNode;
+}
+
+export interface IBillPaymentUndo {
+  // Vai no aviso: com várias faturas, o "Desfazer" precisa dizer de qual é.
+  billName: string;
+  onOffered: () => void;
+}
+
+export interface IBillPaymentActionInput {
+  // Só quem não tem outro "Desfazer" na tela passa isto.
+  undo?: IBillPaymentUndo;
+  onMarked?: () => void;
+}
+
+export interface BillPaymentStatusProps {
+  bill: Pick<DashboardBill, 'accountId' | 'dueDate' | 'payment' | 'total'>;
+  predicted?: number;
+  onMarked?: () => void;
 }

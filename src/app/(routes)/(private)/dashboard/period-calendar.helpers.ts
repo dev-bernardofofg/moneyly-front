@@ -18,7 +18,7 @@ import type {
 import { format, getISODay, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { billKey, splitBillsBySalary } from './card-bills.helpers';
-import { DUE_DATE_PATTERN } from './card-bills.constant';
+import { DUE_DATE_PATTERN } from '@/components/cards/bill-payment.constant';
 import {
   CALENDAR_MAX_WEEKS,
   CALENDAR_TITLE,

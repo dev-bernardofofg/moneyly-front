@@ -7,7 +7,7 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import type { IPeriodCalendarSectionProps } from '@/types/routes-dashboard.type';
 import { useRef, useState } from 'react';
 import { CalendarBillsList } from './calendar-bills-list';
-import { DUE_DATE_PATTERN } from './card-bills.constant';
+import { DUE_DATE_PATTERN } from '@/components/cards/bill-payment.constant';
 import { splitBillsBySalary } from './card-bills.helpers';
 import { DayDetailDialog } from './day-detail-dialog';
 import { useCalendarAction } from './period-calendar.action';

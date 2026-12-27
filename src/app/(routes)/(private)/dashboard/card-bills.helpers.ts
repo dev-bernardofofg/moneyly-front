@@ -1,4 +1,5 @@
 import type { CardBills } from '@/api/generated/types/CardBills';
+import { BILL_DAY_PATTERN, DUE_DATE_PATTERN } from '@/components/cards/bill-payment.constant';
 import { FN_UTILS_DATE } from '@/lib/date';
 import type {
   BillItem,
@@ -7,18 +8,12 @@ import type {
   DashboardBillLimit,
 } from '@/types/routes-dashboard.type';
 import {
-  BILL_DAY_PATTERN,
   CARD_BILLS_HEADING,
-  DUE_DATE_PATTERN,
   LIMIT_ALERT_RATIO,
   MAX_BILL_CATEGORIES,
   OTHER_LABEL,
   UNDETAILED_LABEL,
 } from './card-bills.constant';
-
-// `dueDay` já é o dia em São Paulo (yyyy-MM-dd).
-export const describePaidBill = (name: string, dueDay: string): string =>
-  `${name}, vencimento ${FN_UTILS_DATE.formatDay(dueDay, DUE_DATE_PATTERN)}`;
 
 export const billItems = (bill: DashboardBill): BillItem[] => {
   const ranked = [...bill.categories].sort((a, b) => b.amount - a.amount);

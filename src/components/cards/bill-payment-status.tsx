@@ -2,12 +2,12 @@
 
 import { BaseButton } from '@/components/clickable/base-button';
 import { FN_UTILS_DATE } from '@/lib/date';
-import type { BillPaymentStatusProps } from '@/types/routes-dashboard.type';
+import type { BillPaymentStatusProps } from '@/types/components-cards.type';
 import { useBillPaymentAction } from './bill-payment.action';
-import { BILL_DAY_PATTERN } from './card-bills.constant';
+import { BILL_DAY_PATTERN } from './bill-payment.constant';
 
-export const BillPaymentStatus = ({ bill, predicted = 0 }: BillPaymentStatusProps) => {
-  const { markPaid, unmarkPaid, isPending } = useBillPaymentAction();
+export const BillPaymentStatus = ({ bill, predicted = 0, onMarked }: BillPaymentStatusProps) => {
+  const { markPaid, unmarkPaid, isPending } = useBillPaymentAction({ onMarked });
 
   if (!bill.dueDate) return null;
   const dueDay = FN_UTILS_DATE.formatInBusinessTZ(bill.dueDate, BILL_DAY_PATTERN);

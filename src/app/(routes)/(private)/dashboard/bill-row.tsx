@@ -1,7 +1,7 @@
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { BillRowProps } from '@/types/routes-dashboard.type';
 import { ChevronDown } from 'lucide-react';
-import { BillPaymentStatus } from './bill-payment-status';
+import { BillPaymentStatus } from '@/components/cards/bill-payment-status';
 import {
   PENDING_LABEL,
   PREDICTED_CHARGES_LABEL,

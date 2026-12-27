@@ -12,14 +12,14 @@ import {
 import { UNDO_TOAST_DURATION_MS } from '@/constants/toast.constant';
 import { getErrorMessage } from '@/lib/errors';
 import type { CustomAxiosError } from '@/types/error.type';
-import type { IBillPaymentActionInput } from '@/types/routes-dashboard.type';
+import type { IBillPaymentActionInput } from '@/types/components-cards.type';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
-import { BILL_PAID_TOAST } from './card-bills.constant';
-import { describePaidBill } from './card-bills.helpers';
+import { BILL_PAID_TOAST } from './bill-payment.constant';
+import { describePaidBill } from './bill-payment.helpers';
 
-export const useBillPaymentAction = ({ undo }: IBillPaymentActionInput = {}) => {
+export const useBillPaymentAction = ({ undo, onMarked }: IBillPaymentActionInput = {}) => {
   const queryClient = useQueryClient();
   const mutation = {
     onSuccess: () =>
@@ -38,6 +38,7 @@ export const useBillPaymentAction = ({ undo }: IBillPaymentActionInput = {}) => 
       onError: mutation.onError,
       onSuccess: (_response, variables) => {
         mutation.onSuccess();
+        if (onMarked) onMarked();
         if (!undo || !variables.data) return;
         const { id, data } = variables;
         toast.success(BILL_PAID_TOAST.message, {

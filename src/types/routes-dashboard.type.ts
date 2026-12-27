@@ -135,17 +135,6 @@ export interface ICardEventRowProps {
   onPaid: () => void;
 }
 
-export interface IBillPaymentUndo {
-  // Vai no aviso: com várias faturas, o "Desfazer" precisa dizer de qual é.
-  billName: string;
-  onOffered: () => void;
-}
-
-export interface IBillPaymentActionInput {
-  // Só quem não tem outro "Desfazer" na tela passa isto.
-  undo?: IBillPaymentUndo;
-}
-
 export interface ICalendarBillsListProps {
   data?: CardBills;
   bills: DashboardBill[];
@@ -244,11 +233,6 @@ export interface SetupStep {
 
 export interface AccountsOverviewSectionProps {
   cardBills?: CardBills;
-}
-
-export interface BillPaymentStatusProps {
-  bill: DashboardBill;
-  predicted?: number;
 }
 
 export type LastPaidBillProps = IPaidBill;
