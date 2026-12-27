@@ -141,6 +141,18 @@ describe('useCardBillsAction', () => {
     expect(result.current.selectedBill?.dueDate).toBe(JAN);
   });
 
+  it('keeps the paid month when the current card is tapped again', () => {
+    const { result, rerender } = render();
+
+    act(() => result.current.keepBill());
+    mocks.open = [owed('inter', 95934, FEB), owed('nubank', 199460, JAN)];
+    rerender();
+    act(() => result.current.selectCard('inter'));
+
+    expect(result.current.cardId).toBe('inter');
+    expect(result.current.selectedBill?.dueDate).toBe(JAN);
+  });
+
   it('falls back to the owed bill when the chosen month is gone', () => {
     const { result, rerender } = render();
 

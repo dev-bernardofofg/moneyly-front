@@ -56,7 +56,11 @@ export const useCardBillsAction = () => {
   let total: number | null = null;
   if (open) total = open.total;
 
-  const selectCard = (id: string) => setPicked({ accountId: id, dueDate: null });
+  // Tocar no cartão atual não pode largar o mês preso: o "Desfazer" sairia da tela.
+  const selectCard = (id: string) => {
+    if (id === accountId) return;
+    setPicked({ accountId: id, dueDate: null });
+  };
 
   const selectBill = (dueDate: string) => {
     if (shownId !== accountId) return;
