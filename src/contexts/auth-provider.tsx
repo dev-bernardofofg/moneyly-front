@@ -9,9 +9,9 @@ import { releasePushSubscription } from '@/lib/session';
 import { SETUP_CHECKLIST_DISMISS_KEY } from '@/lib/session.constant';
 import { createContext, useContext, useState } from 'react';
 import { User } from '@/api/generated';
-import type { AuthSuccessResponse, AuthContextProps } from '@/types/contexts.type';
+import type { AuthSuccessResponse, IAuthContextProps } from '@/types/contexts.type';
 
-const AuthContext = createContext<AuthContextProps | undefined>(undefined);
+const AuthContext = createContext<IAuthContextProps | undefined>(undefined);
 
 export const AuthProvider = ({ children }: React.PropsWithChildren) => {
   const [user, setUser] = useState<User | null>(() => {

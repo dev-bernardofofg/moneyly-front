@@ -4,7 +4,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UpsertCategoryForm } from './upsert-category.form';
-import type { IMutationMockOptions, UpsertCategoryFormProps } from '@/types/forms.type';
+import type { IMutationMockOptions, IUpsertCategoryFormProps } from '@/types/forms.type';
 
 const { createMutate, updateMutate, invalidateQueries } = vi.hoisted(() => ({
   createMutate: vi.fn(),
@@ -25,9 +25,9 @@ vi.mock('@tanstack/react-query', async (importOriginal) => ({
   useQueryClient: () => ({ invalidateQueries }),
 }));
 
-const category = { id: 'c1', name: 'Mercado' } as NonNullable<UpsertCategoryFormProps['category']>;
+const category = { id: 'c1', name: 'Mercado' } as NonNullable<IUpsertCategoryFormProps['category']>;
 
-const renderForm = (props: UpsertCategoryFormProps = {}) =>
+const renderForm = (props: IUpsertCategoryFormProps = {}) =>
   render(
     <Dialog>
       <UpsertCategoryForm {...props} />

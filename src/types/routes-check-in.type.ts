@@ -7,7 +7,7 @@ export type ImportPreviewItem = TransactionImportPreview['items'][number];
 
 export type ImportSalaryOccurrence = NonNullable<ImportPreviewItem['salaryOf']>;
 
-export interface ImportRowState {
+export interface IImportRowState {
   selected: boolean;
   categoryId: string;
   // create = nova transação; transfer = junta com a outra ponta; link = confirma o lançamento
@@ -29,172 +29,172 @@ export type CheckInStatus =
   | 'done'
   | 'confirmFailed';
 
-export interface CheckInFile {
+export interface ICheckInFile {
   id: string;
   source: File;
   // Base64url guardado na primeira leitura: a prévia é refeita sem reenvio do arquivo.
   content: string | null;
   status: CheckInStatus;
   preview: TransactionImportPreview | null;
-  rows: Record<string, ImportRowState>;
+  rows: Record<string, IImportRowState>;
   // Fixado na prévia: escolher a categoria não pode tirar a linha da revisão.
   exceptionIds: string[];
   error: string | null;
   result: TransactionImportResult | null;
 }
 
-export interface CheckInAddedAction {
+export interface ICheckInAddedAction {
   type: 'added';
-  files: CheckInFile[];
+  files: ICheckInFile[];
 }
 
-export interface CheckInPreviewingAction {
+export interface ICheckInPreviewingAction {
   type: 'previewing';
   id: string;
 }
 
-export interface CheckInPreviewedAction {
+export interface ICheckInPreviewedAction {
   type: 'previewed';
   id: string;
   preview: TransactionImportPreview;
   content: string;
 }
 
-export interface CheckInRefreshedAction {
+export interface ICheckInRefreshedAction {
   type: 'refreshed';
   id: string;
   preview: TransactionImportPreview;
 }
 
-export interface CheckInPreviewFailedAction {
+export interface ICheckInPreviewFailedAction {
   type: 'previewFailed';
   id: string;
   error: string;
 }
 
-export interface CheckInCategoryChosenAction {
+export interface ICheckInCategoryChosenAction {
   type: 'categoryChosen';
   id: string;
   title: string;
   categoryId: string;
 }
 
-export interface CheckInSalaryChosenAction {
+export interface ICheckInSalaryChosenAction {
   type: 'salaryChosen';
   id: string;
   externalId: string;
   salary: boolean;
 }
 
-export interface CheckInModeChosenAction {
+export interface ICheckInModeChosenAction {
   type: 'modeChosen';
   id: string;
   externalId: string;
-  mode: ImportRowState['mode'];
+  mode: IImportRowState['mode'];
 }
 
-export interface CheckInConfirmingAction {
+export interface ICheckInConfirmingAction {
   type: 'confirming';
   id: string;
 }
 
-export interface CheckInConfirmedAction {
+export interface ICheckInConfirmedAction {
   type: 'confirmed';
   id: string;
   result: TransactionImportResult;
 }
 
-export interface CheckInConfirmFailedAction {
+export interface ICheckInConfirmFailedAction {
   type: 'confirmFailed';
   id: string;
   error: string;
 }
 
-export interface CheckInRemovedAction {
+export interface ICheckInRemovedAction {
   type: 'removed';
   id: string;
 }
 
-export interface CheckInResetAction {
+export interface ICheckInResetAction {
   type: 'reset';
 }
 
 export type CheckInAction =
-  | CheckInAddedAction
-  | CheckInPreviewingAction
-  | CheckInPreviewedAction
-  | CheckInRefreshedAction
-  | CheckInPreviewFailedAction
-  | CheckInCategoryChosenAction
-  | CheckInModeChosenAction
-  | CheckInSalaryChosenAction
-  | CheckInConfirmingAction
-  | CheckInConfirmedAction
-  | CheckInConfirmFailedAction
-  | CheckInRemovedAction
-  | CheckInResetAction;
+  | ICheckInAddedAction
+  | ICheckInPreviewingAction
+  | ICheckInPreviewedAction
+  | ICheckInRefreshedAction
+  | ICheckInPreviewFailedAction
+  | ICheckInCategoryChosenAction
+  | ICheckInModeChosenAction
+  | ICheckInSalaryChosenAction
+  | ICheckInConfirmingAction
+  | ICheckInConfirmedAction
+  | ICheckInConfirmFailedAction
+  | ICheckInRemovedAction
+  | ICheckInResetAction;
 
-export interface AccountWithType {
+export interface IAccountWithType {
   type: string;
 }
 
-export interface AccountIdWithType extends AccountWithType {
+export interface IAccountIdWithType extends IAccountWithType {
   id: string;
 }
 
-export interface FreeBalanceChange {
+export interface IFreeBalanceChange {
   before: number | null;
   after: number | null;
 }
 
-export interface CheckInAccountOption {
+export interface ICheckInAccountOption {
   label: string;
   value: string;
 }
 
-export interface BillSummaryProps {
-  file: CheckInFile;
+export interface IBillSummaryProps {
+  file: ICheckInFile;
 }
 
-export interface CheckInFileCardProps {
-  file: CheckInFile;
+export interface ICheckInFileCardProps {
+  file: ICheckInFile;
   busy: boolean;
-  accountOptions: CheckInAccountOption[];
+  accountOptions: ICheckInAccountOption[];
   accountName?: string;
   onChooseAccount: (accountId: string) => void;
   onRetry: () => void;
   onRemove: () => void;
 }
 
-export interface ImportCategoryPickerProps {
+export interface IImportCategoryPickerProps {
   label: string;
   value: string;
   disabled?: boolean;
   onChange: (categoryId: string) => void;
 }
 
-export interface FinalSummaryProps {
-  balance: FreeBalanceChange;
-  files: CheckInFile[];
-  savingsChecks: SavingsCheck[];
-  openBillChecks: OpenBillCheck[];
+export interface IFinalSummaryProps {
+  balance: IFreeBalanceChange;
+  files: ICheckInFile[];
+  savingsChecks: ISavingsCheck[];
+  openBillChecks: IOpenBillCheck[];
   onRestart: () => void;
 }
 
 // Gravação feita depois da importação, listada no resumo final.
-export interface CheckInCheck {
+export interface ICheckInCheck {
   accountId: string;
   error: string | null;
 }
 
 // Saldo da caixinha conferido no check-in. estimated é null sem saldo inicial anterior.
-export interface SavingsCheck extends CheckInCheck {
+export interface ISavingsCheck extends ICheckInCheck {
   name: string;
   estimated: number | null;
   informed: number;
 }
 
-export interface CheckInSavingsProps {
+export interface ICheckInSavingsProps {
   accounts: Account[];
   values: Record<string, string>;
   disabled: boolean;
@@ -202,7 +202,7 @@ export interface CheckInSavingsProps {
 }
 
 // Cartão no check-in, com a fatura que recebe uma compra feita hoje.
-export interface OpenBillCard {
+export interface IOpenBillCard {
   accountId: string;
   name: string;
   dueDate: string;
@@ -210,20 +210,20 @@ export interface OpenBillCard {
   informedAt: string | null;
 }
 
-export interface OpenBillCheck extends CheckInCheck {
+export interface IOpenBillCheck extends ICheckInCheck {
   name: string;
   amount: number;
   dueDate: string;
 }
 
-export interface CheckInOpenBillsProps {
-  cards: OpenBillCard[];
+export interface ICheckInOpenBillsProps {
+  cards: IOpenBillCard[];
   values: Record<string, string>;
   disabled: boolean;
   onChange: (accountId: string, value: string) => void;
 }
 
-export interface CheckInMoneyInputProps {
+export interface ICheckInMoneyInputProps {
   id: string;
   labelledBy: string;
   describedBy: string;
@@ -232,66 +232,66 @@ export interface CheckInMoneyInputProps {
   onChange: (value: string) => void;
 }
 
-export interface CheckInResultListProps<T extends CheckInCheck> {
+export interface ICheckInResultListProps<T extends ICheckInCheck> {
   label: string;
   checks: T[];
   describeCheck: (check: T) => string;
 }
 
-export interface FileDropZoneProps {
+export interface IFileDropZoneProps {
   busy: boolean;
   onFiles: (files: File[]) => void;
 }
 
-export interface AccountsFreshnessProps {
+export interface IAccountsFreshnessProps {
   accounts: Account[];
 }
 
-export interface CheckInPreviewResponse {
+export interface ICheckInPreviewResponse {
   data: TransactionImportPreview;
 }
 
-export interface CheckInPreviewMutateData {
+export interface ICheckInPreviewMutateData {
   file: string;
   accountId?: string;
 }
 
-export interface CheckInPreviewMutateArgs {
-  data: CheckInPreviewMutateData;
+export interface ICheckInPreviewMutateArgs {
+  data: ICheckInPreviewMutateData;
 }
 
-export interface CheckInHeaderMockProps {
+export interface ICheckInHeaderMockProps {
   title: string;
 }
 
-export interface CheckInWrapperProps {
+export interface ICheckInWrapperProps {
   children: ReactNode;
 }
 
-export interface CheckInExternalIdRow {
+export interface ICheckInExternalIdRow {
   externalId: string;
 }
 
 export type CheckInStage = 'upload' | 'review' | 'summary' | 'done';
 
-export interface CheckInStageInput {
+export interface ICheckInStageInput {
   finished: boolean;
   importing: boolean;
   summaryOpen: boolean;
 }
 
-export interface CheckInStepperProps {
+export interface ICheckInStepperProps {
   stage: CheckInStage;
 }
 
-export interface ImportAccountSummary {
+export interface IImportAccountSummary {
   accountId: string;
   count: number;
   income: number;
   expense: number;
 }
 
-export interface ImportSummary {
+export interface IImportSummary {
   read: number;
   fileCount: number;
   from: string | null;
@@ -301,59 +301,59 @@ export interface ImportSummary {
   ignored: number;
   income: number;
   expense: number;
-  byAccount: ImportAccountSummary[];
+  byAccount: IImportAccountSummary[];
 }
 
-export interface ImportException {
-  file: CheckInFile;
+export interface IImportException {
+  file: ICheckInFile;
   item: ImportPreviewItem;
-  row: ImportRowState;
+  row: IImportRowState;
 }
 
-export interface ExceptionsCardProps {
-  files: CheckInFile[];
+export interface IExceptionsCardProps {
+  files: ICheckInFile[];
   nameById: Map<string, string>;
   disabled: boolean;
   onChooseCategory: (fileId: string, title: string, categoryId: string) => void;
-  onChooseMode: (fileId: string, externalId: string, mode: ImportRowState['mode']) => void;
+  onChooseMode: (fileId: string, externalId: string, mode: IImportRowState['mode']) => void;
   onChooseSalary: (fileId: string, externalId: string, salary: boolean) => void;
 }
 
-export interface SentFilesCardProps {
-  files: CheckInFile[];
+export interface ISentFilesCardProps {
+  files: ICheckInFile[];
   busy: boolean;
   nameById: Map<string, string>;
-  accountOptionsFor: (file: CheckInFile) => CheckInAccountOption[];
-  onChooseAccount: (file: CheckInFile, accountId: string) => void;
-  onRetry: (file: CheckInFile) => void;
+  accountOptionsFor: (file: ICheckInFile) => ICheckInAccountOption[];
+  onChooseAccount: (file: ICheckInFile, accountId: string) => void;
+  onRetry: (file: ICheckInFile) => void;
   onRemove: (fileId: string) => void;
 }
 
-export interface SalaryRow {
+export interface ISalaryRow {
   fileId: string;
   item: ImportPreviewItem;
   checked: boolean;
 }
 
-export interface CheckInSalaryProps {
-  rows: SalaryRow[];
+export interface ICheckInSalaryProps {
+  rows: ISalaryRow[];
   disabled: boolean;
   onChange: (fileId: string, externalId: string, salary: boolean) => void;
 }
 
-export interface CheckInSummaryProps {
-  files: CheckInFile[];
+export interface ICheckInSummaryProps {
+  files: ICheckInFile[];
   nameById: Map<string, string>;
   before: number | null;
   importing: boolean;
-  salary: Omit<CheckInSalaryProps, 'disabled'>;
-  savings: Omit<CheckInSavingsProps, 'disabled'>;
-  openBills: Omit<CheckInOpenBillsProps, 'disabled'>;
+  salary: Omit<ICheckInSalaryProps, 'disabled'>;
+  savings: Omit<ICheckInSavingsProps, 'disabled'>;
+  openBills: Omit<ICheckInOpenBillsProps, 'disabled'>;
   onConfirm: () => void;
   onBack: () => void;
 }
 
-export interface ContinueCardProps {
+export interface IContinueCardProps {
   read: number;
   canContinue: boolean;
   onContinue: () => void;

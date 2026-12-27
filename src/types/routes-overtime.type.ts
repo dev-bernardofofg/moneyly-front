@@ -1,26 +1,26 @@
 import type { ReactNode } from 'react';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
-import type { BaseTableOptions } from '@/types/components-tables.type';
+import type { IBaseTableOptions } from '@/types/components-tables.type';
 
-export interface OvertimeCompanyTotals {
+export interface IOvertimeCompanyTotals {
   name: string;
   hours: number;
   amount: number;
   count: number;
 }
 
-export interface OvertimeReportTotals {
+export interface IOvertimeReportTotals {
   hours: number;
   amount: number;
-  byCompany: OvertimeCompanyTotals[];
+  byCompany: IOvertimeCompanyTotals[];
 }
 
-export interface OvertimeTotals {
+export interface IOvertimeTotals {
   hours: number;
   amount: number;
 }
 
-export interface ExportOvertimePdfParams {
+export interface IExportOvertimePdfParams {
   month: number;
   year: number;
   companyId?: string;
@@ -28,7 +28,7 @@ export interface ExportOvertimePdfParams {
   ownerName?: string;
 }
 
-export interface OvertimeReportProps {
+export interface IOvertimeReportProps {
   records: OvertimeRecord[];
   month: number;
   year: number;
@@ -38,31 +38,31 @@ export interface OvertimeReportProps {
   generatedAt: number;
 }
 
-export interface OvertimeTableProps extends BaseTableOptions {
+export interface IOvertimeTableProps extends IBaseTableOptions {
   records: OvertimeRecord[];
   isLoading: boolean;
   /** Total do mês inteiro (todas as páginas), não só das linhas visíveis. */
-  totals?: OvertimeTotals | null;
+  totals?: IOvertimeTotals | null;
 }
 
-export interface MonthYear {
+export interface IMonthYear {
   month: number;
   year: number;
 }
 
-export interface OvertimeMonthNavigatorProps {
-  monthYear: MonthYear;
-  onChange: (next: MonthYear) => void;
+export interface IOvertimeMonthNavigatorProps {
+  monthYear: IMonthYear;
+  onChange: (next: IMonthYear) => void;
 }
 
-export interface HeaderMockProps {
+export interface IHeaderMockProps {
   title: string;
   showPeriod?: boolean;
   actions: ReactNode[];
   fabActions: { label: string; children: ReactNode }[];
 }
 
-export interface MenuMockProps {
+export interface IMenuMockProps {
   children?: ReactNode;
   onSelect?: () => void;
 }

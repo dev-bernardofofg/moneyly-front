@@ -4,11 +4,11 @@ import { PERIOD_STORAGE_KEY } from '@/contexts/period.constant';
 import { effectivePeriodId } from '@/hooks/use-periods.helpers';
 import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeriodSummary';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import type { PeriodContextType, PeriodProviderProps } from '@/types/contexts.type';
+import type { IPeriodContextType, IPeriodProviderProps } from '@/types/contexts.type';
 
-const PeriodContext = createContext<PeriodContextType | undefined>(undefined);
+const PeriodContext = createContext<IPeriodContextType | undefined>(undefined);
 
-export const PeriodProvider = ({ children }: PeriodProviderProps) => {
+export const PeriodProvider = ({ children }: IPeriodProviderProps) => {
   const [selectedPeriodId, setSelectedPeriodIdState] = useState<string | null>(null);
 
   useEffect(() => {

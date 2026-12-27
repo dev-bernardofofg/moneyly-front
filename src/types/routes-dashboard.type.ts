@@ -80,18 +80,18 @@ export interface ITransactionList {
   data?: Transaction[] | ITransactionPage;
 }
 
-export interface BillItem {
+export interface IBillItem {
   key: string;
   name: string;
   amount: number;
 }
 
-export interface BillsBySalary {
+export interface IBillsBySalary {
   before: DashboardBill[];
   after: DashboardBill[];
 }
 
-export interface BillRowProps {
+export interface IBillRowProps {
   bill: DashboardBill;
   // Quanto o Saldo Livre conta acima da fatura mostrada.
   predicted?: number;
@@ -169,7 +169,7 @@ export interface IFlowCard {
   through?: string;
 }
 
-export interface RankedCategory {
+export interface IRankedCategory {
   key: string;
   name: string;
   amount: number;
@@ -200,7 +200,7 @@ export interface ISpentSummary {
   refund: string | null;
 }
 
-export interface CategoryRankingSectionProps {
+export interface ICategoryRankingSectionProps {
   series: DashboardChartSeries;
   stats?: DashboardStats;
   loading: boolean;
@@ -208,16 +208,16 @@ export interface CategoryRankingSectionProps {
   onRetry?: () => void;
 }
 
-export interface SubscriptionsNoticeProps {
+export interface ISubscriptionsNoticeProps {
   subscriptions?: DashboardSubscriptions;
 }
 
-export interface AccountGroupProps {
+export interface IAccountGroupProps {
   label: string;
   children: ReactNode;
 }
 
-export interface AccountRowProps {
+export interface IAccountRowProps {
   name: string;
   amount?: number | null;
   missingLabel: string;
@@ -225,23 +225,23 @@ export interface AccountRowProps {
   muted?: boolean;
 }
 
-export interface SetupStep {
+export interface ISetupStep {
   key: string;
   text: string;
   href: string;
 }
 
-export interface AccountsOverviewSectionProps {
+export interface IAccountsOverviewSectionProps {
   cardBills?: CardBills;
 }
 
 export type LastPaidBillProps = IPaidBill;
 
-export interface CardBillsTestWrapperProps {
+export interface ICardBillsTestWrapperProps {
   children: ReactNode;
 }
 
-export interface PrivateErrorProps {
+export interface IPrivateErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }

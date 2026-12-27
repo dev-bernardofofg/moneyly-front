@@ -1,4 +1,4 @@
-import type { OvertimeReportProps } from '@/types/routes-overtime.type';
+import type { IOvertimeReportProps } from '@/types/routes-overtime.type';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { compareAsc } from 'date-fns';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
@@ -101,7 +101,7 @@ export const OvertimeReportDocument = ({
   companyName,
   logoSrc,
   generatedAt,
-}: OvertimeReportProps) => {
+}: IOvertimeReportProps) => {
   const totals = overtimeReportTotals(records);
   const period = reportPeriodLabel(month, year);
   const sorted = [...records].sort((a, b) => compareAsc(a.startTime, b.startTime));

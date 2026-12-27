@@ -1,4 +1,4 @@
-import type { ImportPreviewItem, ImportRowState } from '@/types/routes-check-in.type';
+import type { ImportPreviewItem, IImportRowState } from '@/types/routes-check-in.type';
 
 // base64url sem padding: é o formato que o back exige (o sanitizer global remove "=").
 export const toBase64Url = (buffer: ArrayBuffer): string => {
@@ -16,7 +16,7 @@ const suggestedCategoryOf = (item: ImportPreviewItem) => {
 };
 
 // Nada identificou a compra e o usuário ainda não trocou a categoria sugerida ("Outros").
-export const isUncategorized = (item: ImportPreviewItem, row: ImportRowState) =>
+export const isUncategorized = (item: ImportPreviewItem, row: IImportRowState) =>
   item.status !== 'imported' &&
   row.mode === 'create' &&
   item.suggestionSource === 'fallback' &&
@@ -26,7 +26,7 @@ export const isUncategorized = (item: ImportPreviewItem, row: ImportRowState) =>
 // está no app vem marcada para confirmar, não para duplicar.
 // Transferência sugerida nunca vem escolhida: o par é só valor e data, e aceitar apaga o
 // lançamento da outra conta.
-export const initialRowState = (item: ImportPreviewItem): ImportRowState => ({
+export const initialRowState = (item: ImportPreviewItem): IImportRowState => ({
   selected: ['new', 'transfer', 'possible_duplicate', 'savings'].includes(item.status),
   categoryId: suggestedCategoryOf(item),
   mode:

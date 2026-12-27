@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
-import type { UseDisclosureReturn } from '@/types/hooks.type';
+import type { IUseDisclosureReturn } from '@/types/hooks.type';
 
-export const useDisclosure = (initialState = false): UseDisclosureReturn => {
+export const useDisclosure = (initialState = false): IUseDisclosureReturn => {
   const [isOpen, setIsOpen] = useState(initialState);
 
   const onOpen = useCallback(() => setIsOpen(true), []);

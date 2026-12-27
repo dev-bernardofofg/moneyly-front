@@ -9,13 +9,13 @@ import { usePeriodChange } from '@/hooks/use-period-change';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { buildAdjustPeriodSchema } from '@/schemas/period.schema';
-import type { AdjustPeriodFormProps } from '@/types/forms.type';
+import type { IAdjustPeriodFormProps } from '@/types/forms.type';
 import type { AdjustPeriodFormValues } from '@/types/schemas.type';
 import { parseISO } from 'date-fns';
 import { useState } from 'react';
 import { calendarYears } from './period.form.helpers';
 
-export const AdjustPeriodForm = ({ startDate, expectedEnd }: AdjustPeriodFormProps) => {
+export const AdjustPeriodForm = ({ startDate, expectedEnd }: IAdjustPeriodFormProps) => {
   const [today] = useState(() => FN_UTILS_DATE.today());
   const startDay = FN_UTILS_DATE.businessDay(startDate);
   const refreshPeriods = usePeriodChange();

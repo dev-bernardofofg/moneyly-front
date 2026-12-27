@@ -6,12 +6,12 @@ import { BaseTable } from '@/components/tables/base-table';
 import { Badge } from '@/components/ui/badge';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertCategoryForm } from '@/forms/upsert-category.form';
-import type { CategoryOriginProps, CategoryTableProps } from '@/types/routes-categories.type';
+import type { ICategoryOriginProps, ICategoryTableProps } from '@/types/routes-categories.type';
 import { PencilIcon, Trash2 } from 'lucide-react';
 import { useCategoryAction } from './category.action';
 import { isGlobalCategory } from './category.utils';
 
-const CategoryOrigin = ({ category }: CategoryOriginProps) => (
+const CategoryOrigin = ({ category }: ICategoryOriginProps) => (
   <Badge variant={isGlobalCategory(category) ? 'secondary' : 'default'}>
     {isGlobalCategory(category) ? 'Moneyly' : 'Sua'}
   </Badge>
@@ -22,7 +22,7 @@ export const CategoryTable = ({
   tableOptions,
   onPaginationChange,
   isLoading,
-}: CategoryTableProps) => {
+}: ICategoryTableProps) => {
   const {
     categoryActions: { mutate, isPending },
   } = useCategoryAction();

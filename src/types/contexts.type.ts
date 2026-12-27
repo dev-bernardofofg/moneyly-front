@@ -3,7 +3,7 @@ import type { FinancialPeriodSummary } from '@/api/generated/types/FinancialPeri
 
 export type AuthSuccessResponse = PostAuthSignIn200;
 
-export interface AuthContextProps {
+export interface IAuthContextProps {
   user: User | null;
   token: string | null;
   setAuth: (response: AuthSuccessResponse) => void;
@@ -11,7 +11,7 @@ export interface AuthContextProps {
   signOut: () => Promise<void>;
 }
 
-export interface PeriodContextType {
+export interface IPeriodContextType {
   selectedPeriodId: string | null;
   setSelectedPeriodId: (periodId: string) => void;
   periods: FinancialPeriodSummary[];
@@ -20,6 +20,6 @@ export interface PeriodContextType {
   setLoading: (loading: boolean) => void;
 }
 
-export interface PeriodProviderProps {
+export interface IPeriodProviderProps {
   children: React.ReactNode;
 }

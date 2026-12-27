@@ -2,12 +2,12 @@
 
 import { savingsBalance } from '@/components/cards/savings-yield.helpers';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import type { CheckInSavingsProps } from '@/types/routes-check-in.type';
+import type { ICheckInSavingsProps } from '@/types/routes-check-in.type';
 import { CheckInMoneyInput } from './check-in-money-input';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
-export const CheckInSavings = ({ accounts, values, disabled, onChange }: CheckInSavingsProps) => (
+export const CheckInSavings = ({ accounts, values, disabled, onChange }: ICheckInSavingsProps) => (
   <section className="rounded-2xl border glass p-5">
     <h2 className="text-[17px] font-semibold">Caixinhas</h2>
     <p className="text-[13px] text-muted-foreground">Opcional. Confira com o app do banco</p>

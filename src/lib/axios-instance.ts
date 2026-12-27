@@ -4,7 +4,7 @@ import { getCookie, setSessionCookie } from '@/lib/cookies';
 import { endExpiredSession } from '@/lib/session';
 import { SIGN_IN_URLS } from '@/lib/session.constant';
 import type { PostAuthRefresh200, PostAuthRefresh401 } from '@/api/generated';
-import type { FailedQueueItem, RetriableRequestConfig } from '@/types/lib.type';
+import type { IFailedQueueItem, IRetriableRequestConfig } from '@/types/lib.type';
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000',
@@ -17,7 +17,7 @@ const refreshApi = axios.create({
 
 // Flag para evitar múltiplos refreshs simultâneos
 let isRefreshing = false;
-let failedQueue: FailedQueueItem[] = [];
+let failedQueue: IFailedQueueItem[] = [];
 
 // Função para processar a fila de requisições falhadas após refresh
 const processQueue = (error: any = null, token: string | null = null) => {
@@ -50,7 +50,7 @@ api.interceptors.response.use(
     return response;
   },
   async (error: AxiosError) => {
-    const originalRequest = error.config as RetriableRequestConfig;
+    const originalRequest = error.config as IRetriableRequestConfig;
 
     const isSignIn = SIGN_IN_URLS.some((url) => originalRequest.url?.includes(url));
 

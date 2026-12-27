@@ -1,6 +1,6 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import type { HistoryBill } from '@/types/routes-card-bills.type';
-import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
+import type { ICardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
@@ -53,7 +53,7 @@ const NUBANK = '7a1c9d2e-3b4f-4a6c-8d5e-1f0a2b3c4d5e';
 const DEC = '2026-12-07T03:00:00.000Z';
 const JAN = '2027-01-07T03:00:00.000Z';
 
-const wrapper = ({ children }: CardBillsTestWrapperProps) => (
+const wrapper = ({ children }: ICardBillsTestWrapperProps) => (
   <NuqsTestingAdapter hasMemory>
     <QueryClientProvider client={new QueryClient()}>
       <SidebarProvider>{children}</SidebarProvider>

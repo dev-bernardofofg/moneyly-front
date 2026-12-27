@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useEffect } from 'react';
-import type { PaginationProps } from '@/types/components-pagination.type';
+import type { IPaginationProps } from '@/types/components-pagination.type';
 
 export function Pagination({
   page,
@@ -29,7 +29,7 @@ export function Pagination({
   limitOptions = PAGINATION_LIMIT_OPTIONS,
   onPageChange,
   onLimitChange,
-}: PaginationProps) {
+}: IPaginationProps) {
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const startItem = total === 0 ? 0 : (page - 1) * limit + 1;
   const endItem = Math.min(page * limit, total);

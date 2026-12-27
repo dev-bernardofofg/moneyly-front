@@ -2,20 +2,20 @@ import type { ComponentProps } from 'react';
 import type { Button } from '@/components/ui/button';
 import type { LucideIcon } from 'lucide-react';
 
-export interface BaseButtonProps extends ComponentProps<typeof Button> {
+export interface IBaseButtonProps extends ComponentProps<typeof Button> {
   isLoading?: boolean;
   loadingText?: string;
   clickAction?: 'default' | 'sign-out' | 'create';
 }
 
-export interface GoogleAuthButtonProps {
+export interface IGoogleAuthButtonProps {
   onSuccess: (idToken: string) => void;
   isLoading?: boolean;
 }
 
 export type RowActionsLayout = 'icons' | 'list';
 
-export interface RowActionButtonProps extends Omit<
+export interface IRowActionButtonProps extends Omit<
   ComponentProps<typeof Button>,
   'children' | 'variant' | 'size'
 > {
@@ -25,7 +25,7 @@ export interface RowActionButtonProps extends Omit<
   accessibleName?: string;
 }
 
-export interface StatusSwitchProps {
+export interface IStatusSwitchProps {
   checked: boolean;
   label: string;
   disabled?: boolean;

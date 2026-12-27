@@ -3,7 +3,7 @@
 import { BaseButton } from '@/components/clickable/base-button';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import type { CheckInSummaryProps } from '@/types/routes-check-in.type';
+import type { ICheckInSummaryProps } from '@/types/routes-check-in.type';
 import { includedFiles, summarizeImport } from './check-in.helpers';
 import { CheckInOpenBills } from './check-in-open-bills';
 import { CheckInSalary } from './check-in-salary';
@@ -27,7 +27,7 @@ export const CheckInSummary = ({
   openBills,
   onConfirm,
   onBack,
-}: CheckInSummaryProps) => {
+}: ICheckInSummaryProps) => {
   const summary = summarizeImport(includedFiles(files));
   const period = [summary.from, summary.through]
     .filter(Boolean)

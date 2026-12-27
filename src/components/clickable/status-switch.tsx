@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
-import type { StatusSwitchProps } from '@/types/components-clickable.type';
+import type { IStatusSwitchProps } from '@/types/components-clickable.type';
 
-export const StatusSwitch = ({ checked, label, disabled, onToggle }: StatusSwitchProps) => (
+export const StatusSwitch = ({ checked, label, disabled, onToggle }: IStatusSwitchProps) => (
   <button
     type="button"
     role="switch"

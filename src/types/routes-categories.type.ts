@@ -1,11 +1,11 @@
 import type { Category } from '@/api/generated/hooks/moneylyAPI.schemas';
-import type { BaseTableOptions } from '@/types/components-tables.type';
+import type { IBaseTableOptions } from '@/types/components-tables.type';
 
-export interface CategoryTableProps extends BaseTableOptions {
+export interface ICategoryTableProps extends IBaseTableOptions {
   categories: Category[];
   isLoading: boolean;
 }
 
-export interface CategoryOriginProps {
+export interface ICategoryOriginProps {
   category: Category;
 }

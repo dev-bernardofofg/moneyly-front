@@ -1,9 +1,9 @@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import type { DescriptionPopoverProps } from '@/types/components-elements.type';
+import type { IDescriptionPopoverProps } from '@/types/components-elements.type';
 import { Info } from 'lucide-react';
 
 // Popover e não Tooltip: o Radix Tooltip não abre no toque, e aqui o texto é informação, não rótulo.
-export const DescriptionPopover = ({ text }: DescriptionPopoverProps) => (
+export const DescriptionPopover = ({ text }: IDescriptionPopoverProps) => (
   <Popover>
     <PopoverTrigger
       aria-label="Ver descrição"

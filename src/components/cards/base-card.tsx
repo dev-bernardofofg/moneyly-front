@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import type { BaseCardProps } from '@/types/components-cards.type';
+import type { IBaseCardProps } from '@/types/components-cards.type';
 
 export const BaseCard = ({
   children,
@@ -17,7 +17,7 @@ export const BaseCard = ({
   contentClassName,
   footer,
   headerAction,
-}: BaseCardProps) => {
+}: IBaseCardProps) => {
   return (
     <Card className={cn('grid grid-rows-[auto_1fr_auto] overflow-hidden', className)}>
       <CardHeader

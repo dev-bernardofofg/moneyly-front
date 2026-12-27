@@ -2,7 +2,7 @@ import type { Account } from '@/api/generated/types/Account';
 import type { TransactionCategory } from '@/api/generated/hooks/moneylyAPI.schemas';
 import type { Company, OvertimeRecord, RecurringTransaction, Transaction } from '@/api/generated';
 
-export interface ConfirmActionFormProps {
+export interface IConfirmActionFormProps {
   onConfirm: () => void;
   title: string;
   description: string;
@@ -13,32 +13,32 @@ export interface ConfirmActionFormProps {
   icon?: React.ReactNode;
 }
 
-export interface ClosePeriodFormProps {
+export interface IClosePeriodFormProps {
   startDate: string;
 }
 
-export interface AdjustPeriodFormProps {
+export interface IAdjustPeriodFormProps {
   startDate: string;
   expectedEnd: string;
 }
 
-export interface InitialConfigFormProps {
+export interface IInitialConfigFormProps {
   onSuccess: () => void;
 }
 
-export interface UpsertAccountFormProps {
+export interface IUpsertAccountFormProps {
   account?: Account;
 }
 
-export interface UpsertCategoryFormProps {
+export interface IUpsertCategoryFormProps {
   category?: TransactionCategory;
 }
 
-export interface UpsertCompanyFormProps {
+export interface IUpsertCompanyFormProps {
   company?: Company;
 }
 
-export interface UpsertOvertimeFormProps {
+export interface IUpsertOvertimeFormProps {
   overtimeRecord?: OvertimeRecord;
 }
 
@@ -46,22 +46,22 @@ export interface IUpsertTransferFormProps {
   fromAccountId?: string;
 }
 
-export interface UpsertTransactionRecurringFormProps {
+export interface IUpsertTransactionRecurringFormProps {
   recurringTransaction?: RecurringTransaction;
   onSaved?: () => void;
 }
 
-export interface UpsertTransactionFormProps {
+export interface IUpsertTransactionFormProps {
   transaction?: Transaction;
 }
 
 // Escolha do formulário sobre a entrada ser o salário.
-export interface SalaryChoice {
+export interface ISalaryChoice {
   type: 'income' | 'expense';
   isSalary: boolean;
 }
 
-export interface SalaryChoiceState {
+export interface ISalaryChoiceState {
   transactionId: string;
   value: boolean;
 }

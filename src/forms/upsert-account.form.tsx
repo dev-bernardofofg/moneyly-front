@@ -13,13 +13,13 @@ import { transactionDataQueryKeys } from '@/api/transaction-data-query-keys';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_STRING } from '@/lib/string';
 import { AccountDefaultValues, AccountSchema } from '@/schemas/account.schema';
-import type { UpsertAccountFormProps } from '@/types/forms.type';
+import type { IUpsertAccountFormProps } from '@/types/forms.type';
 import type { AccountFormValues } from '@/types/schemas.type';
 import type { PutAccountsIdMutationRequest } from '@/api/generated/types/PutAccountsId';
 
 const DAYS = Array.from({ length: 31 }, (_, i) => ({ label: String(i + 1), value: i + 1 }));
 
-export const UpsertAccountForm = ({ account }: UpsertAccountFormProps) => {
+export const UpsertAccountForm = ({ account }: IUpsertAccountFormProps) => {
   const isUpdate = !!account;
   const savedBalanceDate = account?.openingBalanceDate
     ? FN_UTILS_DATE.formatInBusinessTZ(account.openingBalanceDate, 'yyyy-MM-dd')

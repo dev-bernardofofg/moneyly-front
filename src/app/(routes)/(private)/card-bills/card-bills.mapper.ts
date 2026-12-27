@@ -1,8 +1,8 @@
 import type { CardBills } from '@/api/generated/types/CardBills';
-import type { CardOption, ICardTile } from '@/types/routes-card-bills.type';
+import type { ICardOption, ICardTile } from '@/types/routes-card-bills.type';
 
 export class CardBillsMapper {
-  static toTiles(cards: CardOption[], bills: CardBills['bills'] | undefined): ICardTile[] {
+  static toTiles(cards: ICardOption[], bills: CardBills['bills'] | undefined): ICardTile[] {
     return cards.map(({ id, name }) => {
       const tile: ICardTile = { id, name, bill: null };
       if (!bills) return tile;

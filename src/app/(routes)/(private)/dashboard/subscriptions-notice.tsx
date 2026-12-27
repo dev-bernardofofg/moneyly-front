@@ -1,9 +1,9 @@
 import { ROUTES } from '@/lib/routes';
-import type { SubscriptionsNoticeProps } from '@/types/routes-dashboard.type';
+import type { ISubscriptionsNoticeProps } from '@/types/routes-dashboard.type';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
-export const SubscriptionsNotice = ({ subscriptions }: SubscriptionsNoticeProps) => {
+export const SubscriptionsNotice = ({ subscriptions }: ISubscriptionsNoticeProps) => {
   if (!subscriptions || subscriptions.count === 0) return null;
 
   return (

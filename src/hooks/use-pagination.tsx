@@ -1,13 +1,13 @@
 import { parseAsInteger, useQueryStates } from 'nuqs';
 import { useCallback, useEffect } from 'react';
-import type { UsePaginationProps } from '@/types/hooks.type';
+import type { IUsePaginationProps } from '@/types/hooks.type';
 
 export const usePagination = ({
   initialPage = 1,
   initialLimit = 10,
   maxLimit = 100,
   serverPagination,
-}: UsePaginationProps = {}) => {
+}: IUsePaginationProps = {}) => {
   const [paginationParams, setPaginationParams] = useQueryStates({
     page: parseAsInteger.withDefault(initialPage),
     limit: parseAsInteger.withDefault(initialLimit),

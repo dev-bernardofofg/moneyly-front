@@ -15,15 +15,15 @@ export type IconType = ForwardRefExoticComponent<
   Omit<LucideProps, 'ref'> & RefAttributes<SVGSVGElement>
 >;
 
-export interface FailedQueueItem {
+export interface IFailedQueueItem {
   resolve: (value?: any) => void;
   reject: (error?: any) => void;
 }
 
-export interface RetriableRequestConfig extends InternalAxiosRequestConfig {
+export interface IRetriableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
-export interface ErrorWithMessage {
+export interface IErrorWithMessage {
   message: string;
 }

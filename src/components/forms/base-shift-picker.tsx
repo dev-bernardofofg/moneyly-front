@@ -20,7 +20,7 @@ import { ptBR } from 'date-fns/locale';
 import { CalendarIcon, Moon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { FieldValues, useController } from 'react-hook-form';
-import type { BaseShiftPickerProps, ClockPickerProps } from '@/types/components-forms.type';
+import type { IBaseShiftPickerProps, IClockPickerProps } from '@/types/components-forms.type';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
 const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
@@ -31,7 +31,7 @@ const STEPS = [
   { key: 'end', title: 'Terminou às' },
 ] as const;
 
-const ClockPicker = ({ value, onChange }: ClockPickerProps) => {
+const ClockPicker = ({ value, onChange }: IClockPickerProps) => {
   const [hour = '', minute = ''] = value ? value.split(':') : [];
   const chip = (selected: boolean) =>
     cn(
@@ -91,7 +91,7 @@ export function BaseShiftPicker<T extends FieldValues>({
   startName,
   endName,
   label = 'Turno',
-}: BaseShiftPickerProps<T>) {
+}: IBaseShiftPickerProps<T>) {
   const isMobile = useIsMobile();
   const errorId = useId();
   const [open, setOpen] = useState(false);

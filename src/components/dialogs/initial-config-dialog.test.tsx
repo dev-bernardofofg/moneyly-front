@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { InitialConfigDialog } from '@/components/dialogs/initial-config-dialog';
 import type {
-  InitialConfigFormMockProps,
-  RecurringFormMockProps,
-  WrapperProps,
+  IInitialConfigFormMockProps,
+  IRecurringFormMockProps,
+  IWrapperProps,
 } from '@/types/components-dialogs.type';
 
 const savedButton = (label: string, onSaved?: () => void) => (
@@ -15,11 +15,11 @@ const savedButton = (label: string, onSaved?: () => void) => (
 );
 
 vi.mock('@/forms/initial-config.form', () => ({
-  InitialConfigForm: ({ onSuccess }: InitialConfigFormMockProps) =>
+  InitialConfigForm: ({ onSuccess }: IInitialConfigFormMockProps) =>
     savedButton('Salvar renda', onSuccess),
 }));
 vi.mock('@/forms/upsert-transaction-recurring.form', () => ({
-  UpsertTransactionRecurringForm: ({ onSaved }: RecurringFormMockProps) =>
+  UpsertTransactionRecurringForm: ({ onSaved }: IRecurringFormMockProps) =>
     savedButton('Salvar conta', onSaved),
 }));
 vi.mock('@/components/dialogs/onboarding-preview', () => ({
@@ -29,7 +29,7 @@ vi.mock('@/components/dialogs/onboarding-preview', () => ({
 const renderDialog = () => {
   const onOpenChange = vi.fn();
   const onSuccess = vi.fn();
-  const wrapper = ({ children }: WrapperProps) => (
+  const wrapper = ({ children }: IWrapperProps) => (
     <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
   );
   render(<InitialConfigDialog open onOpenChange={onOpenChange} onSuccess={onSuccess} />, {

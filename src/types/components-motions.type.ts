@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { ReactNode } from 'react';
 
-export interface FadeProps {
+export interface IFadeProps {
   children: React.ReactNode;
   duration?: number;
   delay?: number;
@@ -10,7 +10,7 @@ export interface FadeProps {
   className?: string;
 }
 
-export interface StaggeredFadeProps {
+export interface IStaggeredFadeProps {
   children: ReactNode;
   className?: string;
   staggerDelay?: number;

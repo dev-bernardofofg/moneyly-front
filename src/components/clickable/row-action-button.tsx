@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button';
 import { useRowActionsLayout } from '@/components/clickable/row-actions-layout';
 import { cn } from '@/lib/utils';
 import { forwardRef } from 'react';
-import type { RowActionButtonProps } from '@/types/components-clickable.type';
+import type { IRowActionButtonProps } from '@/types/components-clickable.type';
 
-export const RowActionButton = forwardRef<HTMLButtonElement, RowActionButtonProps>(
+export const RowActionButton = forwardRef<HTMLButtonElement, IRowActionButtonProps>(
   ({ icon: Icon, label, destructive = false, accessibleName, className, ...props }, ref) => {
     const layout = useRowActionsLayout();
     const variant = destructive ? 'rowActionDestructive' : 'rowAction';

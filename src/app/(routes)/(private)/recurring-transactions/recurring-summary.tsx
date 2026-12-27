@@ -1,13 +1,13 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import type { RecurringSummaryProps } from '@/types/routes-recurring-transactions.type';
+import type { IRecurringSummaryProps } from '@/types/routes-recurring-transactions.type';
 import { monthlyEquivalent } from './recurring-transaction.utils';
 
 export const RecurringSummary = ({
   recurringTransactions,
   loading,
   unavailable = false,
-}: RecurringSummaryProps) => {
+}: IRecurringSummaryProps) => {
   let income = 0;
   let expense = 0;
   recurringTransactions.forEach((item) => {

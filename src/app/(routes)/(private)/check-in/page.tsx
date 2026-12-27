@@ -15,12 +15,12 @@ import Link from 'next/link';
 import { type ChangeEvent, type DragEvent, useState } from 'react';
 import { describeAccount, describeLastImport } from '@/components/cards/account-freshness.helpers';
 import type {
-  AccountsFreshnessProps,
-  CheckInFile,
-  ContinueCardProps,
-  FileDropZoneProps,
-  FinalSummaryProps,
-  FreeBalanceChange,
+  IAccountsFreshnessProps,
+  ICheckInFile,
+  IContinueCardProps,
+  IFileDropZoneProps,
+  IFinalSummaryProps,
+  IFreeBalanceChange,
 } from '@/types/routes-check-in.type';
 import { useCheckInAction } from './check-in.action';
 import {
@@ -38,7 +38,7 @@ import { CheckInSummary } from './check-in-summary';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
-const describeBalance = ({ before, after }: FreeBalanceChange) => {
+const describeBalance = ({ before, after }: IFreeBalanceChange) => {
   if (after === null) return 'Importação concluída, mas não foi possível atualizar o Saldo Livre.';
   return before === null
     ? `Saldo Livre depois ${money(after)}.`
@@ -46,10 +46,10 @@ const describeBalance = ({ before, after }: FreeBalanceChange) => {
 };
 
 const describeProgress = (
-  files: CheckInFile[],
+  files: ICheckInFile[],
   importing: boolean,
   finished: boolean,
-  balance: FreeBalanceChange | null
+  balance: IFreeBalanceChange | null
 ) => {
   if (finished && balance) return `Check-in concluído. ${describeBalance(balance)}`;
   if (importing) return 'Importando arquivos...';
@@ -80,7 +80,7 @@ const FinalSummary = ({
   savingsChecks,
   openBillChecks,
   onRestart,
-}: FinalSummaryProps) => (
+}: IFinalSummaryProps) => (
   <Section Icon={CircleCheck} title="Check-in concluído" titleRef={focusTitle}>
     <div className="space-y-3 py-2">
       <dl className="space-y-1 rounded-2xl bg-highlight p-4">
@@ -138,7 +138,7 @@ const FinalSummary = ({
   </Section>
 );
 
-const FileDropZone = ({ busy, onFiles }: FileDropZoneProps) => {
+const FileDropZone = ({ busy, onFiles }: IFileDropZoneProps) => {
   const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
     // Limpar o value esvazia o FileList; copiar antes permite reenviar o mesmo arquivo.
     let selected: File[] = [];
@@ -193,7 +193,7 @@ const FileDropZone = ({ busy, onFiles }: FileDropZoneProps) => {
   );
 };
 
-const AccountsFreshness = ({ accounts }: AccountsFreshnessProps) => {
+const AccountsFreshness = ({ accounts }: IAccountsFreshnessProps) => {
   const [today] = useState(() => FN_UTILS_DATE.today());
 
   return (
@@ -219,7 +219,7 @@ const AccountsFreshness = ({ accounts }: AccountsFreshnessProps) => {
   );
 };
 
-const ContinueCard = ({ read, canContinue, onContinue }: ContinueCardProps) => (
+const ContinueCard = ({ read, canContinue, onContinue }: IContinueCardProps) => (
   <section className="rounded-2xl border border-border bg-highlight p-5">
     <p className="text-[13px] font-medium text-muted-foreground">Check-in</p>
     <p className="mt-2 text-[15px]">

@@ -2,14 +2,14 @@
 
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import type { CheckInSalaryProps } from '@/types/routes-check-in.type';
+import type { ICheckInSalaryProps } from '@/types/routes-check-in.type';
 import { SALARY_DAY_PATTERN } from './check-in.constant';
 import { describeSalaryPeriod } from './check-in.helpers';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 const day = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, SALARY_DAY_PATTERN);
 
-export const CheckInSalary = ({ rows, disabled, onChange }: CheckInSalaryProps) => (
+export const CheckInSalary = ({ rows, disabled, onChange }: ICheckInSalaryProps) => (
   <section className="rounded-2xl border glass p-5">
     <h2 className="text-[17px] font-semibold">Salário</h2>
     <p className="text-[13px] text-muted-foreground">

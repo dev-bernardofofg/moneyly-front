@@ -4,7 +4,7 @@ import type { DashboardBill } from '@/types/routes-dashboard.type';
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import type { LucideIcon } from 'lucide-react';
 
-export interface BaseCardProps {
+export interface IBaseCardProps {
   children: React.ReactNode;
   title: string;
   description?: string;
@@ -14,7 +14,7 @@ export interface BaseCardProps {
   headerAction?: React.ReactNode;
 }
 
-export interface FreeBalanceSectionProps {
+export interface IFreeBalanceSectionProps {
   forecast?: ForecastResponse;
   accounts?: Account[];
   accountsLoading?: boolean;
@@ -43,18 +43,18 @@ export interface IFreeBalanceGaugeProps {
   children: React.ReactNode;
 }
 
-export interface FreeBalanceStatAction {
+export interface IFreeBalanceStatAction {
   label: string;
   href: string;
 }
 
 // Um número do rodapé do Saldo Livre. Sem valor, mostra a ação que falta para ter o número.
-export interface FreeBalanceStat {
+export interface IFreeBalanceStat {
   key: string;
   label: string;
   value: string | null;
   caption: string | null;
-  action: FreeBalanceStatAction | null;
+  action: IFreeBalanceStatAction | null;
 }
 
 export type PreviousBalance = NonNullable<ForecastResponse['freeBalance']['previous']>;
@@ -71,7 +71,7 @@ export interface IDeltaPillProps {
   pill: IDeltaPill;
 }
 
-export interface SectionProps {
+export interface ISectionProps {
   Icon?: LucideIcon;
   title: string;
   children: React.ReactNode;
@@ -105,7 +105,7 @@ export interface IPaymentOutcome {
   isUnmarked: boolean;
 }
 
-export interface BillPaymentStatusProps {
+export interface IBillPaymentStatusProps {
   bill: Pick<DashboardBill, 'accountId' | 'dueDate' | 'payment' | 'total'>;
   predicted?: number;
   disabled?: boolean;

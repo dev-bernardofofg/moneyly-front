@@ -16,7 +16,7 @@ import {
 } from '@/api/generated/hooks/transactions/transactions';
 import type { SubscriptionCandidate } from '@/api/generated/types/SubscriptionCandidate';
 import { CustomAxiosError } from '@/types/error.type';
-import type { SubscriptionRowProps } from '@/types/routes-insights.type';
+import type { ISubscriptionRowProps } from '@/types/routes-insights.type';
 import { useQueryClient } from '@tanstack/react-query';
 import { Repeat } from 'lucide-react';
 import { toast } from 'sonner';
@@ -28,7 +28,7 @@ const CADENCE_LABEL: Record<SubscriptionCandidate['cadence'], string> = {
   yearly: 'Anual',
 };
 
-export const SubscriptionRow = ({ candidate }: SubscriptionRowProps) => {
+export const SubscriptionRow = ({ candidate }: ISubscriptionRowProps) => {
   const queryClient = useQueryClient();
 
   const idempotency = useIdempotencyKey();

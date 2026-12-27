@@ -1,7 +1,7 @@
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_STRING } from '@/lib/string';
 import type { RecurringTransaction, Transaction } from '@/api/generated';
-import type { SalaryChoice } from '@/types/forms.type';
+import type { ISalaryChoice } from '@/types/forms.type';
 import type { UpsertTransactionFormValues } from '@/types/schemas.type';
 
 // Mesma regra do back: a entrada mensal ativa de maior valor é o salário.
@@ -21,7 +21,7 @@ export const isSalaryTransaction = (
 ) => salaryId !== undefined && transaction.recurringTransactionId === salaryId;
 
 export const salaryLinkOf = (
-  { type, isSalary }: SalaryChoice,
+  { type, isSalary }: ISalaryChoice,
   transaction: Pick<Transaction, 'recurringTransactionId'>,
   salaryId: string | undefined
 ): string | null | undefined => {

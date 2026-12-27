@@ -6,7 +6,7 @@ import type {
   IBlockRect,
   ICategoryBlock,
   ISpentSummary,
-  RankedCategory,
+  IRankedCategory,
 } from '@/types/routes-dashboard.type';
 import {
   AMOUNT_CHAR_WIDTH_PX,
@@ -20,10 +20,10 @@ import {
   SMALLEST_BOX_SIZE,
 } from './category-blocks.constant';
 
-const sumAmounts = (rows: RankedCategory[]) => rows.reduce((total, row) => total + row.amount, 0);
+const sumAmounts = (rows: IRankedCategory[]) => rows.reduce((total, row) => total + row.amount, 0);
 
 // Posição do corte que deixa os dois grupos com a soma mais parecida.
-const balancedCut = (rows: RankedCategory[]) => {
+const balancedCut = (rows: IRankedCategory[]) => {
   const half = sumAmounts(rows) / 2;
   let cut = 1;
   let gap = Infinity;
@@ -37,7 +37,7 @@ const balancedCut = (rows: RankedCategory[]) => {
   return cut;
 };
 
-const splitBox = (rows: RankedCategory[], box: IBlockBox, aspect: number): IBlockRect[] => {
+const splitBox = (rows: IRankedCategory[], box: IBlockBox, aspect: number): IBlockRect[] => {
   if (rows.length === 1) {
     const labelled = box.width >= MIN_LABELLED_WIDTH && box.height >= MIN_LABELLED_HEIGHT;
     return [{ key: rows[0]!.key, ...box, labelled }];
@@ -64,7 +64,7 @@ const splitBox = (rows: RankedCategory[], box: IBlockBox, aspect: number): IBloc
   return [...splitBox(head, first, aspect), ...splitBox(tail, second, aspect)];
 };
 
-export const layoutBlocks = (rows: RankedCategory[], aspect: number): IBlockRect[] => {
+export const layoutBlocks = (rows: IRankedCategory[], aspect: number): IBlockRect[] => {
   if (rows.length === 0) return [];
   return splitBox(rows, CATEGORY_BLOCKS_BOX, aspect);
 };
@@ -83,7 +83,7 @@ const formatShare = (amount: number, total: number) => {
 };
 
 export const buildCategoryBlocks = (
-  rows: RankedCategory[],
+  rows: IRankedCategory[],
   size: IElementSize = SMALLEST_BOX_SIZE
 ): ICategoryBlock[] => {
   const total = sumAmounts(rows);
@@ -106,7 +106,7 @@ export const buildCategoryBlocks = (
 };
 
 // Os blocos somam só as categorias acima de zero; o total do período já abate os estornos.
-export const describeSpent = (rows: RankedCategory[], stats?: DashboardStats): ISpentSummary => {
+export const describeSpent = (rows: IRankedCategory[], stats?: DashboardStats): ISpentSummary => {
   const blocksTotal = sumAmounts(rows);
   let total = blocksTotal;
   if (stats) total = stats.totalExpense;

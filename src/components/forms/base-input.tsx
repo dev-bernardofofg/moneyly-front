@@ -12,14 +12,14 @@ import { motion } from 'motion/react';
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import React, { forwardRef, useRef, useState } from 'react';
 import { FieldValues } from 'react-hook-form';
-import type { IBaseInput, MoneyIconProps, WithDisplayName } from '@/types/components-forms.type';
+import type { IBaseInput, IMoneyIconProps, IWithDisplayName } from '@/types/components-forms.type';
 import { maskMoney } from './base-input.helpers';
 import {
   MONEY_INPUT_MAX_LENGTH,
   SIGNED_MONEY_INPUT_MAX_LENGTH,
 } from '@/schemas/form-limits.constant';
 
-const MoneyIcon = ({ className }: MoneyIconProps) => (
+const MoneyIcon = ({ className }: IMoneyIconProps) => (
   <span className={cn('font-medium text-muted-foreground', className)}>R$</span>
 );
 
@@ -159,6 +159,6 @@ function BaseInputInner<T extends FieldValues>(
 export const BaseInput = forwardRef(BaseInputInner) as (<T extends FieldValues>(
   props: IBaseInput<T> & React.RefAttributes<HTMLInputElement>
 ) => React.ReactElement | null) &
-  WithDisplayName;
+  IWithDisplayName;
 
 BaseInput.displayName = 'BaseInput';

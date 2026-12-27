@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertOvertimeForm } from '@/forms/upsert-overtime.form';
-import type { OvertimeTableProps } from '@/types/routes-overtime.type';
+import type { IOvertimeTableProps } from '@/types/routes-overtime.type';
 import { formatHoursLong } from './overtime-report.helpers';
 import {
   getGetOvertimeQueryKey,
@@ -33,7 +33,7 @@ export const OvertimeTable = ({
   tableOptions,
   onPaginationChange,
   totals,
-}: OvertimeTableProps) => {
+}: IOvertimeTableProps) => {
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: getGetOvertimeQueryKey() });
     queryClient.invalidateQueries({ queryKey: getGetOvertimeSummaryQueryKey() });

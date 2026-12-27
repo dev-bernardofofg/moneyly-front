@@ -1,4 +1,4 @@
-import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
+import type { ICardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
@@ -16,7 +16,7 @@ const LIST = { data: [{ id: '1' }], pagination: { total: 1, totalPages: 1 } };
 
 const renderList = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const wrapper = ({ children }: CardBillsTestWrapperProps) => (
+  const wrapper = ({ children }: ICardBillsTestWrapperProps) => (
     <NuqsTestingAdapter>
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     </NuqsTestingAdapter>

@@ -6,30 +6,30 @@ import type {
 import type { TransactionImportPreview } from '@/api/generated/types/TransactionImportPreview';
 import type { TransactionImportResult } from '@/api/generated/types/TransactionImportResult';
 import type {
-  AccountIdWithType,
-  AccountWithType,
+  IAccountIdWithType,
+  IAccountWithType,
   CheckInAction,
-  CheckInCheck,
-  CheckInFile,
+  ICheckInCheck,
+  ICheckInFile,
   CheckInStage,
-  CheckInStageInput,
-  ImportAccountSummary,
-  ImportException,
+  ICheckInStageInput,
+  IImportAccountSummary,
+  IImportException,
   ImportPreviewItem,
-  ImportRowState,
+  IImportRowState,
   ImportSalaryOccurrence,
-  ImportSummary,
-  OpenBillCard,
-  OpenBillCheck,
-  SalaryRow,
-  SavingsCheck,
+  IImportSummary,
+  IOpenBillCard,
+  IOpenBillCheck,
+  ISalaryRow,
+  ISavingsCheck,
 } from '@/types/routes-check-in.type';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { SALARY_DAY_PATTERN } from './check-in.constant';
 import { initialRowState, isUncategorized } from './import-statement.helpers';
 
-export const accountIdOf = (file: CheckInFile) => {
+export const accountIdOf = (file: ICheckInFile) => {
   if (file.preview?.accountId != null) return file.preview.accountId;
   return '';
 };
@@ -44,7 +44,7 @@ export const billRowsTotal = (items: ImportPreviewItem[]) =>
     return total - item.amount;
   }, 0);
 
-export const isException = (item: ImportPreviewItem, row: ImportRowState) =>
+export const isException = (item: ImportPreviewItem, row: IImportRowState) =>
   item.status === 'possible_duplicate' ||
   item.status === 'transfer' ||
   (item.status === 'new' && isUncategorized(item, row));
@@ -54,7 +54,7 @@ const hasUnseenTransfer = (item: ImportPreviewItem, previous: ImportPreviewItem 
   item.status === 'transfer' &&
   previous?.transferOf?.transactionId !== item.transferOf?.transactionId;
 
-export const createCheckInFile = (id: string, source: File): CheckInFile => ({
+export const createCheckInFile = (id: string, source: File): ICheckInFile => ({
   id,
   source,
   content: null,
@@ -67,10 +67,10 @@ export const createCheckInFile = (id: string, source: File): CheckInFile => ({
 });
 
 const applyPreview = (
-  file: CheckInFile,
+  file: ICheckInFile,
   preview: TransactionImportPreview,
   content: string
-): CheckInFile => {
+): ICheckInFile => {
   const rows = Object.fromEntries(
     preview.items.map((item) => [item.externalId, initialRowState(item)])
   );
@@ -89,8 +89,8 @@ const applyPreview = (
 const mergeRow = (
   item: ImportPreviewItem,
   previous: ImportPreviewItem | undefined,
-  row: ImportRowState | undefined
-): ImportRowState => {
+  row: IImportRowState | undefined
+): IImportRowState => {
   const initial = initialRowState(item);
   if (!previous || !row) return initial;
 
@@ -115,10 +115,10 @@ const mergeRow = (
 // Cada arquivo sugere o salário sem saber dos outros: dois extratos com entrada perto da mesma
 // ocorrência viriam os dois marcados. Entre as sugestões que o usuário não tocou fica a maior,
 // recalculada a cada mudança no lote; a caixa que ele mexeu à mão nunca muda.
-const keepOneSuggestedSalary = (files: CheckInFile[]): CheckInFile[] => {
+const keepOneSuggestedSalary = (files: ICheckInFile[]): ICheckInFile[] => {
   const keyOf = (item: ImportPreviewItem) =>
     `${item.salaryOf!.recurringTransactionId}:${item.salaryOf!.occurrenceDate}`;
-  const suggested = (file: CheckInFile) =>
+  const suggested = (file: ICheckInFile) =>
     selectedItems(file).filter(
       (item) => item.salaryOf && item.salarySuggested && !file.rows[item.externalId]!.salaryTouched
     );
@@ -145,7 +145,10 @@ const keepOneSuggestedSalary = (files: CheckInFile[]): CheckInFile[] => {
 };
 
 // Roda durante a confirmação, sobre a prévia refeita depois de outro arquivo entrar no banco.
-export const mergePreview = (file: CheckInFile, preview: TransactionImportPreview): CheckInFile => {
+export const mergePreview = (
+  file: ICheckInFile,
+  preview: TransactionImportPreview
+): ICheckInFile => {
   const previousItems = new Map(file.preview?.items.map((item) => [item.externalId, item]));
   const unseen = new Set(
     preview.items
@@ -181,7 +184,7 @@ export const mergePreview = (file: CheckInFile, preview: TransactionImportPrevie
 };
 
 // Mesma descrição = mesmo estabelecimento: a escolha vale para todas as linhas iguais.
-const applyCategory = (file: CheckInFile, title: string, categoryId: string): CheckInFile => {
+const applyCategory = (file: ICheckInFile, title: string, categoryId: string): ICheckInFile => {
   const rows = { ...file.rows };
   let items: ImportPreviewItem[] = [];
   if (file.preview?.items != null) items = file.preview.items;
@@ -193,14 +196,14 @@ const applyCategory = (file: CheckInFile, title: string, categoryId: string): Ch
   return { ...file, rows };
 };
 
-export const checkInReducer = (files: CheckInFile[], action: CheckInAction): CheckInFile[] => {
+export const checkInReducer = (files: ICheckInFile[], action: CheckInAction): ICheckInFile[] => {
   if (action.type === 'added') return [...files, ...action.files];
   if (action.type === 'reset') return [];
   if (action.type === 'removed') {
     return keepOneSuggestedSalary(files.filter((file) => file.id !== action.id));
   }
 
-  const update = (patch: (file: CheckInFile) => CheckInFile) =>
+  const update = (patch: (file: ICheckInFile) => ICheckInFile) =>
     files.map((file) => (file.id === action.id ? patch(file) : file));
 
   switch (action.type) {
@@ -252,36 +255,36 @@ export const checkInReducer = (files: CheckInFile[], action: CheckInAction): Che
   }
 };
 
-export const summarizeFiles = (files: CheckInFile[]) => ({
+export const summarizeFiles = (files: ICheckInFile[]) => ({
   ready: files.filter((file) => file.status === 'ready').length,
   review: files.filter((file) => file.status === 'review').length,
   failed: files.filter((file) => file.status === 'failed' || file.status === 'confirmFailed')
     .length,
 });
 
-const selectedItems = ({ preview, rows }: CheckInFile) => {
+const selectedItems = ({ preview, rows }: ICheckInFile) => {
   let items: ImportPreviewItem[] = [];
   if (preview?.items != null) items = preview.items;
   return items.filter((item) => rows[item.externalId]?.selected);
 };
 
 // Sem "Outros" cadastrada a sugestão vem nula, e o back recusa linha nova sem categoria.
-export const hasMissingCategory = (file: CheckInFile) =>
+export const hasMissingCategory = (file: ICheckInFile) =>
   selectedItems(file).some((item) => {
     const row = file.rows[item.externalId]!;
     return row.mode === 'create' && !row.categoryId;
   });
 
-export const confirmableFiles = (files: CheckInFile[]) =>
+export const confirmableFiles = (files: ICheckInFile[]) =>
   files.filter(
     (file) =>
       ['ready', 'review', 'confirmFailed'].includes(file.status) && !hasMissingCategory(file)
   );
 
-const EXCLUDED_FROM_SUMMARY: CheckInFile['status'][] = ['failed', 'needsAccount', 'previewing'];
+const EXCLUDED_FROM_SUMMARY: ICheckInFile['status'][] = ['failed', 'needsAccount', 'previewing'];
 
 // Arquivo com erro ou sem conta não trava os demais: só fica de fora do resumo.
-export const includedFiles = (files: CheckInFile[]) =>
+export const includedFiles = (files: ICheckInFile[]) =>
   files.filter(
     (file) =>
       file.preview !== null &&
@@ -289,16 +292,16 @@ export const includedFiles = (files: CheckInFile[]) =>
       !(file.status !== 'done' && file.status !== 'confirming' && hasMissingCategory(file))
   );
 
-const canContinueOrBusy = (files: CheckInFile[]) =>
+const canContinueOrBusy = (files: ICheckInFile[]) =>
   !files.some((file) => file.status === 'previewing') && includedFiles(files).length > 0;
 
-export const canContinue = (files: CheckInFile[]) =>
+export const canContinue = (files: ICheckInFile[]) =>
   !files.some((file) => file.status === 'previewing') && confirmableFiles(files).length > 0;
 
 // Derivado, não guardado: confirmar um lote fecha o resumo, e o que sobrar volta para a revisão.
 export const checkInStage = (
-  files: CheckInFile[],
-  { finished, importing, summaryOpen }: CheckInStageInput
+  files: ICheckInFile[],
+  { finished, importing, summaryOpen }: ICheckInStageInput
 ): CheckInStage => {
   if (finished) return 'done';
   if (files.length === 0) return 'upload';
@@ -308,7 +311,7 @@ export const checkInStage = (
   return 'review';
 };
 
-export const listExceptions = (files: CheckInFile[]): ImportException[] =>
+export const listExceptions = (files: ICheckInFile[]): IImportException[] =>
   files.flatMap((file) => {
     if (file.status === 'done' || file.status === 'needsAccount' || !file.preview) return [];
     return file.preview.items
@@ -330,8 +333,8 @@ const latest = (current: string | null, candidate: string | null) => {
 
 // Entrada e saída só contam linhas que viram transação nova: transferência, caixinha e
 // vínculo com lançamento existente não mudam a renda nem o gasto.
-export const summarizeImport = (files: CheckInFile[]): ImportSummary => {
-  const summary: ImportSummary = {
+export const summarizeImport = (files: ICheckInFile[]): IImportSummary => {
+  const summary: IImportSummary = {
     read: 0,
     fileCount: 0,
     from: null,
@@ -343,7 +346,7 @@ export const summarizeImport = (files: CheckInFile[]): ImportSummary => {
     expense: 0,
     byAccount: [],
   };
-  const byAccount = new Map<string, ImportAccountSummary>();
+  const byAccount = new Map<string, IImportAccountSummary>();
 
   for (const file of files) {
     const { preview } = file;
@@ -387,17 +390,17 @@ export const summarizeImport = (files: CheckInFile[]): ImportSummary => {
 };
 
 // Com dois ou mais cartões, o pagamento no extrato só marca a fatura se o total dela já existir.
-export const sortCardsFirst = (files: CheckInFile[], accounts: AccountIdWithType[]) => {
+export const sortCardsFirst = (files: ICheckInFile[], accounts: IAccountIdWithType[]) => {
   const cards = new Set(
     accounts.filter((account) => account.type === 'credit_card').map((account) => account.id)
   );
-  const isCard = (file: CheckInFile) => cards.has(accountIdOf(file));
+  const isCard = (file: ICheckInFile) => cards.has(accountIdOf(file));
 
   return [...files.filter(isCard), ...files.filter((file) => !isCard(file))];
 };
 
 // Extrato em cartão vira dívida de fatura: só oferece conta que o arquivo aceita.
-export const accountsForFile = <T extends AccountWithType>(file: CheckInFile, accounts: T[]) => {
+export const accountsForFile = <T extends IAccountWithType>(file: ICheckInFile, accounts: T[]) => {
   const required = file.preview?.requiredAccountType;
   if (required) return accounts.filter((account) => account.type === required);
   return accounts.filter((account) => account.type !== 'savings');
@@ -410,7 +413,7 @@ export const describeSalaryPeriod = ({ periodStart, periodEnd }: ImportSalaryOcc
 };
 
 // Entradas perto de uma ocorrência do salário, que o usuário pode marcar ou desmarcar.
-export const listSalaryRows = (files: CheckInFile[]): SalaryRow[] =>
+export const listSalaryRows = (files: ICheckInFile[]): ISalaryRow[] =>
   includedFiles(files)
     .filter((file) => file.status !== 'done')
     .flatMap((file) =>
@@ -423,7 +426,7 @@ export const listSalaryRows = (files: CheckInFile[]): SalaryRow[] =>
         }))
     );
 
-export const buildImportPayload = (file: CheckInFile): PostTransactionsImportBody => {
+export const buildImportPayload = (file: ICheckInFile): PostTransactionsImportBody => {
   const { accountId, accountKey, from, through, items, bill } = file.preview!;
 
   const payload: PostTransactionsImportBody = {
@@ -502,7 +505,7 @@ export const describeImportResult = ({
     ...count(billsPaid, 'fatura paga', 'faturas pagas'),
   ].join(', ');
 
-export const describeSavingsCheck = ({ name, estimated, informed, error }: SavingsCheck) => {
+export const describeSavingsCheck = ({ name, estimated, informed, error }: ISavingsCheck) => {
   if (error) return `${name}: ${error}`;
   const money = FN_UTILS_NUMBERS.formatCurrency;
   if (estimated === null) return `${name}: saldo atualizado para ${money(informed)}`;
@@ -515,7 +518,7 @@ export const describeSavingsCheck = ({ name, estimated, informed, error }: Savin
 
 // openBill só vem preenchido em cartão.
 export const openBillCards = (accounts: Account[]) => {
-  const cards: OpenBillCard[] = [];
+  const cards: IOpenBillCard[] = [];
   for (const { id, name, openBill } of accounts) {
     if (!openBill) continue;
     const { dueDate, amount, informedAt } = openBill;
@@ -524,7 +527,7 @@ export const openBillCards = (accounts: Account[]) => {
   return cards;
 };
 
-export const describeOpenBillCheck = ({ name, amount, dueDate, error }: OpenBillCheck) => {
+export const describeOpenBillCheck = ({ name, amount, dueDate, error }: IOpenBillCheck) => {
   if (error) return `${name}: ${error}`;
   const due = FN_UTILS_DATE.formatInBusinessTZ(dueDate, 'dd/MM');
   const money = FN_UTILS_NUMBERS.formatCurrency(amount);
@@ -532,13 +535,13 @@ export const describeOpenBillCheck = ({ name, amount, dueDate, error }: OpenBill
 };
 
 // Resultado novo substitui só o da mesma conta: o de outra conta continua no resumo.
-export const mergeChecks = <T extends CheckInCheck>(current: T[], incoming: T[]) => {
+export const mergeChecks = <T extends ICheckInCheck>(current: T[], incoming: T[]) => {
   const replaced = new Set(incoming.map(({ accountId }) => accountId));
   return [...current.filter(({ accountId }) => !replaced.has(accountId)), ...incoming];
 };
 
 // Valor de quem gravou sai do campo; quem falhou continua digitado para nova tentativa.
-export const keepFailedValues = (values: Record<string, string>, checks: CheckInCheck[]) => {
+export const keepFailedValues = (values: Record<string, string>, checks: ICheckInCheck[]) => {
   const kept: Record<string, string> = { ...values };
   for (const { accountId, error } of checks) {
     if (error === null) delete kept[accountId];

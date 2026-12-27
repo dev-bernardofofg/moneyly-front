@@ -1,12 +1,12 @@
 import type { RecurringTransaction } from '@/api/generated';
-import type { BaseTableOptions } from '@/types/components-tables.type';
+import type { IBaseTableOptions } from '@/types/components-tables.type';
 
-export interface RecurringTransactionTableProps extends BaseTableOptions {
+export interface IRecurringTransactionTableProps extends IBaseTableOptions {
   recurringTransactions: RecurringTransaction[];
   isLoading: boolean;
 }
 
-export interface RecurringSummaryProps {
+export interface IRecurringSummaryProps {
   recurringTransactions: RecurringTransaction[];
   loading: boolean;
   unavailable?: boolean;

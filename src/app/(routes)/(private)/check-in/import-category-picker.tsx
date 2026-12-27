@@ -9,7 +9,7 @@ import {
 } from '@/api/generated/hooks/categories/categories';
 import type { TransactionCategory } from '@/api/generated/hooks/moneylyAPI.schemas';
 import type { CustomAxiosError } from '@/types/error.type';
-import type { ImportCategoryPickerProps } from '@/types/routes-check-in.type';
+import type { IImportCategoryPickerProps } from '@/types/routes-check-in.type';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -31,7 +31,7 @@ export const ImportCategoryPicker = ({
   value,
   disabled,
   onChange,
-}: ImportCategoryPickerProps) => {
+}: IImportCategoryPickerProps) => {
   const queryClient = useQueryClient();
   const { data: categories } = useGetCategories();
   const [creating, setCreating] = useState(false);

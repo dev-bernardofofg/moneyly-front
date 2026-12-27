@@ -1,11 +1,11 @@
 import type { Account } from '@/api/generated/types/Account';
 import type { TransactionImportPreview } from '@/api/generated/types/TransactionImportPreview';
 import type {
-  CheckInExternalIdRow,
-  CheckInHeaderMockProps,
-  CheckInPreviewMutateArgs,
-  CheckInPreviewResponse,
-  CheckInWrapperProps,
+  ICheckInExternalIdRow,
+  ICheckInHeaderMockProps,
+  ICheckInPreviewMutateArgs,
+  ICheckInPreviewResponse,
+  ICheckInWrapperProps,
   ImportPreviewItem,
 } from '@/types/routes-check-in.type';
 import { SidebarProvider } from '@/components/ui/sidebar';
@@ -104,9 +104,9 @@ const contentOf = (name: string) =>
   toBase64Url(new TextEncoder().encode(name).buffer as ArrayBuffer);
 
 let accounts: Account[];
-let previewByFile: Record<string, () => Promise<CheckInPreviewResponse>>;
+let previewByFile: Record<string, () => Promise<ICheckInPreviewResponse>>;
 
-const previewMutate = vi.fn(({ data }: CheckInPreviewMutateArgs) => {
+const previewMutate = vi.fn(({ data }: ICheckInPreviewMutateArgs) => {
   const entry = Object.entries(previewByFile).find(([name]) => contentOf(name) === data.file);
   return entry![1]();
 });
@@ -116,7 +116,7 @@ const openBillMutate = vi.fn();
 const updateAccountMutate = vi.fn();
 
 vi.mock('@/components/layout/header', () => ({
-  Header: ({ title }: CheckInHeaderMockProps) => <h1>{title}</h1>,
+  Header: ({ title }: ICheckInHeaderMockProps) => <h1>{title}</h1>,
 }));
 vi.mock('@/api/generated/hooks/accounts/accounts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -142,7 +142,7 @@ vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal
 
 const renderPage = (client = new QueryClient()) =>
   render(<CheckInPage />, {
-    wrapper: ({ children }: CheckInWrapperProps) => (
+    wrapper: ({ children }: ICheckInWrapperProps) => (
       <QueryClientProvider client={client}>
         <SidebarProvider>{children}</SidebarProvider>
       </QueryClientProvider>
@@ -224,7 +224,7 @@ describe('CheckInPage', () => {
   });
 
   it('lê os arquivos um por vez', async () => {
-    let finishFirst: (value: CheckInPreviewResponse) => void = () => {};
+    let finishFirst: (value: ICheckInPreviewResponse) => void = () => {};
     previewByFile = {
       'a.ofx': () => new Promise((resolve) => (finishFirst = resolve)),
       'b.ofx': async () => ({ data: previewOf([CATEGORIZED]) }),
@@ -334,7 +334,7 @@ describe('CheckInPage', () => {
 
     await screen.findByText('Saldo Livre depois');
     const { items } = confirmMutate.mock.calls[0]![0].data;
-    expect(items.map((row: CheckInExternalIdRow) => row.externalId)).toEqual([
+    expect(items.map((row: ICheckInExternalIdRow) => row.externalId)).toEqual([
       'acc:1',
       'acc:2',
       'acc:3',
@@ -624,7 +624,7 @@ describe('CheckInPage', () => {
   });
 
   it('enquanto lê, o campo de arquivo continua focável e ignora novos arquivos', async () => {
-    let finishPreview: (value: CheckInPreviewResponse) => void = () => {};
+    let finishPreview: (value: ICheckInPreviewResponse) => void = () => {};
     previewByFile = {
       'lento.ofx': () =>
         new Promise((resolve) => {

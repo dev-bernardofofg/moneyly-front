@@ -23,7 +23,7 @@ import {
   describeDaysLeft,
   describePerDay,
 } from './free-balance-section.helpers';
-import type { FreeBalanceSectionProps } from '@/types/components-cards.type';
+import type { IFreeBalanceSectionProps } from '@/types/components-cards.type';
 
 const confidenceLabel = {
   low: 'baixa',
@@ -44,7 +44,7 @@ export const FreeBalanceSection = ({
   onRetry,
   compact = false,
   isPastPeriod = false,
-}: FreeBalanceSectionProps) => {
+}: IFreeBalanceSectionProps) => {
   // O onboarding (compact) continua no bloco tingido; no Início o cartão é de vidro.
   const surface = compact ? 'border-border bg-highlight' : 'glass';
 

@@ -1,6 +1,6 @@
 export type CloseGuard = () => boolean;
 
-export interface BaseDialogProps {
+export interface IBaseDialogProps {
   trigger: React.ReactNode;
   children: React.ReactNode;
   title: string;
@@ -10,6 +10,6 @@ export interface BaseDialogProps {
   onCloseAutoFocus?: (event: Event) => void;
 }
 
-export interface DialogGuardContextValue {
+export interface IDialogGuardContextValue {
   setGuard: (guard: CloseGuard | null) => void;
 }

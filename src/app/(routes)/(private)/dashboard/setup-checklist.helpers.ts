@@ -2,7 +2,7 @@ import type { Account } from '@/api/generated/types/Account';
 import type { RecurringTransaction } from '@/api/generated/types/RecurringTransaction';
 import { pickSalaryRecurrence } from '@/forms/upsert-transaction.form.helpers';
 import { ROUTES } from '@/lib/routes';
-import type { SetupStep } from '@/types/routes-dashboard.type';
+import type { ISetupStep } from '@/types/routes-dashboard.type';
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
 
@@ -10,7 +10,7 @@ const plural = (count: number, one: string, many: string) => (count === 1 ? one 
 export const pendingSetupSteps = (
   accounts: Account[],
   recurrences: RecurringTransaction[]
-): SetupStep[] => {
+): ISetupStep[] => {
   const checking = accounts.filter((account) => account.type === 'checking');
   const cards = accounts.filter((account) => account.type === 'credit_card');
   const withoutBalance = checking.filter((account) => !account.openingBalanceDate);
@@ -23,7 +23,7 @@ export const pendingSetupSteps = (
   // Mesma regra do back: só entrada mensal ativa vira salário e alimenta o Saldo Livre.
   const hasSalary = pickSalaryRecurrence(recurrences) !== undefined;
 
-  const steps: SetupStep[] = [];
+  const steps: ISetupStep[] = [];
   if (!hasSalary) {
     steps.push({
       key: 'salary',

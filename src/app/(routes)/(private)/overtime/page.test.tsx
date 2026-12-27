@@ -1,6 +1,6 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import type { HeaderMockProps, MenuMockProps } from '@/types/routes-overtime.type';
+import type { IHeaderMockProps, IMenuMockProps } from '@/types/routes-overtime.type';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/components/layout/header', () => ({
-  Header: (props: HeaderMockProps) => {
+  Header: (props: IHeaderMockProps) => {
     mocks.header(props);
     return (
       <div>
@@ -37,10 +37,10 @@ vi.mock('@/components/layout/period-row', () => ({
   PeriodRow: () => <div data-testid="period-row" />,
 }));
 vi.mock('@/components/ui/dropdown-menu', () => ({
-  DropdownMenu: ({ children }: MenuMockProps) => <div>{children}</div>,
+  DropdownMenu: ({ children }: IMenuMockProps) => <div>{children}</div>,
   DropdownMenuTrigger: () => null,
-  DropdownMenuContent: ({ children }: MenuMockProps) => <div>{children}</div>,
-  DropdownMenuItem: ({ children, onSelect }: MenuMockProps) => (
+  DropdownMenuContent: ({ children }: IMenuMockProps) => <div>{children}</div>,
+  DropdownMenuItem: ({ children, onSelect }: IMenuMockProps) => (
     <button onClick={onSelect}>{children}</button>
   ),
 }));

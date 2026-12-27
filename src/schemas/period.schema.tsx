@@ -1,8 +1,8 @@
-import type { PeriodBounds } from '@/types/period.type';
+import type { IPeriodBounds } from '@/types/period.type';
 import { z } from 'zod';
 
 // Os dias são yyyy-MM-dd: a comparação de texto já é cronológica.
-export const buildClosePeriodSchema = ({ startDay, today }: PeriodBounds) =>
+export const buildClosePeriodSchema = ({ startDay, today }: IPeriodBounds) =>
   z
     .object({
       lastDay: z

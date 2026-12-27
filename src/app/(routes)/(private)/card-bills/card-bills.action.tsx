@@ -7,7 +7,7 @@ import {
 import { usePendingPaymentDay } from '@/components/cards/bill-payment.action';
 import { useAccounts } from '@/hooks/use-accounts';
 import { cardBillsParams } from '@/lib/search-params';
-import type { CardOption } from '@/types/routes-card-bills.type';
+import type { ICardOption } from '@/types/routes-card-bills.type';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useQueryStates } from 'nuqs';
 import { defaultCardId, selectBillOf, toDay } from './card-bills.helpers';
@@ -21,7 +21,7 @@ export const useCardBillsAction = () => {
     isUnanswered: isAccountsUnanswered,
     retry: retryAccounts,
   } = useAccounts();
-  const cards: CardOption[] = accounts
+  const cards: ICardOption[] = accounts
     .filter((account) => account.type === 'credit_card' && account.isActive)
     .map(({ id, name }) => ({ id, name }));
   const openBills = useGetOverviewCardBills();

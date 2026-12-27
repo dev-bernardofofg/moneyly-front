@@ -1,7 +1,7 @@
 import { useGetAccounts } from '@/api/generated/hooks/accounts/accounts';
-import type { AccountLabelSource } from '@/types/hooks.type';
+import type { IAccountLabelSource } from '@/types/hooks.type';
 
-export const accountLabel = (account: AccountLabelSource) => {
+export const accountLabel = (account: IAccountLabelSource) => {
   if (account.type === 'credit_card') return `${account.name} (cartão)`;
   if (account.type === 'savings') return `${account.name} (caixinha)`;
   return account.name;

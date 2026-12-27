@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { InitialConfigDialog } from '@/components/dialogs/initial-config-dialog';
 import { LoadingScreen } from '@/components/layout/loading-screen';
-import type { InitialConfigGuardProps } from '@/types/components-layout.type';
+import type { IInitialConfigGuardProps } from '@/types/components-layout.type';
 
-export const InitialConfigGuard = ({ children }: InitialConfigGuardProps) => {
+export const InitialConfigGuard = ({ children }: IInitialConfigGuardProps) => {
   const { user, token } = useAuth();
   const router = useRouter();
   const [isChecking, setIsChecking] = useState(true);

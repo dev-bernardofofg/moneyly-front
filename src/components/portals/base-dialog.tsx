@@ -10,13 +10,13 @@ import {
 } from '@/components/ui/dialog';
 import { createContext, useContext, useRef, useState } from 'react';
 import type {
-  BaseDialogProps,
+  IBaseDialogProps,
   CloseGuard,
-  DialogGuardContextValue,
+  IDialogGuardContextValue,
 } from '@/types/components-portals.type';
 
 /** true = pode fechar; false = bloquear (pedir confirmação). */
-const DialogGuardContext = createContext<DialogGuardContextValue | null>(null);
+const DialogGuardContext = createContext<IDialogGuardContextValue | null>(null);
 
 /** Form filho registra um guard de fechamento (ex.: bloquear se sujo). */
 export const useDialogCloseGuard = () => useContext(DialogGuardContext);
@@ -29,7 +29,7 @@ export const BaseDialog = ({
   open,
   onOpenChange,
   onCloseAutoFocus,
-}: BaseDialogProps) => {
+}: IBaseDialogProps) => {
   const guardRef = useRef<CloseGuard | null>(null);
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = open !== undefined;

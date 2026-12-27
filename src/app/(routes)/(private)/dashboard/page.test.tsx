@@ -2,7 +2,7 @@ import type { DashboardStats } from '@/api/generated/types/DashboardStats';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type {
-  CardBillsTestWrapperProps,
+  ICardBillsTestWrapperProps,
   DashboardChartSeries,
 } from '@/types/routes-dashboard.type';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -54,7 +54,7 @@ vi.mock('./dashboard.action', () => ({
   }),
 }));
 
-const wrapper = ({ children }: CardBillsTestWrapperProps) => (
+const wrapper = ({ children }: ICardBillsTestWrapperProps) => (
   <SidebarProvider>
     <TooltipProvider>{children}</TooltipProvider>
   </SidebarProvider>

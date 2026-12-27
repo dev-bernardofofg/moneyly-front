@@ -7,7 +7,7 @@ import {
 import { FN_UTILS_DATE, format } from '@/lib/date';
 import type {
   BillPhase,
-  CardOption,
+  ICardOption,
   HistoryBill,
   HistoryInstallmentItem,
   IBillInstallment,
@@ -42,7 +42,7 @@ import {
 
 // Começa no cartão de maior fatura aberta; sem as faturas, no primeiro cartão.
 export const defaultCardId = (
-  cards: CardOption[],
+  cards: ICardOption[],
   bills: OpenBillTotal[] | undefined
 ): string | undefined => {
   let largest: OpenBillTotal | undefined;

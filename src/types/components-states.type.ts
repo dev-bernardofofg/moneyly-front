@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 
-export interface EmptyStateProps {
+export interface IEmptyStateProps {
   Icon: LucideIcon;
   title: string;
   description?: string;
@@ -8,7 +8,7 @@ export interface EmptyStateProps {
   children?: React.ReactNode;
 }
 
-export interface BlockErrorProps {
+export interface IBlockErrorProps {
   message: string;
   onRetry?: () => void;
   className?: string;

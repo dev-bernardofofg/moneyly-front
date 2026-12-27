@@ -7,16 +7,16 @@ import {
 } from '@/constants/card-bills.constant';
 import { FN_UTILS_DATE } from '@/lib/date';
 import type {
-  BillItem,
-  BillsBySalary,
+  IBillItem,
+  IBillsBySalary,
   DashboardBill,
   DashboardBillLimit,
 } from '@/types/routes-dashboard.type';
 import { CARD_BILLS_HEADING, LIMIT_ALERT_RATIO } from './card-bills.constant';
 
-export const billItems = (bill: DashboardBill): BillItem[] => {
+export const billItems = (bill: DashboardBill): IBillItem[] => {
   const ranked = [...bill.categories].sort((a, b) => b.amount - a.amount);
-  const items: BillItem[] = ranked.slice(0, MAX_BILL_CATEGORIES).map((category) => ({
+  const items: IBillItem[] = ranked.slice(0, MAX_BILL_CATEGORIES).map((category) => ({
     key: category.categoryId,
     name: category.name,
     amount: category.amount,
@@ -52,7 +52,7 @@ const byDueDate = (a: DashboardBill, b: DashboardBill) => {
 export const splitBillsBySalary = (
   bills: DashboardBill[],
   salaryDate: string | null
-): BillsBySalary => {
+): IBillsBySalary => {
   const sorted = [...bills].sort(byDueDate);
   if (!salaryDate) return { before: sorted, after: [] };
 

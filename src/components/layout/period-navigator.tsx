@@ -1,6 +1,6 @@
 'use client';
 
-import { PeriodNavigatorProps } from '@/types/period.type';
+import { IPeriodNavigatorProps } from '@/types/period.type';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,7 +21,7 @@ export const PeriodNavigator = ({
   onPeriodSelect,
   loading = false,
   disabled = false,
-}: PeriodNavigatorProps) => {
+}: IPeriodNavigatorProps) => {
   if (loading) {
     return (
       <div className="flex items-center gap-2">

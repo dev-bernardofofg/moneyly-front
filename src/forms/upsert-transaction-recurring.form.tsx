@@ -29,7 +29,7 @@ import {
   UpsertTransactionRecurringDefaultValues,
   UpsertTransactionRecurringSchema,
 } from '@/schemas/transaction.schema';
-import type { UpsertTransactionRecurringFormProps } from '@/types/forms.type';
+import type { IUpsertTransactionRecurringFormProps } from '@/types/forms.type';
 import type { UpsertTransactionRecurringFormValues } from '@/types/schemas.type';
 
 const FREQUENCY_OPTIONS = [
@@ -66,7 +66,7 @@ const FIELDS = [
 export const UpsertTransactionRecurringForm = ({
   recurringTransaction,
   onSaved,
-}: UpsertTransactionRecurringFormProps) => {
+}: IUpsertTransactionRecurringFormProps) => {
   let accountId = '';
   if (recurringTransaction?.accountId != null) accountId = recurringTransaction.accountId;
   let description = '';

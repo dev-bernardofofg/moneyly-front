@@ -2,9 +2,9 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import type {
   LogoLockup,
-  LogoProps,
+  ILogoProps,
   LogoVariant,
-  MarkProps,
+  IMarkProps,
 } from '@/types/components-elements.type';
 
 const MARK_BG: Record<LogoVariant, string> = {
@@ -31,7 +31,7 @@ const strokeFor = (size: number) => {
 };
 
 // M "sobra": perna direita curta e solta, com um ponto embaixo (o "livre para gastar").
-const Mark = ({ size, variant, animate }: MarkProps) => (
+const Mark = ({ size, variant, animate }: IMarkProps) => (
   <div
     className={cn(
       'flex items-center justify-center shrink-0',
@@ -70,7 +70,7 @@ export const Logo = ({
   size = 36,
   variant = 'solid',
   lockup,
-}: LogoProps) => {
+}: ILogoProps) => {
   let resolvedLockup: LogoLockup = fullName ? 'horizontal' : 'mark';
   if (lockup != null) resolvedLockup = lockup;
   const showWord = resolvedLockup !== 'mark';

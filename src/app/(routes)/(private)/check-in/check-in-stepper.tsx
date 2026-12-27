@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils';
-import type { CheckInStepperProps } from '@/types/routes-check-in.type';
+import type { ICheckInStepperProps } from '@/types/routes-check-in.type';
 import { Check } from 'lucide-react';
 import { CHECK_IN_STEPS, STAGE_HINT, STAGE_STEP } from './check-in.constant';
 
-export const CheckInStepper = ({ stage }: CheckInStepperProps) => {
+export const CheckInStepper = ({ stage }: ICheckInStepperProps) => {
   const current = STAGE_STEP[stage];
   const lastIndex = CHECK_IN_STEPS.length - 1;
 

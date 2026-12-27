@@ -1,7 +1,10 @@
 'use client';
 
 import { BlockError } from '@/components/states/block-error';
-import type { InsightsPanelProps, SpendingHistorySectionProps } from '@/types/routes-insights.type';
+import type {
+  IInsightsPanelProps,
+  ISpendingHistorySectionProps,
+} from '@/types/routes-insights.type';
 import { Section } from '@/components/cards/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -21,7 +24,7 @@ const SIGNAL = {
   stable: { Icon: Minus, word: 'dentro', className: 'text-muted-foreground' },
 } as const;
 
-const Headline = ({ insights }: InsightsPanelProps) => {
+const Headline = ({ insights }: IInsightsPanelProps) => {
   const { spending, period } = insights;
   const ui = SIGNAL[spending.signal];
   const amount = period.isOpen ? spending.projectedExpense : spending.expense;
@@ -61,7 +64,7 @@ const Headline = ({ insights }: InsightsPanelProps) => {
   );
 };
 
-const HistoryChart = ({ insights }: InsightsPanelProps) => {
+const HistoryChart = ({ insights }: IInsightsPanelProps) => {
   const { history, spending } = insights;
   const average = spending.averageExpense;
   let averageForMax = 0;
@@ -210,7 +213,7 @@ export const SpendingHistorySection = ({
   loading,
   error,
   onRetry,
-}: SpendingHistorySectionProps) => (
+}: ISpendingHistorySectionProps) => (
   <Section Icon={History} title={TITLE}>
     {loading ? (
       <div className="space-y-3" aria-label="Carregando histórico de gastos">

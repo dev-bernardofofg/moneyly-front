@@ -1,4 +1,4 @@
-import type { BarXInput } from '@/types/components-charts.type';
+import type { IBarXInput } from '@/types/components-charts.type';
 import { BAR_GAP_PX, MIN_BAR_HEIGHT_PX } from './bar-chart.constant';
 
 // Lado a lado, a barra sozinha no grupo (irmãs zeradas) vai para o centro dele. Empilhada não:
@@ -11,7 +11,7 @@ export const barXOf = ({
   count,
   siblingsAreZero,
   isStacked,
-}: BarXInput): number => {
+}: IBarXInput): number => {
   if (isStacked || !siblingsAreZero || count <= 1) return x;
   return x + (count / 2 - barIndex - 0.5) * (width + groupBarGap);
 };

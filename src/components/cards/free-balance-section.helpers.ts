@@ -2,7 +2,7 @@ import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ROUTES } from '@/lib/routes';
-import type { FreeBalanceStat } from '@/types/components-cards.type';
+import type { IFreeBalanceStat } from '@/types/components-cards.type';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 
 export const daysUntilNextPayment = (until: string, today: string) =>
@@ -16,10 +16,10 @@ export const describePerDay = (total: number, days: number): number | null => {
 export const buildFreeBalanceStats = (
   freeBalance: ForecastResponse['freeBalance'],
   today: string
-): FreeBalanceStat[] => {
+): IFreeBalanceStat[] => {
   const money = FN_UTILS_NUMBERS.formatCurrency;
   const until = FN_UTILS_DATE.formatInBusinessTZ(freeBalance.until, 'dd/MM');
-  const stats: FreeBalanceStat[] = [];
+  const stats: IFreeBalanceStat[] = [];
 
   const perDay = describePerDay(freeBalance.total, daysUntilNextPayment(freeBalance.until, today));
   if (perDay) {

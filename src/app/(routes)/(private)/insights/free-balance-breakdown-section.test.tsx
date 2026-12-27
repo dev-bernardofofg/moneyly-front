@@ -1,11 +1,11 @@
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
-import type { ForecastOverrides } from '@/types/routes-insights.type';
+import type { IForecastOverrides } from '@/types/routes-insights.type';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FreeBalanceBreakdownSection } from './free-balance-breakdown-section';
 import { buildFreeBalanceMessages } from './free-balance-messages';
 
-const makeForecast = (overrides: ForecastOverrides = {}): ForecastResponse => {
+const makeForecast = (overrides: IForecastOverrides = {}): ForecastResponse => {
   let total = 85000;
   if (overrides.total != null) total = overrides.total;
   let confidence: ForecastResponse['freeBalance']['confidence'] = 'high';

@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
-import type { EmptyStateProps } from '@/types/components-states.type';
+import type { IEmptyStateProps } from '@/types/components-states.type';
 
-export const EmptyState = ({ Icon, title, description, className, children }: EmptyStateProps) => (
+export const EmptyState = ({ Icon, title, description, className, children }: IEmptyStateProps) => (
   <div
     className={cn(
       'flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border px-5 py-8 text-center',

@@ -4,7 +4,7 @@ import { CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { cva } from 'class-variance-authority';
-import type { BaseStatsProps } from '@/types/components-stats.type';
+import type { IBaseStatsProps } from '@/types/components-stats.type';
 
 const variantsStats = cva('rounded-2xl border h-full transition-colors duration-300', {
   variants: {
@@ -44,7 +44,7 @@ export const BaseStats = ({
   children,
   onClick,
   clickable = false,
-}: BaseStatsProps) => {
+}: IBaseStatsProps) => {
   const clickableClasses = clickable
     ? 'cursor-pointer hover:border-primary-strong/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
     : '';

@@ -2,7 +2,7 @@ import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { PowerIcon, TrashIcon, XIcon } from 'lucide-react';
 import { useState } from 'react';
-import type { ConfirmActionFormProps } from '@/types/forms.type';
+import type { IConfirmActionFormProps } from '@/types/forms.type';
 
 export const ConfirmActionForm = ({
   onConfirm,
@@ -12,7 +12,7 @@ export const ConfirmActionForm = ({
   variant = 'default',
   isLoading,
   icon,
-}: ConfirmActionFormProps) => {
+}: IConfirmActionFormProps) => {
   let confirmIcon = <TrashIcon className="size-4" />;
   if (variant === 'active') confirmIcon = <PowerIcon className="size-4" />;
   if (icon) confirmIcon = <>{icon}</>;

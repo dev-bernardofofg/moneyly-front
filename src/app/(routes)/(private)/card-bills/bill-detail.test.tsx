@@ -3,7 +3,7 @@ import type {
   HistoryInstallmentItem,
   IBillDetailProps,
 } from '@/types/routes-card-bills.type';
-import type { CardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
+import type { ICardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render as baseRender, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -71,7 +71,7 @@ const props: Omit<IBillDetailProps, 'bill'> = {
   onMark,
 };
 
-const wrapper = ({ children }: CardBillsTestWrapperProps) => (
+const wrapper = ({ children }: ICardBillsTestWrapperProps) => (
   <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
 );
 const render = (ui: React.ReactElement) => baseRender(ui, { wrapper });

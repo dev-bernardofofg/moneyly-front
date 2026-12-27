@@ -2,7 +2,7 @@
 
 import { BaseButton } from '@/components/clickable/base-button';
 import { FN_UTILS_DATE } from '@/lib/date';
-import type { BillPaymentStatusProps } from '@/types/components-cards.type';
+import type { IBillPaymentStatusProps } from '@/types/components-cards.type';
 import { useBillPaymentAction, useIsBillPaymentPending } from './bill-payment.action';
 import { BILL_DAY_PATTERN } from './bill-payment.constant';
 import { paymentAnnouncement } from './bill-payment.helpers';
@@ -12,7 +12,7 @@ export const BillPaymentStatus = ({
   predicted = 0,
   disabled,
   onMark,
-}: BillPaymentStatusProps) => {
+}: IBillPaymentStatusProps) => {
   const { markPaid, unmarkPaid, isMarked, isUnmarked } = useBillPaymentAction();
   let dueDay: string | null = null;
   if (bill.dueDate) dueDay = FN_UTILS_DATE.formatInBusinessTZ(bill.dueDate, BILL_DAY_PATTERN);

@@ -4,18 +4,18 @@ import { useGetOvertime, useGetOvertimeSummary } from '@/api/generated/hooks/ove
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
 import type { OvertimeSummary } from '@/api/generated/types/OvertimeSummary';
 import { usePagination } from '@/hooks/use-pagination';
-import type { MonthYear } from '@/types/routes-overtime.type';
+import type { IMonthYear } from '@/types/routes-overtime.type';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ALL_COMPANIES } from './overtime-filter.constant';
 import { currentMonthYear } from './overtime-month-navigator.helpers';
 
 export const useOvertimeAction = () => {
-  const [monthYear, setMonthYearState] = useState<MonthYear>(currentMonthYear);
+  const [monthYear, setMonthYearState] = useState<IMonthYear>(currentMonthYear);
   const [companyFilter, setCompanyFilterState] = useState(ALL_COMPANIES);
   const { paginationParams, setPaginationParams } = usePagination();
 
-  const setMonthYear = (next: MonthYear) => {
+  const setMonthYear = (next: IMonthYear) => {
     setMonthYearState(next);
     setPaginationParams({ page: 1 });
   };

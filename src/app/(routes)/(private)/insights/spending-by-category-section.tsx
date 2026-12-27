@@ -2,9 +2,9 @@
 
 import { BlockError } from '@/components/states/block-error';
 import type {
-  CategoryRowProps,
+  ICategoryRowProps,
   InsightCategory,
-  SpendingByCategorySectionProps,
+  ISpendingByCategorySectionProps,
 } from '@/types/routes-insights.type';
 import { Section } from '@/components/cards/section';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -29,7 +29,7 @@ const versusAverage = (category: InsightCategory) => {
     : { text: `↓ ${formatPercent(category.deltaPct)} vs média`, className: 'text-income-strong' };
 };
 
-const Row = ({ name, amount, share, note }: CategoryRowProps) => (
+const Row = ({ name, amount, share, note }: ICategoryRowProps) => (
   <li className="space-y-1">
     <div className="flex items-baseline justify-between gap-3 text-sm">
       <span className="min-w-0 truncate font-medium">{name}</span>
@@ -56,7 +56,7 @@ export const SpendingByCategorySection = ({
   loading,
   error,
   onRetry,
-}: SpendingByCategorySectionProps) => {
+}: ISpendingByCategorySectionProps) => {
   if (loading) {
     return (
       <Section Icon={PieChart} title={TITLE}>

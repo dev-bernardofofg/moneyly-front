@@ -23,7 +23,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import type { BaseTableProps } from '@/types/components-tables.type';
+import type { IBaseTableProps } from '@/types/components-tables.type';
 
 export function BaseTable<T>({
   data,
@@ -43,7 +43,7 @@ export function BaseTable<T>({
   paginationLabel,
   groupHeader,
   mobileFooter,
-}: BaseTableProps<T>) {
+}: IBaseTableProps<T>) {
   const hasPagination = Boolean(pagination?.total);
   let emptyContent: React.ReactNode = (
     <EmptyState Icon={Table2Icon} title={emptyMessage} className="m-4" />

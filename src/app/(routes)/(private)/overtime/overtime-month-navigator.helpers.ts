@@ -1,8 +1,8 @@
 import { FN_UTILS_DATE } from '@/lib/date';
-import type { MonthYear } from '@/types/routes-overtime.type';
+import type { IMonthYear } from '@/types/routes-overtime.type';
 import { MONTHS_IN_YEAR } from './overtime-month-navigator.constant';
 
-export const shiftMonth = ({ month, year }: MonthYear, delta: number): MonthYear => {
+export const shiftMonth = ({ month, year }: IMonthYear, delta: number): IMonthYear => {
   const monthIndex = year * MONTHS_IN_YEAR + (month - 1) + delta;
   return {
     month: (monthIndex % MONTHS_IN_YEAR) + 1,
@@ -10,7 +10,7 @@ export const shiftMonth = ({ month, year }: MonthYear, delta: number): MonthYear
   };
 };
 
-export const currentMonthYear = (): MonthYear => {
+export const currentMonthYear = (): IMonthYear => {
   const [year, month] = FN_UTILS_DATE.today().split('-').map(Number);
   return { month, year };
 };

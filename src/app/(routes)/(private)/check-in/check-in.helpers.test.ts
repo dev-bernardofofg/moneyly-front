@@ -1,5 +1,9 @@
 import type { TransactionImportPreview } from '@/api/generated/types/TransactionImportPreview';
-import type { CheckInFile, ImportPreviewItem, ImportRowState } from '@/types/routes-check-in.type';
+import type {
+  ICheckInFile,
+  ImportPreviewItem,
+  IImportRowState,
+} from '@/types/routes-check-in.type';
 import { describe, expect, it } from 'vitest';
 import {
   keepFailedValues,
@@ -101,9 +105,9 @@ const previewed = (id: string, items: ImportPreviewItem[], overrides = {}) =>
     content: 'conteudo',
   })[0]!;
 
-const rowFor = (target: ImportPreviewItem): ImportRowState => initialRowState(target);
+const rowFor = (target: ImportPreviewItem): IImportRowState => initialRowState(target);
 
-const chooseTransfer = (file: CheckInFile, externalId: string) =>
+const chooseTransfer = (file: ICheckInFile, externalId: string) =>
   checkInReducer([file], { type: 'modeChosen', id: file.id, externalId, mode: 'transfer' })[0]!;
 
 describe('isException', () => {
@@ -212,7 +216,7 @@ describe('checkInReducer', () => {
 });
 
 describe('mergePreview', () => {
-  const choose = (file: CheckInFile, title: string, categoryId: string) =>
+  const choose = (file: ICheckInFile, title: string, categoryId: string) =>
     checkInReducer([file], { type: 'categoryChosen', id: file.id, title, categoryId })[0]!;
 
   it('keeps the file content so nothing needs re-upload', () => {
@@ -391,7 +395,7 @@ describe('confirmableFiles', () => {
     const ready = previewed('a', [categorizedItem]);
     const review = previewed('b', [uncategorizedItem]);
     const retry = { ...previewed('c', [categorizedItem]), status: 'confirmFailed' as const };
-    const others: CheckInFile[] = [
+    const others: ICheckInFile[] = [
       previewed('d', [], { accountId: null, needsAccount: true }),
       { ...previewed('e', [categorizedItem]), status: 'done' },
       { ...previewed('f', [categorizedItem]), status: 'failed' },
@@ -593,7 +597,7 @@ describe('salary rows', () => {
     });
   const pix = income('acc:pix', 944000, true);
   const extra = income('acc:extra', 61727, false);
-  const choose = (file: CheckInFile, externalId: string, salary: boolean) =>
+  const choose = (file: ICheckInFile, externalId: string, salary: boolean) =>
     checkInReducer([file], { type: 'salaryChosen', id: file.id, externalId, salary })[0]!;
 
   it('starts with the suggested income marked as the salary', () => {
@@ -609,7 +613,7 @@ describe('salary rows', () => {
 
   it('sends the salary link only on the marked incomes', () => {
     const file = previewed('a', [pix, extra]);
-    const links = (target: CheckInFile) =>
+    const links = (target: ICheckInFile) =>
       buildImportPayload(target).items.map((row) => row.recurringTransactionId);
 
     expect(links(file)).toEqual([salaryOf.recurringTransactionId, undefined]);
@@ -650,7 +654,7 @@ describe('salary rows', () => {
 
   it('marks one salary for an occurrence when two files bring a candidate', () => {
     const smaller = income('inter:pix', 500000, true);
-    const add = (files: CheckInFile[], id: string, items: ImportPreviewItem[]) =>
+    const add = (files: ICheckInFile[], id: string, items: ImportPreviewItem[]) =>
       checkInReducer([...files, createCheckInFile(id, new File([], `${id}.ofx`))], {
         type: 'previewed',
         id,
@@ -670,14 +674,14 @@ describe('salary rows', () => {
 
   describe('with two statements for the same occurrence', () => {
     const smaller = income('inter:pix', 500000, true);
-    const add = (files: CheckInFile[], id: string, items: ImportPreviewItem[]) =>
+    const add = (files: ICheckInFile[], id: string, items: ImportPreviewItem[]) =>
       checkInReducer([...files, createCheckInFile(id, new File([], `${id}.ofx`))], {
         type: 'previewed',
         id,
         preview: preview(items),
         content: 'conteudo',
       });
-    const checkedOf = (files: CheckInFile[]) =>
+    const checkedOf = (files: ICheckInFile[]) =>
       listSalaryRows(files).map(({ item: row, checked }) => [row.externalId, checked]);
 
     it('keeps a box the user ticked when another file is previewed later', () => {

@@ -1,7 +1,7 @@
 import type { FinancialPeriodListItem } from '@/api/generated/types/FinancialPeriodListItem';
 import type { ReactNode } from 'react';
 
-export interface InitialConfigDialogProps {
+export interface IInitialConfigDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
@@ -9,23 +9,23 @@ export interface InitialConfigDialogProps {
 
 export type OptionalStepKey = 'recurring';
 
-export interface InitialConfigFormMockProps {
+export interface IInitialConfigFormMockProps {
   onSuccess: () => void;
 }
 
-export interface RecurringFormMockProps {
+export interface IRecurringFormMockProps {
   onSaved?: () => void;
 }
 
-export interface WrapperProps {
+export interface IWrapperProps {
   children: ReactNode;
 }
 
-export interface ClosePeriodDialogProps {
+export interface IClosePeriodDialogProps {
   period: FinancialPeriodListItem;
   trigger: ReactNode;
 }
 
-export interface AdjustPeriodDialogProps extends ClosePeriodDialogProps {
+export interface IAdjustPeriodDialogProps extends IClosePeriodDialogProps {
   expectedEnd: string;
 }

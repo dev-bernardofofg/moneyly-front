@@ -23,9 +23,9 @@ import { ACCOUNT_CHANGEABLE } from './check-in.constant';
 import { FileText } from 'lucide-react';
 import { useState } from 'react';
 import type {
-  BillSummaryProps,
-  CheckInFileCardProps,
-  SentFilesCardProps,
+  IBillSummaryProps,
+  ICheckInFileCardProps,
+  ISentFilesCardProps,
   CheckInStatus,
 } from '@/types/routes-check-in.type';
 
@@ -44,7 +44,7 @@ const REMOVABLE: CheckInStatus[] = ['needsAccount', 'ready', 'review', 'failed',
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
-const BillSummary = ({ file }: BillSummaryProps) => {
+const BillSummary = ({ file }: IBillSummaryProps) => {
   const { bill, items } = file.preview!;
   if (!bill) return null;
 
@@ -75,7 +75,7 @@ const BillSummary = ({ file }: BillSummaryProps) => {
   );
 };
 
-const describeFile = (file: CheckInFileCardProps['file'], accountName?: string) => {
+const describeFile = (file: ICheckInFileCardProps['file'], accountName?: string) => {
   if (!file.preview || file.status === 'needsAccount' || file.status === 'previewing') return '';
   const { read, from, through } = summarizeImport([file]);
   const period = [from, through]
@@ -95,7 +95,7 @@ export const CheckInFileCard = ({
   onChooseAccount,
   onRetry,
   onRemove,
-}: CheckInFileCardProps) => {
+}: ICheckInFileCardProps) => {
   const { preview, status, error, result } = file;
   const name = file.source.name;
   const missingCategory = hasMissingCategory(file);
@@ -216,7 +216,7 @@ export const SentFilesCard = ({
   onChooseAccount,
   onRetry,
   onRemove,
-}: SentFilesCardProps) => {
+}: ISentFilesCardProps) => {
   const read = files.filter((file) => file.preview !== null && file.status !== 'needsAccount');
 
   return (

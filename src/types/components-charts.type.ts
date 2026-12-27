@@ -1,4 +1,4 @@
-export interface BarXInput {
+export interface IBarXInput {
   x: number;
   width: number;
   groupBarGap: number;

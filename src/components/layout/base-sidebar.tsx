@@ -20,9 +20,9 @@ import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/elements/logo';
 import { InstallPWAButton } from '@/components/layout/install-pwa-button';
 import { NAV_GROUPS, PROFILE_NAV_ITEM } from '@/components/layout/navigation';
-import type { SidebarItemProps } from '@/types/components-layout.type';
+import type { ISidebarItemProps } from '@/types/components-layout.type';
 
-const SidebarItem = ({ Icon, href, title, rail = false }: SidebarItemProps) => {
+const SidebarItem = ({ Icon, href, title, rail = false }: ISidebarItemProps) => {
   const pathname = usePathname();
   const active = pathname === href;
 

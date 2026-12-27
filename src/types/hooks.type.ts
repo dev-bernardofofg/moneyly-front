@@ -2,14 +2,14 @@ import type { PaginationType } from '@/types/pagination.type';
 import type { DefaultValues, FieldValues, Path } from 'react-hook-form';
 import type { ZodType, ZodTypeDef } from 'zod';
 
-export interface UseDisclosureReturn {
+export interface IUseDisclosureReturn {
   isOpen: boolean;
   onOpen: () => void;
   onClose: () => void;
   onToggle: () => void;
 }
 
-export interface UsePaginationProps {
+export interface IUsePaginationProps {
   initialPage?: number;
   initialLimit?: number;
   maxLimit?: number;
@@ -23,7 +23,7 @@ export type PushStatus =
   | 'granted'
   | 'denied';
 
-export interface UseUpsertDialogOptions<TForm extends FieldValues> {
+export interface IUseUpsertDialogOptions<TForm extends FieldValues> {
   schema: ZodType<TForm>;
   defaultValues: DefaultValues<TForm>;
   /** Query keys invalidados após sucesso (create e update). */
@@ -35,29 +35,29 @@ export interface UseUpsertDialogOptions<TForm extends FieldValues> {
   onSaved?: () => void;
 }
 
-export interface ZodDefWithTypeName extends ZodTypeDef {
+export interface IZodDefWithTypeName extends ZodTypeDef {
   typeName: string;
 }
 
-export interface AccountLabelSource {
+export interface IAccountLabelSource {
   name: string;
   type: string;
 }
 
 // Opções que os testes capturam dos hooks de mutação gerados.
-export interface MutationMockOptions {
+export interface IMutationHookMockOptions {
   mutation: {
     onSuccess: (response: unknown) => void;
     onError: (error: unknown) => void;
   };
 }
 
-export interface IdempotencyKeyState {
+export interface IIdempotencyKeyState {
   key: string;
   signature: string;
 }
 
-export interface UseIdempotencyKeyReturn {
+export interface IUseIdempotencyKeyReturn {
   keyFor: (payload: unknown) => string;
   renew: () => void;
 }

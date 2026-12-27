@@ -19,7 +19,7 @@ import { toastError } from '@/lib/toast';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionForm } from '@/forms/upsert-transaction.form';
 import { transactionDataQueryKeys } from '@/api/transaction-data-query-keys';
-import type { TransactionTableProps } from '@/types/routes-transactions.type';
+import type { ITransactionTableProps } from '@/types/routes-transactions.type';
 import { useDeleteTransactionsId } from '@/api/generated/hooks/transactions/transactions';
 
 export const TransactionTable = ({
@@ -28,7 +28,7 @@ export const TransactionTable = ({
   onPaginationChange,
   isLoading,
   emptyState,
-}: TransactionTableProps) => {
+}: ITransactionTableProps) => {
   const { nameById } = useAccounts();
   const accountNameOf = (accountId: string) => {
     const name = nameById.get(accountId);
