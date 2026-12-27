@@ -58,7 +58,7 @@ export const CardTiles = ({ cards, value, total, onChange }: ICardTilesProps) =>
               className="glass flex min-w-0 flex-col gap-1 rounded-2xl border px-4 py-3 text-left aria-pressed:outline-2 aria-pressed:-outline-offset-2 aria-pressed:outline-primary-strong aria-pressed:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid tablet:py-4"
             >
               <span className="flex items-baseline justify-between gap-2 tablet:flex-col tablet:items-start">
-                <span className="truncate text-sm font-semibold">{name}</span>
+                <span className="min-w-0 max-w-full truncate text-sm font-semibold">{name}</span>
                 <span className="shrink-0 text-lg font-bold tabular-nums tablet:text-2xl">
                   {amount}
                 </span>
