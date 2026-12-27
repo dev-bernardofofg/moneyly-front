@@ -23,8 +23,12 @@ export const MoneyFlowPanel = ({ action, flow, graph, panelRef }: IMoneyFlowPane
 
   // A linha tocada sai da tela junto com o conteúdo: sem isso o foco cairia no body e o Esc parava.
   const keepFocus = () => panelRef.current?.focus({ preventScroll: true });
-  const select = (id: string | null) => {
+  const select = (id: string) => {
     action.select(id);
+    keepFocus();
+  };
+  const close = () => {
+    action.dismiss();
     keepFocus();
   };
   const listTransfers = () => {
@@ -90,7 +94,7 @@ export const MoneyFlowPanel = ({ action, flow, graph, panelRef }: IMoneyFlowPane
                 variant="secondary"
                 size="sm"
                 className="h-11 shrink-0 md:h-9"
-                onClick={() => select(null)}
+                onClick={close}
               >
                 {CLOSE_LABEL}
                 <X aria-hidden />

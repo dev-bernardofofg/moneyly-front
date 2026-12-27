@@ -196,6 +196,8 @@ export interface IMoneyFlowAction {
   open: (level: FlowLevel) => void;
   back: () => void;
   select: (id: string | null) => void;
+  // "fechar" e Esc: desfaz a escolha e apaga a dica.
+  dismiss: () => void;
   listTransfers: () => void;
   setHint: (hint: string | null) => void;
   retry: () => void;

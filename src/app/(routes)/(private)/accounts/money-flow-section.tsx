@@ -62,7 +62,7 @@ export const MoneyFlowSection = ({ action }: IMoneyFlowSectionProps) => {
     if (!event.currentTarget.contains(event.target as Node)) return;
     if (!selectedId && !isListingTransfers) return action.back();
     if (panelRef.current?.contains(document.activeElement)) panelRef.current.focus();
-    action.select(null);
+    action.dismiss();
   };
 
   if (!flow || !graph) {

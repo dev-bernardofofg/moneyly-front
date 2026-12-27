@@ -7,6 +7,7 @@ import {
   answer,
   DAILY,
   flow,
+  HOME,
   MAIN,
   NOW_PERIOD,
   OLD_PERIOD,
@@ -226,6 +227,58 @@ describe('money flow with a failing network', () => {
     await click('fechar');
 
     expect(screen.queryByText(/^Principal → Diária, .*do que saiu de Principal$/)).toBeNull();
+  });
+
+  // O anúncio do painel repete a frase: a dica é o parágrafo sem aria-live.
+  const hintOfPath = () =>
+    screen.queryByText(/^Principal → .*(saiu|gastos) de Principal$/, {
+      selector: 'p:not([aria-live])',
+    });
+  const ribbonOf = (id: string) => document.querySelector(`[data-flow-link="${id}"]`)!;
+  const touchRibbon = (id: string) => {
+    fireEvent.pointerEnter(ribbonOf(id), { pointerType: 'touch' });
+    fireEvent.click(ribbonOf(id));
+    fireEvent.pointerLeave(ribbonOf(id), { pointerType: 'touch' });
+  };
+
+  it('keeps the hint when the path is deselected on itself', async () => {
+    renderBlock(client);
+    await chart();
+    const id = `account:${MAIN}>account:${DAILY}`;
+
+    touchRibbon(id);
+    touchRibbon(id);
+    expect(hintOfPath()).toBeInTheDocument();
+
+    const control = await link('Principal para Diária, R$ 975,00');
+    act(() => control.focus());
+    fireEvent.keyDown(control, { key: 'Enter' });
+    fireEvent.keyDown(control, { key: 'Enter' });
+    expect(control).toHaveAttribute('aria-pressed', 'false');
+    expect(hintOfPath()).toBeInTheDocument();
+  });
+
+  it('drops the hint with Esc', async () => {
+    renderBlock(client);
+    await chart();
+    const control = await link('Principal para Diária, R$ 975,00');
+    act(() => control.focus());
+    fireEvent.click(control);
+
+    fireEvent.keyDown(control, { key: 'Escape' });
+
+    expect(hintOfPath()).toBeNull();
+  });
+
+  it('drops the hint of a path when a category is selected', async () => {
+    renderBlock(client, 'expenses');
+    await chart();
+    touchRibbon(`account:${MAIN}>out:${HOME}`);
+    expect(hintOfPath()).toBeInTheDocument();
+
+    fireEvent.click(await link('Mercado, R$ 1.098,75'));
+
+    expect(hintOfPath()).toBeNull();
   });
 
   it('leaves the focus where the person put it while removing', async () => {

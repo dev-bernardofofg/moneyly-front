@@ -91,13 +91,19 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
 
   const select = (id: string | null) => {
     setPicked({ id, isListingTransfers: false });
-    if (id === null) setHint(null);
+    // Desmarcar mantém a dica da faixa que ainda está sob o foco; categoria e fatura não são ela.
+    if (id && !graph?.links.some((link) => link.id === id)) setHint(null);
+  };
+
+  const dismiss = () => {
+    select(null);
+    setHint(null);
   };
 
   const open = (next: FlowLevel) => {
     // Sem fluxo não há trilha: empilhar agora faria o "Voltar" contar entradas que não existem.
     if (!flow) return;
-    if (levelToParam(next) === levelKey) return select(null);
+    if (levelToParam(next) === levelKey) return dismiss();
     // Com outro período carregando o ajuste do render está parado, e a trilha pode estar atrasada.
     const known = nextTrail(trail, level);
     const step = stepTo(known, next);
@@ -149,6 +155,7 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
     open,
     back,
     select,
+    dismiss,
     listTransfers: () => setPicked({ id: null, isListingTransfers: true }),
     setHint: showHint,
     retry: () => query.refetch(),
