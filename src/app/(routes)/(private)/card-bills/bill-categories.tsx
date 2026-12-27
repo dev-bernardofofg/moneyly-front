@@ -2,14 +2,17 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { IBillInstallmentsProps } from '@/types/routes-card-bills.type';
 import { BREAKDOWN_TONES } from './card-bills.constant';
-import { billBreakdown, installmentsOf } from './card-bills.helpers';
+import { billBreakdown, installmentsOf, sumOf } from './card-bills.helpers';
 import { InstallmentRows } from './installment-rows';
 
 export const BillCategories = ({ bill, items }: IBillInstallmentsProps) => {
   const money = FN_UTILS_NUMBERS.formatCurrency;
   const parts = billBreakdown(bill);
   const rows = installmentsOf(items, bill.dueDate);
-  const installmentsNote = `${money(bill.installments)} são parcelas`;
+  // A API limita `installments` ao total da fatura: com a lista, vale a soma das linhas.
+  let inInstallments = bill.installments;
+  if (rows.length > 0) inInstallments = sumOf(rows);
+  const installmentsNote = `${money(inInstallments)} são parcelas`;
 
   return (
     <div className="w-full">

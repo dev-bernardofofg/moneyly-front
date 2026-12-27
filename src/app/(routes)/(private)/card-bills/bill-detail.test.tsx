@@ -94,6 +94,13 @@ describe('BillDetail', () => {
     expect(button()).not.toBeInTheDocument();
   });
 
+  it('adds up the listed lines: the API caps the installments at the bill total', () => {
+    const capped = { ...january, installments: 10000, projected: 0 };
+    render(<BillDetail {...props} bill={capped} />);
+
+    expect(screen.getByText(/R\$\s529,44 são parcelas/)).toBeInTheDocument();
+  });
+
   it('tells the month, the due date, the change and the part in installments', () => {
     render(<BillDetail {...props} bill={december} />);
 

@@ -123,7 +123,7 @@ export const closedDeltaPct = (bills: HistoryBill[], dueDate: string): number | 
   return delta;
 };
 
-const sumOf = (items: Pick<IBreakdownItem, 'amount'>[]): number =>
+export const sumOf = (items: Pick<IBreakdownItem, 'amount'>[]): number =>
   items.reduce((total, { amount }) => total + amount, 0);
 
 export const billBreakdown = (bill: HistoryBill): IBreakdownItem[] => {
