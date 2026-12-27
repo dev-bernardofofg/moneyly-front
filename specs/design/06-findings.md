@@ -5,7 +5,7 @@ código. Cores podem ser redefinidas (decisão do dono do produto, 2026-12-09).
 
 ## A. Cor e tema
 
-> Aplicado na branch `feat/redesign-visual` (2026-12-09): resolvidos A1 a A5, A7 a A9, B1, B2, B3, B5, B6, B8 e B9. Em aberto: A6 (tokens órfãos mantidos), B4 (`size-full` do `Card` ficou; só o blur saiu), B7 e B10. Estado por superfície em `11-auditoria.md`.
+> Aplicado na branch `feat/redesign-visual` (2026-12-09): resolvidos A1 a A5, A7 a A9, B1, B2, B3, B5, B6, B8 e B9; B7 depois, em 2026-12. Em aberto: A6 (tokens órfãos mantidos), B4 (`size-full` do `Card` ficou; só o blur saiu) e B10. Estado por superfície em `11-auditoria.md`.
 
 | #   | Achado                                                                                                                                                                                                      | Evidência                                                               | Efeito                                                                                                       |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
