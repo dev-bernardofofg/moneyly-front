@@ -45,7 +45,7 @@ export const AccountTile = ({
   return (
     <li
       className={cn(
-        'glass relative flex min-w-0 flex-col gap-1 rounded-2xl border px-3 py-2.5',
+        'glass relative flex min-w-0 flex-col gap-1 rounded-2xl border px-2.5 py-2.5 md:px-3',
         // Apagado sem opacidade, que derrubaria o contraste do texto.
         disabled ? 'border-dashed text-muted-foreground' : 'hover:border-primary-strong/60',
         isOpen && 'outline-2 -outline-offset-2 outline-primary-strong outline-solid'
@@ -93,15 +93,16 @@ export const AccountTile = ({
         </BaseDialog>
       )}
       <div className="mt-auto flex min-h-10 items-end justify-between gap-1">
-        {/* No celular o bloco é estreito: os selos empilham ao lado do "⋯", que tem a altura dos dois. */}
+        {/* No celular o bloco é estreito: os selos empilham ao lado do "⋯" e o da data quebra em duas
+            linhas. A margem negativa mantém os dois dentro da altura do botão. */}
         <span
           aria-hidden
-          className="flex min-w-0 flex-col items-start gap-1 self-center tablet:flex-row tablet:flex-wrap"
+          className="-my-1 flex min-w-0 flex-col items-start gap-0.5 self-center tablet:my-0 tablet:flex-row tablet:flex-wrap tablet:gap-1"
         >
           {badge && (
             <Badge
               className={cn(
-                'border-transparent px-2',
+                'shrink rounded-[11px] border-transparent px-1.5 text-left leading-3 whitespace-normal tablet:px-2 tablet:leading-4',
                 badge.late ? 'bg-warn text-warn-foreground' : 'bg-muted text-muted-foreground'
               )}
             >
@@ -110,12 +111,12 @@ export const AccountTile = ({
             </Badge>
           )}
           {account.isDefault && (
-            <Badge className="border-transparent bg-highlight px-2 text-primary-strong">
+            <Badge className="border-transparent bg-highlight px-2 py-0 text-primary-strong tablet:py-0.5">
               {DEFAULT_ACCOUNT_LABEL}
             </Badge>
           )}
         </span>
-        <div className="-mr-1.5 ml-auto">
+        <div className="-mr-2.5 ml-auto md:-mr-1.5">
           <AccountActions account={account} isRemoving={isRemoving} onRemove={onRemove} />
         </div>
       </div>
