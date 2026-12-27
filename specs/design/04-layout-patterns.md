@@ -73,7 +73,7 @@ arrays (`PRIMARY_NAV_ITEMS`, `MORE_NAV_ITEMS`) para grupos nomeados.
 | **Carregamento**          | Skeleton no formato do bloco; valores de `BaseStats` trocam com fade.                                                                          |
 | **Erro de bloco**         | Texto muted com `role="alert"` no lugar do bloco; falha de ação vira toast de erro (`getErrorMessage`).                                        |
 | **Frescor de dado**       | "sem dados" / "desde 05/11" por conta, link "Informar saldo" / "Corrigir saldo".                                                               |
-| **Explicação**            | Valor derivado + link "Ver como é calculado" ou "Ver" para a tela que detalha.                                                                 |
+| **Explicação**            | Valor derivado + botão "Ver como é calculado" (janela) ou link "Ver" para a tela que detalha.                                                  |
 | **Ordem de grandeza**     | Barra empilhada (Livre × Faturas) e barras por categoria com % do total e variação vs. média.                                                  |
 
 ## Responsividade — o que muda no mobile (375 px, observado)

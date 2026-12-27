@@ -99,7 +99,7 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 ## F1 / F2 — Done
 
-- **F1 Saldo Livre**: seção no dashboard e detalhamento em `/insights` ("Gastos") via `useGetOverviewForecast` (`ForecastResponse`, `{ freeBalance }` sempre para hoje). Refeito no F21. Detalhe: `specs/features/01-cash-flow-forecast.md`.
+- **F1 Saldo Livre**: seção no dashboard e detalhamento na janela "Como é calculado" do Início e em `/insights` ("Gastos") via `useGetOverviewForecast` (`ForecastResponse`, `{ freeBalance }` sempre para hoje). Refeito no F21. Detalhe: `specs/features/01-cash-flow-forecast.md`.
 - **F2 Alertas**: desde o F21 o back não roda mais o job de alertas de orçamento. `notification-bell.tsx` no Header global (`useGetNotifications` + patch read/read-all). ⚠️ migration back `0004` não aplicada → runtime erra até `db:push`. Detalhe: `specs/features/02-budget-alerts.md`.
 
 - **F3 Assinaturas**: `insights/subscription-candidates.tsx` (`useGetTransactionsSubscriptions`), exibido em `insights/adjustments-section.tsx`, + CTA recorrente. Detalhe: `specs/features/03-subscription-detector.md`.
