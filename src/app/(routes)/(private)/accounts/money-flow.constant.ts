@@ -31,14 +31,19 @@ export const BILL_MONTH_PATTERN = 'MMM';
 export const BILL_PAYMENT_PATTERN = 'dd/MM';
 
 export const PERCENT = 100;
+export const MAX_PARTIAL_PERCENT = 99;
 export const TINY_SHARE_LABEL = 'menos de 1%';
 
-// Colunas do nível de uma conta, e dos níveis de dois lados
 export const SOURCE_COLUMN = 0;
 export const OWN_COLUMN = 1;
 export const TARGET_COLUMN = 2;
 export const LEFT_COLUMN = 0;
 export const RIGHT_COLUMN = 1;
+
+export const DEFAULT_NODE_RANK = 0;
+export const REST_NODE_RANK = 1;
+export const BILLS_NODE_RANK = 1;
+export const EXPENSES_NODE_RANK = 2;
 
 export const KEY_SEPARATOR = '|';
 export const ALL_LEVEL: FlowLevel = { kind: 'all' };

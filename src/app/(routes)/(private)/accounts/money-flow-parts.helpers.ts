@@ -15,10 +15,12 @@ import {
   ACCOUNT_NODE_PREFIX,
   BILLS_LABEL,
   BILLS_NODE_ID,
+  DEFAULT_NODE_RANK,
   EXPENSE_CATEGORY_PREFIX,
   REMOVED_SUFFIX,
   REST_LABEL,
   REST_NODE_ID,
+  REST_NODE_RANK,
   UNKNOWN_ACCOUNT_LABEL,
 } from './money-flow.constant';
 
@@ -106,7 +108,6 @@ export const topCategoryIds = (entries: FlowEntry[], limit: number): Set<string>
       .map(({ categoryId }) => categoryId)
   );
 
-// Faixas de uma conta para as categorias de gasto: as escolhidas uma a uma, o resto em "Demais".
 export const expenseDrafts = (
   origin: FlowNodeSeed,
   accountId: string,
@@ -133,14 +134,29 @@ export const expenseDrafts = (
   return drafts;
 };
 
+export const hasTransfer = (flow: MoneyFlow, from: string, to: string): boolean =>
+  flow.transfers.some(
+    (item) => item.fromAccountId === from && item.toAccountId === to && item.amount > 0
+  );
+
+const restLast = ({ id }: IFlowNode): number => {
+  if (id === REST_NODE_ID) return REST_NODE_RANK;
+  return DEFAULT_NODE_RANK;
+};
+
 const toNode = (seed: FlowNodeSeed, links: IFlowLink[]): IFlowNode => {
   const incoming = sumAmounts(links.filter((link) => link.to === seed.id));
   const outgoing = sumAmounts(links.filter((link) => link.from === seed.id));
-  return { ...seed, amount: Math.max(incoming, outgoing) };
+  let plainName = seed.name;
+  if (seed.plainName) plainName = seed.plainName;
+  return { ...seed, plainName, amount: Math.max(incoming, outgoing) };
 };
 
 // Faixa de valor zero não existe, e nó só nasce de uma faixa: por isso nenhum dos dois fica vazio.
-export const assembleGraph = (drafts: IFlowDraft[]): IFlowGraph => {
+export const assembleGraph = (
+  drafts: IFlowDraft[],
+  rankOf: (node: IFlowNode) => number = restLast
+): IFlowGraph => {
   const used = drafts.filter((draft) => draft.amount > 0);
   const links = used
     .map(({ from, to, amount, detail }) => {
@@ -152,6 +168,12 @@ export const assembleGraph = (drafts: IFlowDraft[]): IFlowGraph => {
   const seeds = new Map(used.flatMap(({ from, to }) => [from, to]).map((seed) => [seed.id, seed]));
   const nodes = [...seeds.values()]
     .map((seed) => toNode(seed, links))
-    .sort((a, b) => a.column - b.column || b.amount - a.amount || compareIds(a.id, b.id));
+    .sort(
+      (a, b) =>
+        a.column - b.column ||
+        rankOf(a) - rankOf(b) ||
+        b.amount - a.amount ||
+        compareIds(a.id, b.id)
+    );
   return { nodes, links };
 };

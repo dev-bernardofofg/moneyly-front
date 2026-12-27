@@ -49,6 +49,7 @@ export interface IFlowNode {
   id: string;
   column: number;
   name: string;
+  plainName: string;
   tone: FlowTone;
   amount: number;
   showAmount: boolean;
@@ -60,7 +61,7 @@ export interface IFlowLink {
   from: string;
   to: string;
   amount: number;
-  share: number; // fração do que sai da origem
+  share: number;
   detail: FlowDetail;
 }
 
@@ -82,9 +83,8 @@ export interface IFlowTotals {
   alreadyThere: number;
 }
 
-export type FlowNodeSeed = Omit<IFlowNode, 'amount'>;
+export type FlowNodeSeed = Omit<IFlowNode, 'amount' | 'plainName'> & { plainName?: string };
 
-// Uma faixa antes de montar o grafo: os nós saem das pontas.
 export interface IFlowDraft {
   from: FlowNodeSeed;
   to: FlowNodeSeed;

@@ -126,12 +126,15 @@ describe('netTransfers', () => {
       send('b', 'd', 70),
       send('d', 'a', 90),
     ];
-    const sorted = (list: typeof transfers) =>
-      netTransfers(list)
-        .map(({ from, to, amount }) => `${from}>${to}:${amount}`)
-        .sort();
 
-    expect(sorted([...transfers].reverse())).toEqual(sorted(transfers));
+    expect(netTransfers([...transfers].reverse())).toEqual(netTransfers(transfers));
+  });
+
+  it('returns the pairs sorted by their ends', () => {
+    expect(netTransfers([send('b', 'c', 10), send('a', 'b', 20)])).toEqual([
+      { from: 'a', to: 'b', amount: 20 },
+      { from: 'b', to: 'c', amount: 10 },
+    ]);
   });
 });
 
@@ -177,6 +180,39 @@ describe('buildFlowGraph in all', () => {
       'account:daily': 3,
       expenses: 4,
     });
+  });
+
+  it('ends with savings, bills and expenses, whatever the amounts', () => {
+    const data = {
+      ...flow,
+      transfers: [send('main', 'daily', 7000), send('daily', 'box', 10)],
+    };
+    const last = buildFlowGraph(data, ALL)
+      .nodes.filter(({ column }) => column === 3)
+      .map(({ id }) => id);
+
+    expect(last).toEqual(['account:box', 'bills', 'expenses']);
+  });
+
+  it('keeps the plain name of a savings account for sentences', () => {
+    const data = { ...flow, transfers: [send('daily', 'box', 2700)] };
+    const graph = buildFlowGraph(data, ALL);
+
+    expect(nodeOf(ALL, 'account:box', data)).toMatchObject({
+      name: 'Foi para Caixinha',
+      plainName: 'Caixinha',
+    });
+    expect(selectionOf(graph, 'account:daily>account:box')?.title).toBe('Diária → Caixinha');
+    for (const node of buildFlowGraph(flow, accountLevel('daily')).nodes) {
+      expect(node.plainName).toBe(node.name);
+    }
+  });
+
+  it('names an account missing from the list as removed', () => {
+    const data = { ...flow, transfers: [send('gone', 'main', 50)] };
+
+    expect(nodeOf(ALL, 'account:gone', data)?.name).toBe('Conta removida');
+    expect(nodeOf(accountLevel('main'), 'from:gone', data)?.name).toBe('Conta removida');
   });
 
   it('hides the amount of the accounts only', () => {
@@ -351,6 +387,35 @@ describe('buildFlowGraph in income and expenses', () => {
     });
   });
 
+  it('keeps the rest last, merged across accounts', () => {
+    const data = {
+      ...flow,
+      expenses: [
+        ...Array.from({ length: 7 }, (_, i) => entry('daily', `k${i}`, 1000 - i)),
+        entry('daily', 'x', 900),
+        entry('daily', 'y', 800),
+        entry('main', 'x', 90),
+        entry('main', 'z', 500),
+      ],
+    };
+    const graph = buildFlowGraph(data, { kind: 'expenses' });
+    const right = graph.nodes.filter(({ column }) => column === 1);
+
+    expect(right.at(-1)).toMatchObject({ id: 'out:rest', amount: 2290 });
+    expect(selectionOf(graph, 'out:rest')?.detail).toEqual({
+      kind: 'categories',
+      opens: null,
+      items: [
+        { categoryId: 'x', name: 'Categoria x', amount: 990 },
+        { categoryId: 'y', name: 'Categoria y', amount: 800 },
+        { categoryId: 'z', name: 'Categoria z', amount: 500 },
+      ],
+    });
+    const account = buildFlowGraph(data, accountLevel('daily'));
+
+    expect(account.nodes.at(-1)?.id).toBe('out:rest');
+  });
+
   it('lists both accounts of a category, the largest first', () => {
     const graph = buildFlowGraph(flow, { kind: 'expenses' });
 
@@ -436,6 +501,11 @@ describe('formatShare', () => {
     expect(formatShare(0.454)).toBe('45%');
     expect(formatShare(1)).toBe('100%');
     expect(formatShare(0.004)).toBe('menos de 1%');
+  });
+
+  it('only says 100% when it is the whole', () => {
+    expect(formatShare(0.999)).toBe('99%');
+    expect(formatShare(0.99)).toBe('99%');
   });
 });
 

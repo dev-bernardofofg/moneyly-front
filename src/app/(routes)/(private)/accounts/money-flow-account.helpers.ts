@@ -9,7 +9,6 @@ import {
   TARGET_COLUMN,
   TARGET_NODE_PREFIX,
 } from './money-flow.constant';
-import { hasTransfer } from './money-flow-all.helpers';
 import {
   accountSeed,
   assembleGraph,
@@ -17,6 +16,7 @@ import {
   entriesDetail,
   expenseDrafts,
   groupBy,
+  hasTransfer,
   rankCategories,
   sortPayments,
   sumAmounts,

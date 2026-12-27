@@ -3,10 +3,15 @@ import type {
   FlowNodeSeed,
   IFlowDraft,
   IFlowGraph,
+  IFlowNode,
   INetTransfer,
 } from '@/types/routes-accounts.type';
 import {
+  BILLS_NODE_ID,
+  BILLS_NODE_RANK,
+  DEFAULT_NODE_RANK,
   EXPENSES_LABEL,
+  EXPENSES_NODE_RANK,
   EXPENSES_NODE_ID,
   FROM_SAVINGS_PREFIX,
   INCOME_LABEL,
@@ -21,6 +26,7 @@ import {
   billsSeed,
   compareIds,
   groupBy,
+  hasTransfer,
   rankCategories,
   sortPayments,
   sumAmounts,
@@ -46,9 +52,12 @@ const netPairs = (transfers: MoneyFlow['transfers']): INetTransfer[] => {
   });
 };
 
+const compareEnds = (a: INetTransfer, b: INetTransfer): number =>
+  compareIds(a.from, b.from) || compareIds(a.to, b.to);
+
 // Procura em ordem de id: com círculos que dividem um par, a ordem de quebra muda os valores.
 const findCircle = (pairs: INetTransfer[]): INetTransfer[] | null => {
-  const sorted = [...pairs].sort((a, b) => compareIds(a.from, b.from) || compareIds(a.to, b.to));
+  const sorted = [...pairs].sort(compareEnds);
   const done = new Set<string>();
   const path: INetTransfer[] = [];
 
@@ -82,13 +91,8 @@ export const netTransfers = (transfers: MoneyFlow['transfers']): INetTransfer[] 
     pairs = pairs.filter((pair) => pair.amount > 0);
     circle = findCircle(pairs);
   }
-  return pairs;
+  return pairs.sort(compareEnds);
 };
-
-export const hasTransfer = (flow: MoneyFlow, from: string, to: string): boolean =>
-  flow.transfers.some(
-    (item) => item.fromAccountId === from && item.toAccountId === to && item.amount > 0
-  );
 
 // Maior caminho desde "Entrou"; as transferências líquidas já não têm círculo.
 const columnOf = (net: INetTransfer[], accountId: string): number => {
@@ -113,6 +117,7 @@ const allAccountSeed = (flow: MoneyFlow, net: INetTransfer[], accountId: string)
   const receives = net.some((pair) => pair.to === accountId);
   const seed = accountSeed(flow, accountId, columnOf(net, accountId));
   seed.showAmount = false;
+  seed.plainName = seed.name;
   if (seed.tone !== 'savings') return seed;
   if (sends && !receives) seed.name = `${FROM_SAVINGS_PREFIX} ${seed.name}`;
   if (receives && !sends) {
@@ -176,12 +181,19 @@ const spendingDrafts = (flow: MoneyFlow, net: INetTransfer[]): IFlowDraft[] => {
   }));
 };
 
+const allRank = ({ id }: IFlowNode): number => {
+  if (id === BILLS_NODE_ID) return BILLS_NODE_RANK;
+  if (id === EXPENSES_NODE_ID) return EXPENSES_NODE_RANK;
+  return DEFAULT_NODE_RANK;
+};
+
 export const buildAllGraph = (flow: MoneyFlow): IFlowGraph => {
   const net = netTransfers(flow.transfers);
-  return assembleGraph([
+  const drafts = [
     ...incomeDrafts(flow, net),
     ...transferDrafts(flow, net),
     ...billDrafts(flow, net),
     ...spendingDrafts(flow, net),
-  ]);
+  ];
+  return assembleGraph(drafts, allRank);
 };

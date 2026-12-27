@@ -9,6 +9,7 @@ import type {
 } from '@/types/routes-accounts.type';
 import {
   ACCOUNT_NODE_PREFIX,
+  MAX_PARTIAL_PERCENT,
   PATH_SEPARATOR,
   PERCENT,
   TINY_SHARE_LABEL,
@@ -48,7 +49,6 @@ export const flowTotals = (flow: MoneyFlow, level: FlowLevel): IFlowTotals => {
   return totals;
 };
 
-// Junta o que há nas faixas de um nó; elas já vêm da maior para a menor.
 const mergeDetails = (links: IFlowLink[]): FlowDetail => {
   const details = links.map((link) => link.detail);
   const [first] = details;
@@ -77,7 +77,9 @@ const mergeDetails = (links: IFlowLink[]): FlowDetail => {
 };
 
 const linkSelection = (graph: IFlowGraph, link: IFlowLink): IFlowSelection => {
-  const names = [link.from, link.to].map((id) => graph.nodes.find((node) => node.id === id)?.name);
+  const names = [link.from, link.to].map(
+    (id) => graph.nodes.find((node) => node.id === id)?.plainName
+  );
   const { amount, share, detail } = link;
   return { title: names.join(PATH_SEPARATOR), amount, share, detail };
 };
@@ -106,5 +108,7 @@ export const selectionOf = (graph: IFlowGraph, id: string | null): IFlowSelectio
 export const formatShare = (share: number): string => {
   const percent = share * PERCENT;
   if (percent < 1) return TINY_SHARE_LABEL;
-  return `${Math.round(percent)}%`;
+  let rounded = Math.round(percent);
+  if (share < 1) rounded = Math.min(rounded, MAX_PARTIAL_PERCENT);
+  return `${rounded}%`;
 };
