@@ -10,7 +10,6 @@ import type {
   BillSituation,
   CardOption,
   HistoryBill,
-  HistoryChartRow,
   HistoryInstallmentItem,
   IBillInstallment,
   IBillSituation,
@@ -18,8 +17,8 @@ import type {
   ICardTile,
   IInstallmentTrack,
   IInstallmentTracks,
-  InstallmentCellView,
   OpenBillTotal,
+  TrackSlot,
 } from '@/types/routes-card-bills.type';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -27,8 +26,8 @@ import {
   CELL_SEPARATOR,
   CLOSING_LABEL,
   COLUMN_LABEL_PATTERN,
-  FORECAST_MARK,
   JANUARY,
+  MAX_TRACK_SLOTS,
   MIN_DELTA_PCT,
   MONTH_LABEL_PATTERN,
   OTHER_TONE,
@@ -37,47 +36,12 @@ import {
   SITUATION_LABEL,
   THOUSAND,
   THOUSAND_SUFFIX,
+  TRACK_ENDS_PREFIX,
+  TRACK_PAID_SUFFIX,
+  TRACK_UNPAID_LABEL,
   UNDETAILED_KEY,
   UNDETAILED_TONE,
 } from './card-bills.constant';
-
-export const columnLabel = ({ dueDate, status }: Pick<HistoryBill, 'dueDate' | 'status'>) => {
-  const label = FN_UTILS_DATE.formatInBusinessTZ(dueDate, COLUMN_LABEL_PATTERN, ptBR);
-  if (status === 'closed') return label;
-  return `${label}${FORECAST_MARK}`;
-};
-
-export const toChartRows = (bills: HistoryBill[]): HistoryChartRow[] =>
-  bills.map((bill) => {
-    const row: HistoryChartRow = {
-      name: columnLabel(bill),
-      installments: 0,
-      other: 0,
-      forecastInstallments: 0,
-      forecastOther: 0,
-    };
-    if (bill.status === 'closed') {
-      row.installments = bill.installments;
-      row.other = bill.other;
-      return row;
-    }
-    row.forecastInstallments = bill.installments;
-    row.forecastOther = bill.other;
-    return row;
-  });
-
-// Antecipação lança várias parcelas da mesma compra numa fatura só: a célula lista todas.
-export const cellOf = (
-  item: HistoryInstallmentItem,
-  dueDate: string
-): InstallmentCellView | null => {
-  const cells = item.installments.filter((installment) => installment.dueDate === dueDate);
-  if (cells.length === 0) return null;
-  return {
-    text: cells.map((cell) => `${cell.number}/${item.count}`).join(CELL_SEPARATOR),
-    projected: cells.every((cell) => cell.projected),
-  };
-};
 
 export const legacySituation = ({
   status,
@@ -142,12 +106,14 @@ export const billSituation = (bill: HistoryBill, owedDue: string | null): IBillS
   return { label: SITUATION_LABEL[legacySituation(bill)], tone: 'neutral' };
 };
 
+export const monthAndYear = (day: string): string =>
+  format(parseISO(day), COLUMN_LABEL_PATTERN, { locale: ptBR });
+
 export const monthLabel = (dueDate: string, isFirst: boolean): string => {
   const day = toDay(dueDate);
   const [, month] = day.split('-');
-  let pattern = MONTH_LABEL_PATTERN;
-  if (isFirst || month === JANUARY) pattern = COLUMN_LABEL_PATTERN;
-  return format(parseISO(day), pattern, { locale: ptBR });
+  if (isFirst || month === JANUARY) return monthAndYear(day);
+  return format(parseISO(day), MONTH_LABEL_PATTERN, { locale: ptBR });
 };
 
 export const closedDeltaPct = (bills: HistoryBill[], dueDate: string): number | null => {
@@ -301,6 +267,26 @@ export const installmentTracks = (
     finished: tracks.filter((track) => track.remaining <= 0),
     remaining: ongoing.reduce((total, track) => total + track.remaining, 0),
   };
+};
+
+export const trackLabel = ({ done, count, current, endsAt }: IInstallmentTrack): string => {
+  // Tudo cobrado e ainda há o que pagar: a última fatura não foi marcada como paga.
+  if (done >= count) return TRACK_UNPAID_LABEL;
+  const end = `${TRACK_ENDS_PREFIX} ${monthAndYear(endsAt)}`;
+  if (current === null) {
+    return `${done} de ${count} ${TRACK_PAID_SUFFIX}${CELL_SEPARATOR}${end}`;
+  }
+  return `${done + 1} de ${count}${CELL_SEPARATOR}${end}`;
+};
+
+// Acima do limite de traços a trilha vira barra contínua: lista vazia.
+export const trackSlots = ({ done, count, current }: IInstallmentTrack): TrackSlot[] => {
+  if (count > MAX_TRACK_SLOTS) return [];
+  return Array.from({ length: count }, (_, index): TrackSlot => {
+    if (index < done) return 'done';
+    if (current !== null && index === done) return 'current';
+    return 'left';
+  });
 };
 
 export const selectBillOf = (

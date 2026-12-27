@@ -1,8 +1,4 @@
-import { type ChartConfig } from '@/components/evilcharts/ui/chart';
-
 export const COLUMN_LABEL_PATTERN = 'MMM/yy';
-export const FORECAST_MARK = '*';
-export const FORECAST_NOTE = `${FORECAST_MARK} fatura atual ou prevista`;
 export const CELL_SEPARATOR = ' · ';
 
 // "atual" é a fatura que ainda recebe compras; "aberta", no dashboard, é a que falta pagar.
@@ -22,24 +18,6 @@ export const CLOSING_LABEL = {
   inDays: (days: number) => `fecha em ${days} dias`,
 } as const;
 
-// Fatura fechada em tom cheio; atual ou prevista num tom apagado da mesma cor, ainda com 3:1
-// de contraste contra o fundo do card nos dois temas.
-export const HISTORY_CHART_CONFIG = {
-  installments: { label: 'Parcelado', colors: { light: ['#2a78d6'], dark: ['#3987e5'] } },
-  other: { label: 'Demais compras', colors: { light: ['#eb6834'], dark: ['#d95926'] } },
-  forecastInstallments: {
-    label: 'Parcelado (atual ou previsto)',
-    colors: { light: ['#5b97d8'], dark: ['#3f6fad'] },
-  },
-  forecastOther: {
-    label: 'Demais (atual)',
-    colors: { light: ['#c9805e'], dark: ['#a8502c'] },
-  },
-} satisfies ChartConfig;
-
-export const Y_AXIS_WIDTH = 96;
-
-export const CARD_SELECT_ID = 'card-bills-card';
 export const NO_FORECAST_HINT =
   'Parcelas previstas aparecem depois de importar uma fatura em PDF deste cartão.';
 
@@ -88,3 +66,27 @@ export const PHASE_BAR_CLASS = {
 } as const;
 
 export const SITUATION_BADGE = { good: 'income', neutral: 'secondary' } as const;
+
+export const TRACKS_TITLE = 'Parcelas em andamento';
+export const NO_INSTALLMENTS_MESSAGE = 'Nenhuma compra parcelada neste cartão.';
+export const NO_ONGOING_MESSAGE = 'Nenhuma compra parcelada em andamento.';
+export const REMAINING_LABEL = 'faltam';
+export const FINISHED_SUMMARY = (count: number) => {
+  if (count === 1) return 'Ver 1 concluída';
+  return `Ver ${count} concluídas`;
+};
+export const PER_MONTH_SUFFIX = 'por mês';
+export const TRACK_ENDS_PREFIX = 'termina em';
+export const TRACK_ENDED_PREFIX = 'terminou em';
+export const TRACK_PAID_SUFFIX = 'pagas';
+export const TRACK_UNPAID_LABEL = 'todas cobradas, falta pagar';
+// Acima disso os traços ficam finos demais: barra contínua.
+export const MAX_TRACK_SLOTS = 12;
+export const TRACK_SLOT_CLASS = {
+  done: 'bg-primary-strong/40',
+  current: 'bg-primary-strong',
+  left: 'bg-foreground/10',
+} as const;
+
+export const BILLS_ERROR_MESSAGE = 'Não foi possível carregar as faturas dos cartões.';
+export const HISTORY_ERROR_MESSAGE = 'Não foi possível carregar o histórico das faturas.';

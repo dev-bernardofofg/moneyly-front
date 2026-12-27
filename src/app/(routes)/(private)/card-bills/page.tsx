@@ -1,25 +1,32 @@
 'use client';
 
-import { Section } from '@/components/cards/section';
 import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
-import { BarChart3, ListOrdered } from 'lucide-react';
 import Link from 'next/link';
-import { BillHistoryChart } from './bill-history-chart';
+import { BillDetail } from './bill-detail';
 import { useCardBillsAction } from './card-bills.action';
-import { NO_FORECAST_HINT } from './card-bills.constant';
-import { CardSelect } from './card-select';
-import { InstallmentItemsTable } from './installment-items-table';
+import { BILLS_ERROR_MESSAGE, HISTORY_ERROR_MESSAGE } from './card-bills.constant';
+import { CardTiles } from './card-tiles';
+import { InstallmentTracks } from './installment-tracks';
+import { MonthColumns } from './month-columns';
 
 const CardBillsPage = () => {
   const {
     cards,
     cardId,
     selectCard,
+    tiles,
+    total,
+    owedDue,
+    selectedBill,
+    selectBill,
+    keepBill,
+    billsError,
+    retryBills,
     accountsLoading,
     accountsError,
     history,
@@ -33,7 +40,7 @@ const CardBillsPage = () => {
   return (
     <Fade>
       <Header title="Faturas" />
-      {/* grid-cols-1 = minmax(0, 1fr): sem ele a tabela larga estica a página em vez de rolar no card. */}
+      {/* grid-cols-1 = minmax(0, 1fr): sem ele as colunas dos meses esticam a página em vez de rolar. */}
       <div className="grid grid-cols-1 content-start gap-3 overflow-y-auto p-3 pb-28 md:px-5 md:pt-4 tablet:pb-4">
         {accountsLoading && <Skeleton className="h-10 w-64" aria-label="Carregando cartões" />}
         {accountsError && <BlockError message="Não foi possível carregar os cartões." />}
@@ -51,27 +58,41 @@ const CardBillsPage = () => {
         )}
         {hasCards && (
           <>
-            <CardSelect cards={cards} value={cardId} onChange={selectCard} />
-            {historyError && (
-              <BlockError
-                message="Não foi possível carregar o histórico das faturas."
-                onRetry={retryHistory}
-              />
-            )}
+            {billsError && <BlockError message={BILLS_ERROR_MESSAGE} onRetry={retryBills} />}
+            <CardTiles cards={tiles} value={cardId} total={total} onChange={selectCard} />
+            {historyError && <BlockError message={HISTORY_ERROR_MESSAGE} onRetry={retryHistory} />}
             {!historyError && !history && historyLoading && (
               <Skeleton className="h-64 w-full" aria-label="Carregando histórico" />
             )}
             {!historyError && history && (
-              <div className={cn('grid grid-cols-1 gap-3', historyStale && 'opacity-60')}>
-                <Section Icon={BarChart3} title="Histórico das faturas">
-                  <BillHistoryChart bills={history.bills} />
-                </Section>
-                <Section Icon={ListOrdered} title="Compras parceladas">
-                  <InstallmentItemsTable bills={history.bills} items={history.installmentItems} />
-                  {history.installmentItems.length === 0 && (
-                    <p className="text-xs text-muted-foreground">{NO_FORECAST_HINT}</p>
-                  )}
-                </Section>
+              <div
+                aria-busy={historyStale}
+                className={cn('grid grid-cols-1 gap-3', historyStale && 'opacity-60')}
+              >
+                {selectedBill && (
+                  <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
+                    <div className="min-w-0 lg:col-span-3">
+                      <MonthColumns
+                        bills={history.bills}
+                        owedDue={owedDue}
+                        value={selectedBill.dueDate}
+                        onChange={selectBill}
+                      />
+                    </div>
+                    <div className="min-w-0 lg:col-span-2">
+                      {/* Na troca de cartão a tela ainda é do anterior: o pagamento vai para ele. */}
+                      <BillDetail
+                        accountId={history.accountId}
+                        bill={selectedBill}
+                        bills={history.bills}
+                        items={history.installmentItems}
+                        owedDue={owedDue}
+                        onMarked={keepBill}
+                      />
+                    </div>
+                  </div>
+                )}
+                <InstallmentTracks items={history.installmentItems} owedDue={owedDue} />
               </div>
             )}
           </>
