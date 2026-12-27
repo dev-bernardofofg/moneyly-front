@@ -13,6 +13,15 @@ export const SITUATION_LABEL = {
   projected: 'prevista',
 } as const;
 
+// A fatura devida, a que falta pagar.
+export const OWED_LABEL = 'a pagar';
+
+export const CLOSING_LABEL = {
+  closed: 'fechada',
+  tomorrow: 'fecha amanhã',
+  inDays: (days: number) => `fecha em ${days} dias`,
+} as const;
+
 // Fatura fechada em tom cheio; atual ou prevista num tom apagado da mesma cor, ainda com 3:1
 // de contraste contra o fundo do card nos dois temas.
 export const HISTORY_CHART_CONFIG = {

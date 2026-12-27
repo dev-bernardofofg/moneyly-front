@@ -24,12 +24,14 @@ import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
   CELL_SEPARATOR,
+  CLOSING_LABEL,
   COLUMN_LABEL_PATTERN,
   FORECAST_MARK,
   JANUARY,
   MIN_DELTA_PCT,
   MONTH_LABEL_PATTERN,
   OTHER_TONE,
+  OWED_LABEL,
   SITUATION_LABEL,
   UNDETAILED_TONE,
 } from './card-bills.constant';
@@ -108,9 +110,9 @@ export const describeClosing = (closingDate: string | null, today: string): stri
   if (!closingDate) return null;
   const days = differenceInCalendarDays(parseISO(toDay(closingDate)), parseISO(toDay(today)));
   // No dia do fechamento a compra já vai para a fatura seguinte.
-  if (days <= 0) return 'fechada';
-  if (days === 1) return 'fecha amanhã';
-  return `fecha em ${days} dias`;
+  if (days <= 0) return CLOSING_LABEL.closed;
+  if (days === 1) return CLOSING_LABEL.tomorrow;
+  return CLOSING_LABEL.inDays(days);
 };
 
 export const billPhase = (bill: HistoryBill, owedDue: string | null): BillPhase => {
@@ -129,9 +131,9 @@ export const billPhase = (bill: HistoryBill, owedDue: string | null): BillPhase 
 export const billSituation = (bill: HistoryBill, owedDue: string | null): IBillSituation => {
   if (bill.payment) {
     const paidAt = FN_UTILS_DATE.formatInBusinessTZ(bill.payment.paidAt, DUE_DATE_PATTERN);
-    return { label: `paga em ${paidAt}`, tone: 'good' };
+    return { label: `${SITUATION_LABEL.paid} em ${paidAt}`, tone: 'good' };
   }
-  if (owedDue && billPhase(bill, owedDue) === 'owed') return { label: 'a pagar', tone: 'neutral' };
+  if (owedDue && billPhase(bill, owedDue) === 'owed') return { label: OWED_LABEL, tone: 'neutral' };
   return { label: SITUATION_LABEL[legacySituation(bill)], tone: 'neutral' };
 };
 
