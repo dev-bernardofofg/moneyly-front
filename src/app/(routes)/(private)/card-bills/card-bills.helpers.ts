@@ -223,27 +223,39 @@ export const installmentsOf = (
   });
 };
 
-// Quantas parcelas ficaram para trás da fatura devida, inclusive as anteriores ao histórico.
+// Antecipada é quitada antes da vez: não dá para contar pelo maior número.
 const doneBefore = (item: HistoryInstallmentItem, owedDay: string | null): number => {
-  if (!owedDay) {
-    const posted = item.installments.filter((installment) => !installment.projected);
-    return Math.max(0, ...posted.map((installment) => installment.number));
+  let current: number | undefined;
+  if (owedDay) [current] = numbersOn(item, owedDay);
+  const settled = item.installments.filter((installment) => {
+    if (!owedDay) return !installment.projected;
+    return toDay(installment.dueDate) < owedDay;
+  });
+  if (current) {
+    const above = settled.filter((installment) => installment.number > current);
+    return current - 1 + above.length;
   }
-  const [current] = numbersOn(item, owedDay);
-  if (current) return current - 1;
-
-  const ahead = item.installments.filter((installment) => toDay(installment.dueDate) > owedDay);
-  if (ahead.length > 0) return Math.min(...ahead.map((installment) => installment.number)) - 1;
-  return Math.max(0, ...item.installments.map((installment) => installment.number));
+  // Abaixo do menor número conhecido, a parcela ficou antes da janela do histórico.
+  const first = Math.min(...item.installments.map((installment) => installment.number));
+  return first - 1 + settled.length;
 };
 
-// O histórico para em 12 meses: o fim sai da última parcela conhecida.
+// O histórico para em 12 meses: o fim parte do último vencimento conhecido e soma um mês para
+// cada número acima do dele que ainda não apareceu (antecipada não volta a cair).
 const endOf = (item: HistoryInstallmentItem): string => {
-  const last = item.installments.reduce((best, installment) => {
-    if (installment.number > best.number) return installment;
-    return best;
-  });
-  return FN_UTILS_DATE.addMonths(toDay(last.dueDate), item.count - last.number);
+  const lastDay = item.installments
+    .map((installment) => toDay(installment.dueDate))
+    .reduce((latest, day) => {
+      if (day > latest) return day;
+      return latest;
+    });
+  const highest = Math.max(...numbersOn(item, lastDay));
+  const known = new Set(item.installments.map((installment) => installment.number));
+  let months = 0;
+  for (let number = highest + 1; number <= item.count; number += 1) {
+    if (!known.has(number)) months += 1;
+  }
+  return FN_UTILS_DATE.addMonths(lastDay, months);
 };
 
 export const installmentTracks = (

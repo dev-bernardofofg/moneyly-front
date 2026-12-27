@@ -374,6 +374,102 @@ describe('installmentTracks', () => {
     expect(installmentTracks([long], '2027-01-07').ongoing[0]!.endsAt).toBe('2028-11-07');
   });
 
+  // 1 em nov, 2 e 5 (antecipada) em dez, 3 e 4 previstas
+  const anticipated = purchase(
+    'TV',
+    5,
+    [
+      [1, '2026-11-07'],
+      [2, '2026-12-07'],
+      [5, '2026-12-07'],
+      [3, '2027-01-07'],
+      [4, '2027-02-07'],
+    ],
+    100
+  );
+
+  it('ends on the last bill and counts the anticipated installment as done', () => {
+    expect(installmentTracks([anticipated], '2027-01-07').ongoing[0]).toMatchObject({
+      done: 3,
+      current: 3,
+      endsAt: '2027-02-07',
+    });
+  });
+
+  it('counts the anticipated installment when nothing falls on the owed bill', () => {
+    const skipped = purchase(
+      'TV',
+      5,
+      [
+        [2, '2026-12-07'],
+        [5, '2026-12-07'],
+        [3, '2027-02-07'],
+      ],
+      100
+    );
+
+    expect(installmentTracks([skipped], '2027-01-07').ongoing[0]).toMatchObject({
+      done: 3,
+      current: null,
+      endsAt: '2027-03-07',
+    });
+  });
+
+  it('counts only the settled numbers without an owed bill', () => {
+    const projected = {
+      ...anticipated,
+      installments: anticipated.installments.map((cell) => ({
+        ...cell,
+        projected: cell.dueDate >= day('2027-01-07'),
+      })),
+    };
+
+    expect(installmentTracks([projected], null).ongoing[0]).toMatchObject({ done: 3 });
+  });
+
+  it('adds no month when the last installments were anticipated', () => {
+    const tail = purchase(
+      'TV',
+      5,
+      [
+        [1, '2026-12-07'],
+        [4, '2026-12-07'],
+        [5, '2026-12-07'],
+        [2, '2027-01-07'],
+        [3, '2027-02-07'],
+      ],
+      100
+    );
+
+    expect(installmentTracks([tail], '2027-01-07').ongoing[0]).toMatchObject({
+      done: 3,
+      current: 2,
+      endsAt: '2027-02-07',
+    });
+  });
+
+  it('keeps as ongoing a purchase whose bills passed without being marked as paid', () => {
+    const unpaid = purchase(
+      'TV',
+      2,
+      [
+        [1, '2026-11-07'],
+        [2, '2026-12-07'],
+      ],
+      1000
+    );
+    const { ongoing, finished } = installmentTracks([unpaid], '2027-01-07');
+
+    expect(ongoing[0]).toMatchObject({
+      done: 2,
+      count: 2,
+      current: null,
+      remaining: 1000,
+      endsAt: '2026-12-07',
+    });
+    expect(finished).toEqual([]);
+  });
+
   it('counts what came before when the owed bill has no installment of the purchase', () => {
     const later = purchase('Sofa', 10, [[4, '2027-03-07']], 100);
 
