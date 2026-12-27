@@ -8,9 +8,11 @@ import { Landmark, PiggyBank } from 'lucide-react';
 import { AccountActions } from './account-actions';
 import {
   ASK_BALANCE_LABEL,
+  CHECKING_TYPE_LABEL,
   DEFAULT_ACCOUNT_LABEL,
   EDIT_ACCOUNT_LABEL,
   NO_BALANCE_SPOKEN,
+  SAVINGS_TYPE_LABEL,
 } from './accounts.constant';
 import { accountBadge, accountBalance } from './accounts.helpers';
 
@@ -25,10 +27,15 @@ export const AccountTile = ({
   const balance = accountBalance(account);
   const badge = accountBadge(account);
   let Icon = Landmark;
-  if (account.type === 'savings') Icon = PiggyBank;
+  let typeLabel = CHECKING_TYPE_LABEL;
+  if (account.type === 'savings') {
+    Icon = PiggyBank;
+    typeLabel = SAVINGS_TYPE_LABEL;
+  }
   let spokenBalance = NO_BALANCE_SPOKEN;
   if (balance !== null) spokenBalance = FN_UTILS_NUMBERS.formatCurrency(balance);
-  const spoken = [account.name];
+  // O ícone diz o tipo só para quem vê.
+  const spoken = [account.name, typeLabel];
   if (account.isDefault) spoken.push(DEFAULT_ACCOUNT_LABEL);
   spoken.push(spokenBalance);
   if (badge) spoken.push(badge.text);

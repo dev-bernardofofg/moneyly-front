@@ -102,9 +102,11 @@ describe('AccountsPage account tiles', () => {
     renderPage(client);
 
     expect(await tile('Principal')).toHaveAccessibleName(
-      /^Principal, Padrão, R\$\s2\.500,00, dados até 20\/12$/
+      /^Principal, conta corrente, Padrão, R\$\s2\.500,00, dados até 20\/12$/
     );
-    expect(await tile('Reserva')).toHaveAccessibleName(/^Reserva, R\$\s9\.012,34, 115% do CDI$/);
+    expect(await tile('Reserva')).toHaveAccessibleName(
+      /^Reserva, caixinha, R\$\s9\.012,34, 115% do CDI$/
+    );
     const list = await tiles();
     expect(within(list).getByText('dados até 13/12')).toHaveClass('bg-warn');
     expect(within(list).getByText('dados até 20/12')).not.toHaveClass('bg-warn');

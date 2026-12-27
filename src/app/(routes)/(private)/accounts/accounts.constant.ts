@@ -93,6 +93,8 @@ export const ACCOUNT_SKELETONS = 4;
 export const CARD_SKELETONS = 2;
 
 export const DEFAULT_ACCOUNT_LABEL = 'Padrão';
+export const CHECKING_TYPE_LABEL = 'conta corrente';
+export const SAVINGS_TYPE_LABEL = 'caixinha';
 export const DATA_THROUGH_PREFIX = 'dados até';
 export const NO_DATA_LABEL = 'sem dados';
 export const ASK_BALANCE_LABEL = 'Informar saldo';
