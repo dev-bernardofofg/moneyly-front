@@ -60,11 +60,23 @@ const chain: MoneyFlow = {
   billPayments: [],
 };
 
+// Duas contas removidas, uma ao lado da outra, com nomes que não cabem.
+const removed: MoneyFlow = {
+  ...month,
+  accounts: ['main', 'daily'].map((id) => ({
+    ...account(id, `Cooperativa Antiga ${id}`),
+    isActive: false,
+  })),
+};
+
 const cases: [string, MoneyFlow, FlowLevel][] = [
   ['all', month, { kind: 'all' }],
   ['expenses', month, { kind: 'expenses' }],
   ['account', month, { kind: 'account', accountId: 'daily' }],
   ['chain', chain, { kind: 'all' }],
+  ['removed', removed, { kind: 'all' }],
+  ['removed expenses', removed, { kind: 'expenses' }],
+  ['removed account', removed, { kind: 'account', accountId: 'daily' }],
 ];
 
 // Celular, tablet (nomes inteiros, dedo) e computador.
@@ -91,6 +103,8 @@ const byColumn = (nodes: IPlacedNode[]) =>
   [...new Set(nodes.map((node) => node.column))].map((column) =>
     nodes.filter((node) => node.column === column).sort((a, b) => a.slotY - b.slotY)
   );
+
+const isRemoved = (node: IPlacedNode) => node.name.endsWith('(removida)');
 
 const barWidth = (compact: boolean) => (compact ? 10 : 13);
 
@@ -133,7 +147,8 @@ describe.each(scenarios)('layoutFlow of $title at $width', (scenario) => {
       for (const other of above) {
         if (other.column <= node.column) continue;
         const sameHeight =
-          node.y - labelBlockHeight(node) < other.y && other.y - labelBlockHeight(other) < node.y;
+          node.y - labelBlockHeight(node, scenario.compact) < other.y &&
+          other.y - labelBlockHeight(other, scenario.compact) < node.y;
         if (!sameHeight) continue;
         const right = labelSpan(node, scenario.compact).right;
         expect(right).toBeLessThanOrEqual(labelSpan(other, scenario.compact).left);
@@ -287,6 +302,13 @@ describe('layoutFlow', () => {
       );
 
     expect(roomOf(true)).toEqual(roomOf(false));
+  });
+
+  it('keeps the three lines of a removed account inside its own space', () => {
+    const graph = buildFlowGraph(removed, { kind: 'expenses' });
+    for (const node of layoutFlow(graph, options).nodes.filter(isRemoved)) {
+      expect(node.slotHeight).toBeGreaterThanOrEqual(3 * 15);
+    }
   });
 
   it('gives a name the room its neighbour does not use', () => {

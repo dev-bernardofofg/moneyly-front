@@ -1,4 +1,9 @@
-import type { IFlowNode, IPlacedLink, IPlacedNode } from '@/types/routes-accounts.type';
+import type {
+  FlowLabelSide,
+  IFlowNode,
+  IPlacedLink,
+  IPlacedNode,
+} from '@/types/routes-accounts.type';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import {
   ACCOUNT_LABEL_SIZE,
@@ -15,9 +20,11 @@ import {
   OPEN_ACTION_LABEL,
   OPEN_MARK,
   PATH_SEPARATOR,
+  REMOVED_SUFFIX,
   SHORT_CURRENCY_PREFIX,
 } from './money-flow.constant';
 import { formatShare } from './money-flow.helpers';
+import { splitRemoved } from './money-flow-parts.helpers';
 
 export const visibleAmount = (cents: number, compact: boolean): string => {
   // Abaixo de R$ 1 o valor curto arredonda para "R$ 0".
@@ -42,21 +49,36 @@ export const labelSizes = (node: IFlowNode, compact: boolean) => {
   return { name, amount };
 };
 
-// Largura estimada do rótulo inteiro: o SVG só dá a medida depois de desenhado.
-export const textWidth = (node: IFlowNode, compact: boolean): number => {
-  const sizes = labelSizes(node, compact);
-  let length = node.name.length;
-  if (node.opens) length += OPEN_MARK.length;
-  const name = length * sizes.name * CHARACTER_WIDTH_RATIO;
-  if (!node.showAmount) return name;
-  const text = visibleAmount(node.amount, compact);
-  return Math.max(name, text.length * sizes.amount * CHARACTER_WIDTH_RATIO);
+// Ao lado da barra, ou num gráfico estreito, o nome e "(removida)" não cabem na mesma linha.
+export const hasRemovedLine = (node: IFlowNode, side: FlowLabelSide, compact: boolean): boolean => {
+  if (side === 'above' && !compact) return false;
+  return splitRemoved(node.name).isRemoved;
 };
 
-// Na fatura, o mês ou o dia no fim é o que separa uma da outra: o corte é no nome do cartão.
-const cutName = ({ id, name }: IFlowNode, room: number): string => {
-  let tail = '';
-  if (id.startsWith(BILL_NODE_PREFIX)) tail = name.slice(name.lastIndexOf(BILL_NAME_SEPARATOR));
+const firstLine = (node: IFlowNode, side: FlowLabelSide, compact: boolean): string => {
+  if (hasRemovedLine(node, side, compact)) return splitRemoved(node.name).base;
+  return node.name;
+};
+
+// Largura estimada do rótulo sobre a barra: o SVG só dá a medida depois de desenhado.
+export const textWidth = (node: IFlowNode, compact: boolean): number => {
+  const sizes = labelSizes(node, compact);
+  let length = firstLine(node, 'above', compact).length;
+  if (node.opens) length += OPEN_MARK.length;
+  const lines = [length * sizes.name];
+  if (hasRemovedLine(node, 'above', compact)) lines.push(REMOVED_SUFFIX.length * sizes.amount);
+  if (node.showAmount) lines.push(visibleAmount(node.amount, compact).length * sizes.amount);
+  return Math.max(...lines) * CHARACTER_WIDTH_RATIO;
+};
+
+// O fim que não se perde: na fatura, o mês ou o dia que separa uma da outra; na conta, "(removida)".
+const tailOf = (id: string, name: string): string => {
+  if (id.startsWith(BILL_NODE_PREFIX)) return name.slice(name.lastIndexOf(BILL_NAME_SEPARATOR));
+  return name.slice(splitRemoved(name).base.length);
+};
+
+const cutName = (id: string, name: string, room: number): string => {
+  let tail = tailOf(id, name);
   let head = room - tail.length - 1;
   if (head < 1) {
     tail = '';
@@ -65,13 +87,14 @@ const cutName = ({ id, name }: IFlowNode, room: number): string => {
   return `${name.slice(0, head).trimEnd()}${ELLIPSIS}${tail}`;
 };
 
-export const visibleName = (node: IPlacedNode, fontSize: number): string => {
+export const visibleName = (node: IPlacedNode, fontSize: number, compact: boolean): string => {
+  const name = firstLine(node, node.labelSide, compact);
   let mark = '';
   if (node.opens) mark = OPEN_MARK;
   const fits = Math.floor(node.labelWidth / (fontSize * CHARACTER_WIDTH_RATIO));
   const room = Math.max(MIN_LABEL_CHARACTERS, fits - mark.length);
-  if (node.name.length <= room) return `${node.name}${mark}`;
-  return `${cutName(node, room)}${mark}`;
+  if (name.length <= room) return `${name}${mark}`;
+  return `${cutName(node.id, name, room)}${mark}`;
 };
 
 // O nome acessível diz o mesmo que a tela: valor escondido não entra.

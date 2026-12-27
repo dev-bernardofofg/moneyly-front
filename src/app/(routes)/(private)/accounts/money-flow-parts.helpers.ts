@@ -9,6 +9,7 @@ import type {
   IFlowGraph,
   IFlowLink,
   IFlowNode,
+  IRemovableName,
   IWithAmount,
 } from '@/types/routes-accounts.type';
 import {
@@ -61,6 +62,13 @@ export const accountInfo = (flow: MoneyFlow, accountId: string) => {
   if (found && !found.isActive) name = `${found.name} ${REMOVED_SUFFIX}`;
   const isSavings = found?.type === 'savings';
   return { name, isSavings };
+};
+
+// Ao encurtar um nome, "(removida)" fica: sem ela nada diz que a conta não existe mais.
+export const splitRemoved = (name: string): IRemovableName => {
+  const ending = ` ${REMOVED_SUFFIX}`;
+  if (!name.endsWith(ending)) return { base: name, isRemoved: false };
+  return { base: name.slice(0, -ending.length), isRemoved: true };
 };
 
 export const accountSeed = (flow: MoneyFlow, accountId: string, column: number): FlowNodeSeed => {

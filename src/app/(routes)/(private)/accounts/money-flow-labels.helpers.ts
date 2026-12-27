@@ -1,5 +1,6 @@
 import type {
   FlowLabelAnchor,
+  FlowLabelSide,
   IFlowLabelBox,
   IFlowNode,
   IFlowRect,
@@ -13,15 +14,24 @@ import {
   LABEL_OFFSET,
   MIN_TOUCH_WIDTH,
   SIDE_LABEL_HALF_HEIGHT,
+  SIDE_LABEL_LINES,
 } from './money-flow.constant';
-import { textWidth } from './money-flow-chart.helpers';
+import { hasRemovedLine, textWidth } from './money-flow-chart.helpers';
 import { isLevelAccount } from './money-flow-parts.helpers';
 
-export const labelBlockHeight = (node: IFlowNode): number => {
+const labelLines = (node: IFlowNode, side: FlowLabelSide, compact: boolean): number => {
   let lines = 1;
-  if (node.showAmount) lines = 2;
-  return lines * LABEL_LINE_HEIGHT + LABEL_GAP;
+  if (hasRemovedLine(node, side, compact)) lines += 1;
+  if (node.showAmount) lines += 1;
+  return lines;
 };
+
+export const labelBlockHeight = (node: IFlowNode, compact: boolean): number =>
+  labelLines(node, 'above', compact) * LABEL_LINE_HEIGHT + LABEL_GAP;
+
+// Ao lado da barra: as linhas além das duas (nome e valor) que o meio dela já comporta.
+export const extraSideHeight = (node: IFlowNode, side: FlowLabelSide, compact: boolean): number =>
+  Math.max(0, labelLines(node, side, compact) - SIDE_LABEL_LINES) * LABEL_LINE_HEIGHT;
 
 const horizontalShare = (anchor: FlowLabelAnchor) => {
   if (anchor === 'start') return { left: 0, right: 1 };
@@ -37,14 +47,14 @@ export const labelAnchorX = (node: IPlacedNode, nodeWidth: number): number => {
   return node.x + nodeWidth / 2;
 };
 
-const boxOf = (node: IPlacedNode, nodeWidth: number): IFlowLabelBox => {
+const boxOf = (node: IPlacedNode, nodeWidth: number, compact: boolean): IFlowLabelBox => {
   const anchorX = labelAnchorX(node, nodeWidth);
   if (node.labelSide === 'above') {
-    return { node, anchorX, top: node.y - labelBlockHeight(node), bottom: node.y };
+    return { node, anchorX, top: node.y - labelBlockHeight(node, compact), bottom: node.y };
   }
   const center = node.y + node.height / 2;
-  const top = center - SIDE_LABEL_HALF_HEIGHT;
-  return { node, anchorX, top, bottom: center + SIDE_LABEL_HALF_HEIGHT };
+  const half = SIDE_LABEL_HALF_HEIGHT + extraSideHeight(node, node.labelSide, compact) / 2;
+  return { node, anchorX, top: center - half, bottom: center + half };
 };
 
 const overlaps = (top: number, bottom: number, other: IFlowLabelBox): boolean =>
@@ -158,7 +168,7 @@ export const withLabelRoom = (
   nodeWidth: number,
   compact: boolean
 ): IPlacedNode[] => {
-  const boxes = nodes.map((node) => boxOf(node, nodeWidth));
+  const boxes = nodes.map((node) => boxOf(node, nodeWidth, compact));
   return boxes.map((box) => {
     const { node, anchorX } = box;
     let labelWidth = roomAbove(box, boxes, width, nodeWidth, compact);

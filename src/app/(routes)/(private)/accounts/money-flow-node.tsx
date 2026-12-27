@@ -9,15 +9,17 @@ import {
   LABEL_GAP,
   LABEL_LINE_HEIGHT,
   NODE_WIDTH,
+  REMOVED_SUFFIX,
 } from './money-flow.constant';
 import {
+  hasRemovedLine,
   isAccountName,
   labelSizes,
   nodeName,
   visibleAmount,
   visibleName,
 } from './money-flow-chart.helpers';
-import { labelAnchorX, labelBlockHeight } from './money-flow-labels.helpers';
+import { extraSideHeight, labelAnchorX, labelBlockHeight } from './money-flow-labels.helpers';
 import { isLevelAccount } from './money-flow-parts.helpers';
 
 export const MoneyFlowNode = ({
@@ -44,9 +46,14 @@ export const MoneyFlowNode = ({
   const sizes = labelSizes(node, compact);
 
   const anchorX = labelAnchorX(node, nodeWidth);
-  // Acima: a última linha encosta na barra. Ao lado: as duas linhas em volta do meio dela.
-  let nameY = node.y - labelBlockHeight(node) + LABEL_LINE_HEIGHT - LABEL_GAP / 2;
-  if (node.labelSide !== 'above') nameY = node.y + node.height / 2 - LABEL_GAP / 2;
+  // Acima: a última linha encosta na barra. Ao lado: as linhas em volta do meio dela.
+  let nameY = node.y - labelBlockHeight(node, compact) + LABEL_LINE_HEIGHT - LABEL_GAP / 2;
+  if (node.labelSide !== 'above') {
+    nameY = node.y + (node.height - LABEL_GAP - extraSideHeight(node, node.labelSide, compact)) / 2;
+  }
+  const isRemoved = hasRemovedLine(node, node.labelSide, compact);
+  let amountY = nameY + LABEL_LINE_HEIGHT;
+  if (isRemoved) amountY += LABEL_LINE_HEIGHT;
 
   const activate = () => {
     if (node.opens) return onOpen(node.opens);
@@ -120,12 +127,22 @@ export const MoneyFlowNode = ({
           fontWeight={600}
           className={cn('fill-foreground', highlighted && 'fill-primary-strong font-bold')}
         >
-          {visibleName(node, sizes.name)}
+          {visibleName(node, sizes.name, compact)}
         </tspan>
-        {node.showAmount && (
+        {isRemoved && (
           <tspan
             x={anchorX}
             y={nameY + LABEL_LINE_HEIGHT}
+            fontSize={sizes.amount}
+            className="fill-muted-foreground"
+          >
+            {REMOVED_SUFFIX}
+          </tspan>
+        )}
+        {node.showAmount && (
+          <tspan
+            x={anchorX}
+            y={amountY}
             fontSize={sizes.amount}
             className="fill-muted-foreground tabular-nums"
           >

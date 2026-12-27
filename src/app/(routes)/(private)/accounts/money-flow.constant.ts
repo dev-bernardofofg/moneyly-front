@@ -95,6 +95,7 @@ export const STAGGER_OFFSET = 36;
 export const LABEL_OFFSET = 9;
 export const LABEL_CLEARANCE = 2;
 export const SIDE_LABEL_HALF_HEIGHT = 16;
+export const SIDE_LABEL_LINES = 2;
 export const MIN_TOUCH_WIDTH = 44;
 export const BAR_TOUCH_PADDING = 4;
 // Largura média de um caractere da Outfit em relação ao corpo: o SVG não corta texto sozinho.

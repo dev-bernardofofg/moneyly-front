@@ -27,7 +27,7 @@ import {
   STAGGER_OFFSET,
   TOUCH_MIN_SLOT,
 } from './money-flow.constant';
-import { labelBlockHeight, withLabelRoom } from './money-flow-labels.helpers';
+import { extraSideHeight, labelBlockHeight, withLabelRoom } from './money-flow-labels.helpers';
 import { isLevelAccount } from './money-flow-parts.helpers';
 
 const labelSideOf = (node: IFlowNode, columns: number[], labelsAside: boolean): FlowLabelSide => {
@@ -120,11 +120,16 @@ export const layoutFlow = (graph: IFlowGraph, options: IFlowLayoutOptions): IFlo
   if (labelsAside) gap = ASIDE_NODE_GAP;
   const sideOf = (node: IFlowNode) => labelSideOf(node, columns, labelsAside);
   const blockOf = (node: IFlowNode) => {
-    if (sideOf(node) === 'above') return labelBlockHeight(node);
+    if (sideOf(node) === 'above') return labelBlockHeight(node, compact);
     return 0;
   };
+  const minSlotOf = (node: IFlowNode) => {
+    const side = sideOf(node);
+    if (side === 'above') return minSlot;
+    return minSlot + extraSideHeight(node, side, compact);
+  };
   const slotOf = (node: IFlowNode, scale: number) =>
-    Math.max(minSlot, blockOf(node) + barHeight(graph.links, node.id, scale));
+    Math.max(minSlotOf(node), blockOf(node) + barHeight(graph.links, node.id, scale));
   const columnHeight = (group: IFlowNode[], scale: number) =>
     group.reduce((total, node) => total + slotOf(node, scale), (group.length - 1) * gap);
 

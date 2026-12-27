@@ -235,6 +235,11 @@ export interface IMoneyFlowPanelProps {
   panelRef: RefObject<HTMLElement | null>;
 }
 
+export interface IRemovableName {
+  base: string;
+  isRemoved: boolean;
+}
+
 export interface IFlowBreadcrumbProps {
   flow: MoneyFlow;
   level: FlowLevel;

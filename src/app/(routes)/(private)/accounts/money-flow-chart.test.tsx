@@ -275,6 +275,59 @@ describe('MoneyFlowChart', () => {
     expect(container).not.toHaveTextContent('155,00');
   });
 
+  const removedFlow: MoneyFlow = {
+    ...flow,
+    accounts: [
+      { ...account('main', 'Cooperativa Antiga do Sertão'), isActive: false },
+      account('daily', 'Diária'),
+    ],
+  };
+  const removedNode = (level: FlowLevel, id: string) => {
+    const { container } = render(
+      <MoneyFlowChart
+        graph={buildFlowGraph(removedFlow, level)}
+        level={level}
+        selectedId={null}
+        onOpen={vi.fn()}
+        onSelect={vi.fn()}
+        onHint={vi.fn()}
+      />
+    );
+    const node = container.querySelector(`[data-flow-node="${id}"]`)!;
+    return [...node.querySelectorAll('tspan')].map((line) =>
+      line.textContent!.replaceAll('\u00a0', ' ')
+    );
+  };
+
+  it('says on its own line that the account was removed, where the name is short of room', () => {
+    width = 298;
+
+    expect(removedNode({ kind: 'expenses' }, 'account:main')).toEqual([
+      expect.stringMatching(/^Cooper.*… ›$/),
+      '(removida)',
+      'R$ 32',
+    ]);
+    cleanup();
+    expect(removedNode({ kind: 'account', accountId: 'main' }, 'account:main')).toEqual([
+      expect.stringMatching(/^Cooper.*…$/),
+      '(removida)',
+    ]);
+  });
+
+  it('does the same beside a bar of a wide chart, where the margin is short', () => {
+    expect(removedNode({ kind: 'expenses' }, 'account:main')).toEqual([
+      expect.stringMatching(/^Cooperativa.*… ›$/),
+      '(removida)',
+      'R$ 32,00',
+    ]);
+  });
+
+  it('keeps "(removida)" beside the name where there is room', () => {
+    expect(removedNode({ kind: 'all' }, 'account:main')).toEqual([
+      expect.stringMatching(/^Cooper.*\(removida\) ›$/),
+    ]);
+  });
+
   const smallestTouch = () => {
     const tiny = { accountId: 'main', categoryId: 'tiny', name: 'Bala', amount: 1, count: 1 };
     const { container } = render(
