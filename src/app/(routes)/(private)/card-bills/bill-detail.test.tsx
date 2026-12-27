@@ -129,6 +129,12 @@ describe('BillDetail', () => {
     expect(screen.getAllByRole('list')).toHaveLength(1);
   });
 
+  it('keeps the installment position out of the part that is cut', () => {
+    render(<BillDetail {...props} bill={february} />);
+
+    expect(screen.getByText('3/5').closest('.truncate')).toBeNull();
+  });
+
   it('says the value was informed and closes the sum with the part without detail', () => {
     render(<BillDetail {...props} bill={january} />);
 
