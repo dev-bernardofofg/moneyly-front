@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import type { ReactNode } from 'react';
+import type { PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { usePagination } from './use-pagination';
 import { usePeriods } from './use-periods';
@@ -22,7 +22,7 @@ vi.mock('@/api/generated/hooks/user/user', async (importOriginal) => ({
   useGetUserFinancialPeriods: () => ({ data: undefined, isLoading: false }),
 }));
 
-const wrapper = ({ children }: { children: ReactNode }) => (
+const wrapper = ({ children }: PropsWithChildren) => (
   <NuqsTestingAdapter searchParams="?page=6&limit=20">{children}</NuqsTestingAdapter>
 );
 
@@ -42,6 +42,24 @@ describe('usePeriods', () => {
 
     expect(mocks.setSelectedPeriodId).toHaveBeenCalledWith('period-2');
     expect(result.current.pagination.paginationParams).toEqual({ page: 1, limit: 20 });
+  });
+
+  // Toda escrita do nuqs apaga o history.state da entrada, onde outras telas guardam o caminho.
+  it('writes nothing to the address when there is no page to go back from', async () => {
+    const onUrlUpdate = vi.fn();
+    const { result } = renderHook(() => usePeriods(), {
+      wrapper: ({ children }: PropsWithChildren) => (
+        <NuqsTestingAdapter searchParams="?flow=bills" onUrlUpdate={onUrlUpdate}>
+          {children}
+        </NuqsTestingAdapter>
+      ),
+    });
+
+    act(() => result.current.onPeriodSelect('period-2'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+
+    expect(mocks.setSelectedPeriodId).toHaveBeenCalledWith('period-2');
+    expect(onUrlUpdate).not.toHaveBeenCalled();
   });
 
   it('does not touch the page when the period only hydrates', () => {

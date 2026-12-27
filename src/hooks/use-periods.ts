@@ -7,7 +7,7 @@ export const usePeriods = () => {
   const { selectedPeriodId, setSelectedPeriodId, periods, setPeriods, loading, setLoading } =
     usePeriod();
 
-  const { setPaginationParams } = usePagination();
+  const { paginationParams, setPaginationParams } = usePagination();
 
   const { data: periodsData, isLoading: periodsLoading } = useGetUserFinancialPeriods();
 
@@ -26,7 +26,8 @@ export const usePeriods = () => {
   const handlePeriodSelect = (periodId: string) => {
     setSelectedPeriodId(periodId);
     // Só na escolha do usuário: o id também muda na hidratação, e isso não pode apagar ?page=.
-    setPaginationParams({ page: 1 });
+    // Já na primeira página, escrever só apagaria o history.state da entrada (o caminho em Contas).
+    if (paginationParams.page !== 1) setPaginationParams({ page: 1 });
   };
 
   return {
