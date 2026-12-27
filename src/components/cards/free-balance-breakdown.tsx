@@ -6,6 +6,7 @@ import { ChevronDown, Info } from 'lucide-react';
 import { FreeBalanceBreakdownLine } from './free-balance-breakdown-line';
 import { buildFreeBalanceMessages } from './free-balance-breakdown.helpers';
 import { FreeBalanceCompositionBar } from './free-balance-composition-bar';
+import { GAUGE_LONG_AMOUNT_LENGTH } from './free-balance-gauge.constant';
 
 export const FreeBalanceBreakdown = ({
   forecast,
@@ -19,6 +20,9 @@ export const FreeBalanceBreakdown = ({
     const informedOn = FN_UTILS_DATE.formatInBusinessTZ(informedBills.informedAt, 'dd/MM');
     cardBillsNote = `inclui ${FN_UTILS_NUMBERS.formatCurrency(informedBills.amount)} informados em ${informedOn}`;
   }
+  const amountText = FN_UTILS_NUMBERS.formatCurrency(freeBalance.total);
+  let amountSize = 'text-[44px]';
+  if (amountText.length >= GAUGE_LONG_AMOUNT_LENGTH) amountSize = 'text-[min(44px,11cqw)]';
   const calculation = (
     <div className="rounded-xl border border-border bg-card p-3">
       <ul className="divide-y divide-border">
@@ -59,15 +63,17 @@ export const FreeBalanceBreakdown = ({
   );
 
   return (
-    <div className="space-y-4">
+    // Sem o @container, o valor (que não quebra) alarga o grid da janela e ela rola para o lado.
+    <div className="@container space-y-4">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <p
           className={cn(
-            'text-[44px] font-semibold leading-none tracking-[-0.02em] tabular-nums md:text-[56px]',
+            amountSize,
+            'font-semibold leading-none tracking-[-0.02em] tabular-nums md:text-[56px]',
             freeBalance.total < 0 ? 'text-expense-strong' : 'text-foreground'
           )}
         >
-          {FN_UTILS_NUMBERS.formatCurrency(freeBalance.total)}
+          {amountText}
         </p>
         <p className="text-[15px] text-muted-foreground">
           Livre para gastar hoje, até {FN_UTILS_DATE.formatInBusinessTZ(freeBalance.until, 'dd/MM')}

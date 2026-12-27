@@ -107,6 +107,17 @@ describe('FreeBalanceBreakdown', () => {
     expect(screen.getByText('Saldo Livre').nextSibling).toHaveTextContent('R$ 850,00');
   });
 
+  // jsdom não calcula layout: a garantia são as classes (conferido no navegador em 360 px).
+  it.each([
+    [85000, /^R\$\s850,00$/, 'text-[44px]'],
+    [-123456789, /^−R\$\s1\.234\.567,89$/, 'text-[min(44px,11cqw)]'],
+  ])('sizes a balance of %i cents to fit a narrow container', (total, text, size) => {
+    const { container } = render(<FreeBalanceBreakdown forecast={makeForecast({ total })} />);
+
+    expect(container.firstChild).toHaveClass('@container');
+    expect(screen.getAllByText(text)[0]).toHaveClass(size, 'leading-none');
+  });
+
   it('keeps the value right-aligned when a long label wraps it to the next line', () => {
     render(<FreeBalanceBreakdown forecast={makeForecast()} />);
 
