@@ -22,6 +22,7 @@ import { CreditCard, Landmark, PencilIcon, PiggyBank, Trash2, WalletCards } from
 import { cn } from '@/lib/utils';
 import { savingsBalance, savingsRateLabel } from '@/components/cards/savings-yield.helpers';
 import { AccountPeriodSummary } from './account-period-summary';
+import { ACCOUNT_SKELETON_IDS } from './accounts.constant';
 import { SavingsYieldNote } from './savings-yield-note';
 import { TransfersSection } from './transfers-section';
 import { toast } from 'sonner';
@@ -99,7 +100,7 @@ const AccountsPage = () => {
           </section>
         )}
         {isLoading &&
-          Array.from({ length: 2 }, (_, i) => <Skeleton key={i} className="h-28 w-full" />)}
+          ACCOUNT_SKELETON_IDS.map((id) => <Skeleton key={id} className="h-28 w-full" />)}
         {accounts.map((account) => {
           const isCard = account.type === 'credit_card';
           const isSavings = account.type === 'savings';

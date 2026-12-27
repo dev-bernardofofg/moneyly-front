@@ -5,13 +5,9 @@ export const renderActionsInDropdown = (actions: ReactNode): ReactNode => {
   if (!actions) return null;
 
   if (Array.isArray(actions)) {
-    return Children.map(actions, (child, index) => {
+    return Children.map(actions, (child) => {
       if (isValidElement(child)) {
-        return (
-          <DropdownMenuItem key={index} asChild>
-            {child}
-          </DropdownMenuItem>
-        );
+        return <DropdownMenuItem asChild>{child}</DropdownMenuItem>;
       }
       return child;
     });

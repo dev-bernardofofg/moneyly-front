@@ -8,6 +8,7 @@ import { PeriodOverdueBanner } from '@/components/layout/period-overdue-banner';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useIsMobile, useIsTablet } from '@/hooks/use-mobile';
 import type { HeaderProps } from '@/types/components-layout.type';
+import { Children } from 'react';
 
 export const Header = ({
   title,
@@ -48,8 +49,8 @@ export const Header = ({
             <div className="flex w-fit items-center justify-end gap-3 justify-self-end">
               <NotificationBell />
               {compact
-                ? mobileHeaderActions?.map((action, i) => <div key={i}>{action}</div>)
-                : actions?.map((action, i) => <div key={i}>{action}</div>)}
+                ? Children.map(mobileHeaderActions, (action) => <div>{action}</div>)
+                : Children.map(actions, (action) => <div>{action}</div>)}
             </div>
           </div>
         </header>
