@@ -96,7 +96,10 @@ Quase plana: bordas em vez de sombra. `shadow-xs` + `backdrop-blur-xs` nos cards
 - **CSS:** `transition-colors` nos controles; card clicável sobe `-0.5` (2 px) no hover; FAB com itens em cascata de 50 ms;
   `SwapFade` troca um conteúdo por outro: o antigo sai (0,12 s) e o novo entra (0,25 s).
 - Keyframes definidos mas pouco usados: `float` (3 s, decoração do login), `accordion-*`.
-- Não há tratamento de `prefers-reduced-motion` no código.
+- **`prefers-reduced-motion`:** animações do `motion` seguem o `MotionConfig reducedMotion="user"`
+  (`src/contexts/index.tsx`), que desliga transform e layout e mantém opacidade. Transições CSS com movimento usam
+  `motion-safe:` ou `motion-reduce:`. O `globals.css` desliga `animate-in`, `animate-out` e `animate-pulse`.
+  Ainda sem tratamento: chevrons (`group-open:rotate-180`) e o polegar do `StatusSwitch`.
 - **Armadilha de teste:** com o navegador em segundo plano as animações não avançam e a página parece em branco.
 
 ## Ícones e marca
