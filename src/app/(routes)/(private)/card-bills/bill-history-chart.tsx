@@ -9,7 +9,7 @@ import {
   SITUATION_LABEL,
   Y_AXIS_WIDTH,
 } from './card-bills.constant';
-import { billSituation, columnLabel, toChartRows } from './card-bills.helpers';
+import { legacySituation, columnLabel, toChartRows } from './card-bills.helpers';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
@@ -49,7 +49,7 @@ export const BillHistoryChart = ({ bills, loading = false }: BillHistoryChartPro
         {bills.map((bill) => (
           <tr key={bill.dueDate}>
             <th scope="row">{columnLabel(bill)}</th>
-            <td>{SITUATION_LABEL[billSituation(bill)]}</td>
+            <td>{SITUATION_LABEL[legacySituation(bill)]}</td>
             <td>{money(bill.total)}</td>
             <td>{money(bill.installments)}</td>
             <td>{money(bill.other)}</td>

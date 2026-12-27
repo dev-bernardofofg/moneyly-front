@@ -33,3 +33,21 @@ export const Y_AXIS_WIDTH = 96;
 export const CARD_SELECT_ID = 'card-bills-card';
 export const NO_FORECAST_HINT =
   'Parcelas previstas aparecem depois de importar uma fatura em PDF deste cartão.';
+
+export const MONTH_LABEL_PATTERN = 'MMM';
+export const JANUARY = '01';
+// Variação menor que isso, em %, não é mostrada.
+export const MIN_DELTA_PCT = 1;
+
+// Os seis primeiros seguem as opacidades de CATEGORY_BLOCK_TONES; o último é o "Não detalhado".
+export const BREAKDOWN_TONES = [
+  'bg-primary-strong',
+  'bg-primary-strong/55',
+  'bg-primary-strong/32',
+  'bg-primary-strong/24',
+  'bg-primary-strong/18',
+  'bg-primary-strong/12',
+  'bg-muted-foreground/40',
+];
+export const OTHER_TONE = 5;
+export const UNDETAILED_TONE = 6;

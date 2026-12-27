@@ -1,10 +1,19 @@
 import type { HistoryBill, HistoryInstallmentItem } from '@/types/routes-card-bills.type';
 import { describe, expect, it } from 'vitest';
 import {
+  billBreakdown,
+  billPhase,
   billSituation,
   cellOf,
+  closedDeltaPct,
   columnLabel,
   defaultCardId,
+  describeClosing,
+  hasPostedPurchases,
+  installmentsOf,
+  installmentTracks,
+  legacySituation,
+  monthLabel,
   toChartRows,
 } from './card-bills.helpers';
 
@@ -102,21 +111,286 @@ describe('cellOf with several installments on one bill', () => {
   });
 });
 
-describe('billSituation', () => {
+describe('legacySituation', () => {
   const payment = { paidAt: '2026-12-04T12:00:00.000Z', source: 'manual' as const };
 
   it('tells a paid bill from a closed one still to be paid', () => {
-    expect(billSituation(bill({ payment }))).toBe('paid');
-    expect(billSituation(bill({}))).toBe('pending');
+    expect(legacySituation(bill({ payment }))).toBe('paid');
+    expect(legacySituation(bill({}))).toBe('pending');
   });
 
   it('names the bill still receiving purchases and the ones after it', () => {
-    expect(billSituation(bill({ status: 'open' }))).toBe('current');
-    expect(billSituation(bill({ status: 'projected' }))).toBe('projected');
+    expect(legacySituation(bill({ status: 'open' }))).toBe('current');
+    expect(legacySituation(bill({ status: 'projected' }))).toBe('projected');
   });
 
   it('calls a bill paid ahead of its closing paid', () => {
-    expect(billSituation(bill({ status: 'open', payment }))).toBe('paid');
+    expect(legacySituation(bill({ status: 'open', payment }))).toBe('paid');
+  });
+});
+
+const day = (value: string) => `${value}T03:00:00.000Z`;
+
+const billOn = (due: string, overrides: Partial<HistoryBill> = {}) =>
+  bill({ dueDate: day(due), ...overrides });
+
+const categories = (...amounts: number[]): HistoryBill['categories'] =>
+  amounts.map((amount, index) => ({ categoryId: `c${index}`, name: `C${index}`, amount }));
+
+const purchase = (
+  title: string,
+  count: number,
+  cells: [number, string][],
+  amount: number,
+  remaining = amount
+): HistoryInstallmentItem => ({
+  title,
+  amount,
+  count,
+  remaining,
+  installments: cells.map(([number, due]) => ({ number, dueDate: day(due), projected: false })),
+});
+
+const lg = item;
+const finishedPurchase = purchase(
+  'TV',
+  2,
+  [
+    [1, '2026-11-07'],
+    [2, '2026-12-07'],
+  ],
+  1000,
+  0
+);
+
+describe('describeClosing', () => {
+  it.each([
+    ['2026-12-28', '2026-12-26', 'fecha em 2 dias'],
+    ['2026-12-27', '2026-12-26', 'fecha amanhã'],
+    ['2026-12-26', '2026-12-26', 'fechada'],
+    [null, '2026-12-26', null],
+  ])('describes the closing on %s', (closing, today, expected) => {
+    expect(describeClosing(closing, today)).toBe(expected);
+  });
+
+  it('takes the business day of an instant sent by the API', () => {
+    expect(describeClosing('2026-12-28T02:00:00.000Z', '2026-12-26')).toBe('fecha amanhã');
+  });
+});
+
+describe('billPhase', () => {
+  it('places a bill before, on and after the owed one', () => {
+    expect(billPhase(billOn('2026-12-07'), '2027-01-07')).toBe('past');
+    expect(billPhase(billOn('2027-01-07'), '2027-01-07')).toBe('owed');
+    expect(billPhase(billOn('2027-02-07'), day('2027-01-07'))).toBe('forecast');
+  });
+
+  it('follows the status without an owed bill', () => {
+    expect(billPhase(bill({}), null)).toBe('past');
+    expect(billPhase(bill({ status: 'open' }), null)).toBe('owed');
+    expect(billPhase(bill({ status: 'projected' }), null)).toBe('forecast');
+  });
+});
+
+describe('billSituation', () => {
+  const payment = { paidAt: '2026-12-09T12:00:00.000Z', source: 'manual' as const };
+
+  it('tells when a bill was paid, even if it is the owed one', () => {
+    expect(billSituation(billOn('2026-12-07', { payment }), '2026-12-07')).toEqual({
+      label: 'paga em 09/12',
+      tone: 'good',
+    });
+  });
+
+  it.each([
+    ['closed', '2026-12-07', 'a pagar'],
+    ['closed', '2027-01-07', 'pendente'],
+    ['open', null, 'atual'],
+    ['projected', null, 'prevista'],
+  ] as const)('names a %s bill when the owed one is %s', (status, owedDue, label) => {
+    expect(billSituation(billOn('2026-12-07', { status }), owedDue)).toEqual({
+      label,
+      tone: 'neutral',
+    });
+  });
+});
+
+describe('monthLabel', () => {
+  it('adds the year in January and on the first column', () => {
+    expect(monthLabel(day('2026-12-07'), false)).toBe('dez');
+    expect(monthLabel(day('2027-01-07'), false)).toBe('jan/27');
+    expect(monthLabel(day('2026-12-07'), true)).toBe('dez/26');
+    expect(monthLabel('2027-01-01', false)).toBe('jan/27');
+  });
+});
+
+describe('closedDeltaPct', () => {
+  const bills = [
+    billOn('2026-11-07', { total: 551925 }),
+    billOn('2026-12-07', { total: 728523 }),
+    billOn('2027-01-07', { total: 233637, status: 'open' }),
+  ];
+
+  it('compares only closed bills', () => {
+    expect(closedDeltaPct(bills, bills[1]!.dueDate)).toBeCloseTo(32, 0);
+    expect(closedDeltaPct(bills, bills[2]!.dueDate)).toBeNull();
+    expect(closedDeltaPct(bills, bills[0]!.dueDate)).toBeNull();
+  });
+
+  it.each([
+    [1000, 0],
+    [0, 1000],
+    [1000, -500],
+    [1000, 1009],
+  ])('does not compare %i followed by %i', (previous, current) => {
+    const pair = [
+      billOn('2026-11-07', { total: previous }),
+      billOn('2026-12-07', { total: current }),
+    ];
+
+    expect(closedDeltaPct(pair, pair[1]!.dueDate)).toBeNull();
+  });
+});
+
+describe('billBreakdown', () => {
+  const pairs = (value: HistoryBill) =>
+    billBreakdown(value).map(({ name, amount }) => [name, amount]);
+  const sum = (value: HistoryBill) =>
+    billBreakdown(value).reduce((total, { amount }) => total + amount, 0);
+
+  it('breaks the bill into five categories, the rest, refunds and what has no detail', () => {
+    const value = billOn('2026-12-07', {
+      total: 1000,
+      categories: categories(300, 250, 150, 100, 60, 30, 20, -40),
+    });
+
+    expect(pairs(value)).toEqual([
+      ['C0', 300],
+      ['C1', 250],
+      ['C2', 150],
+      ['C3', 100],
+      ['C4', 60],
+      ['Outras', 50],
+      ['C7', -40],
+      ['Não detalhado', 130],
+    ]);
+    expect(sum(value)).toBe(1000);
+    expect(billBreakdown(value).map(({ tone }) => tone)).toEqual([0, 1, 2, 3, 4, 5, null, 6]);
+  });
+
+  it.each([
+    [0, [300, -300]],
+    [-200, [300, -500]],
+  ])('still adds up to a total of %i', (total, amounts) => {
+    const value = bill({ total, categories: categories(...amounts) });
+
+    expect(sum(value)).toBe(total);
+    expect(billBreakdown(value)).toHaveLength(2);
+  });
+
+  it('keeps a negative remainder out of the bar', () => {
+    const value = bill({ total: 100, categories: categories(300) });
+
+    expect(billBreakdown(value)[1]).toMatchObject({ amount: -200, tone: null });
+  });
+
+  it('has nothing to show for an empty bill', () => {
+    expect(billBreakdown(bill({ total: 0 }))).toEqual([]);
+  });
+});
+
+describe('hasPostedPurchases', () => {
+  it('tells posted purchases from predicted installments only', () => {
+    expect(hasPostedPurchases(bill({ categories: categories(300), projected: 100 }))).toBe(true);
+    expect(hasPostedPurchases(bill({ categories: categories(100), projected: 100 }))).toBe(false);
+    expect(hasPostedPurchases(bill({}))).toBe(false);
+  });
+});
+
+describe('installmentsOf', () => {
+  it('lists what falls on a projected bill', () => {
+    const due = '2027-02-07T03:00:00.000Z';
+    const withThird = {
+      ...lg,
+      installments: [...lg.installments, { number: 3, dueDate: due, projected: true }],
+    };
+
+    expect(installmentsOf([withThird, finishedPurchase], due)).toEqual([
+      expect.objectContaining({ title: 'LG', position: '3/5', amount: 52944 }),
+    ]);
+  });
+
+  it('adds up the installments anticipated onto one bill', () => {
+    const anticipated = purchase(
+      'LG',
+      5,
+      [
+        [3, '2026-12-07'],
+        [4, '2026-12-07'],
+      ],
+      52944
+    );
+
+    expect(installmentsOf([anticipated], '2026-12-07')).toEqual([
+      expect.objectContaining({ position: '3/5 · 4/5', amount: 105888 }),
+    ]);
+  });
+});
+
+describe('installmentTracks', () => {
+  it('tracks an ongoing purchase around the owed bill', () => {
+    const { ongoing, finished, remaining } = installmentTracks(
+      [lg, finishedPurchase],
+      '2027-01-07'
+    );
+
+    expect(ongoing).toEqual([
+      expect.objectContaining({
+        title: 'LG',
+        count: 5,
+        done: 1,
+        current: 2,
+        remaining: 211776,
+        endsAt: '2027-04-07',
+      }),
+    ]);
+    expect(finished).toEqual([
+      expect.objectContaining({ title: 'TV', done: 2, current: null, endsAt: '2026-12-07' }),
+    ]);
+    expect(remaining).toBe(211776);
+  });
+
+  it('works out the end beyond the last column', () => {
+    const long = purchase(
+      'Notebook',
+      24,
+      [
+        [1, '2026-12-07'],
+        [13, '2027-12-07'],
+      ],
+      100
+    );
+
+    expect(installmentTracks([long], '2027-01-07').ongoing[0]!.endsAt).toBe('2028-11-07');
+  });
+
+  it('counts what came before when the owed bill has no installment of the purchase', () => {
+    const later = purchase('Sofa', 10, [[4, '2027-03-07']], 100);
+
+    expect(installmentTracks([later], '2027-01-07').ongoing[0]).toMatchObject({
+      done: 3,
+      current: null,
+    });
+  });
+
+  it('counts the posted installments without an owed bill', () => {
+    expect(installmentTracks([lg], null).ongoing[0]).toMatchObject({ done: 1, current: null });
+  });
+
+  it('tells apart two purchases with the same name', () => {
+    const { ongoing } = installmentTracks([lg, lg], '2027-01-07');
+
+    expect(ongoing[0]!.key).not.toBe(ongoing[1]!.key);
   });
 });
 

@@ -43,3 +43,42 @@ export interface CardSelectProps {
   value: string;
   onChange: (cardId: string) => void;
 }
+
+export type BillPhase = 'past' | 'owed' | 'forecast';
+
+export interface IBillSituation {
+  label: string;
+  tone: 'good' | 'neutral';
+}
+
+export interface IBreakdownItem {
+  key: string;
+  name: string;
+  amount: number;
+  // Índice em BREAKDOWN_TONES; null fica fora da barra.
+  tone: number | null;
+}
+
+export interface IBillInstallment {
+  key: string;
+  title: string;
+  position: string;
+  amount: number;
+}
+
+export interface IInstallmentTrack {
+  key: string;
+  title: string;
+  amount: number;
+  count: number;
+  done: number;
+  current: number | null;
+  endsAt: string;
+  remaining: number;
+}
+
+export interface IInstallmentTracks {
+  ongoing: IInstallmentTrack[];
+  finished: IInstallmentTrack[];
+  remaining: number;
+}

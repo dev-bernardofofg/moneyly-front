@@ -10,7 +10,7 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { InstallmentItemsTableProps } from '@/types/routes-card-bills.type';
 import { FORECAST_MARK, SITUATION_LABEL } from './card-bills.constant';
-import { billSituation, cellOf, columnLabel } from './card-bills.helpers';
+import { legacySituation, cellOf, columnLabel } from './card-bills.helpers';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
@@ -31,7 +31,7 @@ export const InstallmentItemsTable = ({ bills, items }: InstallmentItemsTablePro
               <TableHead key={bill.dueDate} scope="col" className="h-auto py-2 text-center">
                 <span className="block">{columnLabel(bill)}</span>
                 <span className="block text-xs font-normal">
-                  {SITUATION_LABEL[billSituation(bill)]}
+                  {SITUATION_LABEL[legacySituation(bill)]}
                 </span>
               </TableHead>
             ))}
