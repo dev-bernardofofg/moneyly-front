@@ -18,14 +18,17 @@ const BILL = {
   total: 700,
 } as DashboardBill;
 
+let client = new QueryClient();
+
 const wrapper = ({ children }: CardBillsTestWrapperProps) => (
-  <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+  <QueryClientProvider client={client}>{children}</QueryClientProvider>
 );
 
 const markAsPaid = () => fireEvent.click(screen.getByRole('button', { name: 'Marcar como paga' }));
 
 afterEach(() => {
   cleanup();
+  client = new QueryClient();
   vi.resetAllMocks();
 });
 
@@ -52,6 +55,25 @@ describe('BillPaymentStatus while the screen refreshes', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Marcar como paga' })).toBeEnabled()
     );
+  });
+});
+
+describe('BillPaymentStatus after leaving and coming back', () => {
+  it('is still busy with the payment in flight, but only for that bill', async () => {
+    mocks.request.mockImplementation(() => new Promise<void>(() => {}));
+    const { rerender } = render(<BillPaymentStatus key="dec" bill={BILL} />, { wrapper });
+    markAsPaid();
+    await waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(1));
+
+    const other = { ...BILL, dueDate: '2027-01-20T03:00:00.000Z' };
+    rerender(<BillPaymentStatus key="jan" bill={other} />);
+    expect(screen.getByRole('button', { name: 'Marcar como paga' })).toBeEnabled();
+
+    rerender(<BillPaymentStatus key="other-card" bill={{ ...BILL, accountId: 'other' }} />);
+    expect(screen.getByRole('button', { name: 'Marcar como paga' })).toBeEnabled();
+
+    rerender(<BillPaymentStatus key="dec" bill={BILL} />);
+    expect(screen.getByRole('button', { name: 'Marcar como paga' })).toBeDisabled();
   });
 });
 

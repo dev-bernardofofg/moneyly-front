@@ -3,7 +3,7 @@
 import { BaseButton } from '@/components/clickable/base-button';
 import { FN_UTILS_DATE } from '@/lib/date';
 import type { BillPaymentStatusProps } from '@/types/components-cards.type';
-import { useBillPaymentAction } from './bill-payment.action';
+import { useBillPaymentAction, useIsBillPaymentPending } from './bill-payment.action';
 import { BILL_DAY_PATTERN } from './bill-payment.constant';
 
 export const BillPaymentStatus = ({
@@ -12,36 +12,35 @@ export const BillPaymentStatus = ({
   disabled,
   onMarked,
 }: BillPaymentStatusProps) => {
-  const { markPaid, unmarkPaid, isPending } = useBillPaymentAction({ onMarked });
+  const { markPaid, unmarkPaid } = useBillPaymentAction({ onMarked });
+  let dueDay: string | null = null;
+  if (bill.dueDate) dueDay = FN_UTILS_DATE.formatInBusinessTZ(bill.dueDate, BILL_DAY_PATTERN);
+  const isPending = useIsBillPaymentPending(bill.accountId, dueDay);
 
-  if (!bill.dueDate) return null;
-  const dueDay = FN_UTILS_DATE.formatInBusinessTZ(bill.dueDate, BILL_DAY_PATTERN);
-
-  if (bill.payment) {
-    return (
-      <BaseButton
-        variant="outline"
-        size="sm"
-        isLoading={isPending}
-        disabled={disabled}
-        onClick={() => unmarkPaid(bill.accountId, dueDay)}
-      >
-        Desfazer pagamento
-      </BaseButton>
-    );
+  if (!dueDay) return null;
+  const isPaid = Boolean(bill.payment);
+  // Cobrança só prevista também entra no Saldo Livre: precisa poder ser baixada.
+  const canMark = bill.total > 0 || predicted > 0;
+  let label = 'Marcar como paga';
+  let submit = markPaid;
+  if (isPaid) {
+    label = 'Desfazer pagamento';
+    submit = unmarkPaid;
   }
 
-  // Cobrança só prevista também entra no Saldo Livre: precisa poder ser baixada.
-  if (bill.total <= 0 && predicted <= 0) return null;
   return (
-    <BaseButton
-      variant="outline"
-      size="sm"
-      isLoading={isPending}
-      disabled={disabled}
-      onClick={() => markPaid(bill.accountId, dueDay)}
-    >
-      Marcar como paga
-    </BaseButton>
+    <>
+      {(isPaid || canMark) && (
+        <BaseButton
+          variant="outline"
+          size="sm"
+          isLoading={isPending}
+          disabled={disabled}
+          onClick={() => submit(bill.accountId, dueDay)}
+        >
+          {label}
+        </BaseButton>
+      )}
+    </>
   );
 };
