@@ -2,18 +2,24 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { IFlowPathsProps } from '@/types/routes-accounts.type';
 import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { morePathsLabel, PATHS_SHOWN, PATHS_SHOWN_PHONE, PATHS_TITLE } from './accounts.constant';
 import { FLOW_TONE_COLOR, PATH_SEPARATOR } from './money-flow.constant';
 
 export const FlowPaths = ({ graph, onSelect }: IFlowPathsProps) => {
   const [expanded, setExpanded] = useState(false);
+  const firstExtraRef = useRef<HTMLButtonElement>(null);
   const isMobile = useIsMobile();
   let limit = PATHS_SHOWN;
   if (isMobile) limit = PATHS_SHOWN_PHONE;
   const shown = expanded ? graph.links : graph.links.slice(0, limit);
   const hidden = graph.links.length - shown.length;
   const nodeOf = (id: string) => graph.nodes.find((node) => node.id === id)!;
+
+  // O botão "Mais" sai da tela: sem isto o foco cairia no body e o Esc parava.
+  useEffect(() => {
+    if (expanded) firstExtraRef.current?.focus();
+  }, [expanded]);
 
   return (
     <div>
@@ -23,10 +29,7 @@ export const FlowPaths = ({ graph, onSelect }: IFlowPathsProps) => {
           <li key={link.id}>
             <button
               type="button"
-              // O botão "Mais" sai da tela: sem isto o foco cairia no body e o Esc parava.
-              ref={(element) => {
-                if (expanded && index === limit) element?.focus();
-              }}
+              ref={index === limit ? firstExtraRef : undefined}
               className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-left text-sm transition-colors hover:bg-muted md:min-h-9"
               onClick={() => onSelect(link.id)}
             >

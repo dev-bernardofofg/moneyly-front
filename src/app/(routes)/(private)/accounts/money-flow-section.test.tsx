@@ -757,6 +757,16 @@ describe('money flow panel size and place', () => {
     expect(paths()).toHaveLength(6);
   });
 
+  it('leaves the focus on the chart when the section renders again', async () => {
+    await open(MAIN);
+    await click('Mais 1 caminho');
+    const link = await chartButton('Principal para Diária, R$ 1.000,00');
+
+    act(() => link.focus());
+
+    expect(link).toHaveFocus();
+  });
+
   it('closes the other paths on a period change', async () => {
     const view = await open(MAIN);
     await click('Mais 1 caminho');
