@@ -718,6 +718,51 @@ describe('money flow going up after the history moved without it', () => {
     expect(go).toHaveBeenCalledTimes(2);
   });
 
+  // O período novo não responde até o teste mandar: a tela continua com o anterior.
+  const changePeriodSlowly = (view: ReturnType<typeof renderBlock>) => {
+    let arrive = () => {};
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.url !== '/overview/money-flow') return answer(config);
+      if (config.params.periodId !== NOW_PERIOD) {
+        await new Promise<void>((resolve) => (arrive = resolve));
+      }
+      return answer(config);
+    });
+    mocks.periodId = 'period-old';
+    view.rerender(realTree(client));
+    return async () => {
+      await act(async () => arrive());
+      await waitFor(() => expect(document.querySelector('[aria-busy="true"]')).toBeNull());
+    };
+  };
+  const tapTileAfterBrowserBack = async (accountId: string) => {
+    window.history.replaceState(null, '', '/dashboard');
+    window.history.pushState(null, '', '/accounts');
+    const view = render(realTree(client));
+    await screen.findByRole('group', { name: 'Caminho do dinheiro' });
+    fireEvent.click(node(`account:${accountId}`)!);
+    await settled(accountId);
+    const arrive = changePeriodSlowly(view);
+    await browse(-1, null);
+    await click('bloco Diária');
+    await waitFor(() => expect(flowParam()).toBe(DAILY));
+    await arrive();
+  };
+
+  it('goes up from a level opened again while another period loads', async () => {
+    await tapTileAfterBrowserBack(DAILY);
+
+    await goUp(null);
+  });
+
+  it('goes to "Tudo" from a level opened while another period loads', async () => {
+    await tapTileAfterBrowserBack(MAIN);
+
+    await click('Tudo');
+    await settled(null);
+    expect(window.location.pathname).toBe('/accounts');
+  });
+
   it('ignores an open asked before the flow arrives', async () => {
     renderBlock(client);
     await click('bloco Diária');

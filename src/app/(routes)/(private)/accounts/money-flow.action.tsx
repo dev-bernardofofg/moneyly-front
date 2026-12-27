@@ -93,7 +93,9 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
     // Sem fluxo não há trilha: empilhar agora faria o "Voltar" contar entradas que não existem.
     if (!flow) return;
     if (levelToParam(next) === levelKey) return select(null);
-    const step = stepTo(trail, next);
+    // Com outro período carregando o ajuste do render está parado, e a trilha pode estar atrasada.
+    const known = nextTrail(trail, level);
+    const step = stepTo(known, next);
     if (step.action === 'back') {
       // O history.go é assíncrono: um segundo toque antes dele sairia da tela.
       if (backLock.current !== null) return;
@@ -104,14 +106,15 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
       setParam(levelToParam(next), { history: 'replace' });
       return;
     }
-    setTrail([...trail, next]);
+    setTrail([...known, next]);
     setParam(levelToParam(next), { history: 'push' });
   };
 
   const back = () => {
     if (level.kind === 'all') return;
     let previous = ALL_LEVEL;
-    if (trail.length > 1) previous = trail[trail.length - 2];
+    const known = nextTrail(trail, level);
+    if (known.length > 1) previous = known[known.length - 2];
     open(previous);
   };
 
