@@ -10,7 +10,7 @@ SOLID + Clean Code + WCAG. Código/identificadores em inglês; textos de UI e sp
 - **`fetch`/`axios` cru numa tela** → usar hook gerado (`useGetX`/`usePostX...`) + `customInstance`. Nada de instância axios nova.
 - **Criar outra instância axios / baseURL hardcoded** → só `src/lib/axios-instance.ts` (`NEXT_PUBLIC_API_URL`).
 - **Mutação sem `invalidateQueries`** das queries afetadas → cache fica velho.
-- **Somar/comparar dinheiro como string ou como float do input** → API manda **string decimal**; converter com helper (`FN_UTILS_STRING.formatCurrentStringToNumber`) só na borda; nunca `"1.50" + "2"`.
+- **Somar/comparar dinheiro formatado ou como float do input** → API manda **inteiro em centavos**; converter o texto do input com helper (`FN_UTILS_STRING.formatMoneyInputToCents`) só na borda; nunca `parseFloat("1.234,56")`.
 - **`new Date()` / `.toISOString()` cru para data de negócio** → usar `FN_UTILS_DATE` (`src/lib/date.ts`, BUSINESS_TZ=America/Sao_Paulo); não assumir mês civil 1–31, usar `periodId`/período do `PeriodProvider`.
 - **Assumir mês civil** em filtros/labels de período → período financeiro ≠ mês (ver `../../moneyly-back/specs/03-domain-model.md`).
 - **Ler `response` sem respeitar o envelope** → sucesso vem em `data`; erro em `error`/`details`. `customInstance` já entrega `.data`; não reembrulhar.
@@ -37,9 +37,9 @@ SOLID + Clean Code + WCAG. Código/identificadores em inglês; textos de UI e sp
 
 ## Dinheiro / datas
 
-- API ⇄ front: dinheiro é **string decimal** (`"1234.50"`, `"0"`). Exibir BRL com `FN_UTILS_NUMBERS`; parsear input mascarado com `FN_UTILS_STRING`.
+- API ⇄ front: dinheiro é **inteiro em centavos** (`123450` = R$ 1.234,50). Exibir BRL com `FN_UTILS_NUMBERS.formatCurrency(cents)`; input mascarado → centavos com `FN_UTILS_STRING.formatMoneyInputToCents`, e o inverso com `formatCentsToMoneyInput`.
 - Datas no transporte = ISO string. Exibição/lógica de período em **America/Sao_Paulo** (`date-fns-tz`). `date-fns-tz` está instalado — usar de fato; não tratar data de negócio como UTC local.
-- Nunca `toFixed` em soma de valores vindos como string sem converter antes.
+- Somar em centavos e formatar só o resultado; nunca somar valor já formatado ou saído de `toFixed`.
 
 ## Componentes
 
