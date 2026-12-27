@@ -1,4 +1,4 @@
-import type { FlowLevel, FlowTone } from '@/types/routes-accounts.type';
+import type { FlowLevel, FlowTone, IFlowPick } from '@/types/routes-accounts.type';
 
 export const EXPENSE_CATEGORIES_SHOWN = 7;
 export const ACCOUNT_CATEGORIES_SHOWN = 5;
@@ -59,6 +59,9 @@ export const EXPENSES_NODE_RANK = 2;
 
 export const KEY_SEPARATOR = '|';
 export const ALL_LEVEL: FlowLevel = { kind: 'all' };
+export const NOTHING_PICKED: IFlowPick = { id: null, isListingTransfers: false };
+// Sem popstate nesse tempo, o history.go não foi a lugar nenhum.
+export const BACK_LOCK_MS = 500;
 
 export const NODE_WIDTH = 13;
 export const COMPACT_NODE_WIDTH = 10;

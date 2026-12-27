@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { AxiosRequestConfig } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -28,15 +28,17 @@ import {
   panel,
   renderBlock,
   renderWithSpy,
+  realTree,
   stubChartSize,
 } from './money-flow-section.test-utils';
+import { rememberTrail } from './money-flow-trail.memory';
 
-const mocks = vi.hoisted(() => ({ request: vi.fn() }));
+const mocks = vi.hoisted(() => ({ request: vi.fn(), periodId: 'period-now' }));
 
 vi.mock('@/lib/axios-instance', () => ({ customInstance: mocks.request }));
 vi.mock('@/contexts/period-provider', () => ({
   usePeriod: () => ({
-    selectedPeriodId: 'period-now',
+    selectedPeriodId: mocks.periodId,
     periods: [{ id: 'period-now', isCurrent: true }],
   }),
 }));
@@ -69,6 +71,8 @@ const requestsTo = (url: string) =>
 
 beforeEach(() => {
   client = createClient();
+  mocks.periodId = 'period-now';
+  rememberTrail([]);
   stubChartSize();
   mocks.request.mockImplementation(answer);
 });
@@ -592,5 +596,132 @@ describe('money flow focus', () => {
     await waitFor(() =>
       expect(document.activeElement).toBe(document.querySelector('[data-flow-card]'))
     );
+  });
+});
+
+describe('money flow going up after the history moved without it', () => {
+  const settled = async (param: string | null) => {
+    await waitFor(() => expect(flowParam()).toBe(param));
+    await screen.findByRole('group', { name: 'Caminho do dinheiro' });
+  };
+  const openAccount = async (name: string, accountId: string) => {
+    fireEvent.click(await chartButton(name));
+    await settled(accountId);
+  };
+  const goDeep = async () => {
+    await open();
+    fireEvent.click(node(`account:${MAIN}`)!);
+    await settled(MAIN);
+    await openAccount('Diária, R$ 1.000,00, abrir', DAILY);
+  };
+  const goUp = async (param: string | null) => {
+    await click('Voltar');
+    await settled(param);
+    expect(window.location.pathname).toBe('/accounts');
+  };
+  const browse = async (steps: number, param: string | null) => {
+    act(() => window.history.go(steps));
+    await settled(param);
+  };
+
+  it('replaces after a reload on a deep level', async () => {
+    const view = await open();
+    fireEvent.click(node(`account:${MAIN}`)!);
+    await settled(MAIN);
+    view.unmount();
+    rememberTrail([]);
+    const go = vi.spyOn(window.history, 'go');
+    render(realTree(client));
+
+    await goUp(null);
+    expect(go).not.toHaveBeenCalled();
+  });
+
+  it('keeps the way up after a visit to another screen', async () => {
+    await goDeep();
+    cleanup();
+    window.history.pushState(null, '', '/transactions');
+    window.history.back();
+    await waitFor(() => expect(window.location.pathname).toBe('/accounts'));
+    render(realTree(client));
+    await settled(DAILY);
+
+    await goUp(MAIN);
+    await goUp(null);
+  });
+
+  it('does not reuse the trail for who comes in "Tudo"', async () => {
+    await goDeep();
+    cleanup();
+    await open();
+
+    expect(back()).toBeNull();
+    fireEvent.click(node(`account:${DAILY}`)!);
+    await settled(DAILY);
+    await goUp(null);
+  });
+
+  it('opens again the account of a level left behind by two backs', async () => {
+    await goDeep();
+    await browse(-2, null);
+
+    fireEvent.click(node(`account:${DAILY}`)!);
+    await settled(DAILY);
+    await goUp(null);
+  });
+
+  it('goes up from a removed account known only after a period change', async () => {
+    const removed = { accountId: OLD, name: 'Antiga', type: 'checking', isActive: false };
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.url !== '/overview/money-flow') return answer(config);
+      if (config.params.periodId === NOW_PERIOD) return { data: flow };
+      return {
+        data: {
+          ...flow,
+          periodId: config.params.periodId,
+          accounts: [...flow.accounts, removed],
+          income: [{ ...flow.income[0], accountId: OLD }],
+        },
+      };
+    });
+    const view = await open(OLD);
+    expect(level()).toBe('all');
+    mocks.periodId = 'period-old';
+    view.rerender(realTree(client));
+    await waitFor(() => expect(level()).toBe('account'));
+    const go = vi.spyOn(window.history, 'go');
+
+    await goUp(null);
+    expect(go).not.toHaveBeenCalled();
+  });
+
+  it('goes up after the forward of two steps at once', async () => {
+    await goDeep();
+    await browse(-2, null);
+    await browse(2, DAILY);
+
+    await goUp(null);
+  });
+
+  it('unlocks "Voltar" when the history does not move', async () => {
+    await goDeep();
+    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
+
+    await click('Voltar');
+    await click('Voltar');
+    expect(go).toHaveBeenCalledTimes(1);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 700)));
+    await click('Voltar');
+
+    expect(go).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores an open asked before the flow arrives', async () => {
+    renderBlock(client);
+    await click('bloco Diária');
+
+    await screen.findByRole('group', { name: 'Caminho do dinheiro' });
+    expect(flowParam()).toBeNull();
+    expect(level()).toBe('all');
   });
 });

@@ -3,17 +3,22 @@
 import { useGetOverviewMoneyFlow } from '@/api/generated/hooks/overview/overview';
 import { usePeriod } from '@/contexts/period-provider';
 import { useAccounts } from '@/hooks/use-accounts';
-import type { FlowLevel, IFlowPick, IMoneyFlowAction } from '@/types/routes-accounts.type';
+import type { FlowLevel, IMoneyFlowAction } from '@/types/routes-accounts.type';
 import { keepPreviousData } from '@tanstack/react-query';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useEffect, useRef, useState } from 'react';
 import { MONEY_FLOW_PARAM } from './accounts.constant';
-import { ALL_LEVEL } from './money-flow.constant';
+import { ALL_LEVEL, BACK_LOCK_MS, NOTHING_PICKED } from './money-flow.constant';
 import { buildFlowGraph, selectionOf } from './money-flow.helpers';
 import { lateDataDay } from './money-flow-panel.helpers';
-import { levelToParam, nextTrail, paramToLevel, stepTo } from './money-flow-trail.helpers';
-
-const NOTHING_PICKED: IFlowPick = { id: null, isListingTransfers: false };
+import { recallTrail, rememberTrail } from './money-flow-trail.memory';
+import {
+  initialTrail,
+  levelToParam,
+  nextTrail,
+  paramToLevel,
+  stepTo,
+} from './money-flow-trail.helpers';
 
 export const useMoneyFlowAction = (): IMoneyFlowAction => {
   const { selectedPeriodId, periods } = usePeriod();
@@ -25,10 +30,10 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
     { query: { enabled: selectedPeriodId != null, placeholderData: keepPreviousData } }
   );
   const [param, setParam] = useQueryState(MONEY_FLOW_PARAM, parseAsString);
-  const [trail, setTrail] = useState<FlowLevel[]>([]);
+  const [trail, setTrail] = useState(() => initialTrail(recallTrail(), param));
   const [picked, setPicked] = useState(NOTHING_PICKED);
   const [hint, setHint] = useState<string | null>(null);
-  const goingBack = useRef(false);
+  const backLock = useRef<number | null>(null);
 
   // Pausado (offline) na troca de período, o que sobra é o período anterior: não vale como resposta.
   const unanswered = query.fetchStatus === 'paused' && (query.isPending || query.isPlaceholderData);
@@ -65,23 +70,36 @@ export const useMoneyFlowAction = (): IMoneyFlowAction => {
   }
 
   useEffect(() => {
-    goingBack.current = false;
-  }, [levelKey]);
+    // Vazia é quem ainda não mostrou nada: não apaga a que estava guardada.
+    if (trail.length > 0) rememberTrail(trail);
+  }, [trail]);
+
+  const unlockBack = () => {
+    if (backLock.current !== null) window.clearTimeout(backLock.current);
+    backLock.current = null;
+  };
+
+  useEffect(() => unlockBack, [levelKey]);
 
   const select = (id: string | null) => setPicked({ id, isListingTransfers: false });
 
   const open = (next: FlowLevel) => {
+    // Sem fluxo não há trilha: empilhar agora faria o "Voltar" contar entradas que não existem.
+    if (!flow) return;
     if (levelToParam(next) === levelKey) return select(null);
     const step = stepTo(trail, next);
     if (step.action === 'back') {
       // O history.go é assíncrono: um segundo toque antes dele sairia da tela.
-      if (goingBack.current) return;
-      goingBack.current = true;
+      if (backLock.current !== null) return;
+      backLock.current = window.setTimeout(unlockBack, BACK_LOCK_MS);
       return window.history.go(-step.steps);
     }
-    let history: 'push' | 'replace' = 'replace';
-    if (step.action === 'push') history = 'push';
-    setParam(levelToParam(next), { history });
+    if (step.action === 'stay') {
+      setParam(levelToParam(next), { history: 'replace' });
+      return;
+    }
+    setTrail([...trail, next]);
+    setParam(levelToParam(next), { history: 'push' });
   };
 
   const back = () => {

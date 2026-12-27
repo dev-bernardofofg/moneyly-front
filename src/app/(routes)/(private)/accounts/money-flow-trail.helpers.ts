@@ -26,9 +26,16 @@ export const stepTo = (trail: FlowLevel[], level: FlowLevel): FlowStep => {
   return { action: 'push' };
 };
 
+// A guardada só vale para quem cai no mesmo nível em que ela parou; em Tudo o histórico é outro.
+export const initialTrail = (remembered: FlowLevel[], param: string | null): FlowLevel[] => {
+  const last = remembered[remembered.length - 1];
+  if (param && last && levelToParam(last) === param) return remembered;
+  return [];
+};
+
+// Para níveis que chegam de fora (voltar, avançar, recarga, dado atrasado): quem empilha é o open().
 export const nextTrail = (trail: FlowLevel[], level: FlowLevel): FlowLevel[] => {
   const position = positionIn(trail, level);
   if (position >= 0) return trail.slice(0, position + 1);
-  if (stepTo(trail, level).action === 'push') return [...trail, level];
-  return [...trail.slice(0, -1), level];
+  return [level];
 };

@@ -26,12 +26,17 @@ describe('stepTo', () => {
 });
 
 describe('nextTrail', () => {
-  it('follows the step', () => {
-    expect(nextTrail([ALL, nu], box)).toEqual([ALL, nu, box]);
+  it('cuts the trail at a level it already has', () => {
     expect(nextTrail([ALL, nu, box], nu)).toEqual([ALL, nu]);
     expect(nextTrail([ALL, nu], nu)).toEqual([ALL, nu]);
-    expect(nextTrail([nu], ALL)).toEqual([ALL]);
-    expect(nextTrail([nu, box], ALL)).toEqual([nu, ALL]);
+    expect(nextTrail([ALL, nu, box], ALL)).toEqual([ALL]);
+  });
+
+  // Quem empilha é o open(): nível que chega de fora não diz quantas entradas há atrás.
+  it('starts a new trail on a level it does not have', () => {
+    expect(nextTrail([ALL, nu], box)).toEqual([box]);
+    expect(nextTrail([nu, box], ALL)).toEqual([ALL]);
+    expect(nextTrail([], nu)).toEqual([nu]);
   });
 });
 
