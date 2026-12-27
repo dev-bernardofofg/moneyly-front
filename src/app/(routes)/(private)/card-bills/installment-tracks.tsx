@@ -47,7 +47,7 @@ export const InstallmentTracks = ({ items, owedDue }: IInstallmentTracksProps) =
       )}
       {finished.length > 0 && (
         <details className="mt-2 text-sm">
-          <summary className="cursor-pointer rounded-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid">
+          <summary className="cursor-pointer rounded-sm py-3 text-muted-foreground tablet:py-1 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid">
             {FINISHED_SUMMARY(finished.length)}
           </summary>
           <ul className="mt-1">

@@ -52,7 +52,7 @@ export const BillCategories = ({ bill, items }: IBillInstallmentsProps) => {
       )}
       {bill.installments > 0 && rows.length > 0 && (
         <details>
-          <summary className="cursor-pointer rounded-sm text-xs text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid">
+          <summary className="cursor-pointer rounded-sm py-3 text-xs text-muted-foreground tablet:py-1 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid">
             {installmentsNote}
           </summary>
           <ul className="mt-1">
