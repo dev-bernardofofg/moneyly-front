@@ -9,7 +9,7 @@ export const BlockError = ({ message, onRetry, className }: BlockErrorProps) => 
   >
     <p className="text-sm text-muted-foreground">{message}</p>
     {onRetry && (
-      <Button variant="outline" size="sm" onClick={onRetry}>
+      <Button variant="outline" size="sm" className="h-11 md:h-9" onClick={onRetry}>
         Tentar de novo
       </Button>
     )}
