@@ -25,6 +25,8 @@ export const MoneyFlowPanel = ({ action, flow, graph, panelRef }: IMoneyFlowPane
   const keepFocus = () => panelRef.current?.focus({ preventScroll: true });
   const select = (id: string) => {
     action.select(id);
+    // A dica é da última faixa tocada no gráfico, e a escolha aqui pode ser outra.
+    action.setHint(null);
     keepFocus();
   };
   const close = () => {

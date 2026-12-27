@@ -281,6 +281,20 @@ describe('money flow with a failing network', () => {
     expect(hintOfPath()).toBeNull();
   });
 
+  it('drops the hint of a path when another one is chosen in the panel', async () => {
+    renderBlock(client);
+    await chart();
+    const id = `account:${MAIN}>account:${DAILY}`;
+    touchRibbon(id);
+    touchRibbon(id);
+    expect(hintOfPath()).toBeInTheDocument();
+
+    await click('Diária → Gastos R$ 998,75');
+
+    expect(await inPanel().findByRole('heading', { name: 'Diária → Gastos' })).toBeInTheDocument();
+    expect(hintOfPath()).toBeNull();
+  });
+
   it('leaves the focus where the person put it while removing', async () => {
     mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
       if (config.method !== 'DELETE') return answer(config);
