@@ -1,6 +1,8 @@
 import type {
   ICheckInBankFieldsProps,
   ICheckInWrapperProps,
+  ICreateCategoryMockArgs,
+  ICreateCategoryMockOptions,
   ImportPreviewItem,
 } from '@/types/routes-check-in.type';
 import type { Account } from '@/api/generated/types/Account';
@@ -26,7 +28,13 @@ const mocks = vi.hoisted(() => ({ createCategory: vi.fn() }));
 vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useGetCategories: () => ({ data: { data: [MARKET, OTHERS] } }),
-  usePostCategoriesCreate: () => ({ isPending: false, mutate: mocks.createCategory }),
+  usePostCategoriesCreate: ({ mutation }: ICreateCategoryMockOptions) => ({
+    isPending: false,
+    mutate: (variables: ICreateCategoryMockArgs) => {
+      mocks.createCategory(variables);
+      mutation.onSuccess({ data: MARKET });
+    },
+  }),
 }));
 
 beforeEach(() => mocks.createCategory.mockReset());
@@ -193,6 +201,20 @@ describe('ExceptionsCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
 
     expect(mocks.createCategory).toHaveBeenCalledExactlyOnceWith({ data: { name: 'Presentes' } });
+    expect(picker()).toHaveAccessibleName('Categoria de Loja Exemplo: Mercado');
+    expect(picker()).toHaveFocus();
+  });
+
+  it('gives the focus back to the category button when creating is cancelled', () => {
+    renderCard([UNKNOWN]);
+
+    openPicker();
+    fireEvent.click(screen.getByRole('menuitem', { name: '+ Nova categoria' }));
+    const cancel = screen.getByRole('button', { name: 'Cancelar' });
+    cancel.focus();
+    fireEvent.click(cancel);
+
+    expect(picker()).toHaveFocus();
   });
 
   it('locks the choices while busy', () => {

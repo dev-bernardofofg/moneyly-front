@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 import type { Account } from '@/api/generated/types/Account';
+import type { TransactionCategory } from '@/api/generated/types/TransactionCategory';
 import type { TransactionImportPreview } from '@/api/generated/types/TransactionImportPreview';
 import type { TransactionImportResult } from '@/api/generated/types/TransactionImportResult';
 
@@ -265,6 +266,26 @@ export interface ICheckInPreviewMutateArgs {
 export interface ICheckInAccountsMockState {
   isLoading: boolean;
   isError: boolean;
+}
+
+export interface ICreateCategoryMockData {
+  name: string;
+}
+
+export interface ICreateCategoryMockArgs {
+  data: ICreateCategoryMockData;
+}
+
+export interface ICreateCategoryMockResponse {
+  data: Pick<TransactionCategory, 'id' | 'name'>;
+}
+
+export interface ICreateCategoryMockMutation {
+  onSuccess: (response: ICreateCategoryMockResponse) => void;
+}
+
+export interface ICreateCategoryMockOptions {
+  mutation: ICreateCategoryMockMutation;
 }
 
 export interface ICheckInHeaderMockProps {

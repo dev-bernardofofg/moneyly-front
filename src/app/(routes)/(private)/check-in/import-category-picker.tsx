@@ -15,7 +15,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdow
 import { CategoryMenu } from '@/components/forms/category-menu';
 import { cn } from '@/lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
 import { CHOOSE_CATEGORY_LABEL } from './check-in.constant';
@@ -31,8 +31,22 @@ export const ImportCategoryPicker = ({
   const { data: categories } = useGetCategories();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
+  const returnsFocus = useRef(false);
   let categoryList: TransactionCategory[] = [];
   if (categories?.data != null) categoryList = categories.data;
+
+  const closeForm = () => {
+    returnsFocus.current = true;
+    setCreating(false);
+  };
+
+  // O formulário sai da tela com o foco dentro: ele volta para o botão que o abriu. Quem já foi
+  // para outro lugar não é puxado de volta.
+  const receiveFocus = (trigger: HTMLButtonElement | null) => {
+    if (!trigger || !returnsFocus.current) return;
+    returnsFocus.current = false;
+    if (document.activeElement === document.body) trigger.focus();
+  };
 
   const create = usePostCategoriesCreate({
     mutation: {
@@ -41,7 +55,7 @@ export const ImportCategoryPicker = ({
         const id = response.data?.id;
         if (id) onChange(id);
         toast.success(`Categoria "${name.trim()}" criada`);
-        setCreating(false);
+        closeForm();
         setName('');
       },
       onError: (error: unknown) => toastError(getErrorMessage(error as CustomAxiosError)),
@@ -50,7 +64,7 @@ export const ImportCategoryPicker = ({
 
   if (creating) {
     return (
-      <div className="flex w-full gap-1 md:w-80">
+      <div className="flex w-full items-center gap-1 md:w-80">
         <Input
           autoFocus
           aria-label={`Nova categoria para ${label}`}
@@ -73,7 +87,7 @@ export const ImportCategoryPicker = ({
         >
           Criar
         </BaseButton>
-        <BaseButton type="button" size="sm" variant="ghost" onClick={() => setCreating(false)}>
+        <BaseButton type="button" size="sm" variant="ghost" onClick={closeForm}>
           Cancelar
         </BaseButton>
       </div>
@@ -87,6 +101,7 @@ export const ImportCategoryPicker = ({
 
   return (
     <CategoryMenu
+      triggerRef={receiveFocus}
       label={`Categoria de ${label}`}
       name={shownName}
       value={isUnset ? undefined : value}
