@@ -1,3 +1,4 @@
+import type { TransactionCategory } from '@/api/generated/types/TransactionCategory';
 import type { Control, FieldValues, Path } from 'react-hook-form';
 import type { MotionProps } from 'motion/react';
 import type React from 'react';
@@ -122,4 +123,20 @@ export interface IClockPickerProps {
 
 export interface IFieldErrorsHarnessProps {
   invalid: boolean;
+}
+
+export interface ICategoryMenuProps {
+  label: string;
+  name: string;
+  value?: string;
+  categories: TransactionCategory[];
+  // Sem escolha ainda: o nome é um convite, não uma categoria.
+  isUnset?: boolean;
+  busy?: boolean;
+  disabled?: boolean;
+  className?: string;
+  triggerRef?: React.Ref<HTMLButtonElement>;
+  // Itens depois da lista.
+  children?: ReactNode;
+  onChoose: (categoryId: string) => void;
 }

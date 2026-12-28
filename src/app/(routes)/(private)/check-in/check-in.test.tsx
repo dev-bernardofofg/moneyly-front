@@ -362,10 +362,9 @@ describe('CheckInPage', () => {
 
     upload('extrato.ofx');
 
-    chooseOption(
-      await screen.findByRole('combobox', { name: 'Categoria de BOX CHINA' }),
-      MERCADO.name
-    );
+    const picker = await screen.findByRole('button', { name: 'Categoria de BOX CHINA: Escolher' });
+    fireEvent.keyDown(picker, { key: 'Enter' });
+    fireEvent.click(screen.getByRole('menuitemradio', { name: MERCADO.name }));
 
     expect(await screen.findByText('BOX CHINA')).toBeInTheDocument();
     await startImport();
@@ -380,9 +379,11 @@ describe('CheckInPage', () => {
 
     upload('extrato.ofx');
 
-    expect(await screen.findByRole('radio', { name: 'Vincular ao lançamento' })).toBeChecked();
-    fireEvent.click(screen.getByRole('radio', { name: 'Criar novo lançamento' }));
-    expect(screen.getByRole('combobox', { name: 'Categoria de Farmácia' })).toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: 'É o mesmo' })).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'É outro' }));
+    expect(
+      screen.getByRole('button', { name: 'Categoria de Farmácia: Mercado' })
+    ).toBeInTheDocument();
 
     await startImport();
 
@@ -807,7 +808,7 @@ describe('CheckInPage', () => {
       await waitFor(() => expect(fileCard('nubank.ofx').getByText('Pronto')).toBeInTheDocument());
       await startImport();
 
-      const choice = await screen.findByRole('radio', { name: 'Registrar como transferência' });
+      const choice = await screen.findByRole('radio', { name: 'Transferência' });
       expect(choice).not.toBeChecked();
       expect(confirmMutate).toHaveBeenCalledTimes(1);
       fireEvent.click(choice);
@@ -828,7 +829,7 @@ describe('CheckInPage', () => {
 
       upload('extrato.ofx');
       await waitFor(() => expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument());
-      expect(screen.getByRole('radio', { name: 'Criar novo lançamento' })).toBeChecked();
+      for (const option of screen.getAllByRole('radio')) expect(option).not.toBeChecked();
       await startImport();
 
       await screen.findByText('Saldo Livre depois');
@@ -863,6 +864,7 @@ describe('CheckInPage', () => {
       upload('inter.ofx', 'nubank.ofx');
       await waitFor(() => expect(fileCard('nubank.ofx').getByText('Revisar')).toBeInTheDocument());
       const exceptions = within(screen.getByRole('list', { name: 'Exceções' }));
+      fireEvent.click(exceptions.getByRole('radio', { name: 'É entrada' }));
       const salary = exceptions.getByRole('checkbox', { name: /^Conta como salário/ });
       expect(salary).not.toBeChecked();
       fireEvent.click(salary);
@@ -901,11 +903,12 @@ describe('CheckInPage', () => {
       await waitFor(() => expect(fileCard('nubank.ofx').getByText('Pronto')).toBeInTheDocument());
       await startImport();
 
-      const salary = await screen.findByRole('checkbox', {
-        name: 'Conta como salário: PIX Empresa',
-      });
-      expect(salary).toBeChecked();
-      expect(screen.getByRole('radio', { name: 'Criar novo lançamento' })).toBeChecked();
+      const refuse = await screen.findByRole('radio', { name: 'É entrada' });
+      expect(refuse).not.toBeChecked();
+      fireEvent.click(refuse);
+      expect(
+        screen.getByRole('checkbox', { name: 'Conta como salário: PIX Empresa' })
+      ).toBeChecked();
       expect(confirmMutate).toHaveBeenCalledTimes(1);
       await startImport();
 
@@ -924,8 +927,9 @@ describe('CheckInPage', () => {
 
       upload('extrato.ofx');
       await waitFor(() => expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument());
+      fireEvent.click(screen.getByRole('radio', { name: 'É entrada' }));
       fireEvent.click(screen.getByRole('checkbox', { name: /^Conta como salário/ }));
-      fireEvent.click(screen.getByRole('radio', { name: 'Registrar como transferência' }));
+      fireEvent.click(screen.getByRole('radio', { name: 'Transferência' }));
       expect(
         screen.queryByRole('checkbox', { name: /^Conta como salário/ })
       ).not.toBeInTheDocument();
@@ -962,7 +966,7 @@ describe('CheckInPage', () => {
 
       upload('extrato.ofx');
       await waitFor(() => expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('radio', { name: 'Registrar como transferência' }));
+      fireEvent.click(screen.getByRole('radio', { name: 'Transferência' }));
       await startImport();
 
       fireEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }));

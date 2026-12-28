@@ -181,6 +181,8 @@ export interface ICheckInFileCardProps {
 export interface IImportCategoryPickerProps {
   label: string;
   value: string;
+  // Sem resposta: a sugestão não aparece como se fosse a escolha.
+  isOpen: boolean;
   disabled?: boolean;
   onChange: (categoryId: string) => void;
 }
@@ -235,9 +237,15 @@ export interface ICheckInOpenBillsProps {
   onChange: (accountId: string, value: string) => void;
 }
 
+export interface ICheckInBankFieldsProps {
+  openBills: Omit<ICheckInOpenBillsProps, 'disabled'>;
+  savings: Omit<ICheckInSavingsProps, 'disabled'>;
+  disabled: boolean;
+}
+
 export interface ICheckInMoneyInputProps {
   id: string;
-  labelledBy: string;
+  labelledBy?: string;
   describedBy: string;
   value: string;
   disabled: boolean;
@@ -326,9 +334,31 @@ export interface IExceptionsCardProps {
   files: ICheckInFile[];
   nameById: Map<string, string>;
   disabled: boolean;
+  bankFields?: Omit<ICheckInBankFieldsProps, 'disabled'>;
   onChooseCategory: (fileId: string, title: string, categoryId: string) => void;
   onChooseMode: (fileId: string, externalId: string, mode: IImportRowState['mode']) => void;
   onChooseSalary: (fileId: string, externalId: string, salary: boolean) => void;
+}
+
+export interface ICheckInExceptionRowProps extends Omit<
+  IExceptionsCardProps,
+  'files' | 'bankFields'
+> {
+  exception: IImportException;
+}
+
+export interface ICheckInChoiceOption {
+  mode: IImportRowState['mode'];
+  label: string;
+}
+
+export interface ICheckInChoiceProps {
+  title: string;
+  options: ICheckInChoiceOption[];
+  // null = sem resposta, nenhuma opção marcada.
+  value: IImportRowState['mode'] | null;
+  disabled: boolean;
+  onChange: (mode: IImportRowState['mode']) => void;
 }
 
 export interface ISentFilesCardProps {

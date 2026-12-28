@@ -11,24 +11,19 @@ import type { TransactionCategory } from '@/api/generated/hooks/moneylyAPI.schem
 import type { CustomAxiosError } from '@/types/error.type';
 import type { IImportCategoryPickerProps } from '@/types/routes-check-in.type';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { CategoryMenu } from '@/components/forms/category-menu';
+import { cn } from '@/lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
-
-const NEW_CATEGORY = '__new__';
+import { CHOOSE_CATEGORY_LABEL } from './check-in.constant';
 
 export const ImportCategoryPicker = ({
   label,
   value,
+  isOpen,
   disabled,
   onChange,
 }: IImportCategoryPickerProps) => {
@@ -55,7 +50,7 @@ export const ImportCategoryPicker = ({
 
   if (creating) {
     return (
-      <div className="flex gap-1">
+      <div className="flex w-full gap-1 md:w-80">
         <Input
           autoFocus
           aria-label={`Nova categoria para ${label}`}
@@ -85,28 +80,27 @@ export const ImportCategoryPicker = ({
     );
   }
 
+  const chosen = categoryList.find(({ id }) => id === value);
+  const isUnset = isOpen || !chosen;
+  let shownName = CHOOSE_CATEGORY_LABEL;
+  if (chosen && !isOpen) shownName = chosen.name;
+
   return (
-    <Select
-      value={value}
+    <CategoryMenu
+      label={`Categoria de ${label}`}
+      name={shownName}
+      value={isUnset ? undefined : value}
+      categories={categoryList}
+      isUnset={isUnset}
       disabled={disabled}
-      onValueChange={(next) => (next === NEW_CATEGORY ? setCreating(true) : onChange(next))}
+      className={cn(
+        'h-11 w-full disabled:pointer-events-none disabled:opacity-40 md:h-8 md:w-40',
+        isUnset && 'bg-warn/12 ring-1 ring-inset ring-input dark:not-focus-visible:ring-warn/50'
+      )}
+      onChoose={onChange}
     >
-      <SelectTrigger aria-label={`Categoria de ${label}`}>
-        <SelectValue placeholder="Categoria" />
-      </SelectTrigger>
-      <SelectContent>
-        {categoryList.map((category: TransactionCategory) => {
-          let categoryId = '';
-          if (category.id != null) categoryId = category.id;
-          return (
-            <SelectItem key={category.id} value={categoryId}>
-              {category.name}
-            </SelectItem>
-          );
-        })}
-        <SelectSeparator />
-        <SelectItem value={NEW_CATEGORY}>+ Nova categoria</SelectItem>
-      </SelectContent>
-    </Select>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onSelect={() => setCreating(true)}>+ Nova categoria</DropdownMenuItem>
+    </CategoryMenu>
   );
 };

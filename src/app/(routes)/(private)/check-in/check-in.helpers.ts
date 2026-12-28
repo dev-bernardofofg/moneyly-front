@@ -11,6 +11,7 @@ import type {
   IAccountWithType,
   CheckInAction,
   ICheckInCheck,
+  ICheckInChoiceOption,
   ICheckInFile,
   ICheckInPreviewedAction,
   CheckInStage,
@@ -365,6 +366,45 @@ export const listExceptions = (files: ICheckInFile[]): IImportException[] =>
       .filter((item) => file.exceptionIds.includes(item.externalId))
       .map((item) => ({ file, item, row: file.rows[item.externalId]! }));
   });
+
+export const choiceOptions = ({ status, type }: ImportPreviewItem): ICheckInChoiceOption[] => {
+  if (status === 'possible_duplicate') {
+    return [
+      { mode: 'link', label: 'É o mesmo' },
+      { mode: 'create', label: 'É outro' },
+    ];
+  }
+  if (status !== 'transfer') return [];
+
+  let refusal = 'É gasto';
+  if (type === 'income') refusal = 'É entrada';
+  return [
+    { mode: 'transfer', label: 'Transferência' },
+    { mode: 'create', label: refusal },
+  ];
+};
+
+const describeTransfer = ({ type, transferOf }: ImportPreviewItem, names: Map<string, string>) => {
+  let other: string | undefined;
+  if (transferOf) other = names.get(transferOf.accountId);
+  if (!other) return 'Parece uma transferência';
+  if (type === 'income') return `Parece vir de ${other}`;
+  return `Parece ir para ${other}`;
+};
+
+// Depois da resposta, a dúvida some da linha.
+export const describeException = (
+  { item, row }: IImportException,
+  nameById: Map<string, string>
+) => {
+  const isRefused = row.mode === 'create' && row.modeTouched;
+  if (item.status === 'transfer' && !isRefused) return describeTransfer(item, nameById);
+  if (item.status === 'possible_duplicate' && row.mode === 'link') {
+    return 'Parece um que já está no app';
+  }
+  if (isOpenException(item, row)) return 'Sem categoria';
+  return '';
+};
 
 const earliest = (current: string | null, candidate: string | null) => {
   if (candidate === null) return current;

@@ -28,7 +28,7 @@ export const CheckInMoneyInput = ({
       disabled={disabled}
       value={value}
       onChange={(event) => onChange(maskMoney(event.target.value))}
-      className="h-10 border-none bg-transparent shadow-none focus-visible:ring-0"
+      className="h-10 border-none bg-transparent text-foreground shadow-none focus-visible:ring-0"
     />
   </div>
 );

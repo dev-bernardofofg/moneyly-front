@@ -4,6 +4,7 @@ import { savingsBalance } from '@/components/cards/savings-yield.helpers';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { ICheckInSavingsProps } from '@/types/routes-check-in.type';
 import { CheckInMoneyInput } from './check-in-money-input';
+import { SAVINGS_HINT } from './check-in.constant';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
 
@@ -31,7 +32,7 @@ export const CheckInSavings = ({ accounts, values, disabled, onChange }: ICheckI
               Saldo bruto no banco hoje
             </label>
             <p id={`${inputId}-hint`} className="text-[13px] text-muted-foreground">
-              Antes do imposto de renda. Não é o valor líquido
+              {SAVINGS_HINT}
             </p>
             <CheckInMoneyInput
               id={inputId}

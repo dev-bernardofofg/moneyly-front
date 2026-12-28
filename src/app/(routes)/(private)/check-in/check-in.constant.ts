@@ -36,6 +36,10 @@ export const STAGE_HINT: Record<CheckInStage, string> = {
 export const OPEN_BILL_LABEL = 'Quanto falta pagar da fatura aberta';
 export const OPEN_BILL_HINT = 'Compras desde o último fechamento. Não some a fatura já fechada.';
 
+export const SAVINGS_HINT = 'Antes do imposto de renda. Não é o valor líquido';
+
+export const CHOOSE_CATEGORY_LABEL = 'Escolher';
+
 export const SALARY_DAY_PATTERN = 'dd/MM';
 
 export const UNNAMED_CATEGORY_NAME = 'Outros';
