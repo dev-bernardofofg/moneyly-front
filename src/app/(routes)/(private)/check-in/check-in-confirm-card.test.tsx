@@ -70,6 +70,37 @@ describe('CheckInConfirmCard', () => {
     expect(salary.onChange).toHaveBeenCalledWith('a.ofx', 'pay', false);
   });
 
+  it('names the salary choice where it can be seen', () => {
+    renderCard([statement()]);
+
+    expect(screen.getByText('Salário')).toBeVisible();
+    expect(screen.getByRole('list', { name: 'Salário' })).toBeInTheDocument();
+  });
+
+  it('tells apart two entries with the same name and amount by their day', () => {
+    const entry = (externalId: string, date: string, salarySuggested: boolean) =>
+      importItem({ ...paycheck, externalId, date, salarySuggested });
+    const { salary } = renderCard([
+      readFile(
+        'a.ofx',
+        importPreview([
+          entry('first', '2026-12-04T15:00:00.000Z', true),
+          entry('second', '2026-12-06T15:00:00.000Z', false),
+        ])
+      ),
+    ]);
+
+    expect(
+      screen.getByRole('checkbox', { name: /Empresa Exemplo.*04\/12.*5\.000,00/ })
+    ).toBeChecked();
+    const other = screen.getByRole('checkbox', { name: /Empresa Exemplo.*06\/12.*5\.000,00/ });
+    expect(other).not.toBeChecked();
+    expect(screen.getAllByText('conta no período de 05/12 a 04/01')).toHaveLength(1);
+    fireEvent.click(other);
+
+    expect(salary.onChange).toHaveBeenCalledWith('a.ofx', 'second', true);
+  });
+
   it('after a partial save counts only the file that failed and offers to try again', () => {
     const saved = readFile('a.ofx', importPreview([importItem(), refund]), { status: 'done' });
     const failed = readFile('b.ofx', importPreview([importItem()]), { status: 'confirmFailed' });

@@ -7,6 +7,7 @@ import { SUMMARY_STATS } from './check-in.constant';
 import {
   describeConfirmNote,
   describeSalaryPeriod,
+  shortDay,
   summarizeImport,
   summaryFiles,
 } from './check-in.helpers';
@@ -54,40 +55,49 @@ export const CheckInConfirmCard = ({
       </ul>
 
       {salary.rows.length > 0 && (
-        <ul aria-label="Salário" className="space-y-2">
-          {salary.rows.map(({ fileId, item, checked }, index) => {
-            // Índice, não externalId: o de PDF tem espaços, e aria-describedby partiria o id em vários.
-            const inputId = `salary-${index}`;
-            return (
-              <li key={`${fileId}:${item.externalId}`} className="flex items-start gap-3 text-sm">
-                <input
-                  id={inputId}
-                  type="checkbox"
-                  className="mt-0.5 size-4 shrink-0 accent-primary"
-                  checked={checked}
-                  disabled={importing}
-                  aria-describedby={checked ? `${inputId}-period` : undefined}
-                  onChange={(event) =>
-                    salary.onChange(fileId, item.externalId, event.target.checked)
-                  }
-                />
-                <div className="min-w-0 flex-1">
-                  <label htmlFor={inputId} className="flex justify-between gap-3">
-                    <span className="min-w-0 truncate font-medium">{item.title}</span>
-                    <span className="shrink-0 font-semibold tabular-nums text-income-strong">
-                      + {money(item.amount)}
-                    </span>
-                  </label>
-                  {checked && item.salaryOf && (
-                    <p id={`${inputId}-period`} className="text-[13px] text-muted-foreground">
-                      {describeSalaryPeriod(item.salaryOf)}
-                    </p>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="space-y-2">
+          <p id="salary-title" className="text-sm font-semibold">
+            Salário
+          </p>
+          <ul aria-labelledby="salary-title" className="space-y-2">
+            {salary.rows.map(({ fileId, item, checked }, index) => {
+              // Índice, não externalId: o de PDF tem espaços, e aria-describedby partiria o id em vários.
+              const inputId = `salary-${index}`;
+              return (
+                <li key={`${fileId}:${item.externalId}`} className="flex items-start gap-3 text-sm">
+                  <input
+                    id={inputId}
+                    type="checkbox"
+                    className="mt-0.5 size-4 shrink-0 accent-primary"
+                    checked={checked}
+                    disabled={importing}
+                    aria-describedby={checked ? `${inputId}-period` : undefined}
+                    onChange={(event) =>
+                      salary.onChange(fileId, item.externalId, event.target.checked)
+                    }
+                  />
+                  <div className="min-w-0 flex-1">
+                    <label htmlFor={inputId} className="flex justify-between gap-3">
+                      {/* A data fica fora do truncate: é ela que separa duas entradas iguais. */}
+                      <span className="flex min-w-0 gap-1 font-medium">
+                        <span className="truncate">{item.title}</span>
+                        <span className="shrink-0">· {shortDay(item.date)}</span>
+                      </span>
+                      <span className="shrink-0 font-semibold tabular-nums text-income-strong">
+                        + {money(item.amount)}
+                      </span>
+                    </label>
+                    {checked && item.salaryOf && (
+                      <p id={`${inputId}-period`} className="text-[13px] text-muted-foreground">
+                        {describeSalaryPeriod(item.salaryOf)}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
 
       <dl className="space-y-2 text-sm">
