@@ -74,6 +74,28 @@ export type GetOverviewInsightsPlaces401 = {
   details?: any | null;
 };
 
+export const getOverviewInsightsPlaces404SuccessEnum = {
+  false: false,
+} as const;
+
+export type GetOverviewInsightsPlaces404SuccessEnumKey =
+  (typeof getOverviewInsightsPlaces404SuccessEnum)[keyof typeof getOverviewInsightsPlaces404SuccessEnum];
+
+/**
+ * @description Recurso não encontrado
+ */
+export type GetOverviewInsightsPlaces404 = {
+  /**
+   * @type boolean
+   */
+  success: GetOverviewInsightsPlaces404SuccessEnumKey;
+  /**
+   * @type string
+   */
+  error: string;
+  details?: any | null;
+};
+
 export const getOverviewInsightsPlaces429SuccessEnum = {
   false: false,
 } as const;
@@ -126,6 +148,7 @@ export type GetOverviewInsightsPlacesQuery = {
   Errors:
     | GetOverviewInsightsPlaces400
     | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces404
     | GetOverviewInsightsPlaces429
     | GetOverviewInsightsPlaces500;
 };

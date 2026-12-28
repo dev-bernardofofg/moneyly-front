@@ -51,6 +51,7 @@ import type {
   GetOverviewInsightsPlaces200,
   GetOverviewInsightsPlaces400,
   GetOverviewInsightsPlaces401,
+  GetOverviewInsightsPlaces404,
   GetOverviewInsightsPlaces429,
   GetOverviewInsightsPlaces500,
   GetOverviewInsightsPlacesParams,
@@ -551,6 +552,7 @@ export const getGetOverviewInsightsPlacesQueryKey = (params?: GetOverviewInsight
     Awaited<ReturnType<typeof getOverviewInsightsPlaces>>,
     | GetOverviewInsightsPlaces400
     | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces404
     | GetOverviewInsightsPlaces429
     | GetOverviewInsightsPlaces500
   >;
@@ -561,6 +563,7 @@ export const getGetOverviewInsightsPlacesQueryOptions = <
   TError =
     | GetOverviewInsightsPlaces400
     | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces404
     | GetOverviewInsightsPlaces429
     | GetOverviewInsightsPlaces500,
 >(
@@ -594,6 +597,7 @@ export type GetOverviewInsightsPlacesQueryResult = NonNullable<
 export type GetOverviewInsightsPlacesQueryError =
   | GetOverviewInsightsPlaces400
   | GetOverviewInsightsPlaces401
+  | GetOverviewInsightsPlaces404
   | GetOverviewInsightsPlaces429
   | GetOverviewInsightsPlaces500;
 
@@ -603,6 +607,7 @@ export function useGetOverviewInsightsPlaces<
   TError =
     | GetOverviewInsightsPlaces400
     | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces404
     | GetOverviewInsightsPlaces429
     | GetOverviewInsightsPlaces500,
 >(
@@ -630,6 +635,7 @@ export function useGetOverviewInsightsPlaces<
   TError =
     | GetOverviewInsightsPlaces400
     | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces404
     | GetOverviewInsightsPlaces429
     | GetOverviewInsightsPlaces500,
 >(
@@ -657,6 +663,7 @@ export function useGetOverviewInsightsPlaces<
   TError =
     | GetOverviewInsightsPlaces400
     | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces404
     | GetOverviewInsightsPlaces429
     | GetOverviewInsightsPlaces500,
 >(
@@ -676,6 +683,7 @@ export function useGetOverviewInsightsPlaces<
   TError =
     | GetOverviewInsightsPlaces400
     | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces404
     | GetOverviewInsightsPlaces429
     | GetOverviewInsightsPlaces500,
 >(

@@ -439,6 +439,8 @@ export type {
   GetOverviewInsightsPlaces400SuccessEnumKey,
   GetOverviewInsightsPlaces401,
   GetOverviewInsightsPlaces401SuccessEnumKey,
+  GetOverviewInsightsPlaces404,
+  GetOverviewInsightsPlaces404SuccessEnumKey,
   GetOverviewInsightsPlaces429,
   GetOverviewInsightsPlaces429SuccessEnumKey,
   GetOverviewInsightsPlaces500,
@@ -1457,6 +1459,7 @@ export { getOverviewInsights429SuccessEnum } from './types/GetOverviewInsights.t
 export { getOverviewInsights500SuccessEnum } from './types/GetOverviewInsights.ts';
 export { getOverviewInsightsPlaces400SuccessEnum } from './types/GetOverviewInsightsPlaces.ts';
 export { getOverviewInsightsPlaces401SuccessEnum } from './types/GetOverviewInsightsPlaces.ts';
+export { getOverviewInsightsPlaces404SuccessEnum } from './types/GetOverviewInsightsPlaces.ts';
 export { getOverviewInsightsPlaces429SuccessEnum } from './types/GetOverviewInsightsPlaces.ts';
 export { getOverviewInsightsPlaces500SuccessEnum } from './types/GetOverviewInsightsPlaces.ts';
 export { getOverviewMoneyFlow400SuccessEnum } from './types/GetOverviewMoneyFlow.ts';

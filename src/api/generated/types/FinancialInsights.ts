@@ -137,10 +137,12 @@ export type FinancialInsights = {
      */
     isSelected: boolean;
     /**
+     * @description Vale para a média: fechado, inteiro e com extrato em dia
      * @type boolean
      */
     comparable: boolean;
     /**
+     * @description Corte do extrato quando está atrasado
      * @type string
      */
     dataThrough: string | null;

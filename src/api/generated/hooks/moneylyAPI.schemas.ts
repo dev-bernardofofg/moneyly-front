@@ -405,8 +405,12 @@ export type FinancialInsightsHistoryItem = {
   expense: number;
   projectedExpense: number;
   isSelected: boolean;
+  /** Vale para a média: fechado, inteiro e com extrato em dia */
   comparable: boolean;
-  /** @nullable */
+  /**
+   * Corte do extrato quando está atrasado
+   * @nullable
+   */
   dataThrough: string | null;
   isOpen: boolean;
   categories: FinancialInsightsHistoryItemCategoriesItem[];
@@ -3986,6 +3990,12 @@ export type GetOverviewInsightsPlaces400 = {
 };
 
 export type GetOverviewInsightsPlaces401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewInsightsPlaces404 = {
   success: false;
   error: string;
   details?: unknown;
