@@ -70,3 +70,47 @@ export const FILL_OPACITY = 0.32;
 export const DASHED_FILL_OPACITY = 0.18;
 export const DASH_PATTERN = '4 4';
 export const TABLE_LABEL = 'Gastos por período';
+
+export const CHANGE_KIND = { average: 'average', samePoint: 'samePoint', none: 'none' } as const;
+export const PANEL_VIEW = {
+  summary: 'summary',
+  category: 'category',
+  others: 'others',
+  undetailed: 'undetailed',
+} as const;
+
+// Abaixo disso a variação é "= normal": o mesmo limite do back.
+export const STABLE_DELTA_PCT = 10;
+export const MAX_CHANGES = 8;
+export const MINI_BAR_MAX_HEIGHT = 46;
+export const MINI_BAR_MIN_HEIGHT = 2;
+
+export const PANEL_LABEL = 'Detalhes dos gastos';
+export const CHANGES_TITLE = 'O que mais mudou';
+export const DESTINATION_TITLE = 'Para onde foi';
+export const NORMAL_NOTE = '= normal';
+export const NEW_NOTE = 'novo';
+export const OPEN_NOTE = 'em andamento';
+export const INCOMPLETE_NOTE = 'período incompleto';
+export const FIRST_PERIOD_NOTE = 'primeiro período completo';
+export const LATE_NOTE_PREFIX = 'dados até';
+export const CUT_NOTE_PREFIX = 'até';
+export const VERSUS_PREFIX = 'vs.';
+export const NORMAL_REFERENCE = 'normal';
+export const REFUNDS_SUFFIX = 'em estornos';
+export const NO_SPENDING_MESSAGE = 'Nenhum gasto neste período';
+export const NOTHING_IN_PERIOD_MESSAGE = 'Nada neste período';
+export const BACK_LABEL = 'Voltar';
+export const COLUMNS_LABEL = 'Valor em cada período';
+export const PLACES_TITLE = 'Onde gastou';
+export const PLACES_LOADING_LABEL = 'Carregando os lugares';
+export const PLACES_ERROR_MESSAGE = 'Não foi possível carregar os lugares.';
+export const PLACE_COUNT_SUFFIX = 'x';
+export const UNPOSTED_INSTALLMENTS_LABEL = 'Parcelas previstas';
+export const BILLS_LOADING_LABEL = 'Carregando as faturas';
+export const CHECK_IN_LABEL = 'Fazer check-in';
+
+export const seeEntriesLabel = (count: number) => {
+  if (count === 1) return 'Ver 1 lançamento';
+  return `Ver ${count} lançamentos`;
+};

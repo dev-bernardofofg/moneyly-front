@@ -1,7 +1,8 @@
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import type { SubscriptionCandidate } from '@/api/generated/types/SubscriptionCandidate';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefCallback, RefObject } from 'react';
+import type { IDeltaPill } from './components-cards.type';
 
 export type InsightCategory = FinancialInsights['categories'][number];
 
@@ -44,7 +45,13 @@ export interface ISpendingHistorySectionProps {
 
 export interface IInsightsPanelProps {
   insights: FinancialInsights;
+  river: IRiver;
+  // Id de categoria, 'others' ou 'undetailed'; null mostra o resumo.
+  categoryId: string | null;
+  onSelect: (categoryId: string | null) => void;
 }
+
+export type ISpendingHistoryProps = Pick<IInsightsPanelProps, 'insights'>;
 
 export interface ISubscriptionRowProps {
   candidate: SubscriptionCandidate;
@@ -265,4 +272,152 @@ export interface IRiverLegendInput {
   river: IRiver;
   index: number;
   litId: string | null;
+}
+
+export interface IPanelInsightsInput {
+  selected?: Partial<IHistoryItem>;
+  spending?: Partial<FinancialInsights['spending']>;
+  november?: IHistoryCategory[];
+  october?: IHistoryCategory[];
+}
+
+export type ChangeKind = 'average' | 'samePoint' | 'none';
+
+export interface ITotalChange {
+  kind: ChangeKind;
+  delta: number | null;
+  pill: IDeltaPill | null;
+  note: string;
+}
+
+export interface ICategoryChange {
+  categoryId: string;
+  name: string;
+  color: string;
+  amount: number;
+  delta: number | null;
+}
+
+export interface IComparison {
+  pill: IDeltaPill | null;
+  note: string;
+}
+
+export interface IComparisonInput {
+  deltaPct: number;
+  reference: string;
+}
+
+export interface IPanelViewInput {
+  insights: FinancialInsights;
+  river: IRiver;
+  categoryId: string | null;
+}
+
+export type IPanelView =
+  { kind: 'summary'; id: null } | { kind: 'category' | 'others' | 'undetailed'; id: string };
+
+export type IPanelAnnouncementInput = Pick<IPanelViewInput, 'insights' | 'river'> & {
+  view: IPanelView;
+};
+
+export interface IPanelColumn {
+  periodId: string;
+  name: string;
+  amount: number;
+  height: number;
+  selected: boolean;
+}
+
+export interface ICategoryDetail extends IComparison {
+  name: string;
+  color: string;
+  amount: number;
+  unposted: number;
+  count: number;
+  columns: IPanelColumn[];
+}
+
+export interface IPanelRow {
+  categoryId: string;
+  name: string;
+  color: string;
+  amount: number;
+}
+
+export interface IPanelSummaryProps {
+  insights: FinancialInsights;
+  river: IRiver;
+  onSelect: (categoryId: string) => void;
+}
+
+export interface IPanelRowDeltaProps {
+  change: ICategoryChange;
+}
+
+export interface IPanelHeadingProps {
+  title: string;
+  color: string;
+  dashed?: boolean;
+  onBack: () => void;
+}
+
+export interface IPanelCategoryProps {
+  insights: FinancialInsights;
+  river: IRiver;
+  categoryId: string;
+  onBack: () => void;
+  onRetry: () => void;
+}
+
+export interface ICategoryPlacesProps {
+  periodId: string;
+  categoryId: string;
+  onRetry: () => void;
+}
+
+export interface IPanelOthersProps {
+  insights: FinancialInsights;
+  river: IRiver;
+  onSelect: (categoryId: string) => void;
+  onBack: () => void;
+}
+
+export interface IPanelUndetailedProps {
+  insights: FinancialInsights;
+  onBack: () => void;
+}
+
+export interface IUndetailedCardsProps {
+  period: FinancialInsights['period'];
+  total: number;
+}
+
+export interface IUndetailedCard {
+  accountId: string;
+  name: string;
+  amount: number;
+}
+
+export interface IPanelFocusOrigin {
+  element?: HTMLElement;
+  rowId?: string;
+}
+
+export interface IPanelFocusTarget {
+  viewKey: string;
+  rowId?: string | null;
+}
+
+export interface IPanelFocus {
+  panelRef: RefObject<HTMLElement | null>;
+  contentRef: RefCallback<HTMLDivElement>;
+  viewKey: string;
+  keepFocus: () => void;
+  openFromPanel: (categoryId: string) => void;
+}
+
+export interface IPanelScreenProps {
+  insights: FinancialInsights;
+  initial?: string | null;
 }

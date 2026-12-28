@@ -2,7 +2,7 @@
 
 import { BlockError } from '@/components/states/block-error';
 import type {
-  IInsightsPanelProps,
+  ISpendingHistoryProps,
   ISpendingHistorySectionProps,
 } from '@/types/routes-insights.type';
 import { Section } from '@/components/cards/section';
@@ -24,7 +24,7 @@ const SIGNAL = {
   stable: { Icon: Minus, word: 'dentro', className: 'text-muted-foreground' },
 } as const;
 
-const Headline = ({ insights }: IInsightsPanelProps) => {
+const Headline = ({ insights }: ISpendingHistoryProps) => {
   const { spending, period } = insights;
   const ui = SIGNAL[spending.signal];
   const amount = period.isOpen ? spending.projectedExpense : spending.expense;
@@ -64,7 +64,7 @@ const Headline = ({ insights }: IInsightsPanelProps) => {
   );
 };
 
-const HistoryChart = ({ insights }: IInsightsPanelProps) => {
+const HistoryChart = ({ insights }: ISpendingHistoryProps) => {
   const { history, spending } = insights;
   const average = spending.averageExpense;
   let averageForMax = 0;
