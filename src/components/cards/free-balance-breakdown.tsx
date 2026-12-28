@@ -21,7 +21,7 @@ export const FreeBalanceBreakdown = ({
     cardBillsNote = `inclui ${FN_UTILS_NUMBERS.formatCurrency(informedBills.amount)} informados em ${informedOn}`;
   }
   const amountText = FN_UTILS_NUMBERS.formatCurrency(freeBalance.total);
-  let amountSize = 'text-[44px]';
+  let amountSize = 'text-[min(44px,15cqw)]';
   if (amountText.length >= FREE_BALANCE_LONG_AMOUNT_LENGTH) amountSize = 'text-[min(44px,11cqw)]';
   const calculation = (
     <div className="rounded-xl border border-border bg-card p-3">

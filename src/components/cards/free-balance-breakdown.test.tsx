@@ -109,9 +109,9 @@ describe('FreeBalanceBreakdown', () => {
 
   // jsdom não calcula layout: a garantia são as classes (conferido no navegador em 360 px).
   it.each([
-    [85000, /^R\$\s850,00$/, 'text-[44px]'],
-    // Em 360 px, 13 caracteres ainda cabem em 44 px; 14 não.
-    [12345678, /^R\$\s123\.456,78$/, 'text-[44px]'],
+    [85000, /^R\$\s850,00$/, 'text-[min(44px,15cqw)]'],
+    // Em 360 px, 13 caracteres ainda ficam em 44 px (15cqw passa disso); 14 não.
+    [12345678, /^R\$\s123\.456,78$/, 'text-[min(44px,15cqw)]'],
     [-12345678, /^−R\$\s123\.456,78$/, 'text-[min(44px,11cqw)]'],
     [-123456789, /^−R\$\s1\.234\.567,89$/, 'text-[min(44px,11cqw)]'],
   ])('sizes a balance of %i cents to fit a narrow container', (total, text, size) => {
