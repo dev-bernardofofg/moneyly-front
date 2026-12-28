@@ -30,6 +30,8 @@ export const COMPACT_CHART_HEIGHT = 340;
 export const HEADER_HEIGHT = 72;
 export const HEADER_GAP = 2;
 export const HEADER_CLEARANCE = 4;
+// Quanto o botão do período passa de cada lado da coluna: mais que isso, ele cobre as faixas.
+export const HEADER_OVERHANG = 10;
 export const HEADER_SIZES = { name: 12, amount: 12.5, status: 11 };
 export const NARROW_HEADER_SIZES = { name: 11, amount: 11, status: 10 };
 // Os valores saem em negrito: mais largos que a média da fonte.

@@ -7,7 +7,13 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import type { IRiverChartProps } from '@/types/routes-insights.type';
 import { CHART_HEIGHT, HEADER_GAP, HEADER_HEIGHT, RIVER_LABEL } from './insights.constant';
 import { RiverBlock } from './river-block';
-import { blockName, periodHeader, periodName, ribbonName } from './river-labels.helpers';
+import {
+  blockName,
+  headerNeed,
+  periodHeader,
+  periodName,
+  ribbonName,
+} from './river-labels.helpers';
 import { headerSlot, layoutRiver } from './river-layout.helpers';
 import { RiverPeriod } from './river-period';
 import { RiverRibbon } from './river-ribbon';
@@ -97,13 +103,15 @@ export const RiverChart = ({
         })}
       </svg>
       {columns.map((column, index) => {
-        const slot = headerSlot({ columns, index, width });
         const { period } = periods.get(column.periodId)!;
+        const { wide } = column;
+        const need = headerNeed({ period, wide, compact });
+        const slot = headerSlot({ columns, index, width, need });
         const selected = column.periodId === selectedId;
         return (
           <RiverPeriod
             key={column.periodId}
-            header={periodHeader({ period, room: slot.width, wide: column.wide, compact })}
+            header={periodHeader({ period, room: slot.width, wide, compact })}
             label={periodName({ period, selected })}
             selected={selected}
             x={slot.x}

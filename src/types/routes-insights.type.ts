@@ -152,6 +152,8 @@ export interface IRiverHeaderSlotInput {
   columns: IRiverColumn[];
   index: number;
   width: number;
+  // Largura que o texto mais completo pede.
+  need: number;
 }
 
 export interface IRiverHeaderSlot {
@@ -186,6 +188,8 @@ export interface IRiverHeader {
   amount: IRiverLine[];
   status: IRiverLine[];
 }
+
+export type IRiverHeaderNeedInput = Omit<IRiverHeaderInput, 'room'>;
 
 export interface IRiverHeaderSizes {
   name: number;

@@ -6,8 +6,8 @@ import type {
   IRiverLayoutInput,
 } from '@/types/routes-insights.type';
 import { describe, expect, it } from 'vitest';
-import { AMOUNT_WIDTH_RATIO, HEADER_HEIGHT } from './insights.constant';
-import { blockText, periodHeader } from './river-labels.helpers';
+import { AMOUNT_WIDTH_RATIO, HEADER_HEIGHT, HEADER_OVERHANG } from './insights.constant';
+import { blockText, headerNeed, periodHeader } from './river-labels.helpers';
 import { headerSlot, layoutRiver } from './river-layout.helpers';
 import { riverPeriod, riverSeries, riverWith } from './river.fixtures';
 
@@ -250,7 +250,8 @@ describe('cabeçalho das colunas', () => {
     let end = 0;
 
     result.columns.forEach((column, index) => {
-      const slot = headerSlot({ columns: result.columns, index, width });
+      const need = headerNeed({ period: periods[index], wide: column.wide, compact });
+      const slot = headerSlot({ columns: result.columns, index, width, need });
       expect(slot.x).toBeGreaterThanOrEqual(end - 0.001);
       end = slot.x + slot.width;
       const header = periodHeader({
@@ -267,7 +268,50 @@ describe('cabeçalho das colunas', () => {
         expect(used).toBeLessThanOrEqual(slot.width);
       }
     });
-    expect(end).toBeCloseTo(width);
+    expect(end).toBeLessThanOrEqual(width + 0.001);
+  });
+
+  const slotsOf = (count: number, width: number, need: number) => {
+    const { columns } = layout(riverOf(count), { width, compact: width < 480 });
+    return columns.map((column, index) => ({
+      column,
+      slot: headerSlot({ columns, index, width, need }),
+    }));
+  };
+
+  it.each([
+    [3, 640],
+    [3, 900],
+    [6, 900],
+  ])('com %i colunas em %i px, passa pouco da coluna e fica no meio dela', (count, width) => {
+    for (const { column, slot } of slotsOf(count, width, 60)) {
+      expect(slot.x + slot.width / 2).toBeCloseTo(column.x + column.width / 2);
+      expect(column.x - slot.x).toBeLessThanOrEqual(HEADER_OVERHANG + 0.001);
+      expect(slot.width).toBeGreaterThanOrEqual(column.width - 0.001);
+    }
+  });
+
+  it('passa mais da coluna só quando o texto pede e há folga', () => {
+    const [, middle] = slotsOf(3, 640, 210);
+
+    expect(middle.slot.width).toBeCloseTo(210);
+    expect(middle.slot.x + middle.slot.width / 2).toBeCloseTo(
+      middle.column.x + middle.column.width / 2
+    );
+  });
+
+  it('sai do centro só na borda em que o texto não caberia', () => {
+    const slots = slotsOf(6, 450, 70);
+    const [first] = slots;
+    const last = slots[slots.length - 1];
+
+    expect(first.slot.x).toBe(0);
+    expect(first.slot.width).toBeGreaterThan(first.column.width);
+    expect(last.slot.x + last.slot.width).toBeLessThanOrEqual(450.001);
+    slots.slice(1).forEach(({ slot }, index) => {
+      const previous = slots[index].slot;
+      expect(slot.x).toBeGreaterThanOrEqual(previous.x + previous.width - 0.001);
+    });
   });
 
   it('escreve por extenso quando cabe e abrevia quando não cabe', () => {
@@ -281,5 +325,13 @@ describe('cabeçalho das colunas', () => {
     expect(texts(200, 4)).toEqual(['outubro', 'R$ 123.456,78', 'dados até 30/11']);
     expect(texts(66, 4, false)).toEqual(['outubro', '123,5 mil', 'dados até', '30/11']);
     expect(texts(48, 3, false)).toEqual(['set', '123', 'mil', 'parcial']);
+  });
+
+  it('não chama de parcial um período aberto, por menor que seja a coluna', () => {
+    const period = riverPeriod('novembro', { status: 'open', isOpen: true });
+
+    const { status } = periodHeader({ period, room: 24, wide: false, compact: true });
+
+    expect(status.map((line) => line.text)).toEqual(['aberto']);
   });
 });

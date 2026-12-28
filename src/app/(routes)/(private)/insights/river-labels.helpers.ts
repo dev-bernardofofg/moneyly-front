@@ -8,6 +8,7 @@ import type {
   IRiverBlockTextInput,
   IRiverHeader,
   IRiverHeaderInput,
+  IRiverHeaderNeedInput,
   IRiverPeriod,
   IRiverPeriodNameInput,
   IRiverRibbonName,
@@ -78,15 +79,32 @@ const statusLines = (period: IRiverPeriod, fits: (text: string) => boolean): str
   const full = statusText(period);
   if (!full) return [];
   if (fits(full)) return [full];
-  if (period.status !== 'late') return ['parcial'];
+  if (period.status === 'partial') return ['parcial'];
+  if (period.status !== 'late') return [full];
   if (fits('dados até')) return ['dados até', statusDay(period)];
   return ['até', statusDay(period)];
 };
 
+const headerSizes = (wide: boolean) => {
+  if (wide) return HEADER_SIZES;
+  return NARROW_HEADER_SIZES;
+};
+
+export const headerNeed = ({ period, wide, compact }: IRiverHeaderNeedInput): number => {
+  const sizes = headerSizes(wide);
+  const [amount] = amountForms(period.total, compact);
+  const widths = [
+    estimateTextWidth(period.name, sizes.name),
+    estimateTextWidth(amount, sizes.amount, AMOUNT_WIDTH_RATIO),
+  ];
+  const status = statusText(period);
+  if (status) widths.push(estimateTextWidth(status, sizes.status));
+  return Math.ceil(Math.max(...widths)) + HEADER_CLEARANCE;
+};
+
 export const periodHeader = (input: IRiverHeaderInput): IRiverHeader => {
   const { period, wide, compact } = input;
-  let sizes = NARROW_HEADER_SIZES;
-  if (wide) sizes = HEADER_SIZES;
+  const sizes = headerSizes(wide);
   const room = input.room - HEADER_CLEARANCE;
   const nameFits = (text: string) => estimateTextWidth(text, sizes.name) <= room;
   const amountFits = (text: string) =>

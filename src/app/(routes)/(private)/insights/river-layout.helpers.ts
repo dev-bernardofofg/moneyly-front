@@ -18,6 +18,7 @@ import {
   FULL_COLUMNS,
   HEADER_GAP,
   HEADER_HEIGHT,
+  HEADER_OVERHANG,
   MAX_COLUMN_GAP,
   MAX_COLUMN_WIDTH,
   MAX_SELECTED_WIDTH,
@@ -136,8 +137,10 @@ export const layoutRiver = (input: IRiverLayoutInput): IRiverLayout => {
   return { height, columns, blocks, ribbons: placeRibbons(blocks, series, placed) };
 };
 
-// Faixa do cabeçalho: até o meio da folga de cada lado, sem invadir a vizinha.
-export const headerSlot = ({ columns, index, width }: IRiverHeaderSlotInput): IRiverHeaderSlot => {
+// Faixa do cabeçalho: passa pouco da coluna, sem cruzar o meio da folga, e fica no centro dela.
+// Só sai do centro na borda do gráfico, quando o texto não caberia.
+export const headerSlot = (input: IRiverHeaderSlotInput): IRiverHeaderSlot => {
+  const { columns, index, width, need } = input;
   const column = columns[index];
   const previous = columns[index - 1];
   const next = columns[index + 1];
@@ -145,5 +148,10 @@ export const headerSlot = ({ columns, index, width }: IRiverHeaderSlotInput): IR
   if (previous) start = (previous.x + previous.width + column.x) / 2;
   let end = width;
   if (next) end = (column.x + column.width + next.x) / 2;
-  return { x: start, width: end - start };
+
+  const center = column.x + column.width / 2;
+  const centered = 2 * Math.min(center - start, end - center);
+  let own = Math.min(Math.max(column.width + 2 * HEADER_OVERHANG, need), end - start);
+  if (need <= centered) own = Math.min(own, centered);
+  return { x: clamp(center - own / 2, start, end - own), width: own };
 };
