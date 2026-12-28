@@ -7,6 +7,7 @@ import type {
   ICheckInPreviewMutateArgs,
   ICheckInPreviewResponse,
   ICheckInWrapperProps,
+  ICreateCategoryMockResponse,
   ImportPreviewItem,
 } from '@/types/routes-check-in.type';
 import { SidebarProvider } from '@/components/ui/sidebar';
@@ -130,6 +131,7 @@ const confirmMutate = vi.fn();
 const readForecast = vi.fn();
 const openBillMutate = vi.fn();
 const updateAccountMutate = vi.fn();
+const createCategory = vi.fn();
 
 vi.mock('@/components/layout/header', () => ({
   Header: ({ title }: ICheckInHeaderMockProps) => <h1>{title}</h1>,
@@ -144,8 +146,8 @@ vi.mock('@/api/generated/hooks/accounts/accounts', async (importOriginal) => ({
 vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useGetCategories: () => ({ data: { data: [MERCADO, OUTROS] } }),
-  usePostCategoriesCreate: () => ({ isPending: false, mutate: vi.fn() }),
 }));
+vi.mock('@/lib/axios-instance', () => ({ customInstance: () => createCategory() }));
 vi.mock('@/api/generated/hooks/overview/overview', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getOverviewForecast: () => readForecast(),
@@ -222,6 +224,7 @@ beforeEach(() => {
   openBillMutate.mockResolvedValue({ data: {} });
   updateAccountMutate.mockReset();
   updateAccountMutate.mockResolvedValue({ data: {} });
+  createCategory.mockReset();
   readForecast.mockReset();
   readForecast.mockResolvedValue(forecastOf(10000));
 });
@@ -1251,6 +1254,82 @@ describe('CheckInPage', () => {
     expect(screen.getByText('BOX CHINA')).toBeInTheDocument();
     finishConfirm(RESULT);
     await waitForResult();
+  });
+
+  describe('categoria nova', () => {
+    const PRESENTES = { id: '12121212-1212-1212-1212-121212121212', name: 'Presentes' };
+    const confirmButton = () => screen.getByRole('button', { name: 'Confirmar check-in' });
+
+    const typeNewCategory = async () => {
+      previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([UNCATEGORIZED]) }) };
+      renderPage();
+      upload('extrato.ofx');
+      fireEvent.keyDown(await screen.findByRole('button', { name: /^Categoria de BOX CHINA/ }), {
+        key: 'Enter',
+      });
+      fireEvent.click(screen.getByRole('menuitem', { name: '+ Nova categoria' }));
+      const name = screen.getByRole('textbox', { name: 'Nova categoria para BOX CHINA' });
+      fireEvent.change(name, { target: { value: PRESENTES.name } });
+      return name;
+    };
+
+    it('confirmar espera a categoria que está sendo criada e grava com ela', async () => {
+      let finish: (value: ICreateCategoryMockResponse) => void = () => {};
+      createCategory.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+      await typeNewCategory();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
+      // Antes de a tela desabilitar o botão.
+      fireEvent.click(confirmButton());
+      await waitFor(() => expect(confirmButton()).toBeDisabled());
+      fireEvent.click(confirmButton());
+      expect(previewMutate).toHaveBeenCalledTimes(1);
+      expect(readForecast).not.toHaveBeenCalled();
+      expect(confirmMutate).not.toHaveBeenCalled();
+
+      finish({ data: PRESENTES });
+      await waitFor(() => expect(confirmButton()).toBeEnabled());
+      await startImport();
+      await waitForResult();
+      const [sent] = confirmMutate.mock.calls[0]![0].data.items;
+      expect(sent).toMatchObject({ categoryId: PRESENTES.id });
+    });
+
+    it('se a criação falha, confirmar volta a valer', async () => {
+      let fail: (reason: unknown) => void = () => {};
+      createCategory.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+      await typeNewCategory();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
+      await waitFor(() => expect(confirmButton()).toBeDisabled());
+      fail({ data: { error: 'Servidor indisponível' } });
+
+      await waitFor(() => expect(confirmButton()).toBeEnabled());
+    });
+
+    it('Enter repetido cria uma categoria só', async () => {
+      createCategory.mockReturnValue(new Promise(() => {}));
+      const name = await typeNewCategory();
+
+      fireEvent.keyDown(name, { key: 'Enter' });
+      await waitFor(() => expect(confirmButton()).toBeDisabled());
+      fireEvent.keyDown(name, { key: 'Enter' });
+
+      expect(createCategory).toHaveBeenCalledTimes(1);
+    });
+
+    it('durante a gravação não dá para criar categoria', async () => {
+      confirmMutate.mockReturnValue(new Promise(() => {}));
+      const name = await typeNewCategory();
+
+      await startImport();
+      await waitFor(() => expect(confirmMutate).toHaveBeenCalledTimes(1));
+      fireEvent.keyDown(name, { key: 'Enter' });
+      fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
+
+      expect(name).toBeDisabled();
+      expect(createCategory).not.toHaveBeenCalled();
+    });
   });
 
   it('arquivo único sem categoria obrigatória só confirma depois da escolha', async () => {

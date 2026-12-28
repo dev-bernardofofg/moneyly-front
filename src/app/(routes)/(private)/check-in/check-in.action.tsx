@@ -14,6 +14,7 @@ import {
   usePostTransactionsImport,
   usePostTransactionsImportPreview,
 } from '@/api/generated/hooks/transactions/transactions';
+import { getPostCategoriesCreateMutationKey } from '@/api/generated/hooks/categories/categories';
 import { getGetUserFinancialPeriodsQueryKey } from '@/api/generated/hooks/user/user';
 import {
   getAccounts,
@@ -28,7 +29,7 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_STRING } from '@/lib/string';
 import { getErrorMessage } from '@/lib/errors';
 import type { CustomAxiosError } from '@/types/error.type';
-import { useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useQueryClient } from '@tanstack/react-query';
 import { useReducer, useRef, useState } from 'react';
 import type {
   ICheckInFile,
@@ -95,6 +96,8 @@ export const useCheckInAction = () => {
   const confirm = usePostTransactionsImport();
   const updateAccount = usePutAccountsId();
   const updateOpenBill = usePutAccountsIdOpenBill();
+  const creatingCategory = { mutationKey: getPostCategoriesCreateMutationKey() };
+  const isCreatingCategory = useIsMutating(creatingCategory) > 0;
 
   // Caixinha não tem extrato para enviar nem frescor para mostrar.
   const activeAccounts = accounts.filter(
@@ -254,6 +257,9 @@ export const useCheckInAction = () => {
     cards.some((card) => openBillValues[card.accountId]);
 
   const confirmAll = async () => {
+    // A gravação usa as linhas de agora: a categoria sendo criada ainda não está nelas. Lido na
+    // hora, porque o botão só desabilita no próximo render.
+    if (queryClient.isMutating(creatingCategory) > 0) return;
     setSubmitted(files);
     try {
       // Numa nova tentativa o saldo já pode ter mudado: "antes" é sempre o da primeira leitura.
@@ -304,7 +310,7 @@ export const useCheckInAction = () => {
     stage: checkInStage(reviewedFiles, finished),
     // Sem as contas, a leitura não teria a cobertura de antes para guardar.
     canReceive: !busy && !finished && !isLoading && !isError && activeAccounts.length > 0,
-    canConfirm: confirmableFiles(files).length > 0,
+    canConfirm: confirmableFiles(files).length > 0 && !isCreatingCategory,
     busy,
     importing,
     finished,

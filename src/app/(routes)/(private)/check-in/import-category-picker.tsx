@@ -62,6 +62,11 @@ export const ImportCategoryPicker = ({
     },
   });
 
+  const canCreate = !disabled && !create.isPending && name.trim() !== '';
+  const handleCreate = () => {
+    if (canCreate) create.mutate({ data: { name: name.trim() } });
+  };
+
   if (creating) {
     return (
       <div className="flex w-full items-center gap-1 md:w-80">
@@ -70,20 +75,20 @@ export const ImportCategoryPicker = ({
           aria-label={`Nova categoria para ${label}`}
           placeholder="Nome da categoria"
           value={name}
+          disabled={disabled}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && name.trim()) {
-              event.preventDefault();
-              create.mutate({ data: { name: name.trim() } });
-            }
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            handleCreate();
           }}
         />
         <BaseButton
           type="button"
           size="sm"
-          disabled={!name.trim()}
+          disabled={!canCreate}
           isLoading={create.isPending}
-          onClick={() => create.mutate({ data: { name: name.trim() } })}
+          onClick={handleCreate}
         >
           Criar
         </BaseButton>

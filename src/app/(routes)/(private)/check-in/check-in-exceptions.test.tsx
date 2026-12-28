@@ -1,5 +1,6 @@
 import type {
   ICheckInBankFieldsProps,
+  ICheckInLockProps,
   ICheckInWrapperProps,
   ICreateCategoryMockArgs,
   ICreateCategoryMockOptions,
@@ -79,7 +80,7 @@ const wrapper = ({ children }: ICheckInWrapperProps) => (
 // Com o reducer de verdade: o contador depende do que a escolha grava.
 const renderCard = (items: ImportPreviewItem[], disabled = false) => {
   const initial = [readFile('a.ofx', importPreview(items))];
-  const Card = () => {
+  const Card = ({ disabled }: ICheckInLockProps) => {
     const [files, dispatch] = useReducer(checkInReducer, initial);
     return (
       <ExceptionsCard
@@ -99,7 +100,8 @@ const renderCard = (items: ImportPreviewItem[], disabled = false) => {
       />
     );
   };
-  return render(<Card />, { wrapper });
+  const view = render(<Card disabled={disabled} />, { wrapper });
+  return { ...view, lock: () => view.rerender(<Card disabled />) };
 };
 
 const picker = () => screen.queryByRole('button', { name: /^Categoria de/ });
@@ -222,6 +224,22 @@ describe('ExceptionsCard', () => {
 
     for (const option of screen.getAllByRole('radio')) expect(option).toBeDisabled();
     expect(picker()).toBeDisabled();
+  });
+
+  it('locks a new category being typed while busy', () => {
+    const { lock } = renderCard([UNKNOWN]);
+    openPicker();
+    fireEvent.click(screen.getByRole('menuitem', { name: '+ Nova categoria' }));
+    const name = screen.getByRole('textbox', { name: 'Nova categoria para Loja Exemplo' });
+    fireEvent.change(name, { target: { value: 'Presentes' } });
+
+    lock();
+    fireEvent.keyDown(name, { key: 'Enter' });
+    fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
+
+    expect(name).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Criar' })).toBeDisabled();
+    expect(mocks.createCategory).not.toHaveBeenCalled();
   });
 
   it('leaves the screen when there is nothing to review or to fill', () => {

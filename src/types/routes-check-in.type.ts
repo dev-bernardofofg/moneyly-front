@@ -296,6 +296,10 @@ export interface ICheckInWrapperProps {
   children: ReactNode;
 }
 
+export interface ICheckInLockProps {
+  disabled: boolean;
+}
+
 export interface ICheckInExternalIdRow {
   externalId: string;
 }
