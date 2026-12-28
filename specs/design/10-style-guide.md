@@ -42,8 +42,8 @@ Os tokens do canvas usam siglas curtas (`--bg`, `--card`, `--in`…). A tabela m
 
 ### Séries de gráfico
 
-`--series-1…5` e `--series-other`, mantidos como estão hoje: claro `#2A78D6 #EB6834 #1BAF7A #EDA100 #E87BA4` e
-`#A3A3A3`; escuro `#3987E5 #D95926 #199E70 #C98500 #D55181` e `#737373`. Ordem fixa, validada para daltonismo.
+`--series-1…6` e `--series-other`: claro `#2A78D6 #EB6834 #1BAF7A #EDA100 #E87BA4 #6A4CE2` e `#A3A3A3`; escuro
+`#3987E5 #D95926 #199E70 #C98500 #D55181 #9085E9` e `#737373`. Ordem fixa, validada para daltonismo.
 
 ### Contraste medido (WCAG 2.x)
 

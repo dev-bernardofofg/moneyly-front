@@ -28,6 +28,6 @@ conceito.
 | **Empresa**                          | Quem paga a hora extra, com valor da hora                                                     | Botão "Empresas"                                                        |
 | **Assinatura** (detectada)           | Gasto repetido que parece assinatura                                                          | Pode virar Recorrente                                                   |
 | **Gastos**                           | Tela de análise (`/insights`)                                                                 | Rótulo ≠ rota                                                           |
-| **Média**                            | Média dos períodos anteriores com lançamentos                                                 | Base de "+53% vs média"                                                 |
+| **Média**                            | Média dos até 5 períodos anteriores que valem para comparar                                   | "média de R$ X em 3 períodos"; pílula "vs. normal"                      |
 | **Atual**                            | Badge do período corrente                                                                     |                                                                         |
 | **Ativo / Pausado**                  | Estado de um recorrente                                                                       |                                                                         |

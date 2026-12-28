@@ -69,8 +69,8 @@ Responde para onde foi o dinheiro e o que mudou de um período para o outro.
   "Demais") e faixas que ligam a mesma categoria. "Não detalhado" e "Previsto" são tracejados. Etiquetas embaixo e "Ver
   em tabela". Tocar no nome de um período troca o período do app sem mover as colunas; período fora do seletor não
   responde.
-- **Painel** (ao lado a partir de `lg`): "O que mais mudou" ou "Para onde foi"; a categoria aberta, com valor por
-  período, até 5 lugares e o link para os lançamentos; "Demais"; "Não detalhado".
+- **Painel** (ao lado a partir de `lg`): "O que mais mudou" (com a média do período) ou "Para onde foi" (fecha a soma
+  com "Outras N categorias"); a categoria aberta, com participação nos gastos, média, valor por período, até 5 lugares e o link para os lançamentos; "Demais"; "Não detalhado".
 - **Navegação:** a categoria aberta fica em `?category=`. Abrir empilha uma entrada no histórico e trocar de categoria
   substitui; "‹", Esc, tocar na acesa e o voltar do celular fecham. Abaixo de `lg` o toque no gráfico traz o painel
   para a tela.
