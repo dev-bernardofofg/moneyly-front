@@ -18,6 +18,8 @@ export const UndetailedCards = ({ period, total }: IUndetailedCardsProps) => {
   }
   const cards = undetailedCards(query.data.data.bills, { period, total });
 
+  if (cards.length === 0) return null;
+
   return (
     <ul className="divide-y">
       {cards.map((card) => (

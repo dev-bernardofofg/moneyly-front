@@ -353,10 +353,17 @@ export const undetailedCards = (
   bills: CardBills['bills'],
   { period, total }: IUndetailedCardsProps
 ): IUndetailedCard[] => {
-  const cards = bills
-    .filter((bill) => closesIn(bill.closingDate, period))
-    .map((bill) => ({ accountId: bill.accountId, name: bill.name, amount: undetailedOf(bill) }))
-    .filter((card) => card.amount > 0);
+  // Duas faturas do mesmo cartão no período viram uma linha só.
+  const byCard = new Map<string, IUndetailedCard>();
+  for (const bill of bills.filter((item) => closesIn(item.closingDate, period))) {
+    const { accountId, name } = bill;
+    const card = { accountId, name, amount: undetailedOf(bill) };
+    if (card.amount <= 0) continue;
+    const known = byCard.get(accountId);
+    if (known) card.amount += known.amount;
+    byCard.set(accountId, card);
+  }
+  const cards = [...byCard.values()];
   const sum = cards.reduce((rest, card) => rest + card.amount, 0);
   if (sum !== total) return [];
   return cards;
