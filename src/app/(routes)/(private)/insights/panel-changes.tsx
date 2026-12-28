@@ -13,7 +13,9 @@ import {
   DESTINATION_TITLE,
   NO_SPENDING_MESSAGE,
   REFUNDS_SUFFIX,
+  UNDETAILED_ID,
 } from './insights.constant';
+import { PanelDot } from './panel-dot';
 import { PanelRowDelta } from './panel-row-delta';
 import { categoryChanges, chosenItem, refundOf, selectionId, totalChange } from './panel.helpers';
 
@@ -74,11 +76,7 @@ export const PanelChanges = ({ insights, river, onSelect }: IPanelSummaryProps) 
                   onClick={() => onSelect(id)}
                   className="hover:bg-muted focus-visible:outline-ring flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-1.5 text-left text-sm focus-visible:outline-2 md:min-h-9"
                 >
-                  <span
-                    aria-hidden
-                    className="size-2.5 shrink-0 rounded-sm"
-                    style={{ backgroundColor: change.color }}
-                  />
+                  <PanelDot color={change.color} dashed={id === UNDETAILED_ID} />
                   <span className="min-w-0 flex-1 truncate">{change.name}</span>{' '}
                   <PanelRowDelta change={change} />
                 </button>

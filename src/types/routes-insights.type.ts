@@ -421,3 +421,13 @@ export interface IPanelScreenProps {
   insights: FinancialInsights;
   initial?: string | null;
 }
+
+export interface IDeltaArrow {
+  symbol: string;
+  label: string;
+}
+
+export interface IPanelDotProps {
+  color: string;
+  dashed?: boolean;
+}
