@@ -1453,6 +1453,24 @@ describe('CheckInPage', () => {
       await waitForResult();
     });
 
+    it('entre 768 e 997 px o botão fixo começa depois da barra lateral e encosta embaixo', async () => {
+      await openPlainReview();
+      const bar = screen.getByRole('button', { name: 'Confirmar check-in' }).parentElement!;
+      const tabletValue = (property: string) =>
+        rules
+          .filter(
+            ({ selector, atRules, declarations }) =>
+              property in declarations &&
+              bar.matches(selector) &&
+              atRules.includes('@media (min-width: 768px)') &&
+              atRules.includes('@media not all and (min-width: 997px)')
+          )
+          .at(-1)?.declarations[property];
+
+      expect(tabletValue('left')).toBe('var(--sidebar-offset, 0px)');
+      expect(tabletValue('bottom')).toBe('0');
+    });
+
     it('sem exceções nem campos do banco o resumo ocupa a largura toda', async () => {
       await openPlainReview();
       const card = screen.getByText('Lidos em 1 arquivo').closest('section')!;

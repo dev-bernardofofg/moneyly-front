@@ -122,7 +122,7 @@ export const CheckInConfirmCard = ({
         </dl>
       )}
 
-      <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-[68px] max-md:z-10 max-md:border-t max-md:border-border max-md:bg-card/90 max-md:p-3 max-md:backdrop-blur">
+      <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-[68px] tablet:max-md:bottom-0 tablet:max-md:left-[var(--sidebar-offset,0px)] max-md:z-10 max-md:border-t max-md:border-border max-md:bg-card/90 max-md:p-3 max-md:backdrop-blur">
         <BaseButton
           type="button"
           className="h-11 w-full"
