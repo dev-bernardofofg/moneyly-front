@@ -2,7 +2,12 @@ import type { FinancialInsights } from '@/api/generated/types/FinancialInsights'
 import { describe, expect, it } from 'vitest';
 import { OTHERS_COLOR, SERIES_COLORS } from './insights.constant';
 import { historyCategory, historyItem, panelInsights } from './insights.fixtures';
-import { categoryChanges, categoryComparison, totalChange } from './panel-comparison.helpers';
+import {
+  categoryChanges,
+  categoryComparison,
+  isStableChange,
+  totalChange,
+} from './panel-comparison.helpers';
 import { buildRiver } from './river.helpers';
 
 const riverOf = (insights: FinancialInsights) =>
@@ -179,5 +184,19 @@ describe('negative average', () => {
     expect(categoryChanges(insights, river).map(({ name, delta }) => [name, delta])).toEqual([
       ['Alimentação', 10000],
     ]);
+  });
+});
+
+describe('10% floor', () => {
+  // 9,96% arredonda para 10,0%: a linha do resumo e a categoria têm que dizer o mesmo.
+  it('agrees between the summary row and the category view', () => {
+    const insights = panelInsights({
+      october: [historyCategory('food', 100000, { name: 'Alimentação' })],
+      november: [historyCategory('food', 109960, { name: 'Alimentação' })],
+    });
+    const [change] = categoryChanges(insights, riverOf(insights));
+
+    expect(categoryComparison(insights, 'food').note).toBe('');
+    expect(isStableChange(change)).toBe(false);
   });
 });

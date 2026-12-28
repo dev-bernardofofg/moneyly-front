@@ -71,6 +71,10 @@ const referenceOf = (insights: FinancialInsights): string => {
   return FN_UTILS_DATE.formatInBusinessTZ(only.startDate, PERIOD_NAME_PATTERN, ptBR);
 };
 
+// Mesma casa decimal do back.
+const deltaPctOf = (amount: number, average: number): number =>
+  Number((((amount - average) / average) * 100).toFixed(1));
+
 const comparisonOf = ({ deltaPct, reference }: IComparisonInput): IComparison => {
   if (Math.abs(deltaPct) < STABLE_DELTA_PCT) return { pill: null, note: NORMAL_NOTE };
   const pill = describeFlowDelta(deltaPct, 'expense');
@@ -208,7 +212,7 @@ export const isStableChange = ({ amount, delta }: ICategoryChange): boolean => {
   if (delta === null) return true;
   const average = amount - delta;
   if (average === 0) return false;
-  return (Math.abs(delta) / average) * 100 < STABLE_DELTA_PCT;
+  return Math.abs(deltaPctOf(amount, average)) < STABLE_DELTA_PCT;
 };
 
 export const categoryComparison = (
@@ -224,7 +228,8 @@ export const categoryComparison = (
     if (amount > 0) return { pill: null, note: NEW_NOTE };
     return none;
   }
-  // Mesma casa decimal do back.
-  const deltaPct = Number((((amount - average) / average) * 100).toFixed(1));
-  return comparisonOf({ deltaPct, reference: referenceOf(insights) });
+  return comparisonOf({
+    deltaPct: deltaPctOf(amount, average),
+    reference: referenceOf(insights),
+  });
 };
