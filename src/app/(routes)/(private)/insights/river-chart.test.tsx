@@ -1,0 +1,240 @@
+import type { IRiver } from '@/types/routes-insights.type';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { historyItem } from './insights.fixtures';
+import { RiverChart } from './river-chart';
+import { RiverLegend } from './river-legend';
+import { RiverTable } from './river-table';
+import { riverPeriod, riverSeries, riverWith } from './river.fixtures';
+
+let width = 640;
+
+beforeEach(() => {
+  width = 640;
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(private callback: ResizeObserverCallback) {}
+      observe() {
+        const entry = { contentRect: { width, height: 380 } } as ResizeObserverEntry;
+        this.callback([entry], {} as ResizeObserver);
+      }
+      disconnect() {}
+    }
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const river: IRiver = riverWith(
+  [
+    riverPeriod('setembro', { status: 'partial', total: 50000 }),
+    riverPeriod('outubro', {
+      status: 'late',
+      dataThrough: '2026-11-30T03:00:00.000Z',
+      total: 80000,
+    }),
+    riverPeriod('novembro', { status: 'open', isOpen: true, total: 100000 }),
+  ],
+  {
+    series: [
+      riverSeries('food', [30000, 40000, 100000], { name: 'Alimentação' }),
+      riverSeries('gone', [20000, 20000, 0], { name: 'Viagem' }),
+      riverSeries('others', [1000, 1000, 1000], {
+        name: 'Demais',
+        categoryIds: ['pets', 'gifts'],
+      }),
+    ],
+    undetailed: [0, 0, 7000],
+    upcoming: [0, 0, 9000],
+  }
+);
+
+// O formatador separa "R$" do número com espaço que não quebra.
+const plain = (text: string | null) => (text || '').replaceAll('\u00a0', ' ');
+const named = (name: string) => (label: string) => plain(label) === name;
+const button = (name: string) => screen.getByRole('button', { name: named(name) });
+// O <title> é o nome do bloco; o clique é no grupo ou na faixa que o contém.
+const shape = (name: string) =>
+  screen.getByText((_, node) => node?.tagName === 'title' && plain(node.textContent) === name)
+    .parentElement!;
+
+const setupChart = (activeSeriesId: string | null = null, selectedPeriodId = 'novembro') => {
+  const handlers = { onSelectSeries: vi.fn(), onSelectPeriod: vi.fn() };
+  const view = render(
+    <RiverChart
+      river={river}
+      activeSeriesId={activeSeriesId}
+      selectedPeriodId={selectedPeriodId}
+      {...handlers}
+    />
+  );
+  return { ...handlers, ...view };
+};
+
+const lit = (name: string) => shape(name).getAttribute('data-state');
+
+describe('RiverChart: períodos', () => {
+  it('cada período é um botão com nome por extenso e o status', () => {
+    const { onSelectPeriod } = setupChart();
+
+    const september = button('setembro, R$ 500,00, incompleto');
+    button('outubro, R$ 800,00, dados até 30/11');
+    const november = button('novembro, R$ 1.000,00, aberto, selecionado');
+
+    expect(september.tagName).toBe('BUTTON');
+    expect(september).toHaveAttribute('type', 'button');
+    expect(september).toHaveAttribute('aria-pressed', 'false');
+    expect(november).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(september);
+    expect(onSelectPeriod).toHaveBeenCalledWith('setembro');
+  });
+
+  it('escreve o status na coluna', () => {
+    setupChart();
+
+    expect(screen.getByText('incompleto')).toBeVisible();
+    expect(screen.getByText('aberto')).toBeVisible();
+    expect(screen.getByText('30/11', { exact: false })).toBeVisible();
+  });
+});
+
+describe('RiverChart: blocos e faixas', () => {
+  it('tocar em bloco ou faixa acende a série', () => {
+    const { onSelectSeries } = setupChart();
+
+    fireEvent.click(shape('Alimentação, novembro, R$ 1.000,00'));
+    expect(onSelectSeries).toHaveBeenLastCalledWith('food');
+
+    fireEvent.click(shape('Alimentação, de setembro para outubro'));
+    expect(onSelectSeries).toHaveBeenLastCalledWith('food');
+
+    fireEvent.click(shape('Não detalhado, novembro, R$ 70,00'));
+    expect(onSelectSeries).toHaveBeenLastCalledWith('undetailed');
+  });
+
+  it('tocar na série ativa apaga', () => {
+    const { onSelectSeries } = setupChart('food');
+
+    fireEvent.click(shape('Alimentação, outubro, R$ 400,00'));
+
+    expect(onSelectSeries).toHaveBeenCalledWith(null);
+  });
+
+  it('o previsto não é tocável', () => {
+    const { onSelectSeries } = setupChart();
+    const upcoming = shape('Previsto, novembro, R$ 90,00');
+
+    fireEvent.click(upcoming);
+
+    expect(onSelectSeries).not.toHaveBeenCalled();
+    expect(upcoming.getAttribute('class')).not.toContain('cursor-pointer');
+  });
+
+  it('fica fora da ordem do Tab', () => {
+    const { container } = setupChart();
+
+    expect(container.querySelector('svg [tabindex]')).toBeNull();
+  });
+
+  it('apaga o resto quando há série ativa', () => {
+    setupChart('food');
+
+    expect(lit('Alimentação, novembro, R$ 1.000,00')).toBe('lit');
+    expect(lit('Demais, novembro, R$ 10,00')).toBe('dimmed');
+  });
+
+  it('categoria dobrada em "Demais" acende o bloco "Demais"', () => {
+    const { onSelectSeries } = setupChart('gifts');
+
+    expect(lit('Demais, novembro, R$ 10,00')).toBe('lit');
+    expect(lit('Alimentação, novembro, R$ 1.000,00')).toBe('dimmed');
+    fireEvent.click(shape('Demais, novembro, R$ 10,00'));
+    expect(onSelectSeries).toHaveBeenCalledWith(null);
+  });
+
+  it.each(['missing', 'upcoming'])('não apaga nada com o id "%s"', (id) => {
+    setupChart(id);
+
+    expect(lit('Alimentação, novembro, R$ 1.000,00')).toBe('idle');
+    expect(lit('Demais, novembro, R$ 10,00')).toBe('idle');
+  });
+
+  it('a transição é só de opacidade e respeita o movimento reduzido', () => {
+    setupChart();
+
+    const classes = shape('Alimentação, novembro, R$ 1.000,00').getAttribute('class');
+    expect(classes).toContain('transition-opacity');
+    expect(classes).toContain('motion-reduce:transition-none');
+  });
+
+  it('mostra o esqueleto antes de medir', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const { container } = setupChart();
+
+    expect(container.querySelector('svg')).toBeNull();
+  });
+});
+
+describe('RiverLegend', () => {
+  const setupLegend = (activeSeriesId: string | null = null, selectedPeriodId = 'novembro') => {
+    const onSelectSeries = vi.fn();
+    render(
+      <RiverLegend
+        river={river}
+        activeSeriesId={activeSeriesId}
+        selectedPeriodId={selectedPeriodId}
+        onSelectSeries={onSelectSeries}
+      />
+    );
+    return onSelectSeries;
+  };
+
+  it('tem um botão por série com valor no período escolhido', () => {
+    setupLegend();
+
+    const names = screen.getAllByRole('button').map((item) => item.textContent);
+
+    expect(names).toEqual(['Alimentação', 'Demais', 'Não detalhado']);
+    button('Alimentação, novembro, R$ 1.000,00');
+  });
+
+  it('marca a ativa e apaga ao tocar nela', () => {
+    const onSelectSeries = setupLegend('pets');
+    const others = button('Demais, novembro, R$ 10,00');
+
+    expect(others).toHaveAttribute('aria-pressed', 'true');
+    expect(button('Alimentação, novembro, R$ 1.000,00')).toHaveAttribute('aria-pressed', 'false');
+    expect(others.className).toContain('min-h-11');
+    fireEvent.click(others);
+    expect(onSelectSeries).toHaveBeenCalledWith(null);
+  });
+
+  it('acende a série tocada', () => {
+    const onSelectSeries = setupLegend(null, 'outubro');
+
+    fireEvent.click(button('Viagem, outubro, R$ 200,00'));
+
+    expect(onSelectSeries).toHaveBeenCalledWith('gone');
+  });
+});
+
+describe('RiverTable', () => {
+  it('lista período, entradas, gastos e previsto', () => {
+    const history = [
+      historyItem(10, { income: 300000, expense: 120000, projectedExpense: 150000 }),
+    ];
+    render(<RiverTable history={history} />);
+
+    expect(screen.getByText('Ver em tabela')).toBeInTheDocument();
+    const [head, row] = screen.getAllByRole('row', { hidden: true });
+    const cells = (element: HTMLElement) =>
+      Array.from(element.children).map((cell) => plain(cell.textContent));
+    expect(cells(head)).toEqual(['Período', 'Entradas', 'Gastos', 'Previsto']);
+    expect(cells(row)).toEqual(['05/10 a 04/11', 'R$ 3.000,00', 'R$ 1.200,00', 'R$ 1.500,00']);
+    expect(within(row).getAllByRole('cell', { hidden: true })).toHaveLength(4);
+  });
+});
