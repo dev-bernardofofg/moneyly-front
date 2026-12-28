@@ -48,3 +48,12 @@ export const UNNAMED_CATEGORY_NAME = 'Outros';
 
 // Acima disso a bandeja troca os botões de conta por um seletor.
 export const MAX_ACCOUNT_BUTTONS = 4;
+
+export const SUMMARY_STATS = [
+  { key: 'auto', label: 'sozinhos' },
+  { key: 'reviewed', label: 'com você' },
+  { key: 'ignored', label: 'repetidos' },
+] as const;
+
+export const OPEN_ITEMS_NOTE = 'O que ficar em aberto entra como lançamento comum.';
+export const NOTHING_SAVED_NOTE = 'Nada é salvo antes disso.';

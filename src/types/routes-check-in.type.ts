@@ -195,6 +195,10 @@ export interface IFinalSummaryProps {
   onRestart: () => void;
 }
 
+export interface ICheckInResultProps extends IFinalSummaryProps {
+  categoryNames: Map<string, string>;
+}
+
 // Gravação feita depois da importação, listada no resumo final.
 export interface ICheckInCheck {
   accountId: string;
@@ -393,6 +397,15 @@ export interface ICheckInSummaryProps {
   openBills: Omit<ICheckInOpenBillsProps, 'disabled'>;
   onConfirm: () => void;
   onBack: () => void;
+}
+
+export interface ICheckInConfirmCardProps {
+  files: ICheckInFile[];
+  openCount: number;
+  importing: boolean;
+  canConfirm: boolean;
+  salary: Omit<ICheckInSalaryProps, 'disabled'>;
+  onConfirm: () => void;
 }
 
 export interface IContinueCardProps {

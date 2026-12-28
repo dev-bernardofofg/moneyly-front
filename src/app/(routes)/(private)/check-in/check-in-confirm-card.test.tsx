@@ -1,0 +1,119 @@
+import type { ICheckInFile } from '@/types/routes-check-in.type';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CheckInConfirmCard } from './check-in-confirm-card';
+import { importItem, importPreview, readFile } from './check-in.fixtures';
+import { listSalaryRows } from './check-in.helpers';
+
+afterEach(cleanup);
+
+const SALARY = {
+  recurringTransactionId: 'salary',
+  occurrenceDate: '2026-12-05T15:00:00.000Z',
+  periodStart: '2026-12-05T15:00:00.000Z',
+  periodEnd: '2027-01-05T15:00:00.000Z',
+};
+
+const paycheck = importItem({
+  externalId: 'pay',
+  title: 'Empresa Exemplo',
+  type: 'income',
+  amount: 500000,
+  salaryOf: SALARY,
+  salarySuggested: true,
+});
+const refund = importItem({ externalId: 'refund', type: 'income', amount: 1500 });
+
+const statement = (name = 'a.ofx', changes: Partial<ICheckInFile> = {}) =>
+  readFile(name, importPreview([paycheck, refund, importItem()]), changes);
+
+const renderCard = (files: ICheckInFile[], changes = {}) => {
+  const props = {
+    files,
+    openCount: 0,
+    importing: false,
+    canConfirm: true,
+    salary: { rows: listSalaryRows(files), onChange: vi.fn() },
+    onConfirm: vi.fn(),
+    ...changes,
+  };
+  render(<CheckInConfirmCard {...props} />);
+  return props;
+};
+
+const amountOf = (label: string) => screen.getByText(label).nextElementSibling;
+
+describe('CheckInConfirmCard', () => {
+  it('counts what was read and takes the marked salary out of the other income', () => {
+    renderCard([statement()]);
+
+    expect(screen.getByText('Lidos em 1 arquivo')).toBeInTheDocument();
+    expect(screen.getByText('3 lançamentos')).toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole('listitem')
+        .slice(0, 3)
+        .map((item) => item.textContent)
+    ).toEqual(['3sozinhos', '0com você', '0repetidos']);
+    expect(amountOf('Outras entradas')).toHaveTextContent(/^\+ R\$\s15,00$/);
+    expect(amountOf('Saídas')).toHaveTextContent(/^− R\$\s25,00$/);
+  });
+
+  it('shows the salary box with the amount and the period, and lets it be unmarked', () => {
+    const { salary } = renderCard([statement()]);
+
+    const box = screen.getByRole('checkbox', { name: /Empresa Exemplo.*R\$\s5\.000,00/ });
+    expect(box).toBeChecked();
+    expect(box).toHaveAccessibleDescription('conta no período de 05/12 a 04/01');
+    fireEvent.click(box);
+
+    expect(salary.onChange).toHaveBeenCalledWith('a.ofx', 'pay', false);
+  });
+
+  it('after a partial save counts only the file that failed and offers to try again', () => {
+    const saved = readFile('a.ofx', importPreview([importItem(), refund]), { status: 'done' });
+    const failed = readFile('b.ofx', importPreview([importItem()]), { status: 'confirmFailed' });
+    renderCard([saved, failed]);
+
+    expect(screen.getByText('Ainda não salvo')).toBeInTheDocument();
+    expect(screen.getByText('1 lançamento')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeEnabled();
+    expect(screen.queryByText(/Nada é salvo antes disso/)).not.toBeInTheDocument();
+  });
+
+  it('says only that nothing is saved before confirming when nothing is pending', () => {
+    renderCard([statement()]);
+
+    expect(screen.getByText('Nada é salvo antes disso.')).toBeInTheDocument();
+  });
+
+  it.each([
+    [1, '1 arquivo fica de fora.'],
+    [2, '2 arquivos ficam de fora.'],
+  ])('writes the three notes in order with %i left out', (total, left) => {
+    const broken = Array.from({ length: total }, (_, index) =>
+      readFile(`x${index}.ofx`, importPreview([]), { status: 'failed' })
+    );
+    renderCard([statement(), ...broken], { openCount: 1 });
+
+    expect(
+      screen.getByText(
+        `${left} O que ficar em aberto entra como lançamento comum. Nada é salvo antes disso.`
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('confirms on click', () => {
+    const { onConfirm } = renderCard([statement()]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar check-in' }));
+
+    expect(onConfirm).toHaveBeenCalledOnce();
+  });
+
+  it.each([{ canConfirm: false }, { importing: true }])('locks the button with %o', (changes) => {
+    renderCard([statement()], changes);
+
+    expect(screen.getByRole('button', { name: 'Confirmar check-in' })).toBeDisabled();
+  });
+});

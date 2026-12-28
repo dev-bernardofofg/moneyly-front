@@ -1,0 +1,118 @@
+'use client';
+
+import { BaseButton } from '@/components/clickable/base-button';
+import { FN_UTILS_NUMBERS } from '@/lib/number';
+import type { ICheckInConfirmCardProps } from '@/types/routes-check-in.type';
+import { SUMMARY_STATS } from './check-in.constant';
+import {
+  describeConfirmNote,
+  describeSalaryPeriod,
+  summarizeImport,
+  summaryFiles,
+} from './check-in.helpers';
+
+const money = FN_UTILS_NUMBERS.formatCurrency;
+
+export const CheckInConfirmCard = ({
+  files,
+  openCount,
+  importing,
+  canConfirm,
+  salary,
+  onConfirm,
+}: ICheckInConfirmCardProps) => {
+  const summary = summarizeImport(summaryFiles(files));
+  const otherIncome = salary.rows
+    .filter((row) => row.checked)
+    .reduce((total, row) => total - row.item.amount, summary.income);
+  const note = describeConfirmNote(files, openCount);
+
+  let heading = `Lidos em ${summary.fileCount} arquivos`;
+  if (summary.fileCount === 1) heading = 'Lidos em 1 arquivo';
+  if (files.some((file) => file.status === 'done')) heading = 'Ainda não salvo';
+
+  let action = 'Confirmar check-in';
+  if (files.some((file) => file.status === 'confirmFailed')) action = 'Tentar de novo';
+
+  return (
+    // Sem glass: o backdrop-filter prenderia o botão fixo do celular dentro do cartão.
+    <section className="flex flex-col gap-3 rounded-2xl border border-border bg-highlight p-5 md:p-6">
+      <div>
+        <p className="text-[13px] font-medium text-muted-foreground">{heading}</p>
+        <p className="text-[28px] font-semibold tabular-nums">
+          {summary.read} {summary.read === 1 ? 'lançamento' : 'lançamentos'}
+        </p>
+      </div>
+
+      <ul className="grid grid-cols-3 gap-2">
+        {SUMMARY_STATS.map(({ key, label }) => (
+          <li key={key} className="rounded-xl bg-card p-3">
+            <p className="text-xl font-semibold tabular-nums">{summary[key]}</p>
+            <p className="text-[13px] text-muted-foreground">{label}</p>
+          </li>
+        ))}
+      </ul>
+
+      {salary.rows.length > 0 && (
+        <ul aria-label="Salário" className="space-y-2">
+          {salary.rows.map(({ fileId, item, checked }, index) => {
+            // Índice, não externalId: o de PDF tem espaços, e aria-describedby partiria o id em vários.
+            const inputId = `salary-${index}`;
+            return (
+              <li key={`${fileId}:${item.externalId}`} className="flex items-start gap-3 text-sm">
+                <input
+                  id={inputId}
+                  type="checkbox"
+                  className="mt-0.5 size-4 shrink-0 accent-primary"
+                  checked={checked}
+                  disabled={importing}
+                  aria-describedby={checked ? `${inputId}-period` : undefined}
+                  onChange={(event) =>
+                    salary.onChange(fileId, item.externalId, event.target.checked)
+                  }
+                />
+                <div className="min-w-0 flex-1">
+                  <label htmlFor={inputId} className="flex justify-between gap-3">
+                    <span className="min-w-0 truncate font-medium">{item.title}</span>
+                    <span className="shrink-0 font-semibold tabular-nums text-income-strong">
+                      + {money(item.amount)}
+                    </span>
+                  </label>
+                  {checked && item.salaryOf && (
+                    <p id={`${inputId}-period`} className="text-[13px] text-muted-foreground">
+                      {describeSalaryPeriod(item.salaryOf)}
+                    </p>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <dl className="space-y-2 text-sm">
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted-foreground">Outras entradas</dt>
+          <dd className="font-semibold tabular-nums text-income-strong">+ {money(otherIncome)}</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted-foreground">Saídas</dt>
+          <dd className="font-semibold tabular-nums">− {money(summary.expense)}</dd>
+        </div>
+      </dl>
+
+      <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-[68px] max-md:z-10 max-md:border-t max-md:border-border max-md:bg-card/90 max-md:p-3 max-md:backdrop-blur">
+        <BaseButton
+          type="button"
+          className="h-11 w-full"
+          isLoading={importing}
+          disabled={!canConfirm || importing}
+          onClick={onConfirm}
+        >
+          {action}
+        </BaseButton>
+      </div>
+      {note && <p className="text-center text-[13px] text-muted-foreground">{note}</p>}
+    </section>
+  );
+};

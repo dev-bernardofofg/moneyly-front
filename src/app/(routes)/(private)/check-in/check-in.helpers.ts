@@ -31,6 +31,8 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import {
   EXCLUDED_FROM_SUMMARY,
+  NOTHING_SAVED_NOTE,
+  OPEN_ITEMS_NOTE,
   SALARY_DAY_PATTERN,
   UNNAMED_CATEGORY_NAME,
 } from './check-in.constant';
@@ -320,6 +322,17 @@ export const leftOutCount = (files: ICheckInFile[]) =>
       file.status !== 'confirming' &&
       (file.status === 'needsAccount' || file.status === 'failed' || hasMissingCategory(file))
   ).length;
+
+export const describeConfirmNote = (files: ICheckInFile[], openCount: number) => {
+  const notes: string[] = [];
+  const leftOut = leftOutCount(files);
+  if (leftOut === 1) notes.push('1 arquivo fica de fora.');
+  if (leftOut > 1) notes.push(`${leftOut} arquivos ficam de fora.`);
+  if (openCount > 0) notes.push(OPEN_ITEMS_NOTE);
+  // Depois de uma falha parcial parte do lote já está salva.
+  if (!files.some((file) => file.status === 'done')) notes.push(NOTHING_SAVED_NOTE);
+  return notes.join(' ');
+};
 
 // Só o que virou gasto novo: vínculo e transferência não mudam o que foi gasto.
 export const spentByCategory = (
