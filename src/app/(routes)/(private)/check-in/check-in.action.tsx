@@ -55,6 +55,7 @@ import {
   sortCardsFirst,
 } from './check-in.helpers';
 import { toast } from 'sonner';
+import { UNSAVED_VALUES_WARNING } from './check-in.constant';
 import { MAX_STATEMENT_BYTES, STATEMENT_TOO_LARGE_MESSAGE } from './check-in-upload.constant';
 import { PENDING_VALUES_WARNING } from './check-in-pending.constant';
 import { toBase64Url } from './import-statement.helpers';
@@ -109,10 +110,11 @@ export const useCheckInAction = () => {
   const cards = openBillCards(activeAccounts);
   const importing = submitted !== null;
   const busy = importing || files.some((file) => file.status === 'previewing');
-  const finished =
+  const isFinished = (current: ICheckInFile[]) =>
     !importing &&
     balance !== null &&
-    files.every((file) => file.status === 'done' || file.status === 'failed');
+    current.every((file) => file.status === 'done' || file.status === 'failed');
+  const finished = isFinished(files);
   // Enquanto grava, exceções e resumo ficam como no clique: só a linha da conta muda.
   let reviewedFiles = files;
   if (submitted) reviewedFiles = submitted;
@@ -256,6 +258,14 @@ export const useCheckInAction = () => {
     savingsAccounts.some((account) => savingsValues[account.id]) ||
     cards.some((card) => openBillValues[card.accountId]);
 
+  const removeFile = (id: string) => {
+    dispatch({ type: 'removed', id });
+    // Sem mais o que confirmar, os campos do banco saem da tela com o que foi digitado.
+    if (!finished && hasTypedValues && isFinished(files.filter((file) => file.id !== id))) {
+      toast.warning(UNSAVED_VALUES_WARNING);
+    }
+  };
+
   const confirmAll = async () => {
     // A gravação usa as linhas de agora: a categoria sendo criada ainda não está nelas. Lido na
     // hora, porque o botão só desabilita no próximo render.
@@ -348,7 +358,7 @@ export const useCheckInAction = () => {
       dispatch({ type: 'categoryChosen', id, title, categoryId }),
     chooseMode: (id: string, externalId: string, mode: IImportRowState['mode']) =>
       dispatch({ type: 'modeChosen', id, externalId, mode }),
-    removeFile: (id: string) => dispatch({ type: 'removed', id }),
+    removeFile,
     confirmAll,
     restart: () => {
       dispatch({ type: 'reset' });

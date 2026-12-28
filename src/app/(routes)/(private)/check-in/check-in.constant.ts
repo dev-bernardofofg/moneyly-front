@@ -40,6 +40,8 @@ export const SUMMARY_STATS = [
   { key: 'ignored', label: 'repetidos' },
 ] as const;
 
+export const UNSAVED_VALUES_WARNING = 'Os valores que você digitou não foram salvos.';
+
 export const OPEN_ITEMS_NOTE = 'O que ficar em aberto entra como lançamento comum.';
 export const NOTHING_SAVED_NOTE = 'Nada é salvo antes disso.';
 
