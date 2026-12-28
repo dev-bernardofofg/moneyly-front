@@ -27,3 +27,5 @@ export const OPEN_BILL_LABEL = 'Quanto falta pagar da fatura aberta';
 export const OPEN_BILL_HINT = 'Compras desde o último fechamento. Não some a fatura já fechada.';
 
 export const SALARY_DAY_PATTERN = 'dd/MM';
+
+export const UNNAMED_CATEGORY_NAME = 'Outros';

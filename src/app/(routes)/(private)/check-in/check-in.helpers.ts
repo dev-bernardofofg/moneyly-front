@@ -5,12 +5,14 @@ import type {
 } from '@/api/generated/hooks/moneylyAPI.schemas';
 import type { TransactionImportPreview } from '@/api/generated/types/TransactionImportPreview';
 import type { TransactionImportResult } from '@/api/generated/types/TransactionImportResult';
+import type { IRankedCategory } from '@/types/components-cards.type';
 import type {
   IAccountIdWithType,
   IAccountWithType,
   CheckInAction,
   ICheckInCheck,
   ICheckInFile,
+  ICheckInPreviewedAction,
   CheckInStage,
   ICheckInStageInput,
   IImportAccountSummary,
@@ -26,7 +28,11 @@ import type {
 } from '@/types/routes-check-in.type';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import { EXCLUDED_FROM_SUMMARY, SALARY_DAY_PATTERN } from './check-in.constant';
+import {
+  EXCLUDED_FROM_SUMMARY,
+  SALARY_DAY_PATTERN,
+  UNNAMED_CATEGORY_NAME,
+} from './check-in.constant';
 import { initialRowState, isUncategorized } from './import-statement.helpers';
 
 export const accountIdOf = (file: ICheckInFile) => {
@@ -49,6 +55,11 @@ export const isException = (item: ImportPreviewItem, row: IImportRowState) =>
   item.status === 'transfer' ||
   (item.status === 'new' && isUncategorized(item, row));
 
+export const isOpenException = (item: ImportPreviewItem, row: IImportRowState) => {
+  if (item.status === 'transfer' && !row.modeTouched) return true;
+  return row.mode === 'create' && item.suggestionSource === 'fallback' && !row.categoryTouched;
+};
+
 // Sugestão que o usuário ainda não viu: linha que virou transferência ou trocou de ponta.
 const hasUnseenTransfer = (item: ImportPreviewItem, previous: ImportPreviewItem | undefined) =>
   item.status === 'transfer' &&
@@ -69,8 +80,7 @@ export const createCheckInFile = (id: string, source: File): ICheckInFile => ({
 
 const applyPreview = (
   file: ICheckInFile,
-  preview: TransactionImportPreview,
-  content: string
+  { preview, content, coveredBefore }: ICheckInPreviewedAction
 ): ICheckInFile => {
   const rows = Object.fromEntries(
     preview.items.map((item) => [item.externalId, initialRowState(item)])
@@ -84,7 +94,7 @@ const applyPreview = (
       ? 'review'
       : 'ready';
 
-  return { ...file, status, preview, content, rows, exceptionIds, error: null };
+  return { ...file, status, preview, content, coveredBefore, rows, exceptionIds, error: null };
 };
 
 const mergeRow = (
@@ -106,6 +116,8 @@ const mergeRow = (
     ...initial,
     categoryId: categoryChosen ? row.categoryId : initial.categoryId,
     mode: keepsMode ? row.mode : initial.mode,
+    modeTouched: keepsMode ? row.modeTouched : initial.modeTouched,
+    categoryTouched: row.categoryTouched,
     // Vale o que estava na tela: a prévia refeita no meio da confirmação deixa de sugerir a linha
     // quando outro arquivo acabou de gravar o salário. Sem ocorrência por perto, não há o que ligar.
     salary: item.salaryOf ? row.salary : initial.salary,
@@ -191,7 +203,7 @@ const applyCategory = (file: ICheckInFile, title: string, categoryId: string): I
   if (file.preview?.items != null) items = file.preview.items;
   for (const item of items) {
     if (item.title === title && item.status !== 'imported') {
-      rows[item.externalId] = { ...rows[item.externalId]!, categoryId };
+      rows[item.externalId] = { ...rows[item.externalId]!, categoryId, categoryTouched: true };
     }
   }
   return { ...file, rows };
@@ -211,9 +223,7 @@ export const checkInReducer = (files: ICheckInFile[], action: CheckInAction): IC
     case 'previewing':
       return update((file) => ({ ...file, status: 'previewing', error: null }));
     case 'previewed':
-      return keepOneSuggestedSalary(
-        update((file) => applyPreview(file, action.preview, action.content))
-      );
+      return keepOneSuggestedSalary(update((file) => applyPreview(file, action)));
     case 'refreshed':
       return update((file) => mergePreview(file, action.preview));
     case 'previewFailed':
@@ -232,7 +242,11 @@ export const checkInReducer = (files: ICheckInFile[], action: CheckInAction): IC
         ...file,
         rows: {
           ...file.rows,
-          [action.externalId]: { ...file.rows[action.externalId]!, mode: action.mode },
+          [action.externalId]: {
+            ...file.rows[action.externalId]!,
+            mode: action.mode,
+            modeTouched: true,
+          },
         },
       }));
     case 'salaryChosen':
@@ -290,6 +304,39 @@ export const includedFiles = (files: ICheckInFile[]) =>
       !EXCLUDED_FROM_SUMMARY.includes(file.status) &&
       !(file.status !== 'done' && file.status !== 'confirming' && hasMissingCategory(file))
   );
+
+export const summaryFiles = (files: ICheckInFile[]) =>
+  includedFiles(files).filter((file) => file.status !== 'done');
+
+export const leftOutCount = (files: ICheckInFile[]) =>
+  files.filter(
+    (file) =>
+      file.status !== 'done' &&
+      (file.status === 'needsAccount' || file.status === 'failed' || hasMissingCategory(file))
+  ).length;
+
+// Só o que virou gasto novo: vínculo e transferência não mudam o que foi gasto.
+export const spentByCategory = (
+  files: ICheckInFile[],
+  nameById: Map<string, string>
+): IRankedCategory[] => {
+  const amounts = new Map<string, number>();
+  for (const file of files.filter(({ status }) => status === 'done')) {
+    for (const item of selectedItems(file)) {
+      const row = file.rows[item.externalId]!;
+      if (item.type !== 'expense' || row.mode !== 'create') continue;
+
+      let name = nameById.get(row.categoryId);
+      if (!name) name = UNNAMED_CATEGORY_NAME;
+      let amount = item.amount;
+      const current = amounts.get(name);
+      if (current !== undefined) amount += current;
+      amounts.set(name, amount);
+    }
+  }
+
+  return [...amounts].map(([name, amount]) => ({ key: name, name, amount }));
+};
 
 const canContinueOrBusy = (files: ICheckInFile[]) =>
   !files.some((file) => file.status === 'previewing') && includedFiles(files).length > 0;

@@ -17,10 +17,14 @@ import {
   describeOpenBillCheck,
   describePreview,
   isException,
+  isOpenException,
+  leftOutCount,
   listSalaryRows,
   mergePreview,
   sortCardsFirst,
+  spentByCategory,
   summarizeFiles,
+  summaryFiles,
 } from './check-in.helpers';
 import { initialRowState, isUncategorized, toBase64Url } from './import-statement.helpers';
 
@@ -103,6 +107,7 @@ const previewed = (id: string, items: ImportPreviewItem[], overrides = {}) =>
     id,
     preview: preview(items, overrides),
     content: 'conteudo',
+    coveredBefore: null,
   })[0]!;
 
 const rowFor = (target: ImportPreviewItem): IImportRowState => initialRowState(target);
@@ -514,6 +519,8 @@ describe('import statement helpers', () => {
         mode: 'create',
         salary: false,
         salaryTouched: false,
+        modeTouched: false,
+        categoryTouched: false,
       })
     ).toBe(true);
     expect(
@@ -523,6 +530,8 @@ describe('import statement helpers', () => {
         mode: 'create',
         salary: false,
         salaryTouched: false,
+        modeTouched: false,
+        categoryTouched: false,
       })
     ).toBe(false);
     expect(
@@ -532,6 +541,8 @@ describe('import statement helpers', () => {
         mode: 'create',
         salary: false,
         salaryTouched: false,
+        modeTouched: false,
+        categoryTouched: false,
       })
     ).toBe(false);
   });
@@ -660,6 +671,7 @@ describe('salary rows', () => {
         id,
         preview: preview(items),
         content: 'conteudo',
+        coveredBefore: null,
       });
 
     const files = add(add([], 'inter', [smaller]), 'nubank', [pix]);
@@ -680,6 +692,7 @@ describe('salary rows', () => {
         id,
         preview: preview(items),
         content: 'conteudo',
+        coveredBefore: null,
       });
     const checkedOf = (files: ICheckInFile[]) =>
       listSalaryRows(files).map(({ item: row, checked }) => [row.externalId, checked]);
@@ -728,5 +741,175 @@ describe('salary rows', () => {
     const done = { ...previewed('a', [pix]), status: 'done' as const };
 
     expect(listSalaryRows([done])).toEqual([]);
+  });
+});
+
+const chooseModeOf = (file: ICheckInFile, externalId: string, mode: IImportRowState['mode']) =>
+  checkInReducer([file], { type: 'modeChosen', id: file.id, externalId, mode })[0]!;
+
+const chooseCategoryOf = (file: ICheckInFile, title: string, categoryId: string) =>
+  checkInReducer([file], { type: 'categoryChosen', id: file.id, title, categoryId })[0]!;
+
+const isOpen = (file: ICheckInFile, externalId: string) => {
+  const target = file.preview!.items.find((row) => row.externalId === externalId)!;
+  return isOpenException(target, file.rows[externalId]!);
+};
+
+describe('open exceptions', () => {
+  const knownTransfer = item({
+    externalId: 'acc:7',
+    type: 'income',
+    status: 'transfer',
+    transferOf: transferItem.transferOf,
+  });
+
+  it('starts a suggested transfer as a new row, still open', () => {
+    const file = previewed('a', [knownTransfer]);
+
+    expect(file.rows['acc:7']).toMatchObject({
+      mode: 'create',
+      modeTouched: false,
+      categoryTouched: false,
+    });
+    expect(isOpen(file, 'acc:7')).toBe(true);
+  });
+
+  it('closes a refused transfer only when its category is known', () => {
+    const file = previewed('a', [knownTransfer, transferItem]);
+    const refused = chooseModeOf(chooseModeOf(file, 'acc:7', 'create'), 'acc:4', 'create');
+
+    expect(isOpen(refused, 'acc:7')).toBe(false);
+    expect(isOpen(refused, 'acc:4')).toBe(true);
+  });
+
+  it('closes an accepted transfer and a linked row', () => {
+    const file = previewed('a', [transferItem, possibleDuplicate]);
+
+    expect(isOpen(chooseTransfer(file, 'acc:4'), 'acc:4')).toBe(false);
+    expect(isOpen(file, 'acc:3')).toBe(false);
+  });
+
+  it('closes a row when the user picks the suggested category on purpose', () => {
+    const file = previewed('a', [uncategorizedItem]);
+    expect(isOpen(file, 'acc:2')).toBe(true);
+
+    const chosen = chooseCategoryOf(file, uncategorizedItem.title, OUTROS);
+
+    expect(isOpen(chosen, 'acc:2')).toBe(false);
+  });
+
+  it('marks every row with the same title as touched', () => {
+    const twin = { ...uncategorizedItem, externalId: 'acc:8' };
+
+    const chosen = chooseCategoryOf(
+      previewed('a', [uncategorizedItem, twin, categorizedItem]),
+      uncategorizedItem.title,
+      MERCADO
+    );
+
+    expect(Object.values(chosen.rows).map((row) => row.categoryTouched)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it('keeps the choices when the preview is read again', () => {
+    const file = chooseCategoryOf(
+      chooseModeOf(previewed('a', [knownTransfer, uncategorizedItem]), 'acc:7', 'create'),
+      uncategorizedItem.title,
+      OUTROS
+    );
+
+    const merged = mergePreview(file, preview([knownTransfer, uncategorizedItem]));
+
+    expect(isOpen(merged, 'acc:7')).toBe(false);
+    expect(isOpen(merged, 'acc:2')).toBe(false);
+  });
+
+  it('reopens a transfer whose other side changed', () => {
+    const file = chooseModeOf(previewed('a', [knownTransfer]), 'acc:7', 'create');
+    const otherSide = {
+      ...knownTransfer,
+      transferOf: { ...knownTransfer.transferOf!, transactionId: 'another' },
+    };
+
+    const merged = mergePreview(file, preview([otherSide]));
+
+    expect(isOpen(merged, 'acc:7')).toBe(true);
+  });
+});
+
+describe('prior coverage', () => {
+  it('stores the day from the preview and keeps it when the preview is read again', () => {
+    const [file] = checkInReducer([createCheckInFile('a', new File([], 'a.ofx'))], {
+      type: 'previewed',
+      id: 'a',
+      preview: preview([categorizedItem]),
+      content: 'conteudo',
+      coveredBefore: '2026-09-30',
+    });
+    expect(file!.coveredBefore).toBe('2026-09-30');
+
+    const [refreshed] = checkInReducer([file!], {
+      type: 'refreshed',
+      id: 'a',
+      preview: preview([categorizedItem]),
+    });
+
+    expect(refreshed!.coveredBefore).toBe('2026-09-30');
+  });
+});
+
+const saved = (file: ICheckInFile): ICheckInFile => ({ ...file, status: 'done' });
+
+describe('summary files', () => {
+  const missingCategory = item({ suggestedCategoryId: null, suggestionSource: 'fallback' });
+  const files = [
+    previewed('ready', [categorizedItem]),
+    saved(previewed('saved', [categorizedItem])),
+    previewed('missing', [missingCategory]),
+    saved(previewed('saved-missing', [missingCategory])),
+    previewed('account', [], { accountId: null, needsAccount: true }),
+    checkInReducer([createCheckInFile('failed', new File([], 'failed.ofx'))], {
+      type: 'previewFailed',
+      id: 'failed',
+      error: 'Arquivo inválido',
+    })[0]!,
+    createCheckInFile('reading', new File([], 'reading.ofx')),
+  ];
+
+  it('leaves the saved files out of the summary', () => {
+    expect(summaryFiles(files).map((file) => file.id)).toEqual(['ready']);
+  });
+
+  it('counts the unsaved files that will not be imported', () => {
+    expect(leftOutCount(files)).toBe(3);
+  });
+});
+
+describe('spentByCategory', () => {
+  const names = new Map([[MERCADO, 'Mercado']]);
+  const bakery = item({ externalId: 'spent:1', amount: 2000 });
+  const market = item({ externalId: 'spent:2', amount: 3000, title: 'Feira' });
+  const unnamed = item({ externalId: 'spent:3', amount: 700, suggestedCategoryId: 'removed' });
+  const income = item({ externalId: 'spent:4', type: 'income', title: 'Pix recebido' });
+  const sentTransfer = { ...transferItem, type: 'expense' as const };
+
+  it('adds the saved expenses by category name', () => {
+    const files = [
+      saved(previewed('a', [bakery, unnamed, income, possibleDuplicate])),
+      saved(chooseTransfer(previewed('b', [market, sentTransfer]), 'acc:4')),
+      previewed('c', [bakery]),
+    ];
+
+    expect(spentByCategory(files, names)).toEqual([
+      { key: 'Mercado', name: 'Mercado', amount: 5000 },
+      { key: 'Outros', name: 'Outros', amount: 700 },
+    ]);
+  });
+
+  it('has nothing to show before anything is saved', () => {
+    expect(spentByCategory([previewed('a', [bakery])], names)).toEqual([]);
   });
 });

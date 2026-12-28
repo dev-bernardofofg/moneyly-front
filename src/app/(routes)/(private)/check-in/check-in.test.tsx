@@ -11,8 +11,18 @@ import type {
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useCheckInAction } from './check-in.action';
 import CheckInPage from './page';
 import { toBase64Url } from './import-statement.helpers';
 
@@ -164,7 +174,9 @@ const startImport = async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Confirmar check-in' }));
 };
 
-const forecastOf = (total: number) => ({ data: { freeBalance: { total } } });
+const forecastOf = (total: number) => ({
+  data: { freeBalance: { total, components: { accountsBalance: 20000, otherIncome: 0 } } },
+});
 const RESULT = { data: { created: 1, skipped: 0, billsPaid: 0, transfers: 0, linked: 0 } };
 
 // O Radix Select abre pelo teclado; jsdom não tem scrollIntoView.
@@ -534,6 +546,32 @@ describe('CheckInPage', () => {
         '/transfers/',
       ])
     );
+  });
+
+  it('guarda a cobertura de antes e a leitura do Saldo Livre depois', async () => {
+    accounts = [account({ dataThrough: '2026-09-30T03:00:00.000Z' })];
+    readForecast.mockResolvedValueOnce(forecastOf(10000)).mockResolvedValueOnce(forecastOf(7500));
+    previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([CATEGORIZED]) }) };
+    const client = new QueryClient();
+    const { result, rerender } = renderHook(useCheckInAction, {
+      wrapper: ({ children }: ICheckInWrapperProps) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+
+    await act(() => result.current.addFiles([new File(['extrato.ofx'], 'extrato.ofx')]));
+    expect(result.current.files[0]!.coveredBefore).toBe('2026-09-30');
+
+    // A conta avança depois de gravar: o arquivo continua com a cobertura de antes.
+    accounts = [account({ dataThrough: '2026-11-01T03:00:00.000Z' })];
+    rerender();
+    await act(() => result.current.confirmAll());
+
+    expect(result.current.files[0]!.coveredBefore).toBe('2026-09-30');
+    expect(result.current.balance).toEqual({
+      before: 10000,
+      after: { total: 7500, fill: 0.375 },
+    });
   });
 
   it('lê o saldo antes da primeira confirmação', async () => {

@@ -38,4 +38,6 @@ export const initialRowState = (item: ImportPreviewItem): IImportRowState => ({
   // API antiga não manda o campo: sem sugestão, nenhuma entrada é salário.
   salary: item.salarySuggested === true,
   salaryTouched: false,
+  modeTouched: false,
+  categoryTouched: false,
 });

@@ -21,6 +21,7 @@ import {
   usePutAccountsId,
   usePutAccountsIdOpenBill,
 } from '@/api/generated/hooks/accounts/accounts';
+import { gaugeFill } from '@/components/cards/free-balance-gauge.helpers';
 import { savingsBalance } from '@/components/cards/savings-yield.helpers';
 import { useAccounts } from '@/hooks/use-accounts';
 import { FN_UTILS_DATE } from '@/lib/date';
@@ -32,6 +33,7 @@ import { useReducer, useRef, useState } from 'react';
 import type {
   ICheckInFile,
   IFreeBalanceChange,
+  IFreeBalanceReading,
   IImportRowState,
   IOpenBillCheck,
   ISavingsCheck,
@@ -56,16 +58,24 @@ import { toast } from 'sonner';
 import { MAX_STATEMENT_BYTES, STATEMENT_TOO_LARGE_MESSAGE } from './check-in-upload.constant';
 import { PENDING_VALUES_WARNING } from './check-in-pending.constant';
 import { toBase64Url } from './import-statement.helpers';
+import { dayOrNull } from './check-in-timeline.helpers';
 
 const messageOf = (error: unknown) => getErrorMessage(error as CustomAxiosError);
 
-const readFreeBalance = async () => {
+const readFreeBalance = async (): Promise<IFreeBalanceReading | null> => {
   try {
     const { data } = await getOverviewForecast();
-    return data.freeBalance.total;
+    const { freeBalance } = data;
+    return { total: freeBalance.total, fill: gaugeFill(freeBalance) };
   } catch {
     return null;
   }
+};
+
+const readFreeBalanceTotal = async () => {
+  const reading = await readFreeBalance();
+  if (!reading) return null;
+  return reading.total;
 };
 
 export const useCheckInAction = () => {
@@ -101,6 +111,13 @@ export const useCheckInAction = () => {
     balance !== null &&
     files.every((file) => file.status === 'done' || file.status === 'failed');
 
+  // Lida junto com a prévia: depois de gravar, a conta já avançou.
+  const coveredBeforeOf = (accountId: string | null) => {
+    const account = accounts.find(({ id }) => id === accountId);
+    if (!account) return null;
+    return dayOrNull(account.dataThrough);
+  };
+
   const previewFile = async ({ id, source, content }: ICheckInFile, accountId?: string) => {
     if (!isSupportedFile(source.name)) {
       dispatch({ type: 'previewFailed', id, error: 'Envie um arquivo .ofx ou .pdf.' });
@@ -115,7 +132,8 @@ export const useCheckInAction = () => {
       if (content != null) file = content;
       else file = toBase64Url(await source.arrayBuffer());
       const { data } = await preview.mutateAsync({ data: { file, accountId } });
-      dispatch({ type: 'previewed', id, preview: data, content: file });
+      const coveredBefore = coveredBeforeOf(data.accountId);
+      dispatch({ type: 'previewed', id, preview: data, content: file, coveredBefore });
     } catch (error) {
       dispatch({ type: 'previewFailed', id, error: messageOf(error) });
     }
@@ -240,7 +258,7 @@ export const useCheckInAction = () => {
       // Numa nova tentativa o saldo já pode ter mudado: "antes" é sempre o da primeira leitura.
       let beforeBalance = before;
       if (balance) beforeBalance = balance.before;
-      if (beforeBalance === undefined) beforeBalance = await readFreeBalance();
+      if (beforeBalance === undefined) beforeBalance = await readFreeBalanceTotal();
 
       let confirmedAny = false;
       for (const [index, target] of sortCardsFirst(targets, accounts).entries()) {
@@ -284,7 +302,7 @@ export const useCheckInAction = () => {
 
   const openSummary = async () => {
     setSummaryOpen(true);
-    if (before === undefined) setBefore(await readFreeBalance());
+    if (before === undefined) setBefore(await readFreeBalanceTotal());
   };
 
   return {

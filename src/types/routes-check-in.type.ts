@@ -17,6 +17,9 @@ export interface IImportRowState {
   salary: boolean;
   // O usuário mexeu na caixa: a deduplicação entre arquivos não a altera mais.
   salaryTouched: boolean;
+  // O usuário respondeu, mesmo que tenha ficado com a sugestão: a exceção deixa de estar aberta.
+  modeTouched: boolean;
+  categoryTouched: boolean;
 }
 
 export type CheckInStatus =
@@ -60,6 +63,7 @@ export interface ICheckInPreviewedAction {
   id: string;
   preview: TransactionImportPreview;
   content: string;
+  coveredBefore: string | null;
 }
 
 export interface ICheckInRefreshedAction {
@@ -144,9 +148,15 @@ export interface IAccountIdWithType extends IAccountWithType {
   id: string;
 }
 
+export interface IFreeBalanceReading {
+  total: number;
+  // Parte do medidor preenchida, de 0 a 1.
+  fill: number;
+}
+
 export interface IFreeBalanceChange {
   before: number | null;
-  after: number | null;
+  after: IFreeBalanceReading | null;
 }
 
 export interface ICheckInAccountOption {

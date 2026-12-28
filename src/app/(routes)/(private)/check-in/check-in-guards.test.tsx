@@ -65,7 +65,9 @@ vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) =>
 }));
 vi.mock('@/api/generated/hooks/overview/overview', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getOverviewForecast: async () => ({ data: { freeBalance: { total: 10000 } } }),
+  getOverviewForecast: async () => ({
+    data: { freeBalance: { total: 10000, components: { accountsBalance: 20000, otherIncome: 0 } } },
+  }),
 }));
 vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal) => ({
   ...(await importOriginal<object>()),

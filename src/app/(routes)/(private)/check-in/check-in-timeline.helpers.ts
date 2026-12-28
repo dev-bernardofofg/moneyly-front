@@ -30,7 +30,7 @@ const daysBetween = (from: string, to: string) =>
 
 const isPresent = <T>(value: T | null): value is T => value !== null;
 
-const dayOrNull = (instant: string | null) => {
+export const dayOrNull = (instant: string | null) => {
   if (!instant) return null;
   return FN_UTILS_DATE.businessDay(instant);
 };

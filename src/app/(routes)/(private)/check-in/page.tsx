@@ -41,8 +41,8 @@ const money = FN_UTILS_NUMBERS.formatCurrency;
 const describeBalance = ({ before, after }: IFreeBalanceChange) => {
   if (after === null) return 'Importação concluída, mas não foi possível atualizar o Saldo Livre.';
   return before === null
-    ? `Saldo Livre depois ${money(after)}.`
-    : `Saldo Livre antes ${money(before)}, depois ${money(after)}.`;
+    ? `Saldo Livre depois ${money(after.total)}.`
+    : `Saldo Livre antes ${money(before)}, depois ${money(after.total)}.`;
 };
 
 const describeProgress = (
@@ -93,7 +93,7 @@ const FinalSummary = ({
         {balance.after !== null && (
           <div className="flex items-baseline justify-between gap-3">
             <dt className="text-sm text-muted-foreground">Saldo Livre depois</dt>
-            <dd className="text-2xl font-semibold tabular-nums">{money(balance.after)}</dd>
+            <dd className="text-2xl font-semibold tabular-nums">{money(balance.after.total)}</dd>
           </div>
         )}
       </dl>
