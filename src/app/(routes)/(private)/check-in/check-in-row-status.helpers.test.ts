@@ -66,6 +66,27 @@ describe('describeRow with files', () => {
     });
   });
 
+  it('counts a line of two files once and does not say that the copy was already there', () => {
+    const shared = [
+      importItem({ externalId: '1', amount: 3500 }),
+      importItem({ externalId: '2', type: 'income', amount: 90000 }),
+      importItem({ externalId: '3', status: 'imported' }),
+    ];
+    const alone = importItem({ externalId: '4', amount: 500 });
+
+    expect(
+      statusOf(
+        readFile('a.ofx', importPreview(shared)),
+        readFile('b.ofx', importPreview([...shared, alone]))
+      )
+    ).toMatchObject({
+      title: '3 lançamentos',
+      detail: '1 já estava aqui',
+      income: 90000,
+      expense: 4000,
+    });
+  });
+
   it('says nothing is new when every row was already there', () => {
     const items = ['1', '2'].map((externalId) => importItem({ externalId, status: 'imported' }));
 

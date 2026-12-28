@@ -106,10 +106,10 @@ const fileNotices = (file: ICheckInFile): IRowNotice[] => {
 };
 
 const describeRead = (files: ICheckInFile[]): IRowStatus => {
-  const { read, ignored, income, expense, from, through } = summarizeImport(files);
+  const { read, ignored, copies, income, expense, from, through } = summarizeImport(files);
   if (read === 0) return statusOf('plain', 'Sem movimento', describePeriod(from, through!));
 
-  const existing = describeExisting(ignored);
+  const existing = describeExisting(ignored - copies);
   const added = read - ignored;
   if (added === 0) return statusOf('plain', 'Nada novo', existing);
 

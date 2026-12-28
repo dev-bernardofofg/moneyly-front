@@ -59,6 +59,21 @@ describe('CheckInConfirmCard', () => {
     expect(amountOf('Saídas')).toHaveTextContent(/^− R\$\s25,00$/);
   });
 
+  it('counts a line that comes in two files once, salary included', () => {
+    renderCard([statement('a.ofx'), statement('b.ofx')]);
+
+    expect(screen.getByText('Lidos em 2 arquivos')).toBeInTheDocument();
+    expect(screen.getByText('6 lançamentos')).toBeInTheDocument();
+    for (const stat of ['3sozinhos', '0com você', '3repetidos']) {
+      expect(
+        screen.getAllByRole('listitem').filter(({ textContent }) => textContent === stat)
+      ).toHaveLength(1);
+    }
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(amountOf('Outras entradas')).toHaveTextContent(/^\+ R\$\s15,00$/);
+    expect(amountOf('Saídas')).toHaveTextContent(/^− R\$\s25,00$/);
+  });
+
   it('shows the salary box with the amount and the period, and lets it be unmarked', () => {
     const { salary } = renderCard([statement()]);
 

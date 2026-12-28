@@ -472,6 +472,23 @@ const latest = (current: string | null, candidate: string | null) => {
   return current;
 };
 
+// Arquivos com períodos sobrepostos trazem a mesma linha, e só a primeira entra: quando o segundo
+// arquivo grava, o back já a reconhece.
+const findCopies = (files: ICheckInFile[]) => {
+  const firstFile = new Map<string, string>();
+  const keyOf = (file: ICheckInFile, item: ImportPreviewItem) =>
+    `${accountIdOf(file)}:${item.externalId}`;
+  for (const file of files) {
+    if (!file.preview) continue;
+    for (const item of file.preview.items) {
+      const key = keyOf(file, item);
+      if (!firstFile.has(key)) firstFile.set(key, file.id);
+    }
+  }
+  return (file: ICheckInFile, item: ImportPreviewItem) =>
+    firstFile.get(keyOf(file, item)) !== file.id;
+};
+
 // Entrada e saída só contam linhas que viram transação nova: transferência, caixinha e
 // vínculo com lançamento existente não mudam a renda nem o gasto.
 export const summarizeImport = (files: ICheckInFile[]): IImportSummary => {
@@ -483,10 +500,12 @@ export const summarizeImport = (files: ICheckInFile[]): IImportSummary => {
     auto: 0,
     reviewed: 0,
     ignored: 0,
+    copies: 0,
     income: 0,
     expense: 0,
   };
 
+  const isCopy = findCopies(files);
   for (const file of files) {
     const { preview } = file;
     if (!preview) continue;
@@ -497,7 +516,9 @@ export const summarizeImport = (files: ICheckInFile[]): IImportSummary => {
     for (const item of preview.items) {
       summary.read += 1;
       if (preview.from === null) summary.from = earliest(summary.from, item.date);
-      if (item.status === 'imported') {
+      const copied = isCopy(file, item);
+      if (copied) summary.copies += 1;
+      if (copied || item.status === 'imported') {
         summary.ignored += 1;
         continue;
       }
@@ -538,18 +559,22 @@ export const describeSalaryPeriod = ({ periodStart, periodEnd }: ImportSalaryOcc
 };
 
 // Entradas perto de uma ocorrência do salário, que o usuário pode marcar ou desmarcar.
-export const listSalaryRows = (files: ICheckInFile[]): ISalaryRow[] =>
-  includedFiles(files)
-    .filter((file) => file.status !== 'done')
-    .flatMap((file) =>
-      selectedItems(file)
-        .filter((item) => item.salaryOf && file.rows[item.externalId]!.mode === 'create')
-        .map((item) => ({
-          fileId: file.id,
-          item,
-          checked: file.rows[item.externalId]!.salary,
-        }))
-    );
+export const listSalaryRows = (files: ICheckInFile[]): ISalaryRow[] => {
+  const pending = summaryFiles(files);
+  const isCopy = findCopies(pending);
+  return pending.flatMap((file) =>
+    selectedItems(file)
+      .filter(
+        (item) =>
+          item.salaryOf && !isCopy(file, item) && file.rows[item.externalId]!.mode === 'create'
+      )
+      .map((item) => ({
+        fileId: file.id,
+        item,
+        checked: file.rows[item.externalId]!.salary,
+      }))
+  );
+};
 
 export const buildImportPayload = (file: ICheckInFile): PostTransactionsImportBody => {
   const { accountId, accountKey, from, through, items, bill } = file.preview!;

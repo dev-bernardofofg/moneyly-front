@@ -314,6 +314,8 @@ export interface IImportSummary {
   auto: number;
   reviewed: number;
   ignored: number;
+  // Parte de ignored: a linha que também veio em outro arquivo da mesma conta.
+  copies: number;
   income: number;
   expense: number;
 }

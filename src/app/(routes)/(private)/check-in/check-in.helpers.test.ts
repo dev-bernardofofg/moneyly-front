@@ -25,6 +25,7 @@ import {
   sortCardsFirst,
   spentByCategory,
   summarizeFiles,
+  summarizeImport,
   summaryFiles,
 } from './check-in.helpers';
 import { initialRowState, isUncategorized, toBase64Url } from './import-statement.helpers';
@@ -913,6 +914,56 @@ describe('summary files', () => {
 
     expect(summaryFiles([saving])).toHaveLength(1);
     expect(leftOutCount([saving])).toBe(0);
+  });
+});
+
+describe('two files of the same account with the same line', () => {
+  const salary = item({
+    externalId: 'salary',
+    type: 'income',
+    amount: 500000,
+    salarySuggested: true,
+    salaryOf: {
+      recurringTransactionId: 'rec-1',
+      occurrenceDate: '2026-10-05T03:00:00.000Z',
+      periodStart: '2026-10-05T03:00:00.000Z',
+      periodEnd: '2026-11-05T03:00:00.000Z',
+    },
+  });
+  const alone = item({ externalId: 'alone', amount: 700 });
+  const shared = [categorizedItem, uncategorizedItem, importedItem, salary];
+  const first = previewed('a', shared);
+  const second = previewed('b', [...shared, alone]);
+
+  it('counts the line once and the copy as repeated', () => {
+    const summary = summarizeImport([first, second]);
+
+    expect(summary).toMatchObject({
+      read: 9,
+      auto: 3,
+      reviewed: 1,
+      ignored: 5,
+      copies: 4,
+      income: 500000,
+      expense: 5700,
+    });
+    expect(summary.auto + summary.reviewed + summary.ignored).toBe(summary.read);
+  });
+
+  it('counts the same id twice when the accounts are different', () => {
+    const elsewhere = previewed('b', shared, { accountId: 'account-2' });
+
+    expect(summarizeImport([first, elsewhere])).toMatchObject({ copies: 0, expense: 10000 });
+  });
+
+  it('offers the salary box of the line once, on the file saved first', () => {
+    expect(listSalaryRows([first, second]).map(({ fileId }) => fileId)).toEqual(['a']);
+  });
+
+  it('offers it on the other file when the first one is left out', () => {
+    const leftOut = previewed('a', [salary, item({ suggestedCategoryId: null })]);
+
+    expect(listSalaryRows([leftOut, second]).map(({ fileId }) => fileId)).toEqual(['b']);
   });
 });
 
