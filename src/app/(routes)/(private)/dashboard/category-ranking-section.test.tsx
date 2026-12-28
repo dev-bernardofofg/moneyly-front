@@ -1,8 +1,8 @@
 import type { DashboardStats } from '@/api/generated/types/DashboardStats';
+import { rankExpenses } from '@/components/cards/category-ranking.helpers';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CategoryBlocksSection } from './category-blocks-section';
-import { rankExpenses } from './category-ranking.helpers';
 
 const item = (name: string, expense: number, income = 0) => ({ name, expense, income });
 

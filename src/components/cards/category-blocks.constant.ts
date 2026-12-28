@@ -1,5 +1,5 @@
+import type { IBlockBox } from '@/types/components-cards.type';
 import type { IElementSize } from '@/types/hooks.type';
-import type { IBlockBox } from '@/types/routes-dashboard.type';
 
 export const CATEGORY_BLOCKS_TITLE = 'Para onde foi';
 // Largura sobre altura: o corte dos blocos e o CSS da caixa precisam do mesmo número.

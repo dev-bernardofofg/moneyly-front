@@ -1,5 +1,6 @@
 'use client';
 
+import { categoryStyle } from '@/lib/category-style';
 import type { TransactionCategory } from '@/api/generated/types/TransactionCategory';
 import { useGetCategories } from '@/api/generated/hooks/categories/categories';
 import {
@@ -14,7 +15,6 @@ import type { ITransactionCategoryMenuProps } from '@/types/routes-transactions.
 import { ChevronDown, Loader2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { NO_CATEGORY_LABEL } from './transaction.table.constant';
-import { categoryStyle } from './transaction.table.helpers';
 import { usePatchTransaction } from './use-patch-transaction';
 
 export const TransactionCategoryMenu = ({

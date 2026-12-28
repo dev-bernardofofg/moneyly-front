@@ -1,8 +1,9 @@
+import { categoryStyle } from '@/lib/category-style';
 import { cn } from '@/lib/utils';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { ITransactionMobileCardProps } from '@/types/routes-transactions.type';
 import { NO_CATEGORY_LABEL } from './transaction.table.constant';
-import { categoryStyle, dayLabel, installmentLabel } from './transaction.table.helpers';
+import { dayLabel, installmentLabel } from './transaction.table.helpers';
 
 export const TransactionMobileCard = ({
   transaction,
