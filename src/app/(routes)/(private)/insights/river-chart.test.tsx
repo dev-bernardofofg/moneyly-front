@@ -179,6 +179,21 @@ describe('RiverChart: blocos e faixas', () => {
   });
 });
 
+describe('RiverChart: esqueleto', () => {
+  it('no celular, o esqueleto já tem a altura do gráfico compacto', () => {
+    const desktop = window.innerWidth;
+    window.innerWidth = 360;
+    vi.stubGlobal('ResizeObserver', undefined);
+
+    const { container } = setupChart();
+
+    expect((container.firstElementChild!.firstElementChild as HTMLElement).style.height).toBe(
+      '340px'
+    );
+    window.innerWidth = desktop;
+  });
+});
+
 describe('RiverLegend', () => {
   const setupLegend = (activeSeriesId: string | null = null, selectedPeriodId = 'novembro') => {
     const onSelectSeries = vi.fn();
@@ -248,5 +263,13 @@ describe('RiverTable', () => {
     expect(cells(head)).toEqual(['Período', 'Entradas', 'Gastos', 'Previsto']);
     expect(cells(row)).toEqual(['05/10 a 04/11', 'R$ 3.000,00', 'R$ 1.200,00', 'R$ 1.500,00']);
     expect(within(row).getAllByRole('cell', { hidden: true })).toHaveLength(4);
+  });
+
+  it('não anima a seta com o movimento reduzido', () => {
+    const { container } = render(<RiverTable history={[historyItem(10)]} />);
+
+    expect(container.querySelector('summary svg')!.getAttribute('class')).toContain(
+      'motion-reduce:transition-none'
+    );
   });
 });

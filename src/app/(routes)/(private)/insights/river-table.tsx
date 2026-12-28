@@ -19,7 +19,10 @@ export const RiverTable = ({ history }: IRiverTableProps) => (
   <details className="group text-sm">
     <summary className="text-muted-foreground focus-visible:outline-ring flex min-h-11 cursor-pointer list-none items-center gap-1 text-xs font-medium focus-visible:outline-2 md:min-h-8">
       Ver em tabela
-      <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+      <ChevronDown
+        className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+        aria-hidden
+      />
     </summary>
     <Table aria-label={TABLE_LABEL} className="text-xs">
       <TableHeader>
