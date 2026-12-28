@@ -117,7 +117,7 @@ Regen de tipos no commit `5620216` (`Notification.type` virou union com `bill_re
 
 - **F8 Lembrete de contas**: só render — `notification-bell.tsx` diferencia `bill_reminder` pelo `type` (`CalendarClock`/warn). Detalhe: `specs/features/07-bill-reminders.md`.
 - **F9 Milestone de meta**: render `goal_milestone` (`PartyPopper`/income) + `add-value-to-goal.form.tsx` invalida notifications pós add-amount (notificação é síncrona no back). Detalhe: `specs/features/08-goal-milestone-alerts.md`.
-- **F10 Converter assinatura**: botão em `insights/subscription-row.tsx` → `usePostRecurringTransactionsFromSubscription`; toast com `nextExecution`; 409/400 via `getErrorMessage`; invalida recorrentes+assinaturas. Detalhe: `specs/features/09-subscription-to-recurring.md`.
+- **F10 Converter assinatura**: botão em `insights/subscription-row.tsx` → `usePostRecurringTransactionsFromSubscription`; toast com `nextExecution`; 409/400 via `getErrorMessage`; invalida `recurringDataQueryKeys()` (recorrentes, assinaturas, Gastos e Saldo Livre), como toda escrita de recorrente. Detalhe: `specs/features/09-subscription-to-recurring.md`.
 - **F22 Rio dos gastos** (2026-12): `/insights` (`insights/river-section.tsx`, `river-chart.tsx`, `insights-panel.tsx`) via `useGetOverviewInsights` (`history[].categories`, `comparable`, `dataThrough`) e `useGetOverviewInsightsPlaces`. Categoria aberta em `?category=` (`insights.history.ts`). Depende do back com esses campos.
 
 ## Não implementado / parcial

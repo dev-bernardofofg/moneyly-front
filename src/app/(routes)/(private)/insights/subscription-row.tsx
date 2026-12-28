@@ -5,12 +5,8 @@ import { useIdempotencyKey } from '@/hooks/use-idempotency-key';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { getErrorMessage } from '@/lib/errors';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import {
-  getGetRecurringTransactionsQueryKey,
-  usePostRecurringTransactionsFromSubscription,
-} from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
-import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
-import { getGetTransactionsSubscriptionsQueryKey } from '@/api/generated/hooks/transactions/transactions';
+import { usePostRecurringTransactionsFromSubscription } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
+import { recurringDataQueryKeys } from '@/api/recurring-data-query-keys';
 import { CustomAxiosError } from '@/types/error.type';
 import type { ISubscriptionRowProps } from '@/types/routes-insights.type';
 import { useQueryClient } from '@tanstack/react-query';
@@ -33,12 +29,7 @@ export const SubscriptionRow = ({ candidate }: ISubscriptionRowProps) => {
             'dd/MM'
           )}.`
         );
-        // O back tira da lista o título de recorrente ativa.
-        [
-          getGetRecurringTransactionsQueryKey(),
-          getGetTransactionsSubscriptionsQueryKey(),
-          ...freeBalanceQueryKeys(),
-        ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+        recurringDataQueryKeys().forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
       },
       // 409 (recorrente ativa com mesmo título) e 400 (categoria inexistente) trazem a
       // mensagem em `error` — getErrorMessage já a extrai.
