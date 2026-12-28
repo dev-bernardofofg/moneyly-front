@@ -76,7 +76,6 @@ recurringExpense,cardBills},nextPayment,committedAfter}`.
 ## Testes
 
 Vitest + Testing Library: `free-balance-section`, `free-balance-breakdown` (inclui mensagens),
-`free-balance-breakdown-block`,
 `freshness.helpers`, `check-in` e `check-in.helpers`, `navigation`, `initial-config-dialog`.
 
 ## Contas e cartões (F12)

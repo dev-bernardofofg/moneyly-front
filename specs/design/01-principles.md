@@ -18,15 +18,15 @@ corrigir esse número.
 
 ## Tom de voz (observado nos textos da interface)
 
-- Direto, em segunda pessoa informal, sem jargão financeiro: "Quanto ainda posso gastar", "Estou gastando mais que o
-  normal?", "Para onde foi o dinheiro?", "Deixe o Moneyly completo".
-- Títulos de seção de **Gastos** são perguntas que o usuário faria.
+- Direto, em segunda pessoa informal, sem jargão financeiro: "O que mais mudou", "Para onde foi", "Deixe o Moneyly
+  completo".
+- Títulos de **Gastos** respondem ao que o usuário perguntaria, em linguagem de conversa.
 - Botões são verbos no infinitivo: "Fazer check-in", "Registrar horas", "Marcar como paga", "Corrigir saldo".
 - Estados incertos são ditos com franqueza: "Confiança baixa", "Nenhum dado importado ainda", "sem dados".
 
 ## Princípios que o código já pratica
 
-1. **Um número principal por tela.** Saldo Livre no Início e em Gastos; totais no topo das listas.
+1. **Um número principal por tela.** Saldo Livre no Início; em Gastos, o total gasto do período; totais no topo das listas.
 2. **Transparência do cálculo.** Todo valor derivado tem rota para a explicação ("Ver como é calculado" abre a janela no próprio cartão).
 3. **Confiança explícita.** O Saldo Livre mostra nível de confiança (baixa/média/alta) e o frescor das contas.
 4. **Cor tem significado fixo.** Verde = entrada/ok; vermelho = saída/crítico; azul = informativo; a cor nunca é o único

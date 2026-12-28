@@ -6,7 +6,7 @@ conceito.
 
 | Termo na UI                          | Conceito                                                                                      | Observação                                                              |
 | ------------------------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| **Saldo Livre**                      | Quanto pode ser gasto até o próximo pagamento, depois de recorrentes, faturas e comprometidos | Número central. "Livre para gastar hoje, até dd/MM" em Gastos           |
+| **Saldo Livre**                      | Quanto pode ser gasto até o próximo pagamento, depois de recorrentes, faturas e comprometidos | Número central do Início                                                |
 | **Confiança** (baixa/média/alta)     | Quão completo é o dado que alimenta o Saldo Livre                                             | Baixa quando falta salário, saldo inicial ou extrato                    |
 | **Frescor** (das contas)             | Há quanto tempo o saldo da conta foi atualizado ("desde 05/11", "sem dados")                  | Mostrado em Início e Check-in                                           |
 | **Já comprometido depois**           | Valores previstos após o próximo pagamento que já têm destino                                 |                                                                         |
