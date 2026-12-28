@@ -434,6 +434,22 @@ export type {
   GetOverviewInsightsQueryResponse,
 } from './types/GetOverviewInsights.ts';
 export type {
+  GetOverviewInsightsPlaces200,
+  GetOverviewInsightsPlaces400,
+  GetOverviewInsightsPlaces400SuccessEnumKey,
+  GetOverviewInsightsPlaces401,
+  GetOverviewInsightsPlaces401SuccessEnumKey,
+  GetOverviewInsightsPlaces404,
+  GetOverviewInsightsPlaces404SuccessEnumKey,
+  GetOverviewInsightsPlaces429,
+  GetOverviewInsightsPlaces429SuccessEnumKey,
+  GetOverviewInsightsPlaces500,
+  GetOverviewInsightsPlaces500SuccessEnumKey,
+  GetOverviewInsightsPlacesQuery,
+  GetOverviewInsightsPlacesQueryParams,
+  GetOverviewInsightsPlacesQueryResponse,
+} from './types/GetOverviewInsightsPlaces.ts';
+export type {
   GetOverviewMoneyFlow200,
   GetOverviewMoneyFlow400,
   GetOverviewMoneyFlow400SuccessEnumKey,
@@ -633,6 +649,7 @@ export type {
 } from './types/GetUserMe.ts';
 export type { Goal } from './types/Goal.ts';
 export type { IncomeAndPeriodUpdate } from './types/IncomeAndPeriodUpdate.ts';
+export type { InsightPlaces } from './types/InsightPlaces.ts';
 export type { AccountsTypeEnumKey, MoneyFlow } from './types/MoneyFlow.ts';
 export type { MonthlySummaryItem } from './types/MonthlySummaryItem.ts';
 export type {
@@ -1440,6 +1457,11 @@ export { getOverviewInsights400SuccessEnum } from './types/GetOverviewInsights.t
 export { getOverviewInsights401SuccessEnum } from './types/GetOverviewInsights.ts';
 export { getOverviewInsights429SuccessEnum } from './types/GetOverviewInsights.ts';
 export { getOverviewInsights500SuccessEnum } from './types/GetOverviewInsights.ts';
+export { getOverviewInsightsPlaces400SuccessEnum } from './types/GetOverviewInsightsPlaces.ts';
+export { getOverviewInsightsPlaces401SuccessEnum } from './types/GetOverviewInsightsPlaces.ts';
+export { getOverviewInsightsPlaces404SuccessEnum } from './types/GetOverviewInsightsPlaces.ts';
+export { getOverviewInsightsPlaces429SuccessEnum } from './types/GetOverviewInsightsPlaces.ts';
+export { getOverviewInsightsPlaces500SuccessEnum } from './types/GetOverviewInsightsPlaces.ts';
 export { getOverviewMoneyFlow400SuccessEnum } from './types/GetOverviewMoneyFlow.ts';
 export { getOverviewMoneyFlow401SuccessEnum } from './types/GetOverviewMoneyFlow.ts';
 export { getOverviewMoneyFlow429SuccessEnum } from './types/GetOverviewMoneyFlow.ts';

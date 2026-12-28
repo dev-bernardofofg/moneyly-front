@@ -18,12 +18,11 @@ import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
 import type { IRecurringTransactionTableProps } from '@/types/routes-recurring-transactions.type';
 import {
-  getGetRecurringTransactionsQueryKey,
   useDeleteRecurringTransactionsId,
   usePatchRecurringTransactionsIdDeactivate,
   usePatchRecurringTransactionsIdReactivate,
 } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
-import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
+import { recurringDataQueryKeys } from '@/api/recurring-data-query-keys';
 import { formatFrequency, isCompletedInstallment, sortByType } from './recurring-transaction.utils';
 
 export const RecurringTransactionTable = ({
@@ -33,9 +32,7 @@ export const RecurringTransactionTable = ({
   onPaginationChange,
 }: IRecurringTransactionTableProps) => {
   const invalidate = () =>
-    [getGetRecurringTransactionsQueryKey(), ...freeBalanceQueryKeys()].forEach((queryKey) =>
-      queryClient.invalidateQueries({ queryKey })
-    );
+    recurringDataQueryKeys().forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
 
   const { mutate: deactivate } = usePatchRecurringTransactionsIdDeactivate({
     mutation: {

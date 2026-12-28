@@ -62,8 +62,6 @@ export const ALL_LEVEL: FlowLevel = { kind: 'all' };
 export const NOTHING_PICKED: IFlowPick = { id: null, isListingTransfers: false };
 // Chave do caminho no history.state de cada entrada.
 export const TRAIL_STATE_KEY = 'moneyFlowTrail';
-// Reserva para o history.go que não vai a lugar nenhum: quem solta a trava é o popstate.
-export const BACK_LOCK_MS = 3000;
 
 export const NODE_WIDTH = 13;
 export const COMPACT_NODE_WIDTH = 10;
@@ -73,9 +71,6 @@ export const LINK_TOUCH_WIDTH = 14;
 export const MIN_SLOT = 38;
 export const TOUCH_MIN_SLOT = 44;
 export const BASE_HEIGHT = 340;
-// Ao lado do painel o gráfico pode ficar estreito mesmo num computador.
-export const COMPACT_CHART_WIDTH = 480;
-export const SCALE_SEARCH_STEPS = 40;
 
 // Entre os espaços de uma coluna: em Tudo o nome fica sobre a barra e pede mais respiro.
 export const ASIDE_NODE_GAP = 6;
@@ -98,10 +93,7 @@ export const SIDE_LABEL_HALF_HEIGHT = 16;
 export const SIDE_LABEL_LINES = 2;
 export const MIN_TOUCH_WIDTH = 44;
 export const BAR_TOUCH_PADDING = 4;
-// Largura média de um caractere da Outfit em relação ao corpo: o SVG não corta texto sozinho.
-export const CHARACTER_WIDTH_RATIO = 0.53;
 export const MIN_LABEL_CHARACTERS = 2;
-export const ELLIPSIS = '…';
 export const OPEN_MARK = ' ›';
 
 export const LABEL_SIZE = 12.5;
@@ -109,8 +101,6 @@ export const COMPACT_LABEL_SIZE = 11.5;
 export const ACCOUNT_LABEL_SIZE = 14;
 export const COMPACT_ACCOUNT_LABEL_SIZE = 12.5;
 
-export const SHORT_CURRENCY_PREFIX = 'R$ ';
-export const CENTS_IN_REAL = 100;
 export const CHART_LABEL = 'Caminho do dinheiro';
 export const OPEN_ACTION_LABEL = 'abrir';
 export const LINK_NAME_SEPARATOR = ' para ';

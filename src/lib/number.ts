@@ -44,6 +44,9 @@ export const FN_UTILS_NUMBERS = {
     return `${sign}${thousands} ${THOUSAND_SUFFIX}`;
   },
 
+  // Participação no total: uma casa só quando há.
+  formatShare: (value: number): string => `${SHORT_AMOUNT_FORMATTER.format(value)}%`,
+
   formatPercentage: (value: number): string => {
     if (!Number.isFinite(value)) return '0,00%';
     return `${BRL_DECIMAL_FORMATTER.format(value)}%`;

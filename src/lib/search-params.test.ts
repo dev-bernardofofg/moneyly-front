@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   cardBillsHref,
   parseAsDay,
+  parseAsInsightsCategory,
   parseAsUuid,
   transactionFilterParams,
   transactionsHref,
@@ -47,5 +48,15 @@ describe('search param parsers', () => {
   it('accepts only income and expense as type', () => {
     expect(transactionFilterParams.type.parse('income')).toBe('income');
     expect(transactionFilterParams.type.parse('lixo')).toBeNull();
+  });
+});
+
+describe('parseAsInsightsCategory', () => {
+  it.each([CATEGORY, 'others', 'undetailed'])('accepts %s', (value) => {
+    expect(parseAsInsightsCategory.parse(value)).toBe(value);
+  });
+
+  it.each(['lixo', 'card-unposted', 'upcoming', ''])('reads "%s" as nothing', (value) => {
+    expect(parseAsInsightsCategory.parse(value)).toBeNull();
   });
 });

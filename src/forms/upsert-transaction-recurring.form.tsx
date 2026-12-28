@@ -19,9 +19,8 @@ import { Controller } from 'react-hook-form';
 import { cn } from '@/lib/utils';
 import { Category } from '@/api/generated';
 import { useGetCategories } from '@/api/generated/hooks/categories/categories';
-import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
+import { recurringDataQueryKeys } from '@/api/recurring-data-query-keys';
 import {
-  getGetRecurringTransactionsQueryKey,
   usePostRecurringTransactions,
   usePutRecurringTransactionsId,
 } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
@@ -96,7 +95,7 @@ export const UpsertTransactionRecurringForm = ({
                 : '',
           }
         : UpsertTransactionRecurringDefaultValues,
-      invalidateKeys: [getGetRecurringTransactionsQueryKey(), ...freeBalanceQueryKeys()],
+      invalidateKeys: recurringDataQueryKeys(),
       errorFields: [...FIELDS],
       successMessage: {
         create: 'Transação recorrente criada com sucesso',

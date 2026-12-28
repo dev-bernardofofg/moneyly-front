@@ -32,3 +32,13 @@ export interface IErrorWithMessage {
 export interface ILocationStub {
   href: string;
 }
+
+export interface IScaleSearch {
+  fits: (scale: number) => boolean;
+  ceiling: number;
+}
+
+export interface IUndetailedBill {
+  total: number;
+  categories: { amount: number }[];
+}

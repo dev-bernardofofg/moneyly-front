@@ -11,7 +11,7 @@ Contrato: `POST /recurring-transactions/from-subscription` → `201` com a recor
 
 ## UI
 
-- Componente: `src/app/(routes)/(private)/insights/subscriptions-section.tsx` (`SubscriptionRow`).
+- Componente: `src/app/(routes)/(private)/insights/subscription-row.tsx` (`SubscriptionRow`).
 - Botão "Converter em recorrente" por candidato (substituiu o CTA do F3 que abria
   `UpsertTransactionRecurringForm` em branco — conversão agora é 1 clique, sem form).
 - Hook gerado: `usePostRecurringTransactionsFromSubscription()`.
@@ -27,7 +27,8 @@ Contrato: `POST /recurring-transactions/from-subscription` → `201` com a recor
 - Toast com "Próxima cobrança em dd/MM" usando a **`nextExecution` retornada** — importante
   porque o back avança a data de início para o futuro se `nextEstimatedDate` já passou
   (a primeira cobrança nunca é imediata; evita duplicar a despesa que gerou a detecção).
-- Invalida `getGetRecurringTransactionsQueryKey()` + `getGetTransactionsSubscriptionsQueryKey()`.
+- Invalida `recurringDataQueryKeys()` (`src/api/recurring-data-query-keys.ts`): recorrentes, assinaturas, Gastos
+  (`insights` e lugares) e Saldo Livre. A mesma lista vale para criar, editar, pausar, reativar e excluir recorrente.
 
 ## Erros
 

@@ -23,10 +23,10 @@ import {
   MIN_SLOT,
   NODE_WIDTH,
   RIGHT_MARGIN,
-  SCALE_SEARCH_STEPS,
   STAGGER_OFFSET,
   TOUCH_MIN_SLOT,
 } from './money-flow.constant';
+import { largestScale } from '@/lib/chart';
 import { extraSideHeight, labelBlockHeight, withLabelRoom } from './money-flow-labels.helpers';
 import { isLevelAccount } from './money-flow-parts.helpers';
 
@@ -149,16 +149,11 @@ export const layoutFlow = (graph: IFlowGraph, options: IFlowLayoutOptions): IFlo
     BASE_HEIGHT,
     ...groups.map((group, index) => offsetOf(index) + columnHeight(group, 0))
   );
-  let scale = 0;
-  let above = height / Math.max(...graph.nodes.map((node) => node.amount));
-  for (let step = 0; step < SCALE_SEARCH_STEPS; step += 1) {
-    const middle = (scale + above) / 2;
-    const fits = groups.every(
-      (group, index) => offsetOf(index) + columnHeight(group, middle) <= height
-    );
-    if (fits) scale = middle;
-    else above = middle;
-  }
+  const scale = largestScale({
+    ceiling: height / Math.max(...graph.nodes.map((node) => node.amount)),
+    fits: (candidate) =>
+      groups.every((group, index) => offsetOf(index) + columnHeight(group, candidate) <= height),
+  });
 
   const placed = new Map<string, IPlacedNode>();
   groups.forEach((group, index) => {

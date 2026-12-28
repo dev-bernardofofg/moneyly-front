@@ -1,4 +1,5 @@
 import { getTransactionsQueryParamsTypeEnum } from '@/api/generated/types/GetTransactions';
+import { OTHERS_ID, UNDETAILED_ID } from '@/constants/insights.constant';
 import { ROUTES } from '@/lib/routes';
 import type { ICardBillsTarget } from '@/types/routes-card-bills.type';
 import type { ITransactionFilters } from '@/types/routes-transactions.type';
@@ -39,3 +40,13 @@ const serializeCardBills = createSerializer(cardBillsParams);
 
 export const cardBillsHref = (target: ICardBillsTarget) =>
   serializeCardBills(ROUTES.CARD_BILLS, target);
+
+export const parseAsInsightsCategory = createParser({
+  parse: (value) => {
+    if (value === OTHERS_ID || value === UNDETAILED_ID) return value;
+    return parseAsUuid.parse(value);
+  },
+  serialize: (value: string) => value,
+});
+
+export const insightsParams = { category: parseAsInsightsCategory };

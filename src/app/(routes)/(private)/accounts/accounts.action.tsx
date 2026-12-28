@@ -3,6 +3,8 @@
 import { useDeleteAccountsId } from '@/api/generated/hooks/accounts/accounts';
 import {
   getGetOverviewCardBillsQueryKey,
+  getGetOverviewInsightsPlacesQueryKey,
+  getGetOverviewInsightsQueryKey,
   getGetOverviewMoneyFlowQueryKey,
   useGetOverviewCardBills,
 } from '@/api/generated/hooks/overview/overview';
@@ -38,6 +40,9 @@ export const useAccountsAction = () => {
         [
           getGetOverviewMoneyFlowQueryKey(),
           getGetOverviewCardBillsQueryKey(),
+          // A conta que sai muda o que vale para comparar.
+          getGetOverviewInsightsQueryKey(),
+          getGetOverviewInsightsPlacesQueryKey(),
           ...freeBalanceQueryKeys(),
         ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
       },

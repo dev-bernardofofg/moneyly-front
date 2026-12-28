@@ -388,6 +388,14 @@ export type FinancialInsightsSpending = {
   samePoint: FinancialInsightsSpendingSamePoint;
 };
 
+export type FinancialInsightsHistoryItemCategoriesItem = {
+  categoryId: string;
+  name: string;
+  amount: number;
+  unposted: number;
+  count: number;
+};
+
 export type FinancialInsightsHistoryItem = {
   periodId: string;
   label: string;
@@ -397,6 +405,15 @@ export type FinancialInsightsHistoryItem = {
   expense: number;
   projectedExpense: number;
   isSelected: boolean;
+  /** Vale para a média: fechado, inteiro e com extrato em dia */
+  comparable: boolean;
+  /**
+   * Corte do extrato quando está atrasado
+   * @nullable
+   */
+  dataThrough: string | null;
+  isOpen: boolean;
+  categories: FinancialInsightsHistoryItemCategoriesItem[];
 };
 
 export type FinancialInsightsCategoriesItemSignal =
@@ -852,6 +869,15 @@ export interface CardBillHistory {
   bills: CardBillHistoryBillsItem[];
   installmentItems: CardBillHistoryInstallmentItemsItem[];
 }
+
+export type InsightPlacesItem = {
+  name: string;
+  /** Valor em centavos */
+  amount: number;
+  count: number;
+};
+
+export type InsightPlaces = InsightPlacesItem[];
 
 export type MoneyFlowAccountsItemType =
   (typeof MoneyFlowAccountsItemType)[keyof typeof MoneyFlowAccountsItemType];
@@ -3942,6 +3968,46 @@ export type GetOverviewInsights429 = {
 };
 
 export type GetOverviewInsights500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewInsightsPlacesParams = {
+  periodId: string;
+  categoryId: string;
+};
+
+export type GetOverviewInsightsPlaces200 = {
+  data: InsightPlaces;
+  message?: string;
+};
+
+export type GetOverviewInsightsPlaces400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewInsightsPlaces401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewInsightsPlaces404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewInsightsPlaces429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetOverviewInsightsPlaces500 = {
   success: false;
   error: string;
   details?: unknown;

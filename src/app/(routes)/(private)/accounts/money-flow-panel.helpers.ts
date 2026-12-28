@@ -2,7 +2,6 @@ import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
 import type { Account } from '@/api/generated/types/Account';
 import type { Transfer } from '@/api/generated/types/Transfer';
 import type { FlowBillPayment, FlowLevel, IFlowTransferPath } from '@/types/routes-accounts.type';
-import type { KeyboardEvent } from 'react';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { cardBillsHref } from '@/lib/search-params';
 import {
@@ -13,7 +12,7 @@ import {
   INCOME_LABEL,
 } from './money-flow.constant';
 import { accountInfo, compareIds, sumAmounts } from './money-flow-parts.helpers';
-import { PANEL_BESIDE_QUERY, PERIOD_SUMMARY_TITLE } from './accounts.constant';
+import { PERIOD_SUMMARY_TITLE } from './accounts.constant';
 
 export const dayMonth = (value: string): string =>
   FN_UTILS_DATE.formatInBusinessTZ(value, DAY_MONTH_PATTERN);
@@ -22,13 +21,6 @@ export const dayMonth = (value: string): string =>
 export const nodeIdOfParam = (param: string): string => {
   if (param === 'income' || param === 'expenses' || param === 'bills') return param;
   return `${ACCOUNT_NODE_PREFIX}${param}`;
-};
-
-// Abrir e voltar trocam o foco entre o nome e o "Voltar": com a tecla presa, cada repetição clicaria no
-// outro, até o navegador recusar as entradas do histórico.
-export const isHeldOnButton = ({ key, repeat, target }: KeyboardEvent): boolean => {
-  if (!repeat || (key !== 'Enter' && key !== ' ')) return false;
-  return (target as Element).closest('button, [role="button"]') !== null;
 };
 
 export const levelTitle = (flow: MoneyFlow, level: FlowLevel, accounts: Account[]): string => {
@@ -78,14 +70,6 @@ export const grossSent = (flow: MoneyFlow, { from, to }: IFlowTransferPath): num
   sumAmounts(
     flow.transfers.filter((item) => item.fromAccountId === from && item.toAccountId === to)
   );
-
-// Abaixo de lg o painel fica sob o gráfico, e o detalhe nasceria fora da tela.
-export const revealPanel = (panel: HTMLElement | null, reducedMotion: boolean | null): void => {
-  if (window.matchMedia(PANEL_BESIDE_QUERY).matches) return;
-  let behavior: ScrollBehavior = 'smooth';
-  if (reducedMotion) behavior = 'auto';
-  panel?.scrollIntoView({ block: 'nearest', behavior });
-};
 
 // A data mais antiga entre as contas atrasadas é até onde o período está completo.
 export const lateDataDay = (accounts: Account[], level: FlowLevel): string | null => {

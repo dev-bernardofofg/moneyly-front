@@ -1,5 +1,6 @@
 'use client';
 
+import { visibleAmount } from '@/lib/chart';
 import { cn } from '@/lib/utils';
 import type { IMoneyFlowNodeProps } from '@/types/routes-accounts.type';
 import type { KeyboardEvent } from 'react';
@@ -16,7 +17,6 @@ import {
   isAccountName,
   labelSizes,
   nodeName,
-  visibleAmount,
   visibleName,
 } from './money-flow-chart.helpers';
 import { extraSideHeight, labelAnchorX, labelBlockHeight } from './money-flow-labels.helpers';
