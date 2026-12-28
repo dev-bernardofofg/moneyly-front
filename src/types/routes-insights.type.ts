@@ -78,6 +78,7 @@ export interface IRiverPeriod {
   total: number;
   isOpen: boolean;
   status: 'open' | 'partial' | 'late' | null;
+  dataThrough: string | null;
 }
 
 export interface IRiver {

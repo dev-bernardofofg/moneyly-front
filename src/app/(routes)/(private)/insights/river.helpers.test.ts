@@ -159,6 +159,20 @@ describe('buildRiver', () => {
     expect(river.periods.map((period) => period.status)).toEqual(['partial', 'late', null, 'open']);
     expect(river.periods.map((period) => period.isOpen)).toEqual([false, false, false, true]);
   });
+
+  it('keeps the statement date of a late period, and null in the others', () => {
+    const history = [
+      historyItem(9, { dataThrough: '2026-09-30T15:00:00.000Z' }),
+      historyItem(10, { isSelected: true }),
+    ];
+
+    const river = buildRiver(insightsWith(history), 6);
+
+    expect(river.periods.map((period) => period.dataThrough)).toEqual([
+      '2026-09-30T15:00:00.000Z',
+      null,
+    ]);
+  });
 });
 
 describe('seriesOf', () => {

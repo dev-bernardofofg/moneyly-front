@@ -39,6 +39,7 @@ const toPeriod = (item: IHistoryItem): IRiverPeriod => ({
   total: Math.max(item.expense, 0),
   isOpen: item.isOpen,
   status: periodStatus(item),
+  dataThrough: item.dataThrough,
 });
 
 const amountOf = (item: IHistoryItem, categoryId: string): number => {
