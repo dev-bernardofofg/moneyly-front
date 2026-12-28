@@ -192,6 +192,10 @@ const waitForResult = () => screen.findByRole('link', { name: 'Ir para o Início
 
 const queryResult = () => screen.queryByRole('link', { name: 'Ir para o Início' });
 
+// O painel antigo ainda está na tela, inerte, enquanto sai: ausência só vale depois da troca.
+const waitForSwap = () =>
+  waitFor(() => expect(document.querySelector('[inert]')).not.toBeInTheDocument());
+
 // O Radix abre o menu no pointerdown, que o fireEvent.click não dispara: Enter abre igual.
 const openFileMenu = (label: string) =>
   fireEvent.keyDown(screen.getByRole('button', { name: `Opções de ${label}` }), { key: 'Enter' });
@@ -287,6 +291,7 @@ describe('CheckInPage', () => {
     upload('novo.ofx');
 
     const choice = await screen.findByRole('button', { name: 'Nubank' });
+    await waitForSwap();
     expect(screen.queryByRole('button', { name: 'Confirmar check-in' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Antiga' })).not.toBeInTheDocument();
     fireEvent.click(choice);
@@ -321,6 +326,10 @@ describe('CheckInPage', () => {
     await startImport();
 
     await waitForRead('✓ salvo');
+    // Some só quando a gravação termina e o painel troca.
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Confirmar check-in' })).not.toBeInTheDocument()
+    );
     expect(fileCard('novo.ofx').getByRole('button', { name: 'Inter' })).toBeInTheDocument();
     expect(queryResult()).not.toBeInTheDocument();
 
@@ -528,10 +537,12 @@ describe('CheckInPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Servidor indisponível');
     await waitForRead('bom.ofx: ✓ salvo');
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
+    await waitForSwap();
     expect(screen.getByText('BOX CHINA')).toBeInTheDocument();
     expect(queryResult()).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    fireEvent.click(retry);
 
     expect(await waitForResult()).toBeInTheDocument();
     expect(confirmMutate).toHaveBeenCalledTimes(3);
@@ -1058,7 +1069,8 @@ describe('CheckInPage', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(
         'b.ofx: Apareceram novas exceções'
       );
-      expect(screen.getByText('Mercadinho')).toBeInTheDocument();
+      expect(await screen.findByText('Mercadinho')).toBeInTheDocument();
+      await waitForSwap();
       expect(confirmMutate).toHaveBeenCalledTimes(2);
       expect(queryResult()).not.toBeInTheDocument();
 
@@ -1274,6 +1286,7 @@ describe('CheckInPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Envie um arquivo .ofx ou .pdf');
     expect(screen.getByRole('button', { name: '+ Outro arquivo' })).toBeEnabled();
+    await waitForSwap();
     expect(screen.queryByRole('button', { name: 'Confirmar check-in' })).not.toBeInTheDocument();
     expect(screen.queryByText('Nada para revisar')).not.toBeInTheDocument();
   });

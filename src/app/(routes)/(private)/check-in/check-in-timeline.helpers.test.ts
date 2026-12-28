@@ -291,6 +291,16 @@ describe('lastImportLabel', () => {
     );
     expect(lastImportLabel(card('2026-11-30', 29, older))).toBe('último extrato até 30/11');
   });
+
+  it('reads days in São Paulo, not in UTC', () => {
+    const dataThrough = '2026-12-01T02:59:59.000Z';
+    const lastImportDueDate = '2026-11-08T02:59:59.000Z';
+
+    expect(lastImportLabel(account({ dataThrough }))).toBe('último extrato até 30/11');
+    expect(lastImportLabel(card('2026-11-30', 29, { lastImportDueDate }))).toBe(
+      'última fatura venc. 07/11'
+    );
+  });
 });
 
 describe('buildTimeline', () => {
