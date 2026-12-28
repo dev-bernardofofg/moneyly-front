@@ -1,8 +1,6 @@
 import type { IPlacedNode } from '@/types/routes-accounts.type';
 import { describe, expect, it } from 'vitest';
-import { hasRemovedLine, visibleAmount, visibleName } from './money-flow-chart.helpers';
-
-const plain = (text: string) => text.replaceAll('\u00a0', ' ');
+import { hasRemovedLine, visibleName } from './money-flow-chart.helpers';
 
 const FONT_SIZE = 10;
 const node = (name: string, labelWidth: number, extra: Partial<IPlacedNode> = {}) =>
@@ -16,18 +14,6 @@ const node = (name: string, labelWidth: number, extra: Partial<IPlacedNode> = {}
   }) as IPlacedNode;
 // 5,3 px por caractere no corpo 10: a largura sai do número de caracteres que cabem.
 const roomFor = (characters: number) => characters * 5.3 + 1;
-
-describe('visibleAmount', () => {
-  it('shortens from one real up', () => {
-    expect(plain(visibleAmount(123456, true))).toBe('R$ 1,2 mil');
-    expect(plain(visibleAmount(100, true))).toBe('R$ 1');
-  });
-
-  it('writes the cents in full under one real', () => {
-    expect(plain(visibleAmount(99, true))).toBe('R$ 0,99');
-    expect(plain(visibleAmount(4, true))).toBe('R$ 0,04');
-  });
-});
 
 describe('visibleName', () => {
   it('keeps "(removida)" and shortens the name before it', () => {

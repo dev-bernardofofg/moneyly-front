@@ -4,16 +4,15 @@ import type {
   IPlacedLink,
   IPlacedNode,
 } from '@/types/routes-accounts.type';
+import { CHARACTER_WIDTH_RATIO, ELLIPSIS } from '@/constants/chart.constant';
+import { visibleAmount } from '@/lib/chart';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import {
   ACCOUNT_LABEL_SIZE,
   BILL_NAME_SEPARATOR,
   BILL_NODE_PREFIX,
-  CENTS_IN_REAL,
-  CHARACTER_WIDTH_RATIO,
   COMPACT_ACCOUNT_LABEL_SIZE,
   COMPACT_LABEL_SIZE,
-  ELLIPSIS,
   LABEL_SIZE,
   LINK_NAME_SEPARATOR,
   MIN_LABEL_CHARACTERS,
@@ -21,18 +20,9 @@ import {
   OPEN_MARK,
   PATH_SEPARATOR,
   REMOVED_SUFFIX,
-  SHORT_CURRENCY_PREFIX,
 } from './money-flow.constant';
 import { formatShare } from './money-flow.helpers';
 import { splitRemoved } from './money-flow-parts.helpers';
-
-export const visibleAmount = (cents: number, compact: boolean): string => {
-  // Abaixo de R$ 1 o valor curto arredonda para "R$ 0".
-  if (compact && Math.abs(cents) >= CENTS_IN_REAL) {
-    return `${SHORT_CURRENCY_PREFIX}${FN_UTILS_NUMBERS.shortAmount(cents)}`;
-  }
-  return FN_UTILS_NUMBERS.formatCurrency(cents);
-};
 
 // Só as contas escondem o valor: em Tudo e a do próprio nível.
 export const isAccountName = (node: IFlowNode): boolean => !node.showAmount;

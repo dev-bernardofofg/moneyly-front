@@ -1,18 +1,13 @@
 'use client';
 
 import { Skeleton } from '@/components/ui/skeleton';
+import { COMPACT_CHART_WIDTH } from '@/constants/chart.constant';
 import { useElementSize } from '@/hooks/use-element-size';
 import { useIsBelowLg, useIsMobile } from '@/hooks/use-mobile';
 import type { IMoneyFlowChartProps, IPlacedLink } from '@/types/routes-accounts.type';
 import { motion, useReducedMotion } from 'motion/react';
 import { useId, useRef } from 'react';
-import {
-  BASE_HEIGHT,
-  CHART_LABEL,
-  COMPACT_CHART_WIDTH,
-  FLOW_TONE_COLOR,
-  REVEAL_SECONDS,
-} from './money-flow.constant';
+import { BASE_HEIGHT, CHART_LABEL, FLOW_TONE_COLOR, REVEAL_SECONDS } from './money-flow.constant';
 import { linkHint } from './money-flow-chart.helpers';
 import { layoutFlow } from './money-flow-layout.helpers';
 import { MoneyFlowLink } from './money-flow-link';
