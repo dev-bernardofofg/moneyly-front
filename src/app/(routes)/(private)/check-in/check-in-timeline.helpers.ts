@@ -114,7 +114,8 @@ export const accountGap = (account: Account, today: string): ITimelineGap | null
 const fileStart = (file: ICheckInFile, through: string) => {
   const { from, bill, items } = file.preview!;
   if (from) return FN_UTILS_DATE.businessDay(from);
-  if (bill) return FN_UTILS_DATE.addDays(FN_UTILS_DATE.addMonths(through, -1), 1);
+  // Um mês antes do fechamento (dia seguinte ao fim): contar do fim erra em mês curto.
+  if (bill) return FN_UTILS_DATE.addMonths(FN_UTILS_DATE.addDays(through, 1), -1);
 
   const days = items.map((item) => FN_UTILS_DATE.businessDay(item.date)).sort();
   if (days.length === 0) return through;
@@ -149,11 +150,15 @@ export const subtractSpans = (span: ITimelineSpan, taken: ITimelineSpan[]): ITim
 
 export const dailyColumns = (files: ICheckInFile[], window: ITimelineSpan): ITimelineColumn[] => {
   const amounts = new Map<string, number>();
+  // Arquivos com períodos sobrepostos trazem a mesma linha.
+  const counted = new Set<string>();
   for (const { preview } of files) {
     if (!preview) continue;
     for (const item of preview.items) {
       const day = FN_UTILS_DATE.businessDay(item.date);
       if (item.status === 'imported' || day < window.from || day > window.through) continue;
+      if (counted.has(item.externalId)) continue;
+      counted.add(item.externalId);
       let amount = item.amount;
       const current = amounts.get(day);
       if (current !== undefined) amount += current;
@@ -172,11 +177,13 @@ export const dailyColumns = (files: ICheckInFile[], window: ITimelineSpan): ITim
     }));
 };
 
-export const lastImportLabel = (account: Account): string => {
-  const { lastImportThrough, lastImportDueDate } = account;
-  if (!lastImportThrough) return 'nenhum extrato ainda';
-  if (lastImportDueDate) return `última fatura venc. ${shortDay(lastImportDueDate)}`;
-  return `último extrato até ${shortDay(lastImportThrough)}`;
+// lastImportThrough pode voltar quando um arquivo antigo é confirmado: quem diz até onde foi é dataThrough.
+export const lastImportLabel = ({ type, dataThrough, lastImportDueDate }: Account): string => {
+  if (!dataThrough) return 'nenhum extrato ainda';
+  if (type === 'credit_card' && lastImportDueDate) {
+    return `última fatura venc. ${shortDay(lastImportDueDate)}`;
+  }
+  return `último extrato até ${shortDay(dataThrough)}`;
 };
 
 // Depois de confirmar, a conta já avançou: a cobertura de antes é a menor guardada nos arquivos.

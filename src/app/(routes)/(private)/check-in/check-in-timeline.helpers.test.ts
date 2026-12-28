@@ -140,6 +140,13 @@ describe('accountGap', () => {
     expect(accountGap(card('2026-11-28', 29), today)).toBeNull();
   });
 
+  it('reads the coverage day in Sao Paulo', () => {
+    // 02h UTC ainda é o dia anterior em São Paulo.
+    const late = account({ dataThrough: '2026-12-01T02:00:00.000Z' });
+
+    expect(accountGap(late, today)?.label).toBe('faltam 7 dias');
+  });
+
   it('flags an account that was never sent', () => {
     expect(accountGap(checking(null), today)).toEqual({
       kind: 'never',
@@ -189,6 +196,23 @@ describe('fileSpan', () => {
     expect(fileSpan({ ...sent, coveredBefore: null })).toEqual(span('2026-10-29', '2026-11-28'));
   });
 
+  it('starts a bill at the previous closing around a short month', () => {
+    const bill = { dueDate: instant('2027-04-07'), total: null };
+    const sent = file(
+      'a',
+      { accountId: 'card', from: null, bill, through: instant('2027-03-30') },
+      { coveredBefore: '2027-02-27' }
+    );
+    const [row] = buildTimeline({
+      accounts: [card('2027-03-30', 31)],
+      files: [sent],
+      today: '2027-04-05',
+    });
+
+    expect(fileSpan(sent)).toEqual(span('2027-02-28', '2027-03-30'));
+    expect(row!.missing).toEqual([]);
+  });
+
   it('falls back to the oldest row, then to the end of the file', () => {
     const items = [item('2026-12-05'), item('2026-12-02')];
     const undated = file('a', { from: null, items }, { coveredBefore: null });
@@ -218,17 +242,37 @@ describe('dailyColumns', () => {
       { day: '2026-12-04', amount: 100, height: 51, ...box('2026-12-04', '2026-12-04') },
     ]);
   });
+
+  it('counts once a row repeated across overlapping files', () => {
+    const files = [
+      file('a', { items: [item('2026-12-03', 300)] }),
+      file('b', { items: [item('2026-12-03', 300), item('2026-12-04', 100)] }),
+    ];
+
+    expect(dailyColumns(files, window).map(({ day, amount }) => [day, amount])).toEqual([
+      ['2026-12-03', 300],
+      ['2026-12-04', 100],
+    ]);
+  });
 });
 
 describe('lastImportLabel', () => {
-  it('says how far the last file went', () => {
-    const through = { lastImportThrough: instant('2026-11-30') };
+  // A última importação pode ser de um arquivo antigo: fica atrás da cobertura da conta.
+  const older = { lastImportThrough: instant('2026-10-31') };
+  const dueDate = { lastImportDueDate: instant('2026-11-07') };
 
-    expect(lastImportLabel(account({ ...through, lastImportDueDate: instant('2026-11-07') }))).toBe(
+  it('says from which day to export a statement', () => {
+    expect(
+      lastImportLabel(account({ ...older, ...dueDate, dataThrough: instant('2026-11-30') }))
+    ).toBe('último extrato até 30/11');
+    expect(lastImportLabel(account(older))).toBe('nenhum extrato ainda');
+  });
+
+  it('names the last bill of a card', () => {
+    expect(lastImportLabel(card('2026-11-30', 29, { ...older, ...dueDate }))).toBe(
       'última fatura venc. 07/11'
     );
-    expect(lastImportLabel(account(through))).toBe('último extrato até 30/11');
-    expect(lastImportLabel(account({}))).toBe('nenhum extrato ainda');
+    expect(lastImportLabel(card('2026-11-30', 29, older))).toBe('último extrato até 30/11');
   });
 });
 
