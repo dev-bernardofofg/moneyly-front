@@ -41,8 +41,6 @@ export const useDashboardAction = () => {
 
   const { accounts, isLoading: accountsLoading, isError: accountsError } = useAccounts();
   const forecast = forecastData?.data;
-  const previews = overviewData?.data?.previews;
-  const subs = previews?.subscriptions;
   let samePoint: SamePoint | null = null;
   if (insightsData?.data?.spending?.samePoint) samePoint = insightsData.data.spending.samePoint;
   let recentTransactions: RecentTransactionItem[] = [];
@@ -57,7 +55,6 @@ export const useDashboardAction = () => {
     data: {
       forecast,
       accounts,
-      subs,
       samePoint,
       recentTransactions,
       chartSeries,

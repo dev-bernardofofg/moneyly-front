@@ -23,7 +23,6 @@ import { useDashboardAction } from './dashboard.action';
 import { FlowCards } from './flow-cards';
 import { PeriodCalendarSection } from './period-calendar-section';
 import { SetupChecklist } from './setup-checklist';
-import { SubscriptionsNotice } from './subscriptions-notice';
 
 const DashboardPage = () => {
   const { data, loading, retry } = useDashboardAction();
@@ -32,7 +31,6 @@ const DashboardPage = () => {
   const {
     forecast,
     accounts,
-    subs,
     samePoint,
     recentTransactions,
     chartSeries,
@@ -88,7 +86,6 @@ const DashboardPage = () => {
         itemClassNames={['min-w-0 tablet:-mb-3']}
       >
         <PeriodRow />
-        <SubscriptionsNotice subscriptions={subs} />
         <SetupChecklist />
         {/* A ordem do DOM é a do celular: a partir de lg cada bloco tem posição própria. */}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 tablet:grid-cols-2 lg:grid-cols-12 lg:grid-rows-[auto_1fr_auto_auto]">
