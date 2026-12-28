@@ -8,7 +8,7 @@ import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { UpsertTransactionForm } from '@/forms/upsert-transaction.form';
-import type { Transaction } from '@/api/generated';
+import type { TransactionListItem } from '@/api/generated';
 import { TransactionTable } from '@/app/(routes)/(private)/transactions/transaction.table';
 import { TRANSACTION_STATS_INTERATOR, useTransactionsAction } from './transaction.action';
 import { ExportCsvButton } from './export-csv-button';
@@ -41,6 +41,8 @@ const TransactionsPage = () => {
     setAccountFilter,
     categoryFilter,
     removeCategoryFilter,
+    sort,
+    setSort,
     allPeriods,
     setAllPeriods,
     hasFilters,
@@ -53,7 +55,7 @@ const TransactionsPage = () => {
   const listRef = useRef<HTMLDivElement>(null);
   // O botão clicado no estado vazio some no refetch: o foco vai para a lista, que permanece.
   const focusList = () => listRef.current?.focus();
-  let items: Transaction[] = [];
+  let items: TransactionListItem[] = [];
   if (transactions?.data != null) items = transactions.data;
   let total = 0;
   if (transactions?.pagination?.total != null) total = transactions.pagination.total;
@@ -233,11 +235,15 @@ const TransactionsPage = () => {
               }}
               onPaginationChange={setPaginationParams}
               emptyState={emptyState}
+              sort={sort}
+              onSortChange={setSort}
+              categoryFilter={categoryFilter}
+              onRowLeave={() => listRef.current?.focus({ preventScroll: true })}
             />
           )}
         </div>
       </StaggeredFade>
-      {/* Fora do estado vazio: o refetch no foco da janela o desmonta e levaria o form junto. */}
+      {/* Fora do estado vazio: ele some quando a lista muda e levaria o form junto. */}
       <BaseDialog
         title={NEW_TRANSACTION_DIALOG.title}
         description={NEW_TRANSACTION_DIALOG.description}

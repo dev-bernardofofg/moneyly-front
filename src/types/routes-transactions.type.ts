@@ -1,6 +1,11 @@
-import type { Transaction } from '@/api/generated';
-import type { GetTransactionsQueryParamsTypeEnumKey } from '@/api/generated/types/GetTransactions';
+import type { Transaction, TransactionListItem } from '@/api/generated';
+import type { PutTransactionsIdBody } from '@/api/generated/hooks/moneylyAPI.schemas';
+import type {
+  GetTransactionsQueryParamsSortEnumKey,
+  GetTransactionsQueryParamsTypeEnumKey,
+} from '@/api/generated/types/GetTransactions';
 import type { IBaseTableOptions } from '@/types/components-tables.type';
+import type { LucideIcon } from 'lucide-react';
 
 // Dias yyyy-MM-dd, os dois inclusivos.
 export interface IDateRange {
@@ -28,9 +33,38 @@ export interface IAccountFilterProps {
 }
 
 export interface ITransactionTableProps extends IBaseTableOptions {
-  transactions: Transaction[];
+  transactions: TransactionListItem[];
   isLoading: boolean;
   emptyState?: React.ReactNode;
+  sort: GetTransactionsQueryParamsSortEnumKey;
+  onSortChange: (sort: GetTransactionsQueryParamsSortEnumKey) => void;
+  categoryFilter?: string;
+  // A linha saiu da lista com o foco dentro dela.
+  onRowLeave: () => void;
+}
+
+export interface ITransactionCategoryMenuProps extends Pick<
+  ITransactionTableProps,
+  'categoryFilter' | 'onRowLeave'
+> {
+  transaction: TransactionListItem;
+}
+
+export interface ITransactionTagsPopoverProps {
+  transaction: TransactionListItem;
+}
+
+export interface ITransactionMobileCardProps {
+  transaction: TransactionListItem;
+  accountName: string;
+  showDate: boolean;
+}
+
+export type IPatchTransactionInput = Pick<PutTransactionsIdBody, 'category' | 'tags'>;
+
+export interface ICategoryStyle {
+  Icon: LucideIcon;
+  color: string;
 }
 
 export interface ICardUnpostedLineProps {

@@ -6,12 +6,10 @@ import { RowActionButton } from '@/components/clickable/row-action-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseTable } from '@/components/tables/base-table';
 import { queryClient } from '@/contexts';
-import { FN_UTILS_DATE } from '@/lib/date';
 import { getErrorMessage } from '@/lib/errors';
 import { useAccounts } from '@/hooks/use-accounts';
 import { CustomAxiosError } from '@/types/error.type';
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
 import { DescriptionPopover } from '@/components/elements/description-popover';
 import { PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -21,6 +19,18 @@ import { UpsertTransactionForm } from '@/forms/upsert-transaction.form';
 import { transactionDataQueryKeys } from '@/api/transaction-data-query-keys';
 import type { ITransactionTableProps } from '@/types/routes-transactions.type';
 import { useDeleteTransactionsId } from '@/api/generated/hooks/transactions/transactions';
+import { TransactionCategoryMenu } from './transaction-category-menu';
+import { TransactionMobileCard } from './transaction-mobile-card';
+import { TransactionTagsPopover } from './transaction-tags-popover';
+import { UNKNOWN_ACCOUNT_NAME } from './transaction.table.constant';
+import {
+  dayLabel,
+  installmentLabel,
+  isSameDay,
+  paymentLabel,
+  repeatedDayIds,
+  weekdayLabel,
+} from './transaction.table.helpers';
 
 export const TransactionTable = ({
   transactions,
@@ -28,11 +38,18 @@ export const TransactionTable = ({
   onPaginationChange,
   isLoading,
   emptyState,
+  sort,
+  onSortChange,
+  categoryFilter,
+  onRowLeave,
 }: ITransactionTableProps) => {
   const { nameById } = useAccounts();
+  const isByDate = sort === 'date';
+  let repeatedDays = new Set<string>();
+  if (isByDate) repeatedDays = repeatedDayIds(transactions);
   const accountNameOf = (accountId: string) => {
     const name = nameById.get(accountId);
-    if (name == null) return '—';
+    if (name == null) return UNKNOWN_ACCOUNT_NAME;
     return name;
   };
   const { mutate } = useDeleteTransactionsId({
@@ -60,35 +77,19 @@ export const TransactionTable = ({
       onPaginationChange={onPaginationChange}
       loading={isLoading}
       keyExtractor={(item) => item.id || ''}
-      mobileCard={(item) => {
-        const isIncome = item.type === 'income';
+      mobileCard={(item) => (
+        <TransactionMobileCard
+          transaction={item}
+          accountName={accountNameOf(item.accountId)}
+          showDate={!isByDate}
+        />
+      )}
+      mobileGroupHeader={(item, previous) => {
+        if (!isByDate || isSameDay(item, previous)) return null;
         return (
-          <div className="flex items-start gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="line-clamp-2 break-words font-medium leading-snug">{item.title}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {item.category?.name || 'Nenhuma categoria'} · {accountNameOf(item.accountId)}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {FN_UTILS_DATE.formatInBusinessTZ(item.date, 'dd/MM/yyyy')}
-                {item.recurringTransactionId && ' · Recorrente'}
-              </p>
-              {item.description && (
-                <p className="line-clamp-2 break-words text-xs text-muted-foreground">
-                  {item.description}
-                </p>
-              )}
-            </div>
-            <span
-              className={cn(
-                'shrink-0 text-[15px] font-semibold tabular-nums',
-                isIncome ? 'text-income-strong' : 'text-expense-strong'
-              )}
-            >
-              <span className="sr-only">{isIncome ? 'Entrada de ' : 'Saída de '}</span>
-              {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
-            </span>
-          </div>
+          <span className="text-xs font-semibold text-muted-foreground">
+            {weekdayLabel(item.date)}, {dayLabel(item.date)}
+          </span>
         );
       }}
       actions={(item) => (
@@ -112,28 +113,45 @@ export const TransactionTable = ({
         {
           header: 'Data',
           accessorKey: 'date',
+          sort: { isActive: isByDate, onSort: () => onSortChange('date') },
           cell: (_, item) => (
-            <span className="text-sm font-medium tabular-nums text-muted-foreground">
-              {FN_UTILS_DATE.formatInBusinessTZ(item.date, 'dd/MM/yyyy')}
+            <span
+              className={cn(
+                'text-sm font-medium tabular-nums',
+                repeatedDays.has(item.id) && 'text-muted-foreground'
+              )}
+            >
+              {dayLabel(item.date)}
+              <span className="ml-1.5 hidden text-xs font-normal text-muted-foreground @3xl:inline">
+                {weekdayLabel(item.date)}
+              </span>
             </span>
           ),
         },
         {
           header: 'Título',
           accessorKey: 'title',
+          className: 'w-full',
           cell: (_, item) => {
+            const installment = installmentLabel(item);
+            const isCleaned = item.displayTitle !== item.title;
             return (
-              <div className="flex items-center gap-2 text-[15px] font-medium text-foreground">
-                <span>{item.title}</span>
-                {item.recurringTransactionId && (
-                  <Badge
-                    variant="outline"
-                    className="text-xs px-1.5 py-0 h-5 font-normal border-primary/40 text-primary-strong"
-                  >
-                    Recorrente
-                  </Badge>
+              <div className="flex min-w-40 items-center gap-2 contain-inline-size">
+                <span className="truncate text-[15px] font-medium text-foreground">
+                  {item.displayTitle}
+                </span>
+                {installment && (
+                  <span className="shrink-0 text-xs text-muted-foreground">{installment}</span>
                 )}
-                <DescriptionPopover text={item.description || 'Nenhuma descrição'} />
+                {item.recurringTransactionId && (
+                  <span className="shrink-0 text-xs text-muted-foreground">Recorrente</span>
+                )}
+                {(item.description || isCleaned) && (
+                  <DescriptionPopover
+                    text={item.description}
+                    statementTitle={isCleaned ? item.title : undefined}
+                  />
+                )}
               </div>
             );
           },
@@ -141,37 +159,53 @@ export const TransactionTable = ({
         {
           header: 'Categoria',
           accessorKey: 'category',
-          cell: (_, item) => {
-            return (
-              <Badge variant="secondary" className="text-xs font-medium">
-                {item.category?.name || 'Nenhuma categoria'}
-              </Badge>
-            );
-          },
+          cell: (_, item) => (
+            <TransactionCategoryMenu
+              transaction={item}
+              categoryFilter={categoryFilter}
+              onRowLeave={onRowLeave}
+            />
+          ),
         },
         {
           header: 'Conta',
           accessorKey: 'accountId',
-          cell: (_, item) => (
-            <span className="text-sm font-medium text-muted-foreground">
-              {accountNameOf(item.accountId)}
-            </span>
-          ),
+          // As larguras são as que a linha mais cheia pede: abaixo delas o valor sairia da caixa.
+          className: 'hidden @min-[57rem]:table-cell',
+          cell: (_, item) => {
+            const payment = paymentLabel(item);
+            return (
+              <div className="max-w-28 text-sm leading-tight">
+                <p className="truncate">{accountNameOf(item.accountId)}</p>
+                {payment && <p className="truncate text-xs text-muted-foreground">{payment}</p>}
+              </div>
+            );
+          },
+        },
+        {
+          header: 'Tags',
+          accessorKey: 'tags',
+          // Primeira a sair quando a tabela fica estreita: as tags continuam em Editar.
+          className: 'hidden @min-[66rem]:table-cell',
+          cell: (_, item) => <TransactionTagsPopover transaction={item} />,
         },
         {
           header: 'Valor',
           accessorKey: 'amount',
           className: 'text-right',
+          sort: { isActive: !isByDate, onSort: () => onSortChange('amount') },
           cell: (_, item) => {
             const isIncome = item.type === 'income';
             return (
               <span
                 className={cn(
                   'text-[15px] font-semibold tabular-nums',
-                  isIncome ? 'text-income-strong' : 'text-expense-strong'
+                  isIncome && 'text-income-strong'
                 )}
               >
-                {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
+                <span className="sr-only">{isIncome ? 'Entrada de ' : 'Saída de '}</span>
+                {isIncome && '+ '}
+                {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
               </span>
             );
           },

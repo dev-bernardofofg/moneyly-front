@@ -84,6 +84,19 @@ export type BaseTextareaProps<T extends FieldValues> = {
   maxLength?: number;
 };
 
+export interface ITagsFieldProps {
+  id: string;
+  value: string[];
+  onChange: (tags: string[]) => void;
+  // Texto ainda não adicionado: fica com quem usa, que decide o destino dele ao fechar.
+  text: string;
+  onTextChange: (text: string) => void;
+}
+
+export interface ITagsFieldFixtureProps {
+  initial: string[];
+}
+
 export interface IDialogFormFooterProps {
   submitLabel: string;
   isLoading?: boolean;

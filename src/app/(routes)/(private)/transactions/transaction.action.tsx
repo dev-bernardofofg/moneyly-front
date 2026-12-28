@@ -1,11 +1,14 @@
 import { usePeriod } from '@/contexts/period-provider';
 import { useGetTransactions } from '@/api/generated/hooks/transactions/transactions';
-import { GetTransactionsQueryParamsTypeEnumKey } from '@/api/generated/types/GetTransactions';
+import type {
+  GetTransactionsQueryParamsSortEnumKey,
+  GetTransactionsQueryParamsTypeEnumKey,
+} from '@/api/generated/types/GetTransactions';
 import { usePagination } from '@/hooks/use-pagination';
-import { transactionFilterParams } from '@/lib/search-params';
+import { transactionFilterParams, transactionSortParam } from '@/lib/search-params';
 import type { IDateRange } from '@/types/routes-transactions.type';
 import { keepPreviousData } from '@tanstack/react-query';
-import { useQueryStates } from 'nuqs';
+import { useQueryState, useQueryStates } from 'nuqs';
 import { useState } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 
@@ -35,6 +38,7 @@ export const useTransactionsAction = () => {
   const { paginationParams, setPaginationParams } = usePagination();
   // Na URL para outra tela abrir a lista já filtrada.
   const [filters, setFilters] = useQueryStates(transactionFilterParams, { history: 'replace' });
+  const [sort, setSortState] = useQueryState('sort', transactionSortParam);
   const typeFilter = filters.type || undefined;
   const accountFilter = filters.account || undefined;
   const categoryFilter = filters.category || undefined;
@@ -53,6 +57,10 @@ export const useTransactionsAction = () => {
   };
   const removeCategoryFilter = () => {
     setFilters({ category: null });
+    setPaginationParams({ page: 1 });
+  };
+  const setSort = (next: GetTransactionsQueryParamsSortEnumKey) => {
+    setSortState(next);
     setPaginationParams({ page: 1 });
   };
   const setAllPeriods = (next: boolean) => {
@@ -74,35 +82,29 @@ export const useTransactionsAction = () => {
   let periodId: string | undefined;
   if (!allPeriods && !dateRange && selectedPeriodId != null) periodId = selectedPeriodId;
 
-  const {
-    data,
-    isLoading,
-    isFetching,
-    isLoadingError,
-    isPending,
-    isPlaceholderData,
-    fetchStatus,
-    refetch,
-  } = useGetTransactions(
-    {
-      page: paginationParams.page,
-      limit: paginationParams.limit,
-      periodId,
-      startDate: dateRange?.from,
-      endDate: dateRange?.to,
-      type: typeFilter,
-      accountId: accountFilter,
-      category: categoryFilter,
-    },
-    { query: { placeholderData: keepPreviousData } }
-  );
+  const { data, isLoading, isLoadingError, isPending, isPlaceholderData, fetchStatus, refetch } =
+    useGetTransactions(
+      {
+        page: paginationParams.page,
+        limit: paginationParams.limit,
+        periodId,
+        startDate: dateRange?.from,
+        endDate: dateRange?.to,
+        type: typeFilter,
+        accountId: accountFilter,
+        category: categoryFilter,
+        sort,
+      },
+      { query: { placeholderData: keepPreviousData } }
+    );
 
   // Offline o request fica pausado: sem loading nem erro, e sem resposta para estes filtros.
   const isUnanswered = fetchStatus === 'paused' && (isPending || isPlaceholderData);
 
   return {
     data,
-    isLoading: isLoading || isFetching,
+    // Reler os mesmos filtros não esconde a tabela: trocar a categoria de uma linha a faria sumir.
+    isLoading: isLoading || isPlaceholderData,
     // Só sem resposta para os filtros atuais: um refetch que falha ou pausa mantém a lista na tela.
     hasError: isLoadingError || isUnanswered,
     retry: () => refetch(),
@@ -114,6 +116,8 @@ export const useTransactionsAction = () => {
     setAccountFilter,
     categoryFilter,
     removeCategoryFilter,
+    sort,
+    setSort,
     allPeriods,
     setAllPeriods,
     hasFilters:
