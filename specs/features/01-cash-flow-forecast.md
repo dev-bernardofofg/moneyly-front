@@ -41,12 +41,11 @@ Tela de rotina semanal (`check-in/page.tsx`, estado em `check-in.action.tsx`, he
 A lista de contas da tela mostra o frescor e leva a `/accounts` para corrigir o saldo. Sem conta ativa, a
 tela pede para cadastrar uma.
 
-### `/insights` ("Gastos")
+### Janela "Como é calculado"
 
-- Bloco "Quanto ainda posso gastar" (`insights/free-balance-breakdown-block.tsx`, sobre
-  `components/cards/free-balance-breakdown.tsx`) no topo, com as
-  linhas de `freeBalance.components`: saldo das contas, outras entradas previstas, contas recorrentes a
-  pagar e faturas a pagar.
+- Aberta pelo Saldo Livre do Início (`components/cards/free-balance-breakdown-dialog.tsx`, sobre
+  `free-balance-breakdown.tsx`), com as linhas de `freeBalance.components`: saldo das contas, outras entradas
+  previstas, contas recorrentes a pagar e faturas a pagar. `/insights` não mostra mais o detalhamento.
 - Mensagens determinísticas em `components/cards/free-balance-breakdown.helpers.ts` (texto fixo + valores do contrato).
   Sem IA.
 

@@ -48,9 +48,11 @@ A faixa é um degradê entre os tons das duas pontas. Nome e valor vão sempre e
 
 ### Séries categóricas de gráfico
 
-Ordem fixa, validada para daltonismo, mais "Outras" (cinza): azul `--series-1`, laranja `--series-2`, verde-azulado
-`--series-3`, âmbar `--series-4`, rosa `--series-5`, cinza `--series-other`. Claro e escuro têm valores próprios.
-Usadas em Gastos (barra Livre × Faturas) e Faturas do período (segmentos por categoria).
+Ordem fixa, validada para daltonismo: azul `--series-1`, laranja `--series-2`, verde-azulado `--series-3`, âmbar
+`--series-4`, rosa `--series-5` e violeta `--series-6`. Claro e escuro têm valores próprios. No claro, três têm pouco
+contraste com o fundo: nome ou etiqueta escritos são obrigatórios. A sobra vai em cinza: `--series-other` ou, em Gastos
+("Demais", "Não detalhado" e "Previsto"), `muted-foreground`. Usadas em Gastos (rio das categorias), na composição do
+Saldo Livre e nas faturas (segmentos por categoria).
 
 ### Neutros (o que a tela mostra de fato)
 

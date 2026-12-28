@@ -11,7 +11,7 @@ Contrato: `POST /recurring-transactions/from-subscription` → `201` com a recor
 
 ## UI
 
-- Componente: `src/app/(routes)/(private)/insights/subscriptions-section.tsx` (`SubscriptionRow`).
+- Componente: `src/app/(routes)/(private)/insights/subscription-row.tsx` (`SubscriptionRow`).
 - Botão "Converter em recorrente" por candidato (substituiu o CTA do F3 que abria
   `UpsertTransactionRecurringForm` em branco — conversão agora é 1 clique, sem form).
 - Hook gerado: `usePostRecurringTransactionsFromSubscription()`.

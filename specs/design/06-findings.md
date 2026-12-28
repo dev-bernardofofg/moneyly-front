@@ -47,12 +47,12 @@ código. Cores podem ser redefinidas (decisão do dono do produto, 2026-12-09).
 
 ## C. Texto e nomenclatura
 
-| #   | Achado                                                                         | Exemplos                                                                                                                   |
-| --- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| C1  | **Capitalização mista.** Title Case e sentence case convivem.                  | "Horas Extras", "Transação Comum", "Criar Conta", "Criar Transação" × "Contas e cartões", "Nova transação", "Mais opções". |
-| C2  | **Grafia de "Check-in".**                                                      | Menu "Check-in", título da página "Check-In".                                                                              |
-| C3  | **Sinônimos para a mesma coisa.**                                              | Conta "principal" (lista) × "padrão" (formulário); "Saídas" × "Gastos"; "deletada" (toast) × "excluir".                    |
-| C4  | Rótulo de menu e título divergem de propósito, mas o glossário não registrava. | "Gastos" → `/insights` → "Quanto ainda posso gastar".                                                                      |
+| #   | Achado                                                          | Exemplos                                                                                                                   |
+| --- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| C1  | **Capitalização mista.** Title Case e sentence case convivem.   | "Horas Extras", "Transação Comum", "Criar Conta", "Criar Transação" × "Contas e cartões", "Nova transação", "Mais opções". |
+| C2  | **Grafia de "Check-in".**                                       | Menu "Check-in", título da página "Check-In".                                                                              |
+| C3  | **Sinônimos para a mesma coisa.**                               | Conta "principal" (lista) × "padrão" (formulário); "Saídas" × "Gastos"; "deletada" (toast) × "excluir".                    |
+| C4  | Resolvido (2026-12): menu e título de `/insights` são "Gastos". | Antes o conteúdo abria em "Quanto ainda posso gastar", que foi para o Início.                                              |
 
 **Direção:** adotar sentence case em tudo, "Check-in" com `i` minúsculo, um termo por conceito (ver `07-glossary.md`).
 

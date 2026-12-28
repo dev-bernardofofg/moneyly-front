@@ -61,13 +61,20 @@ Título, Categoria, Conta ou cartão ("Conta padrão"), "Mais opções", Cancela
 
 ## /insights — Gastos
 
-- **Quanto ainda posso gastar:** valor grande em verde, barra empilhada "Livre para gastar" × "Faturas de cartão",
-  avisos com ícone (faturas somam R$ …; confiança baixa e o motivo) e "Ver o cálculo completo" recolhível.
-- **Estou gastando mais que o normal?:** previsto do período, variação vs. média em vermelho, gráfico de barras
-  (período selecionado em verde, anteriores em cinza, linha de média).
-- **Para onde foi o dinheiro?:** barras horizontais por categoria com valor, % dos gastos e variação ("+53% vs média",
-  "novo neste período").
-- Assinaturas detectadas com ação "converter em recorrente" (F3/F10; não apareceu sem dados suficientes).
+Responde para onde foi o dinheiro e o que mudou de um período para o outro.
+
+- **Topo:** "Gastou" e "Entrou" do período escolhido e, se fechado, "Sobrou" (verde) ou "Faltou" (vermelho). No aberto,
+  "Previsto" no lugar da diferença, só com recorrente a cair.
+- **Rio dos gastos:** uma coluna por período (até 6; até 3 abaixo de `sm`), um bloco por categoria (6 maiores e
+  "Demais") e faixas que ligam a mesma categoria. "Não detalhado" e "Previsto" são tracejados. Etiquetas embaixo e "Ver
+  em tabela". Tocar no nome de um período troca o período do app sem mover as colunas; período fora do seletor não
+  responde.
+- **Painel** (ao lado a partir de `lg`): "O que mais mudou" ou "Para onde foi"; a categoria aberta, com valor por
+  período, até 5 lugares e o link para os lançamentos; "Demais"; "Não detalhado".
+- **Navegação:** a categoria aberta fica em `?category=`. Abrir empilha uma entrada no histórico e trocar de categoria
+  substitui; "‹", Esc, tocar na acesa e o voltar do celular fecham. Abaixo de `lg` o toque no gráfico traz o painel
+  para a tela.
+- **Possíveis assinaturas** (F3/F10), só quando há, com "Converter em recorrente".
 
 ## /overtime — Horas Extras
 

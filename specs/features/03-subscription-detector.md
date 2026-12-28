@@ -11,8 +11,8 @@ Contrato: `GET /transactions/subscriptions` → `SubscriptionCandidate[]`.
 
 ## UI
 
-- Componente: `src/app/(routes)/(private)/insights/subscriptions-section.tsx`.
-- Section "Possíveis assinaturas" em `/insights` (após Top categorias).
+- Componente: `src/app/(routes)/(private)/insights/subscription-candidates.tsx` (linha em `subscription-row.tsx`).
+- Section "Possíveis assinaturas" em `/insights` (no fim da tela, só quando há candidatos).
 - Hook gerado: `useGetTransactionsSubscriptions()`.
 - Lista: título, `categoryName`, `cadence` (Semanal/Mensal/Anual), `occurrences`, `monthlyCost`/mês, `averageAmount`.
 - CTA "Converter em recorrente" → conversão direta via `POST /recurring-transactions/from-subscription` (F10). Detalhe: `09-subscription-to-recurring.md`.

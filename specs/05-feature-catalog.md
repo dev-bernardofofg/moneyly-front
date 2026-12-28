@@ -99,11 +99,11 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 ## F1 / F2 — Done
 
-- **F1 Saldo Livre**: seção no dashboard e detalhamento na janela "Como é calculado" do Início e em `/insights` ("Gastos") via `useGetOverviewForecast` (`ForecastResponse`, `{ freeBalance }` sempre para hoje). Refeito no F21. Detalhe: `specs/features/01-cash-flow-forecast.md`.
+- **F1 Saldo Livre**: seção no dashboard e detalhamento na janela "Como é calculado" do Início via `useGetOverviewForecast` (`ForecastResponse`, `{ freeBalance }` sempre para hoje). Refeito no F21. Detalhe: `specs/features/01-cash-flow-forecast.md`.
 - **F2 Alertas**: desde o F21 o back não roda mais o job de alertas de orçamento. `notification-bell.tsx` no Header global (`useGetNotifications` + patch read/read-all). ⚠️ migration back `0004` não aplicada → runtime erra até `db:push`. Detalhe: `specs/features/02-budget-alerts.md`.
 
-- **F3 Assinaturas**: `insights/subscription-candidates.tsx` (`useGetTransactionsSubscriptions`), exibido em `insights/adjustments-section.tsx`, + CTA recorrente. Detalhe: `specs/features/03-subscription-detector.md`.
-- **F4 Comparativo**: seção removida em 2026-10-26. Comparativo vs média vem de `useGetOverviewInsights` em `insights/spending-by-category-section.tsx` e `insights/adjustments-section.tsx`. Detalhe: `specs/features/04-comparative-insights.md`.
+- **F3 Assinaturas**: `insights/subscription-candidates.tsx` (`useGetTransactionsSubscriptions`), bloco "Possíveis assinaturas" no fim de `/insights` (linha em `insights/subscription-row.tsx`), + CTA recorrente. Detalhe: `specs/features/03-subscription-detector.md`.
+- **F4 Comparativo**: seção removida em 2026-10-26. Comparativo vs média vem de `useGetOverviewInsights` no painel de `/insights` ("O que mais mudou", `insights/panel-changes.tsx` e `insights/panel-category.tsx`). O F22 substituiu os blocos antigos. Detalhe: `specs/features/04-comparative-insights.md`.
 
 - **F5 Prévias dashboard**: `dashboard/subscriptions-notice.tsx` mostra `previews.subscriptions` do `useGetOverviewDashboard`, clicável → `/insights`. A prévia do comparativo saiu do Início. Detalhe: `specs/features/05-dashboard-previews.md`.
 
@@ -117,7 +117,8 @@ Regen de tipos no commit `5620216` (`Notification.type` virou union com `bill_re
 
 - **F8 Lembrete de contas**: só render — `notification-bell.tsx` diferencia `bill_reminder` pelo `type` (`CalendarClock`/warn). Detalhe: `specs/features/07-bill-reminders.md`.
 - **F9 Milestone de meta**: render `goal_milestone` (`PartyPopper`/income) + `add-value-to-goal.form.tsx` invalida notifications pós add-amount (notificação é síncrona no back). Detalhe: `specs/features/08-goal-milestone-alerts.md`.
-- **F10 Converter assinatura**: botão em `insights/subscription-candidates.tsx` → `usePostRecurringTransactionsFromSubscription`; toast com `nextExecution`; 409/400 via `getErrorMessage`; invalida recorrentes+assinaturas. Detalhe: `specs/features/09-subscription-to-recurring.md`.
+- **F10 Converter assinatura**: botão em `insights/subscription-row.tsx` → `usePostRecurringTransactionsFromSubscription`; toast com `nextExecution`; 409/400 via `getErrorMessage`; invalida recorrentes+assinaturas. Detalhe: `specs/features/09-subscription-to-recurring.md`.
+- **F22 Rio dos gastos** (2026-12): `/insights` (`insights/river-section.tsx`, `river-chart.tsx`, `insights-panel.tsx`) via `useGetOverviewInsights` (`history[].categories`, `comparable`, `dataThrough`) e `useGetOverviewInsightsPlaces`. Categoria aberta em `?category=` (`insights.history.ts`). Depende do back com esses campos.
 
 ## Não implementado / parcial
 
