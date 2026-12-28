@@ -7,3 +7,4 @@ export const GAUGE_STROKE_WIDTH = 4.5;
 export const GAUGE_ARC = { start: 135, sweep: 270 } as const;
 // Em caracteres: a partir daqui o valor em 10cqw encosta nos traços.
 export const GAUGE_LONG_AMOUNT_LENGTH = 13;
+export const GAUGE_DECIMALS = 3;

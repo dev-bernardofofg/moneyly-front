@@ -42,6 +42,13 @@ describe('buildGaugeTicks', () => {
     ]);
   });
 
+  // Servidor e navegador podem diferir na última casa do cosseno, e o React acusaria a diferença.
+  it('rounds the coordinates', () => {
+    const coordinates = buildGaugeTicks(1).flatMap(({ x1, y1, x2, y2 }) => [x1, y1, x2, y2]);
+
+    expect(coordinates.every((value) => Number(value.toFixed(3)) === value)).toBe(true);
+  });
+
   it('leaves the gap of the arc at the bottom', () => {
     const ticks = buildGaugeTicks(1);
     const first = ticks[0]!;
