@@ -17,8 +17,6 @@ export type DashboardChartSeries = DashboardOverview['chart']['data'];
 
 export type SamePoint = NonNullable<FinancialInsights['spending']['samePoint']>;
 
-export type DashboardSubscriptions = DashboardOverview['previews']['subscriptions'];
-
 export type NextPayment = NonNullable<ForecastResponse['freeBalance']['nextPayment']>;
 
 export type FreeBalanceEvent = ForecastResponse['freeBalance']['events'][number];
@@ -175,10 +173,6 @@ export interface ICategoryRankingSectionProps {
   loading: boolean;
   error?: boolean;
   onRetry?: () => void;
-}
-
-export interface ISubscriptionsNoticeProps {
-  subscriptions?: DashboardSubscriptions;
 }
 
 export interface IAccountGroupProps {

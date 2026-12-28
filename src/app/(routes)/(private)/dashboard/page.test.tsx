@@ -28,13 +28,11 @@ vi.mock('./accounts-overview-section', () => ({ AccountsOverviewSection: () => n
 vi.mock('./period-calendar-section', () => ({ PeriodCalendarSection: () => null }));
 vi.mock('./flow-cards', () => ({ FlowCards: () => null }));
 vi.mock('./setup-checklist', () => ({ SetupChecklist: () => null }));
-vi.mock('./subscriptions-notice', () => ({ SubscriptionsNotice: () => null }));
 vi.mock('./dashboard.action', () => ({
   useDashboardAction: () => ({
     data: {
       forecast: undefined,
       accounts: [],
-      subs: undefined,
       samePoint: null,
       recentTransactions: [],
       chartSeries: mocks.chartSeries,
