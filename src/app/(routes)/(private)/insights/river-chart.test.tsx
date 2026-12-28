@@ -213,6 +213,18 @@ describe('RiverLegend', () => {
     expect(onSelectSeries).toHaveBeenCalledWith(null);
   });
 
+  it('mantém a etiqueta da série acesa sem valor no período, para apagá-la', () => {
+    const onSelectSeries = setupLegend('gone');
+
+    const names = screen.getAllByRole('button').map((item) => item.textContent);
+    const gone = button('Viagem, novembro, R$ 0,00');
+
+    expect(names).toEqual(['Alimentação', 'Viagem', 'Demais', 'Não detalhado']);
+    expect(gone).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(gone);
+    expect(onSelectSeries).toHaveBeenCalledWith(null);
+  });
+
   it('acende a série tocada', () => {
     const onSelectSeries = setupLegend(null, 'outubro');
 

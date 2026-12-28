@@ -5,6 +5,7 @@ import type {
   IRiver,
   IRiverCategory,
   IRiverDrawnSeries,
+  IRiverLegendInput,
   IRiverLit,
   IRiverPeriod,
   IRiverSeries,
@@ -173,6 +174,9 @@ export const shapeState = (litId: string | null, seriesId: string): RiverShapeSt
   return 'dimmed';
 };
 
-// A legenda: o que dá para tocar e tem valor no período escolhido.
-export const legendSeries = (river: IRiver, index: number): IRiverDrawnSeries[] =>
-  drawnSeries(river).filter((series) => series.tappable && series.amounts[index] > 0);
+// A legenda: o que dá para tocar e tem valor no período escolhido. A acesa fica mesmo sem valor,
+// para o teclado poder apagá-la.
+export const legendSeries = ({ river, index, litId }: IRiverLegendInput): IRiverDrawnSeries[] =>
+  drawnSeries(river).filter(
+    (series) => series.tappable && (series.amounts[index] > 0 || series.id === litId)
+  );

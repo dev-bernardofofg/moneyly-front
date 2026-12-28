@@ -260,3 +260,9 @@ export interface IRiverRibbonName {
   from: string;
   to: string;
 }
+
+export interface IRiverLegendInput {
+  river: IRiver;
+  index: number;
+  litId: string | null;
+}

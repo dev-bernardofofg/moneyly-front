@@ -16,7 +16,7 @@ export const RiverLegend = ({
 
   return (
     <ul className="flex flex-wrap gap-1">
-      {legendSeries(river, index).map((series) => {
+      {legendSeries({ river, index, litId: lit }).map((series) => {
         const pressed = lit === series.id;
         return (
           <li key={series.id}>
