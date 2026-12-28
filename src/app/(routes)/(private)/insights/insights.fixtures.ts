@@ -71,7 +71,7 @@ const PANEL_OCTOBER = [
 ];
 const PANEL_NOVEMBER = [
   historyCategory('food', 90000, { name: 'Alimentação', count: 0 }),
-  historyCategory('transport', 10000, { name: 'Transporte', count: 37, unposted: 2000 }),
+  historyCategory('transport', 10000, { name: 'Transporte', count: 12, unposted: 2000 }),
 ];
 
 const listed = ({ categoryId, name, amount }: IHistoryCategory, averageAmount: number | null) => ({

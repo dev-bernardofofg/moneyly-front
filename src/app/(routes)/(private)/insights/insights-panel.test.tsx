@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock('@/lib/axios-instance', () => ({ customInstance: mocks.request }));
 
 const places = [
-  { name: 'Uber', amount: 6000, count: 37 },
+  { name: 'Loja Modelo', amount: 6000, count: 12 },
   { name: 'Posto', amount: 2000, count: 1 },
 ];
 
@@ -147,16 +147,16 @@ describe('InsightsPanel category', () => {
     render(<Screen insights={panelInsights()} />);
     press(row('Transporte'));
 
-    expect(await inPanel().findByText('Uber')).toBeInTheDocument();
+    expect(await inPanel().findByText('Loja Modelo')).toBeInTheDocument();
     expect(inPanel().getByRole('heading', { name: 'Transporte' })).toBeInTheDocument();
     expect(textOf()).toContain('R$ 100,00');
     expect(textOf()).toContain('67% vs. outubro');
-    expect(textOf()).toContain('37x');
+    expect(textOf()).toContain('12x');
     expect(textOf()).toContain('Parcelas previstas');
     const columns = inPanel().getByRole('list', { name: 'Valor em cada período' });
     expect(within(columns).getAllByRole('listitem')).toHaveLength(2);
     expect(columns).toHaveTextContent('outubro, R$ 300,00');
-    expect(inPanel().getByRole('link', { name: 'Ver 37 lançamentos' })).toHaveAttribute(
+    expect(inPanel().getByRole('link', { name: 'Ver 12 lançamentos' })).toHaveAttribute(
       'href',
       '/transactions?type=expense&category=transport'
     );
@@ -185,7 +185,7 @@ describe('InsightsPanel category', () => {
     cleanup();
 
     render(<Screen insights={panelInsights()} initial="food" />);
-    expect(await inPanel().findByText('Uber')).toBeInTheDocument();
+    expect(await inPanel().findByText('Loja Modelo')).toBeInTheDocument();
     expect(inPanel().queryByRole('link')).not.toBeInTheDocument();
   });
 
@@ -213,7 +213,7 @@ describe('InsightsPanel category', () => {
     press(retry);
 
     expect(document.activeElement).not.toBe(document.body);
-    expect(await inPanel().findByText('Uber')).toBeInTheDocument();
+    expect(await inPanel().findByText('Loja Modelo')).toBeInTheDocument();
   });
 
   it('shows the summary for an id it does not know', () => {
@@ -313,7 +313,7 @@ describe('InsightsPanel focus', () => {
   it('does not steal the focus on landing', async () => {
     render(<Screen insights={panelInsights()} initial="transport" />);
 
-    expect(await inPanel().findByText('Uber')).toBeInTheDocument();
+    expect(await inPanel().findByText('Loja Modelo')).toBeInTheDocument();
     expect(document.body).toHaveFocus();
   });
 });
