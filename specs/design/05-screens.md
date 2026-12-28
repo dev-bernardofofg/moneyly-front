@@ -44,12 +44,28 @@ Responde quanto devo em cada cartão, como é cada mês, o que há na fatura e a
   parcelas antigos saem antes de os novos entrarem (`SwapFade`), sem aceitar clique na saída. Trocar de mês refaz só
   o detalhe. Com `prefers-reduced-motion`, fica só o fade.
 
-## /check-in
+## /check-in — Check-in
 
-Ritual semanal. Área de soltar arquivos com borda tracejada ("Solte os extratos aqui ou clique para escolher —
-Arquivos .ofx ou .pdf. Pode enviar vários de uma vez.") e cartão "Contas" listando cada conta com o estado
-("sem dados") e o link "Corrigir saldo". Depois do envio: revisão apenas das exceções e confirmação com Saldo Livre antes
-e depois (`check-in-review.tsx`; **fluxo pós-upload não capturado**).
+Ritual semanal numa tela só: ver o que falta, soltar os arquivos, resolver as dúvidas e confirmar.
+
+- **Contas:** título com quantas faltam ("Faltam 3 contas", "Tudo em dia") e uma linha por conta ativa, menos
+  caixinhas. Nome (leva a Contas) e até onde foi o último arquivo; barra de 45 dias até hoje; situação à direita. Na
+  barra: cinza coberto, hachura âmbar o que falta, verde o que o arquivo cobre e uma coluna por dia com movimento. Todo
+  estado tem texto: a cor nunca informa sozinha.
+- **Envio:** faixa tracejada "Arraste os extratos para cá" dentro do mesmo card; soltar vale na página inteira, com o
+  aviso "Solte em qualquer lugar". Depois do envio, a bandeja mostra só o arquivo sendo lido, na fila, sem conta (âmbar)
+  ou com erro (vermelho). Arquivo lido vai para a linha da conta, com o menu "⋮" (mover, remover).
+- **Só isto precisa de você:** uma linha por exceção, com a escolha à direita, e "Confira no app do banco, se quiser" com
+  fatura aberta e saldo das caixinhas.
+- **Resumo**, no fundo de destaque: lançamentos lidos, sozinhos, com você e repetidos, salário, entradas, saídas e
+  "Confirmar check-in".
+- **Resultado:** a linha do tempo fica, com "✓ salvo" por conta. Embaixo, "O que entrou" em blocos por categoria e o
+  medidor do Saldo Livre com o valor de antes e a diferença.
+- **Falha ao gravar:** o que foi salvo fica marcado, a linha com erro diz o motivo e o botão vira "Tentar de novo".
+
+A partir de `lg`, exceções e resumo ficam lado a lado. Abaixo de `md`, a barra vai para baixo do nome, as escolhas ocupam a
+largura toda e o botão de confirmar fica fixo embaixo: acima da navegação no celular, ao lado da barra lateral no
+tablet. Com `prefers-reduced-motion`, as barras, as colunas e a troca de painel não animam.
 
 ## /transactions — Transações
 

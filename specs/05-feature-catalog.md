@@ -30,8 +30,13 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 ## Check-in — `/check-in` (F21)
 
-- `check-in/page.tsx` + `check-in.action.tsx` (reducer e importação) + `check-in.helpers.ts` + `check-in-review.tsx` + `import-category-picker.tsx` + `import-statement.helpers.ts`.
-- Hooks `transactions/transactions.ts` (`usePostTransactionsImportPreview`, `usePostTransactionsImport`) + `accounts`. Vários `.ofx`/`.pdf` de uma vez; a prévia é uma chamada por arquivo e o `accountKey` resolve a conta. Conta nova é perguntada uma vez. Só linha sem categoria identificada e `possible_duplicate` pedem revisão. Arquivo inválido falha sozinho; falha ao confirmar mantém a revisão. Tela final mostra o Saldo Livre antes e depois. Detalhe: `specs/features/01-cash-flow-forecast.md`.
+- `check-in/page.tsx` monta tudo numa tela só, sem passos; `check-in.action.tsx` tem o reducer e a ordem de gravação (cartões, contas, caixinhas, faturas abertas).
+- Contas: `check-in-timeline.tsx` (`-row`, `-bar`) mostra 45 dias por conta: coberto, o que falta, o que o arquivo cobre e o movimento por dia. Geometria e regra do que falta em `check-in-timeline.helpers.ts`; texto da linha e menu "⋮" (`check-in-file-menu.tsx`) em `check-in-row-status.helpers.ts`.
+- Envio: `check-in-upload-strip.tsx`, soltar em qualquer ponto (`src/hooks/use-file-drop.ts`, `check-in-drop-overlay.tsx`) e a bandeja `check-in-file-tray.tsx`, só com o que está sendo lido, sem conta ou com erro. Durante leitura e gravação nada entra.
+- Revisão: `check-in-exceptions.tsx` (uma linha por exceção, `check-in-choice.tsx`, `import-category-picker.tsx`), `check-in-bank-fields.tsx` (fatura aberta e saldo da caixinha) e `check-in-confirm-card.tsx` (resumo, salário e botão, fixo embaixo até 996 px). Resultado: `check-in-result.tsx`.
+- Hooks `transactions/transactions.ts` (`usePostTransactionsImportPreview`, `usePostTransactionsImport`), `accounts` (`usePutAccountsId`, `usePutAccountsIdOpenBill`) e `getOverviewForecast`. Uma prévia por arquivo; o `accountKey` resolve a conta e conta nova é perguntada uma vez.
+- Pedem revisão: linha sem categoria identificada, `possible_duplicate` e `transfer`. Transferência sugerida nunca vem aceita. Item em aberto não bloqueia: entra como lançamento comum.
+- Arquivo inválido, sem conta ou sem categoria fica de fora e não trava os demais. Falha ao gravar mantém a revisão só com o que falta. A cobertura de antes fica no arquivo (`coveredBefore`): depois de gravar, o trecho verde continua. Detalhe: `specs/features/01-cash-flow-forecast.md`.
 
 ## Transactions — `/transactions`
 
