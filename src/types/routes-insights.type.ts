@@ -160,12 +160,6 @@ export interface IRiverHeader {
 
 export type IRiverHeaderNeedInput = Omit<IRiverHeaderInput, 'room'>;
 
-export interface IRiverHeaderSizes {
-  name: number;
-  amount: number;
-  status: number;
-}
-
 export interface IRiverPeriodNameInput {
   period: IRiverPeriod;
   selected: boolean;
