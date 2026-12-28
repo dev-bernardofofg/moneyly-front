@@ -314,11 +314,13 @@ export interface IImportSummary {
   expense: number;
 }
 
-export interface IImportException {
+export interface IImportRow {
   file: ICheckInFile;
   item: ImportPreviewItem;
   row: IImportRowState;
 }
+
+export type IImportException = IImportRow;
 
 export interface IExceptionsCardProps {
   files: ICheckInFile[];

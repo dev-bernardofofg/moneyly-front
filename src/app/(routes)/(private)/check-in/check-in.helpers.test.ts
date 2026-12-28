@@ -940,6 +940,81 @@ describe('spentByCategory', () => {
   it('has nothing to show before anything is saved', () => {
     expect(spentByCategory([previewed('a', [bakery])], names)).toEqual([]);
   });
+
+  describe('with a transfer accepted from another account of the check-in', () => {
+    const sent = item({ externalId: 'sent:1', title: 'Pix enviado' });
+    const received = item({
+      externalId: 'received:1',
+      type: 'income',
+      status: 'transfer',
+      transferOf: { transactionId: 'saved-now', accountId: 'account-1' },
+    });
+    const other = (row: ImportPreviewItem) => previewed('other', [row], { accountId: 'account-2' });
+    const accepted = (row: ImportPreviewItem = received) =>
+      saved(chooseTransfer(other(row), row.externalId));
+
+    it('leaves out the expense that the transfer deleted', () => {
+      const files = [saved(previewed('a', [sent, market])), accepted()];
+
+      expect(spentByCategory(files, names)).toEqual([
+        { key: 'Mercado', name: 'Mercado', amount: 3000 },
+      ]);
+    });
+
+    it('leaves out only one of two equal expenses', () => {
+      const twin = { ...sent, externalId: 'sent:2' };
+      const files = [saved(previewed('a', [sent, twin])), accepted()];
+
+      expect(spentByCategory(files, names)).toEqual([
+        { key: 'Mercado', name: 'Mercado', amount: 2500 },
+      ]);
+    });
+
+    it('leaves out one expense for each accepted transfer', () => {
+      const twin = { ...sent, externalId: 'sent:2' };
+      const second = { ...received, externalId: 'received:2' };
+      const both = chooseTransfer(
+        chooseTransfer(
+          previewed('other', [received, second], { accountId: 'account-2' }),
+          'received:1'
+        ),
+        'received:2'
+      );
+
+      expect(spentByCategory([saved(previewed('a', [sent, twin])), saved(both)], names)).toEqual(
+        []
+      );
+    });
+
+    it('matches up to one day apart, as the import does', () => {
+      const account = saved(previewed('a', [sent]));
+      const oneDay = accepted({ ...received, date: '2026-10-06T03:00:00.000Z' });
+      const overOneDay = accepted({ ...received, date: '2026-10-06T03:00:01.000Z' });
+
+      expect(spentByCategory([account, oneDay], names)).toEqual([]);
+      expect(spentByCategory([account, overOneDay], names)).toHaveLength(1);
+    });
+
+    it.each([
+      { name: 'the transfer was refused', file: saved(other(received)) },
+      {
+        name: 'the transfer was not saved',
+        file: { ...accepted(), status: 'confirmFailed' as const },
+      },
+      { name: 'the amount is another', file: accepted({ ...received, amount: 2501 }) },
+      {
+        name: 'the other side is in another account',
+        file: accepted({
+          ...received,
+          transferOf: { transactionId: 'saved-now', accountId: 'account-3' },
+        }),
+      },
+    ])('keeps the expense when $name', ({ file }) => {
+      expect(spentByCategory([saved(previewed('a', [sent])), file], names)).toEqual([
+        { key: 'Mercado', name: 'Mercado', amount: 2500 },
+      ]);
+    });
+  });
 });
 
 describe('checkInStage', () => {

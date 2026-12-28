@@ -859,6 +859,8 @@ describe('CheckInPage', () => {
       const [row] = confirmMutate.mock.calls[1]![0].data.items;
       expect(row).toMatchObject({ transferOf: OTHER_SIDE.transactionId });
       expect(row).not.toHaveProperty('categoryId');
+      // Aceitar apagou a saída que o arquivo do Inter tinha acabado de gravar.
+      expect(screen.getByText('Nenhum gasto novo')).toBeInTheDocument();
     });
 
     it('transferência sugerida entra como lançamento comum se o usuário não escolher', async () => {

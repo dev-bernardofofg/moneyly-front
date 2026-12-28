@@ -18,6 +18,7 @@ import type {
   CheckInStage,
   ICheckInProgress,
   IImportException,
+  IImportRow,
   ImportPreviewItem,
   IImportRowState,
   ImportSalaryOccurrence,
@@ -30,11 +31,13 @@ import type {
 } from '@/types/routes-check-in.type';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
+import { differenceInMilliseconds, parseISO } from 'date-fns';
 import {
   EXCLUDED_FROM_SUMMARY,
   NOTHING_SAVED_NOTE,
   OPEN_ITEMS_NOTE,
   SALARY_DAY_PATTERN,
+  TRANSFER_MATCH_WINDOW_MS,
   UNNAMED_CATEGORY_NAME,
 } from './check-in.constant';
 import { GAP_DAY_PATTERN } from './check-in-timeline.constant';
@@ -352,24 +355,46 @@ export const describeProgress = ({ files, importing, finished, balance }: ICheck
   return `Prontos: ${ready} · Para revisar: ${review} · Com erro: ${failed}`;
 };
 
+const savedRows = (files: ICheckInFile[]): IImportRow[] =>
+  files
+    .filter(({ status }) => status === 'done')
+    .flatMap((file) =>
+      selectedItems(file).map((item) => ({ file, item, row: file.rows[item.externalId]! }))
+    );
+
+const isOtherSide = ({ file, item }: IImportRow, received: ImportPreviewItem) => {
+  const gap = differenceInMilliseconds(parseISO(item.date), parseISO(received.date));
+  return (
+    accountIdOf(file) === received.transferOf?.accountId &&
+    item.amount === received.amount &&
+    Math.abs(gap) <= TRANSFER_MATCH_WINDOW_MS
+  );
+};
+
 // Só o que virou gasto novo: vínculo e transferência não mudam o que foi gasto.
 export const spentByCategory = (
   files: ICheckInFile[],
   nameById: Map<string, string>
 ): IRankedCategory[] => {
-  const amounts = new Map<string, number>();
-  for (const file of files.filter(({ status }) => status === 'done')) {
-    for (const item of selectedItems(file)) {
-      const row = file.rows[item.externalId]!;
-      if (item.type !== 'expense' || row.mode !== 'create') continue;
+  const saved = savedRows(files);
+  const expenses = saved.filter(
+    ({ item, row }) => item.type === 'expense' && row.mode === 'create'
+  );
+  // Aceitar a transferência apaga, no back, a saída que o arquivo da outra conta tinha gravado.
+  for (const { item, row } of saved) {
+    if (item.type !== 'income' || row.mode !== 'transfer') continue;
+    const deleted = expenses.findIndex((expense) => isOtherSide(expense, item));
+    if (deleted >= 0) expenses.splice(deleted, 1);
+  }
 
-      let name = nameById.get(row.categoryId);
-      if (!name) name = UNNAMED_CATEGORY_NAME;
-      let amount = item.amount;
-      const current = amounts.get(name);
-      if (current !== undefined) amount += current;
-      amounts.set(name, amount);
-    }
+  const amounts = new Map<string, number>();
+  for (const { item, row } of expenses) {
+    let name = nameById.get(row.categoryId);
+    if (!name) name = UNNAMED_CATEGORY_NAME;
+    let amount = item.amount;
+    const current = amounts.get(name);
+    if (current !== undefined) amount += current;
+    amounts.set(name, amount);
   }
 
   return [...amounts].map(([name, amount]) => ({ key: name, name, amount }));

@@ -26,6 +26,9 @@ export const CHOOSE_CATEGORY_LABEL = 'Escolher';
 
 export const SALARY_DAY_PATTERN = 'dd/MM';
 
+// Mesma janela com que o back casa as duas pontas de uma transferência.
+export const TRANSFER_MATCH_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 export const UNNAMED_CATEGORY_NAME = 'Outros';
 
 // Acima disso a bandeja troca os botões de conta por um seletor.
