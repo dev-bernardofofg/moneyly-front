@@ -113,7 +113,7 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 - **F3 Assinaturas**: `insights/subscription-candidates.tsx` (`useGetTransactionsSubscriptions`), bloco "Possíveis assinaturas" no fim de `/insights` (linha em `insights/subscription-row.tsx`), + CTA recorrente. Detalhe: `specs/features/03-subscription-detector.md`.
 - **F4 Comparativo**: seção removida em 2026-10-26. Comparativo vs média vem de `useGetOverviewInsights` no painel de `/insights` ("O que mais mudou", `insights/panel-changes.tsx` e `insights/panel-category.tsx`). O F22 substituiu os blocos antigos. Detalhe: `specs/features/04-comparative-insights.md`.
 
-- **F5 Prévias dashboard**: `dashboard/subscriptions-notice.tsx` mostra `previews.subscriptions` do `useGetOverviewDashboard`, clicável → `/insights`. A prévia do comparativo saiu do Início. Detalhe: `specs/features/05-dashboard-previews.md`.
+- **F5 Prévias dashboard**: nenhuma no Início hoje. A do comparativo saiu antes, e a de assinaturas em 2026-12-28; as possíveis assinaturas ficam no fim de `/insights`. O back segue devolvendo `previews` em `GET /overview/dashboard`, sem uso no front. Detalhe: `specs/features/05-dashboard-previews.md`.
 
 ## F7 — Done
 
