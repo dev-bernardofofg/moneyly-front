@@ -42,4 +42,5 @@ export const NOTHING_SAVED_NOTE = 'Nada é salvo antes disso.';
 
 // Com translate, o painel do SwapFade vira a referência do botão fixo do celular, que pularia de
 // lugar na entrada e na saída: abaixo de md ele só muda a opacidade.
-export const REVIEW_SWAP_CLASS = 'max-md:transition-opacity max-md:translate-none';
+export const REVIEW_SWAP_CLASS =
+  'max-md:motion-safe:transition-opacity max-md:translate-none motion-reduce:transition-none';

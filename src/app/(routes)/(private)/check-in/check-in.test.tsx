@@ -1453,6 +1453,22 @@ describe('CheckInPage', () => {
       await waitForResult();
     });
 
+    it('com movimento reduzido o painel troca sem transição', async () => {
+      await openPlainReview();
+      const panel = screen
+        .getByRole('button', { name: 'Confirmar check-in' })
+        .closest('[class*="starting:"]')!;
+      const reduced = rules.filter(
+        ({ selector, atRules, declarations }) =>
+          'transition-property' in declarations &&
+          /^\.[^:]+(\\:[^:]+)*$/.test(selector) &&
+          panel.matches(selector) &&
+          !atRules.some((atRule) => /no-preference|starting-style/.test(atRule))
+      );
+
+      expect(reduced.at(-1)?.declarations['transition-property']).toBe('none');
+    });
+
     it('entre 768 e 997 px o botão fixo começa depois da barra lateral e encosta embaixo', async () => {
       await openPlainReview();
       const bar = screen.getByRole('button', { name: 'Confirmar check-in' }).parentElement!;
