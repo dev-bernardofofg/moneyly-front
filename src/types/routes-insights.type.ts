@@ -65,6 +65,11 @@ export interface IRiverDrawnSeries {
   tappable: boolean;
 }
 
+export interface IRiverHeightInput {
+  river: IRiver;
+  compact: boolean;
+}
+
 export interface IRiverLit {
   river: IRiver;
   activeSeriesId: string | null;
@@ -283,6 +288,9 @@ export interface IPanelColumn {
   periodId: string;
   name: string;
   amount: number;
+  text: string;
+  // Para coluna estreita, onde o texto com casa decimal quebraria.
+  roundedText: string;
   height: number;
   selected: boolean;
 }

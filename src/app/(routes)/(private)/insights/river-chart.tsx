@@ -5,13 +5,7 @@ import { COMPACT_CHART_WIDTH } from '@/constants/chart.constant';
 import { useElementSize } from '@/hooks/use-element-size';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { IRiverChartProps } from '@/types/routes-insights.type';
-import {
-  CHART_HEIGHT,
-  COMPACT_CHART_HEIGHT,
-  HEADER_GAP,
-  HEADER_HEIGHT,
-  RIVER_LABEL,
-} from './insights.constant';
+import { HEADER_GAP, HEADER_HEIGHT, RIVER_LABEL } from './insights.constant';
 import { RiverBlock } from './river-block';
 import {
   blockName,
@@ -23,7 +17,7 @@ import {
 import { headerSlot, layoutRiver } from './river-layout.helpers';
 import { RiverPeriod } from './river-period';
 import { RiverRibbon } from './river-ribbon';
-import { drawnSeries, litSeriesId, periodIndex, shapeState } from './river.helpers';
+import { chartHeight, drawnSeries, litSeriesId, periodIndex, shapeState } from './river.helpers';
 
 export const RiverChart = ({
   river,
@@ -38,8 +32,7 @@ export const RiverChart = ({
 
   if (!boxSize) {
     // Antes de medir só se sabe se a tela é de celular.
-    let height = CHART_HEIGHT;
-    if (isMobile) height = COMPACT_CHART_HEIGHT;
+    const height = chartHeight({ river, compact: isMobile });
     return (
       <div ref={boxRef}>
         <Skeleton className="w-full" style={{ height }} />

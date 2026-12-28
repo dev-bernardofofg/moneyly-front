@@ -63,6 +63,12 @@ const amountForms = (cents: number, compact: boolean): string[] => {
   return forms;
 };
 
+// A forma mais curta, sem casa decimal: "191 mil".
+export const roundedAmount = (cents: number): string => {
+  const forms = amountForms(cents, true);
+  return forms[forms.length - 1];
+};
+
 const statusDay = (period: IRiverPeriod): string => {
   if (!period.dataThrough) return '';
   return FN_UTILS_DATE.formatInBusinessTZ(period.dataThrough, DAY_MONTH_PATTERN);

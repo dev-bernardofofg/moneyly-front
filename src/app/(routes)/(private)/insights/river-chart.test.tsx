@@ -109,6 +109,30 @@ describe('RiverChart: períodos', () => {
   });
 });
 
+describe('RiverChart: nada à vista', () => {
+  it('não desenha a área em branco e os períodos continuam escolhendo', () => {
+    const empty = riverWith([riverPeriod('outubro', { total: 0 })]);
+    const onSelectPeriod = vi.fn();
+    render(
+      <RiverChart
+        river={empty}
+        activeSeriesId={null}
+        selectedPeriodId="outubro"
+        selectableIds={['outubro']}
+        onSelectSeries={vi.fn()}
+        onSelectPeriod={onSelectPeriod}
+      />
+    );
+
+    const chart = screen.getByRole('group', { name: 'Gastos por categoria em cada período' });
+    expect(Number(chart.getAttribute('height'))).toBeLessThan(100);
+    const period = button('outubro, R$ 0,00, selecionado');
+    expect(period.style.top).toBe('0px');
+    fireEvent.click(period);
+    expect(onSelectPeriod).toHaveBeenCalledWith('outubro');
+  });
+});
+
 describe('RiverChart: período fora do seletor', () => {
   it('vem aria-disabled e o toque não faz nada', () => {
     const { onSelectPeriod } = setupChart(null, 'novembro', ['outubro', 'novembro']);

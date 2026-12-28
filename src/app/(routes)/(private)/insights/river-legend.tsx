@@ -15,7 +15,8 @@ export const RiverLegend = ({
   const lit = litSeriesId({ river, activeSeriesId });
 
   return (
-    <ul className="flex flex-wrap gap-1">
+    // O recuo desconta o respiro do botão: a primeira marca fica na borda do gráfico.
+    <ul className="-ml-[7px] flex flex-wrap gap-x-0.5">
       {legendSeries({ river, index, litId: lit }).map((series) => {
         const pressed = lit === series.id;
         return (
@@ -30,7 +31,7 @@ export const RiverLegend = ({
               })}
               onClick={() => onSelectSeries(pressed ? null : series.id)}
               className={cn(
-                'focus-visible:outline-ring flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-xs focus-visible:outline-2 md:min-h-8',
+                'focus-visible:outline-ring flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border px-1.5 text-xs focus-visible:outline-2 md:min-h-8',
                 pressed
                   ? 'border-foreground bg-muted text-foreground font-semibold'
                   : 'text-muted-foreground hover:bg-muted border-transparent'

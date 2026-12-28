@@ -11,9 +11,7 @@ import type {
 } from '@/types/routes-insights.type';
 import {
   BLOCK_GAP,
-  CHART_HEIGHT,
   COLUMN_GAP_SHARE,
-  COMPACT_CHART_HEIGHT,
   FULL_COLUMN_FILL,
   FULL_COLUMNS,
   HEADER_GAP,
@@ -28,7 +26,7 @@ import {
   SELECTED_COLUMN_SHARE,
 } from './insights.constant';
 import { blockText } from './river-labels.helpers';
-import { drawnSeries, periodIndex } from './river.helpers';
+import { chartHeight, drawnSeries, periodIndex } from './river.helpers';
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
@@ -110,8 +108,7 @@ const placeRibbons = (
 
 export const layoutRiver = (input: IRiverLayoutInput): IRiverLayout => {
   const { river, compact } = input;
-  let height = CHART_HEIGHT;
-  if (compact) height = COMPACT_CHART_HEIGHT;
+  const height = chartHeight({ river, compact });
   const series = drawnSeries(river);
   const placed = placeColumns(input);
   const scale = scaleOf(series, placed.length, height - HEADER_HEIGHT - HEADER_GAP);

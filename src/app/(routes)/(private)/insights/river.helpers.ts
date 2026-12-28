@@ -5,6 +5,7 @@ import type {
   IRiver,
   IRiverCategory,
   IRiverDrawnSeries,
+  IRiverHeightInput,
   IRiverLegendInput,
   IRiverLit,
   IRiverPeriod,
@@ -15,6 +16,10 @@ import { ptBR } from 'date-fns/locale';
 import { OTHERS_ID, UNDETAILED_ID } from '@/constants/insights.constant';
 import {
   CARD_UNPOSTED_CATEGORY_ID,
+  CHART_HEIGHT,
+  COMPACT_CHART_HEIGHT,
+  HEADER_GAP,
+  HEADER_HEIGHT,
   OTHERS_COLOR,
   OTHERS_NAME,
   PERIOD_NAME_PATTERN,
@@ -146,6 +151,14 @@ export const drawnSeries = (river: IRiver): IRiverDrawnSeries[] => {
     tappable: false,
   };
   return [...categories, undetailed, upcoming];
+};
+
+// Sem valor algum à vista não há o que desenhar: ficam só os botões dos períodos.
+export const chartHeight = ({ river, compact }: IRiverHeightInput): number => {
+  const hasAmounts = drawnSeries(river).some((series) => series.amounts.some((value) => value > 0));
+  if (!hasAmounts) return HEADER_HEIGHT + HEADER_GAP;
+  if (compact) return COMPACT_CHART_HEIGHT;
+  return CHART_HEIGHT;
 };
 
 // Id da série que fica acesa: categoria dobrada acende "Demais". Sem nada à vista, nenhuma.

@@ -6,7 +6,12 @@ import type {
   IRiverLayoutInput,
 } from '@/types/routes-insights.type';
 import { describe, expect, it } from 'vitest';
-import { AMOUNT_WIDTH_RATIO, HEADER_HEIGHT, HEADER_OVERHANG } from './insights.constant';
+import {
+  AMOUNT_WIDTH_RATIO,
+  HEADER_GAP,
+  HEADER_HEIGHT,
+  HEADER_OVERHANG,
+} from './insights.constant';
 import { blockText, headerNeed, periodHeader } from './river-labels.helpers';
 import { headerSlot, layoutRiver } from './river-layout.helpers';
 import { riverPeriod, riverSeries, riverWith } from './river.fixtures';
@@ -140,7 +145,7 @@ describe('layoutRiver: faixas', () => {
     expect(layout(riverOf(1)).ribbons).toEqual([]);
   });
 
-  it('fica na altura mínima e sem NaN com todos os totais em zero', () => {
+  it('fica só com o cabeçalho e sem NaN com todos os totais em zero', () => {
     const periods = ['outubro', 'novembro'].map((month) => riverPeriod(month, { total: 0 }));
     const river = riverWith(periods, { series: [riverSeries('a', [0, 0])] });
 
@@ -148,7 +153,7 @@ describe('layoutRiver: faixas', () => {
 
     expect(result.blocks).toEqual([]);
     expect(result.ribbons).toEqual([]);
-    expect(result.height).toBe(layout(riverOf(2)).height);
+    expect(result.height).toBe(HEADER_HEIGHT + HEADER_GAP);
     expect(result.columns.every((column) => column.top === result.height)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/NaN|null/);
   });

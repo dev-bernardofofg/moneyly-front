@@ -25,6 +25,7 @@ import {
   categoryName,
   categoryComparison,
 } from './panel-comparison.helpers';
+import { roundedAmount } from './river-labels.helpers';
 
 export const panelView = ({ insights, river, categoryId }: IPanelViewInput): IPanelView => {
   const summary: IPanelView = { kind: PANEL_VIEW.summary, id: null };
@@ -59,6 +60,8 @@ export const categoryDetail = (
     periodId: period.id,
     name: period.name,
     amount: amounts[index],
+    text: FN_UTILS_NUMBERS.shortAmount(amounts[index]),
+    roundedText: roundedAmount(amounts[index]),
     height: Math.max((amounts[index] / tallest) * MINI_BAR_MAX_HEIGHT, MINI_BAR_MIN_HEIGHT),
     selected: period.id === item?.periodId,
   }));

@@ -166,6 +166,17 @@ describe('InsightsPanel category', () => {
     expect(announcement()).toHaveTextContent('Transporte, R$ 100,00');
   });
 
+  it('has a shorter form of each column amount for narrow columns', () => {
+    const november = [historyCategory('transport', 19050000, { name: 'Transporte' })];
+    render(<Screen insights={panelInsights({ november })} initial="transport" />);
+
+    const columns = inPanel().getByRole('list', { name: 'Valor em cada período' });
+
+    expect(columns.textContent!.replaceAll('\u00a0', ' ')).toContain('novembro, R$ 190.500,00');
+    expect(within(columns).getByText('190,5 mil')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(columns).getByText('191 mil')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('writes the singular and hides the link with no entry', async () => {
     const november = [historyCategory('transport', 10000, { name: 'Transporte', count: 1 })];
     render(<Screen insights={panelInsights({ november })} initial="transport" />);

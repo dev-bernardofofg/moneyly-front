@@ -38,16 +38,25 @@ export const PanelCategory = ({
       </div>
       <ul aria-label={COLUMNS_LABEL} className="flex items-end gap-1.5">
         {columns.map((column) => (
-          <li key={column.periodId} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+          <li
+            key={column.periodId}
+            className="@container flex min-w-0 flex-1 flex-col items-center gap-1"
+          >
             <span className="sr-only">
               {`${column.name}, ${FN_UTILS_NUMBERS.formatCurrency(column.amount)}`}
               {column.selected && `, ${SELECTED_WORD}`}
             </span>
             <span
               aria-hidden
-              className="text-muted-foreground text-[10px] leading-none tabular-nums"
+              className="text-muted-foreground hidden text-[10px] leading-none whitespace-nowrap tabular-nums @[44px]:inline"
             >
-              {FN_UTILS_NUMBERS.shortAmount(column.amount)}
+              {column.text}
+            </span>
+            <span
+              aria-hidden
+              className="text-muted-foreground text-[10px] leading-none whitespace-nowrap tabular-nums @[44px]:hidden"
+            >
+              {column.roundedText}
             </span>
             <span
               aria-hidden
