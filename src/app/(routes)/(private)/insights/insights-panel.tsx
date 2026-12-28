@@ -10,7 +10,13 @@ import { PanelUndetailed } from './panel-undetailed';
 import { panelAnnouncement, panelView } from './panel.helpers';
 import { usePanelFocus } from './use-panel-focus';
 
-export const InsightsPanel = ({ insights, river, categoryId, onSelect }: IInsightsPanelProps) => {
+export const InsightsPanel = ({
+  insights,
+  river,
+  categoryId,
+  onSelect,
+  onOpenEntries,
+}: IInsightsPanelProps) => {
   const view = panelView({ insights, river, categoryId });
   const { panelRef, contentRef, viewKey, keepFocus, openFromPanel } = usePanelFocus(view.id);
 
@@ -43,6 +49,7 @@ export const InsightsPanel = ({ insights, river, categoryId, onSelect }: IInsigh
               categoryId={view.id}
               onBack={back}
               onRetry={keepFocus}
+              onOpenEntries={onOpenEntries}
             />
           )}
           {view.kind === PANEL_VIEW.others && (

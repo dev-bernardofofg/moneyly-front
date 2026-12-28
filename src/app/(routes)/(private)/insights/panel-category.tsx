@@ -24,6 +24,7 @@ export const PanelCategory = ({
   categoryId,
   onBack,
   onRetry,
+  onOpenEntries,
 }: IPanelCategoryProps) => {
   const detail = categoryDetail({ insights, river }, categoryId);
   const { name, color, amount, unposted, count, columns, pill, note } = detail;
@@ -87,8 +88,11 @@ export const PanelCategory = ({
           </span>
         </p>
       )}
-      {count > 0 && (
-        <PanelLink href={transactionsHref({ type: 'expense', category: categoryId })}>
+      {count > 0 && onOpenEntries && (
+        <PanelLink
+          href={transactionsHref({ type: 'expense', category: categoryId })}
+          onClick={onOpenEntries}
+        >
           {seeEntriesLabel(count)}
         </PanelLink>
       )}

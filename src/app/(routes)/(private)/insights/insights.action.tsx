@@ -21,10 +21,11 @@ import {
   pushCategory,
   replaceCategory,
 } from './insights.history';
+import { panelView } from './panel.helpers';
 import { buildRiver } from './river.helpers';
 
 // A categoria aberta mora na URL: abrir empilha uma entrada, e o "voltar" do celular fecha.
-const useOpenCategory = (): IOpenCategory => {
+const useOpenCategory = (view: IInsightsView | null): IOpenCategory => {
   // O nuqs só lê o endereço: quem escreve é o insights.history.
   const [categoryId] = useQueryState(CATEGORY_PARAM, insightsParams.category);
   const pushed = useSyncExternalStore(onEntryChange, isPushedEntry, notPushed);
@@ -53,6 +54,10 @@ const useOpenCategory = (): IOpenCategory => {
     window.history.back();
   };
 
+  // O que vale é o que o painel mostra, não o que o endereço pede.
+  const isOpen = (id: string): boolean =>
+    view !== null && panelView({ ...view, categoryId: id }).id !== null;
+
   const selectCategory = (next: string | null) => {
     // O history.back é assíncrono: um toque antes dele contaria da entrada errada.
     if (pendingBack.current !== null) return;
@@ -60,7 +65,11 @@ const useOpenCategory = (): IOpenCategory => {
     if (next === current) return;
     if (next === null) return close();
     if (current === null) return pushCategory(next);
-    replaceCategory(next);
+    // Entrada empilhada já tem o resumo atrás: trocar basta.
+    if (isPushedEntry() || isOpen(current)) return replaceCategory(next);
+    // Chegou com um id que mostra o resumo: empilhar, para o voltar não sair da tela.
+    replaceCategory(null);
+    pushCategory(next);
   };
 
   return { categoryId, selectCategory };
@@ -69,7 +78,6 @@ const useOpenCategory = (): IOpenCategory => {
 export const useInsightsAction = (): IInsightsAction => {
   const { selectedPeriodId, setSelectedPeriodId, periods } = usePeriod();
   const isNarrow = useIsBelowSm();
-  const { categoryId, selectCategory } = useOpenCategory();
   const [firstPeriodId, setFirstPeriodId] = useState<string | null>(null);
   const [kept, setKept] = useState<FinancialInsights | null>(null);
 
@@ -95,6 +103,18 @@ export const useInsightsAction = (): IInsightsAction => {
   if (isNarrow) maxPeriods = NARROW_COLUMNS;
   let view: IInsightsView | null = null;
   if (insights) view = { insights, river: buildRiver({ insights, maxPeriods, firstPeriodId }) };
+  const { categoryId, selectCategory } = useOpenCategory(view);
+  const selectableIds = periods.map((period) => period.id);
+
+  // Os links que saem da tela levam o período do app: tem que ser o que o painel mostra.
+  let selectShownPeriod: (() => void) | null = null;
+  if (insights) {
+    const shownId = insights.period.id;
+    const isSelected = !selectedPeriodId || shownId === selectedPeriodId;
+    if (isSelected || selectableIds.includes(shownId)) {
+      selectShownPeriod = () => setSelectedPeriodId(shownId);
+    }
+  }
 
   const selectPeriod = (nextPeriodId: string) => {
     if (!view) return;
@@ -106,12 +126,13 @@ export const useInsightsAction = (): IInsightsAction => {
   return {
     view,
     categoryId,
-    selectableIds: periods.map((period) => period.id),
+    selectableIds,
     isLoading: !view && !hasError,
     isStale,
     hasError,
     retry: () => query.refetch(),
     selectCategory,
     selectPeriod,
+    selectShownPeriod,
   };
 };

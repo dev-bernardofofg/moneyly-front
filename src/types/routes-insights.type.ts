@@ -10,6 +10,8 @@ export interface IInsightsPanelProps {
   // Id de categoria, 'others' ou 'undetailed'; null mostra o resumo.
   categoryId: string | null;
   onSelect: (categoryId: string | null) => void;
+  // Leva o período da tela para Transações; null quando o seletor não o lista.
+  onOpenEntries: (() => void) | null;
 }
 
 export interface ISubscriptionRowProps {
@@ -334,6 +336,7 @@ export interface IPanelCategoryProps {
   categoryId: string;
   onBack: () => void;
   onRetry: () => void;
+  onOpenEntries: IInsightsPanelProps['onOpenEntries'];
 }
 
 export interface ICategoryPlacesProps {
@@ -409,6 +412,7 @@ export interface IPanelRowButtonProps {
 
 export interface IPanelLinkProps {
   href: string;
+  onClick?: () => void;
   children: ReactNode;
 }
 
@@ -427,6 +431,7 @@ export interface IInsightsAction {
   retry: () => void;
   selectCategory: (categoryId: string | null) => void;
   selectPeriod: (periodId: string) => void;
+  selectShownPeriod: IInsightsPanelProps['onOpenEntries'];
 }
 
 export interface IOpenCategory {
@@ -435,7 +440,10 @@ export interface IOpenCategory {
 }
 
 export type IRiverSectionProps = IInsightsView &
-  Pick<IInsightsAction, 'categoryId' | 'selectableIds' | 'selectCategory' | 'selectPeriod'>;
+  Pick<
+    IInsightsAction,
+    'categoryId' | 'selectableIds' | 'selectCategory' | 'selectPeriod' | 'selectShownPeriod'
+  >;
 
 export type IInsightsTotalsProps = Pick<IInsightsView, 'insights'>;
 

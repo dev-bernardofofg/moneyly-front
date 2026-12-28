@@ -62,6 +62,7 @@ const Screen = ({ insights, initial = null }: IPanelScreenProps) => {
         river={river}
         categoryId={categoryId}
         onSelect={setCategoryId}
+        onOpenEntries={() => {}}
       />
     </QueryClientProvider>
   );

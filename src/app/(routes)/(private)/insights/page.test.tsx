@@ -424,6 +424,73 @@ describe('InsightsPage category in the address', () => {
   });
 });
 
+describe('InsightsPage category that shows the summary', () => {
+  it('cleans the address and pushes, so back stays on the page', async () => {
+    await enter(at(UNKNOWN));
+    await summary();
+
+    fireEvent.click(legend('Alimentação'));
+    expect(address()).toBe(at(FOOD));
+
+    await browserBack('/insights');
+    expect(await summary()).toBeInTheDocument();
+    await browserBack('/dashboard');
+  });
+
+  it('keeps one entry when the pushed category is gone from the data', async () => {
+    await enter();
+    fireEvent.click(legend('Alimentação'));
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      const reply = await answerWith()(config);
+      if (config.url !== '/overview/insights') return reply;
+      const data = reply.data as FinancialInsights;
+      const without = data.history.map((item) => ({
+        ...item,
+        categories: item.categories.filter((category) => category.categoryId !== FOOD),
+      }));
+      return { data: { ...data, history: without } };
+    });
+    await act(() => client.invalidateQueries());
+    await summary();
+
+    fireEvent.click(legend('Transporte'));
+
+    await browserBack('/insights');
+    await browserBack('/dashboard');
+  });
+});
+
+describe('InsightsPage entries link while the period differs', () => {
+  const link = () => inPanel().queryByRole('link', { name: 'Ver 3 lançamentos' });
+  const failNext = async (next: number) => {
+    const view = await enter(at(FOOD));
+    mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
+      if (config.url === '/overview/insights') throw new Error('down');
+      return answerWith()(config);
+    });
+    mocks.periodId = `p${next}`;
+    view.rerender(pageTree(client));
+    expect(await screen.findByText(INSIGHTS_ERROR)).toBeInTheDocument();
+    return view;
+  };
+
+  it('selects the period on screen before leaving', async () => {
+    await failNext(10);
+
+    fireEvent.click(link()!);
+
+    expect(mocks.setPeriod).toHaveBeenCalledWith('p11');
+  });
+
+  it('has no link when the selector does not list the period on screen', async () => {
+    const view = await failNext(10);
+    mocks.listed = ['p9', 'p10'];
+    view.rerender(pageTree(client));
+
+    expect(link()).not.toBeInTheDocument();
+  });
+});
+
 describe('InsightsPage subscriptions', () => {
   const answering = (subscriptions: () => unknown) =>
     mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {

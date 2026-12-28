@@ -17,6 +17,7 @@ export const RiverSection = ({
   selectableIds,
   selectCategory,
   selectPeriod,
+  selectShownPeriod,
 }: IRiverSectionProps) => {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -71,6 +72,7 @@ export const RiverSection = ({
           river={river}
           categoryId={categoryId}
           onSelect={selectCategory}
+          onOpenEntries={selectShownPeriod}
         />
       </div>
     </div>
