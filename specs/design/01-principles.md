@@ -27,7 +27,7 @@ corrigir esse número.
 ## Princípios que o código já pratica
 
 1. **Um número principal por tela.** Saldo Livre no Início e em Gastos; totais no topo das listas.
-2. **Transparência do cálculo.** Todo valor derivado tem rota para a explicação ("Ver como é calculado" → Gastos).
+2. **Transparência do cálculo.** Todo valor derivado tem rota para a explicação ("Ver como é calculado" abre a janela no próprio cartão).
 3. **Confiança explícita.** O Saldo Livre mostra nível de confiança (baixa/média/alta) e o frescor das contas.
 4. **Cor tem significado fixo.** Verde = entrada/ok; vermelho = saída/crítico; azul = informativo; a cor nunca é o único
    sinal (ícone, texto "Entrada/Saída", sinal do valor acompanham).

@@ -41,7 +41,7 @@ Dentro de uma `Section` ("Saldo Livre", ícone carteira): bloco `rounded-xl bg-p
 1. valor `text-3xl bold` (verde-forte; vermelho-forte se negativo) e "até dd/MM" abaixo;
 2. linha de frescor das contas (`describeFreshness`);
 3. lista de definição: "Próximo pagamento" (salário + horas) e "Já comprometido depois";
-4. rodapé: ícone medidor + "Confiança baixa/média/alta" e link "Ver como é calculado";
+4. rodapé: ícone medidor + "Confiança baixa/média/alta" e botão "Ver como é calculado" (abre a janela "Como é calculado");
 5. ações: botão primário "Fazer check-in" e outline "Registrar horas" (abre diálogo). Variante `compact` esconde 2 e 5.
 
 Estados: carregando (2 skeletons), erro (`role=alert`, texto muted).

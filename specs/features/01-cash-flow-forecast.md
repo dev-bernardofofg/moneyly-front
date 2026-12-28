@@ -18,7 +18,8 @@ Regra geral: nenhuma fórmula financeira no front. Componentes exibem os valores
 
 - Seção principal "Saldo Livre" (`dashboard/free-balance-section.tsx`): valor, data limite (`until`),
   frescor das contas (`dashboard/freshness.helpers.ts`), próximo pagamento (salário + horas), já
-  comprometido depois (`committedAfter`), confiança e link "Ver como é calculado" para `/insights`.
+  comprometido depois (`committedAfter`), confiança e botão "Ver como é calculado", que abre a janela "Como é calculado"
+  (`components/cards/free-balance-breakdown-dialog.tsx`) com o cálculo aberto, também no modo `compact`.
 - Botões "Fazer check-in" (vai a `/check-in`) e "Registrar horas" (abre o form de hora extra em dialog, sem
   sair da home). O modo `compact` esconde frescor e botões e é usado na prévia do onboarding.
 - Estados de carregamento e erro.
@@ -42,10 +43,11 @@ tela pede para cadastrar uma.
 
 ### `/insights` ("Gastos")
 
-- Seção "Como o Saldo Livre é calculado" (`insights/free-balance-breakdown-section.tsx`) no topo, com as
+- Bloco "Quanto ainda posso gastar" (`insights/free-balance-breakdown-block.tsx`, sobre
+  `components/cards/free-balance-breakdown.tsx`) no topo, com as
   linhas de `freeBalance.components`: saldo das contas, outras entradas previstas, contas recorrentes a
   pagar e faturas a pagar.
-- Mensagens determinísticas em `insights/free-balance-messages.ts` (texto fixo + valores do contrato).
+- Mensagens determinísticas em `components/cards/free-balance-breakdown.helpers.ts` (texto fixo + valores do contrato).
   Sem IA.
 
 ### Onboarding
@@ -74,7 +76,8 @@ recurringExpense,cardBills},nextPayment,committedAfter}`.
 
 ## Testes
 
-Vitest + Testing Library: `free-balance-section`, `free-balance-breakdown-section` (inclui mensagens),
+Vitest + Testing Library: `free-balance-section`, `free-balance-breakdown` (inclui mensagens),
+`free-balance-breakdown-block`,
 `freshness.helpers`, `check-in` e `check-in.helpers`, `navigation`, `initial-config-dialog`.
 
 ## Contas e cartões (F12)

@@ -5,40 +5,15 @@ import type { ReactNode } from 'react';
 
 export type InsightCategory = FinancialInsights['categories'][number];
 
-export interface ICompositionSegment {
-  key: 'free' | 'recurring' | 'cards';
-  label: string;
-  value: number;
-  color: string;
-}
-
 export interface IAdjustmentsSectionProps {
   categories: InsightCategory[];
 }
 
-export interface IFreeBalanceBreakdownSectionProps {
+export interface IFreeBalanceBreakdownBlockProps {
   forecast?: ForecastResponse;
   loading: boolean;
   error: boolean;
   onRetry?: () => void;
-}
-
-export interface IBreakdownLineProps {
-  label: string;
-  value: number;
-  sign: '+' | '−';
-  note?: string;
-}
-
-export interface ICompositionBarProps {
-  forecast: ForecastResponse;
-}
-
-export interface IForecastOverrides {
-  components?: Partial<ForecastResponse['freeBalance']['components']>;
-  total?: number;
-  confidence?: ForecastResponse['freeBalance']['confidence'];
-  informedBills?: ForecastResponse['freeBalance']['informedBills'];
 }
 
 export interface IVersusAverageNote {

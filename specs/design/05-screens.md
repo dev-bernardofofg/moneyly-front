@@ -16,6 +16,8 @@ Responde quanto sobra até o salário. Vermelho e verde só com significado; lin
 
 - **Topo:** `Saldo Livre` (dois terços) com prazo, valor por dia e frescor, que só cita conta atrasada. Ao lado, um card
   com Entradas e Saídas e a comparação com a média embaixo de Saídas.
+- **Ver como é calculado:** botão no `Saldo Livre` (também no onboarding) que abre a janela "Como é calculado": valor,
+  destino do dinheiro, explicações e o cálculo completo já aberto. Esc fecha e o foco volta ao botão.
 - **Avisos em linha:** possíveis assinaturas e "Deixe o Moneyly completo" (dispensável).
 - **Faturas abertas / do período:** uma linha por fatura (data, cartão, valor), por vencimento. No período atual, a linha
   "Salário dd/mm" separa as que já saíram do Saldo Livre das que ficam para depois. Ao abrir a linha: categorias,

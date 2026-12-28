@@ -14,6 +14,7 @@ import { BlockError } from '@/components/states/block-error';
 import { describeFreshness } from './account-freshness.helpers';
 import { DeltaPill } from './delta-pill';
 import { describeBalanceDelta } from './delta-pill.helpers';
+import { FreeBalanceBreakdownDialog } from './free-balance-breakdown-dialog';
 import { FreeBalanceGauge } from './free-balance-gauge';
 import { GAUGE_LONG_AMOUNT_LENGTH } from './free-balance-gauge.constant';
 import { describeGauge, gaugeFill } from './free-balance-gauge.helpers';
@@ -208,16 +209,10 @@ export const FreeBalanceSection = ({
             </BaseDialog>
           </>
         )}
-        {/* O detalhamento (contas, entradas, recorrentes, faturas) mora em /insights. */}
-        <Link
-          href={ROUTES.INSIGHTS}
-          className={cn(
-            'inline-flex min-h-6 w-full items-center justify-center text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline',
-            compact && 'sm:ml-auto sm:w-auto'
-          )}
-        >
-          Ver como é calculado
-        </Link>
+        <FreeBalanceBreakdownDialog
+          forecast={forecast}
+          className={cn(compact && 'sm:ml-auto sm:w-auto')}
+        />
       </div>
     </section>
   );

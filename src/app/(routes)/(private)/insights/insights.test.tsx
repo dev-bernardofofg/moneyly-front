@@ -1,10 +1,9 @@
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
-import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import type { InsightCategory, IInsightsTestWrapperProps } from '@/types/routes-insights.type';
 import { afterEach, describe, expect, it } from 'vitest';
-import { foldCategories, freeBalanceComposition, risingCategories } from './insights.helpers';
+import { foldCategories, risingCategories } from './insights.helpers';
 import { SpendingByCategorySection } from './spending-by-category-section';
 import { SpendingHistorySection } from './spending-history-section';
 
@@ -24,18 +23,6 @@ const category = (
   signal: 'stable',
   ...extra,
 });
-
-const forecastWith = (total: number, components: Record<string, number>) =>
-  ({
-    freeBalance: {
-      total,
-      components: {
-        recurringExpense: 0,
-        cardBills: 0,
-        ...components,
-      },
-    },
-  }) as unknown as ForecastResponse;
 
 const makeInsights = (
   overrides: Partial<FinancialInsights['spending']> = {}
@@ -97,27 +84,6 @@ const wrapper = ({ children }: IInsightsTestWrapperProps) => (
 );
 
 describe('insights helpers', () => {
-  it('splits the period money into free and committed, summing to the whole', () => {
-    const composition = freeBalanceComposition(
-      forecastWith(50000, { recurringExpense: 30000, cardBills: 20000 })
-    );
-
-    expect(composition.periodMoney).toBe(100000);
-    expect(composition.shortfall).toBe(0);
-    expect(composition.segments.map((segment) => [segment.key, segment.value])).toEqual([
-      ['free', 50000],
-      ['recurring', 30000],
-      ['cards', 20000],
-    ]);
-  });
-
-  it('reports the shortfall when commitments exceed the period money', () => {
-    const composition = freeBalanceComposition(forecastWith(-10000, { recurringExpense: 30000 }));
-
-    expect(composition.shortfall).toBe(10000);
-    expect(composition.segments.map((segment) => segment.key)).toEqual(['recurring']);
-  });
-
   it('folds the tail of the categories into one row', () => {
     const many = Array.from({ length: 9 }, (_, index) =>
       category(`C${index}`, 1000 - index, { share: 10 })
