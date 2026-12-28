@@ -152,18 +152,18 @@ export const selectionId = (categoryId: string): string => {
 // Média de cada categoria nos períodos comparados, inclusive da que zerou no escolhido:
 // `insights.categories` só traz o que teve gasto nele.
 const categoryAverages = (insights: FinancialInsights): Map<string, number> => {
-  const { periodsCompared } = insights.spending;
+  // Divide pelos períodos somados aqui: `periodsCompared` conta também os de fora da janela.
+  const compared = comparedItems(insights);
   const sums = new Map<string, number>();
-  for (const { categoryId, amount } of comparedItems(insights).flatMap((item) => item.categories)) {
+  for (const { categoryId, amount } of compared.flatMap((item) => item.categories)) {
     let sum = amount;
     const known = sums.get(categoryId);
     if (known) sum += known;
     sums.set(categoryId, sum);
   }
   const averages = new Map<string, number>();
-  if (periodsCompared === 0) return averages;
   for (const [categoryId, sum] of sums) {
-    averages.set(categoryId, Math.max(Math.round(sum / periodsCompared), 0));
+    averages.set(categoryId, Math.max(Math.round(sum / compared.length), 0));
   }
   for (const { categoryId, averageAmount } of insights.categories) {
     // Estorno maior que as compras deixa a média negativa: conta como não ter gasto antes.

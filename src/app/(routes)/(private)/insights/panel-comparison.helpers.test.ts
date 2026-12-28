@@ -125,7 +125,7 @@ describe('categoryChanges', () => {
     expect(changes[0].color).toBe(SERIES_COLORS[0]);
   });
 
-  it('divides what zeroed by the periods compared, skipping the ones that do not count', () => {
+  it('divides what zeroed by the compared periods it can see, skipping what does not count', () => {
     const insights = panelInsights({ spending: { periodsCompared: 3 } });
     insights.history.unshift(
       historyItem(9, {
@@ -136,7 +136,32 @@ describe('categoryChanges', () => {
 
     const fun = categoryChanges(insights, riverOf(insights)).find((item) => item.name === 'Lazer');
 
-    expect(fun?.delta).toBe(-6667);
+    expect(fun?.delta).toBe(-20000);
+  });
+
+  it('matches the total when a compared period is older than the window', () => {
+    // Oito períodos, p7 escolhido: a janela vai de p3 a p8 e a média, de p2 a p6.
+    const fun = [historyCategory('fun', 10000, { name: 'Lazer' })];
+    const history = [3, 4, 5, 6].map((month) => historyItem(month, { categories: fun }));
+    history.push(historyItem(7, { isSelected: true }));
+    history.push(historyItem(8, { isOpen: true, comparable: false }));
+    const base = panelInsights();
+    const insights = {
+      ...base,
+      history,
+      categories: [],
+      spending: {
+        ...base.spending,
+        expense: 0,
+        projectedExpense: 0,
+        averageExpense: 10000,
+        deltaPct: -100,
+        periodsCompared: 5,
+      },
+    };
+
+    expect(totalChange(insights).delta).toBe(-10000);
+    expect(categoryChanges(insights, riverOf(insights))[0].delta).toBe(-10000);
   });
 
   it('has no difference and sorts by amount without comparison', () => {
