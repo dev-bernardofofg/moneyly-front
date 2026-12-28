@@ -118,6 +118,36 @@ describe('CheckInConfirmCard', () => {
     expect(screen.getByText('Nada é salvo antes disso.')).toBeInTheDocument();
   });
 
+  it('does not say that nothing is saved while saving', () => {
+    renderCard([statement()], { importing: true, openCount: 1 });
+
+    expect(
+      screen.getByText('O que ficar em aberto entra como lançamento comum.')
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    { name: 'before anything is saved', others: [], note: /^1 arquivo.*Nada é salvo antes disso/ },
+    {
+      name: 'after a partial save',
+      others: [statement('b.ofx', { status: 'done' })],
+      note: /^1 arquivo fica de fora\.$/,
+    },
+  ])('shows no numbers when no file is ready, $name', ({ others, note }) => {
+    const missing = readFile('a.ofx', importPreview([importItem({ suggestedCategoryId: null })]));
+    renderCard([missing, ...others], { canConfirm: false });
+
+    expect(
+      screen.getByRole('heading', { name: 'Nada pronto para salvar ainda' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/lançamentos?$|Lidos em|Ainda não salvo/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.queryByText('Outras entradas')).not.toBeInTheDocument();
+    expect(screen.queryByText('Saídas')).not.toBeInTheDocument();
+    expect(screen.getByText(note)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar check-in' })).toBeDisabled();
+  });
+
   it.each([
     [1, '1 arquivo fica de fora.'],
     [2, '2 arquivos ficam de fora.'],

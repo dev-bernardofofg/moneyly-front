@@ -1127,7 +1127,7 @@ describe('CheckInPage', () => {
       await waitFor(() => expect(confirmMutate).toHaveBeenCalledTimes(1));
 
       fireEvent.dragEnter(window, dragOf('outro.ofx'));
-      expect(screen.getByRole('status')).toHaveTextContent(/^Espere terminar de ler$/);
+      expect(screen.getByRole('status')).toHaveTextContent(/^Espere terminar de salvar$/);
       fireEvent.drop(window, dragOf('outro.ofx'));
       expect(screen.getByRole('button', { name: '+ Outro arquivo' })).toBeDisabled();
       finishConfirm(RESULT);
@@ -1253,6 +1253,9 @@ describe('CheckInPage', () => {
     expect(await screen.findByText('Loja Exemplo')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Confirmar check-in' })).toBeDisabled();
     expect(accountRow().getByRole('alert')).toHaveTextContent('Escolha a categoria');
+    expect(
+      screen.getByRole('heading', { name: 'Nada pronto para salvar ainda' })
+    ).toBeInTheDocument();
 
     fireEvent.keyDown(screen.getByRole('button', { name: /^Categoria de Loja Exemplo/ }), {
       key: 'Enter',
@@ -1260,6 +1263,7 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByRole('menuitemradio', { name: MERCADO.name }));
 
     expect(screen.getByRole('button', { name: 'Confirmar check-in' })).toBeEnabled();
+    expect(screen.getByText('Lidos em 1 arquivo')).toBeInTheDocument();
   });
 
   it('só com arquivo em erro não mostra exceções nem resumo', async () => {

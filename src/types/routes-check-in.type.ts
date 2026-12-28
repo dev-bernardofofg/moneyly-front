@@ -341,6 +341,12 @@ export interface ICheckInSalaryProps {
   onChange: (fileId: string, externalId: string, salary: boolean) => void;
 }
 
+export interface ICheckInConfirmNote {
+  files: ICheckInFile[];
+  openCount: number;
+  importing: boolean;
+}
+
 export interface ICheckInConfirmCardProps {
   files: ICheckInFile[];
   openCount: number;
@@ -404,6 +410,7 @@ export interface ITimelineInput {
 export interface ICheckInDropOverlayProps {
   count: number | null;
   busy: boolean;
+  importing: boolean;
 }
 
 export interface ICheckInUploadStripProps {

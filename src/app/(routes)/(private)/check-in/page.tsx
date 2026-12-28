@@ -216,7 +216,7 @@ const CheckInPage = () => {
           {content}
         </div>
       </div>
-      <CheckInDropOverlay count={dropCount} busy={busy} />
+      <CheckInDropOverlay count={dropCount} busy={busy} importing={importing} />
     </Fade>
   );
 };

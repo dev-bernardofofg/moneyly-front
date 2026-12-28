@@ -12,6 +12,7 @@ import type {
   CheckInAction,
   ICheckInCheck,
   ICheckInChoiceOption,
+  ICheckInConfirmNote,
   ICheckInFile,
   ICheckInPreviewedAction,
   CheckInStage,
@@ -323,14 +324,14 @@ export const leftOutCount = (files: ICheckInFile[]) =>
       (file.status === 'needsAccount' || file.status === 'failed' || hasMissingCategory(file))
   ).length;
 
-export const describeConfirmNote = (files: ICheckInFile[], openCount: number) => {
+export const describeConfirmNote = ({ files, openCount, importing }: ICheckInConfirmNote) => {
   const notes: string[] = [];
   const leftOut = leftOutCount(files);
   if (leftOut === 1) notes.push('1 arquivo fica de fora.');
   if (leftOut > 1) notes.push(`${leftOut} arquivos ficam de fora.`);
   if (openCount > 0) notes.push(OPEN_ITEMS_NOTE);
-  // Depois de uma falha parcial parte do lote já está salva.
-  if (!files.some((file) => file.status === 'done')) notes.push(NOTHING_SAVED_NOTE);
+  // Gravando, ou depois de uma falha parcial, parte do lote já está salva.
+  if (!importing && !files.some((file) => file.status === 'done')) notes.push(NOTHING_SAVED_NOTE);
   return notes.join(' ');
 };
 

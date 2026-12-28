@@ -26,7 +26,8 @@ export const CheckInConfirmCard = ({
   const otherIncome = salary.rows
     .filter((row) => row.checked)
     .reduce((total, row) => total - row.item.amount, summary.income);
-  const note = describeConfirmNote(files, openCount);
+  const note = describeConfirmNote({ files, openCount, importing });
+  const hasFiles = summary.fileCount > 0;
 
   let heading = `Lidos em ${summary.fileCount} arquivos`;
   if (summary.fileCount === 1) heading = 'Lidos em 1 arquivo';
@@ -38,21 +39,27 @@ export const CheckInConfirmCard = ({
   return (
     // Sem glass: o backdrop-filter prenderia o botão fixo do celular dentro do cartão.
     <section className="flex flex-col gap-3 rounded-2xl border border-border bg-highlight p-5 md:p-6">
-      <div>
-        <p className="text-[13px] font-medium text-muted-foreground">{heading}</p>
-        <p className="text-[28px] font-semibold tabular-nums">
-          {summary.read} {summary.read === 1 ? 'lançamento' : 'lançamentos'}
-        </p>
-      </div>
+      {hasFiles ? (
+        <>
+          <div>
+            <p className="text-[13px] font-medium text-muted-foreground">{heading}</p>
+            <p className="text-[28px] font-semibold tabular-nums">
+              {summary.read} {summary.read === 1 ? 'lançamento' : 'lançamentos'}
+            </p>
+          </div>
 
-      <ul className="grid grid-cols-3 gap-2">
-        {SUMMARY_STATS.map(({ key, label }) => (
-          <li key={key} className="rounded-xl bg-card p-3">
-            <p className="text-xl font-semibold tabular-nums">{summary[key]}</p>
-            <p className="text-[13px] text-muted-foreground">{label}</p>
-          </li>
-        ))}
-      </ul>
+          <ul className="grid grid-cols-3 gap-2">
+            {SUMMARY_STATS.map(({ key, label }) => (
+              <li key={key} className="rounded-xl bg-card p-3">
+                <p className="text-xl font-semibold tabular-nums">{summary[key]}</p>
+                <p className="text-[13px] text-muted-foreground">{label}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <h2 className="text-[17px] font-semibold">Nada pronto para salvar ainda</h2>
+      )}
 
       {salary.rows.length > 0 && (
         <div className="space-y-2">
@@ -100,16 +107,20 @@ export const CheckInConfirmCard = ({
         </div>
       )}
 
-      <dl className="space-y-2 text-sm">
-        <div className="flex justify-between gap-3">
-          <dt className="text-muted-foreground">Outras entradas</dt>
-          <dd className="font-semibold tabular-nums text-income-strong">+ {money(otherIncome)}</dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt className="text-muted-foreground">Saídas</dt>
-          <dd className="font-semibold tabular-nums">− {money(summary.expense)}</dd>
-        </div>
-      </dl>
+      {hasFiles && (
+        <dl className="space-y-2 text-sm">
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted-foreground">Outras entradas</dt>
+            <dd className="font-semibold tabular-nums text-income-strong">
+              + {money(otherIncome)}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted-foreground">Saídas</dt>
+            <dd className="font-semibold tabular-nums">− {money(summary.expense)}</dd>
+          </div>
+        </dl>
+      )}
 
       <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-[68px] max-md:z-10 max-md:border-t max-md:border-border max-md:bg-card/90 max-md:p-3 max-md:backdrop-blur">
         <BaseButton

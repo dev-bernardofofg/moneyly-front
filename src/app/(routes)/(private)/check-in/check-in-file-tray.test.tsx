@@ -130,23 +130,27 @@ describe('CheckInFileTray', () => {
 
 describe('CheckInDropOverlay', () => {
   it('draws nothing while there is no drag', () => {
-    const { container } = render(<CheckInDropOverlay count={null} busy={false} />);
+    const { container } = render(
+      <CheckInDropOverlay count={null} busy={false} importing={false} />
+    );
 
     expect(container).toBeEmptyDOMElement();
   });
 
   it('says how many files are being dragged', () => {
-    const { rerender } = render(<CheckInDropOverlay count={3} busy={false} />);
+    const { rerender } = render(<CheckInDropOverlay count={3} busy={false} importing={false} />);
     expect(screen.getByRole('status')).toHaveTextContent('Solte em qualquer lugar3 arquivos');
 
-    rerender(<CheckInDropOverlay count={1} busy={false} />);
+    rerender(<CheckInDropOverlay count={1} busy={false} importing={false} />);
     expect(screen.getByRole('status')).toHaveTextContent('Solte em qualquer lugar1 arquivo');
   });
 
-  it('asks to wait while busy, without the count', () => {
-    render(<CheckInDropOverlay count={3} busy />);
-
+  it('asks to wait while reading or saving, without the count', () => {
+    const { rerender } = render(<CheckInDropOverlay count={3} busy importing={false} />);
     expect(screen.getByRole('status')).toHaveTextContent(/^Espere terminar de ler$/);
+
+    rerender(<CheckInDropOverlay count={3} busy importing />);
+    expect(screen.getByRole('status')).toHaveTextContent(/^Espere terminar de salvar$/);
   });
 });
 

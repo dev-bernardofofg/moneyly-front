@@ -1,11 +1,12 @@
 import type { ICheckInDropOverlayProps } from '@/types/routes-check-in.type';
 import { Upload } from 'lucide-react';
 
-export const CheckInDropOverlay = ({ count, busy }: ICheckInDropOverlayProps) => {
+export const CheckInDropOverlay = ({ count, busy, importing }: ICheckInDropOverlayProps) => {
   if (count === null) return null;
 
   let title = 'Solte em qualquer lugar';
   if (busy) title = 'Espere terminar de ler';
+  if (importing) title = 'Espere terminar de salvar';
 
   return (
     // Sem pointer-events: o overlay não pode entrar na contagem de dragenter/dragleave.
