@@ -24,6 +24,7 @@ import {
   colorOf,
   categoryName,
   categoryComparison,
+  categoryFacts,
 } from './panel-comparison.helpers';
 import { roundedAmount } from './river-labels.helpers';
 
@@ -68,6 +69,7 @@ export const categoryDetail = (
 
   const detail: ICategoryDetail = {
     ...categoryComparison(insights, categoryId),
+    facts: categoryFacts(insights, categoryId),
     name: categoryName(insights, categoryId),
     color: colorOf(river, categoryId),
     amount: 0,

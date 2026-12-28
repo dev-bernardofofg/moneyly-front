@@ -8,6 +8,7 @@ import type { IPanelCategoryProps } from '@/types/routes-insights.type';
 import { CategoryPlaces } from './category-places';
 import {
   COLUMNS_LABEL,
+  FACT_SEPARATOR,
   NOTHING_IN_PERIOD_MESSAGE,
   SELECTED_WORD,
   SHORT_NAME_LENGTH,
@@ -27,7 +28,7 @@ export const PanelCategory = ({
   onOpenEntries,
 }: IPanelCategoryProps) => {
   const detail = categoryDetail({ insights, river }, categoryId);
-  const { name, color, amount, unposted, count, columns, pill, note } = detail;
+  const { name, color, amount, unposted, count, columns, pill, note, facts } = detail;
 
   return (
     <div className="flex flex-col gap-3">
@@ -36,6 +37,9 @@ export const PanelCategory = ({
         <p className="text-2xl font-bold tabular-nums">{FN_UTILS_NUMBERS.formatCurrency(amount)}</p>
         {pill && <DeltaPill pill={pill} />}
         {note && <p className="text-muted-foreground text-xs">{note}</p>}
+        {facts.length > 0 && (
+          <p className="text-muted-foreground text-xs tabular-nums">{facts.join(FACT_SEPARATOR)}</p>
+        )}
       </div>
       <ul aria-label={COLUMNS_LABEL} className="flex items-end gap-1.5">
         {columns.map((column) => (

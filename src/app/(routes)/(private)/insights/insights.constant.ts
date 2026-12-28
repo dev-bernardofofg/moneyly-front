@@ -135,3 +135,15 @@ export const SUBSCRIPTIONS_DESCRIPTION =
   'Cobranças que se repetem e ainda não são recorrências. Cadastre para elas entrarem previstas no Saldo Livre.';
 export const SUBSCRIPTIONS_ERROR_MESSAGE = 'Não foi possível carregar as possíveis assinaturas.';
 export const CADENCE_LABELS = { weekly: 'Semanal', monthly: 'Mensal', yearly: 'Anual' } as const;
+
+export const SHARE_SUFFIX = 'dos gastos';
+export const AVERAGE_PREFIX = 'média de';
+export const IN_PREFIX = 'em';
+export const FACT_SEPARATOR = ' · ';
+
+export const periodsLabel = (count: number) => {
+  if (count === 1) return '1 período';
+  return `${count} períodos`;
+};
+
+export const restLabel = (count: number) => `Outras ${count} categorias`;

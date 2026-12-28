@@ -257,6 +257,17 @@ export interface ICategoryChange {
   delta: number | null;
 }
 
+export interface IChangeRest {
+  count: number;
+  amount: number;
+}
+
+export interface IChangeList {
+  rows: ICategoryChange[];
+  // O que não coube na lista; não é tocável.
+  rest: IChangeRest | null;
+}
+
 export interface IComparison {
   pill: IDeltaPill | null;
   note: string;
@@ -292,6 +303,7 @@ export interface IPanelColumn {
 }
 
 export interface ICategoryDetail extends IComparison {
+  facts: string[];
   name: string;
   color: string;
   amount: number;

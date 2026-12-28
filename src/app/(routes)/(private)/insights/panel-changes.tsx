@@ -12,17 +12,27 @@ import {
   CHECK_IN_LABEL,
   DESTINATION_TITLE,
   NO_SPENDING_MESSAGE,
+  OTHERS_COLOR,
   REFUNDS_SUFFIX,
+  restLabel,
 } from './insights.constant';
+import { PanelDot } from './panel-dot';
 import { PanelLink } from './panel-link';
 import { PanelRowButton } from './panel-row-button';
 import { PanelRowDelta } from './panel-row-delta';
-import { categoryChanges, chosenItem, selectionId, totalChange } from './panel-comparison.helpers';
+import {
+  changeList,
+  chosenItem,
+  selectionId,
+  totalAverageNote,
+  totalChange,
+} from './panel-comparison.helpers';
 import { refundOf } from './panel.helpers';
 
 export const PanelChanges = ({ insights, river, onSelect }: IPanelSummaryProps) => {
   const { kind, delta, pill, note } = totalChange(insights);
-  const rows = categoryChanges(insights, river);
+  const { rows, rest } = changeList(insights, river);
+  const averageNote = totalAverageNote(insights);
   const refund = refundOf(insights);
   const chosen = chosenItem(insights);
   const isLate = Boolean(chosen?.dataThrough) && !chosen?.isOpen;
@@ -55,6 +65,7 @@ export const PanelChanges = ({ insights, river, onSelect }: IPanelSummaryProps) 
           {pill && <DeltaPill pill={pill} />}
           {note && <span>{note}</span>}
         </p>
+        {averageNote && <p className="text-muted-foreground text-xs tabular-nums">{averageNote}</p>}
         {isLate && <PanelLink href={ROUTES.CHECK_IN}>{CHECK_IN_LABEL}</PanelLink>}
       </div>
       {rows.length === 0 && <p className="text-muted-foreground text-sm">{NO_SPENDING_MESSAGE}</p>}
@@ -76,6 +87,17 @@ export const PanelChanges = ({ insights, river, onSelect }: IPanelSummaryProps) 
               </li>
             );
           })}
+          {rest && (
+            <li className="flex min-h-11 items-center gap-2 px-1.5 text-sm md:min-h-9">
+              <PanelDot color={OTHERS_COLOR} />
+              <span className="text-muted-foreground min-w-0 flex-1 truncate">
+                {restLabel(rest.count)}
+              </span>{' '}
+              <span className="shrink-0 font-semibold tabular-nums">
+                {FN_UTILS_NUMBERS.formatCurrency(rest.amount)}
+              </span>
+            </li>
+          )}
         </ul>
       )}
       {refund > 0 && (

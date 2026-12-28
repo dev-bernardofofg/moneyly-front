@@ -1,8 +1,10 @@
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 import { describeFlowDelta } from '@/components/cards/delta-pill.helpers';
 import { FN_UTILS_DATE } from '@/lib/date';
+import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type {
   ICategoryChange,
+  IChangeList,
   IComparison,
   IComparisonInput,
   IHistoryCategory,
@@ -13,11 +15,13 @@ import type {
 import { ptBR } from 'date-fns/locale';
 import { UNDETAILED_ID } from '@/constants/insights.constant';
 import {
+  AVERAGE_PREFIX,
   CARD_UNPOSTED_CATEGORY_ID,
   CHANGE_KIND,
   CUT_NOTE_PREFIX,
   DAY_MONTH_PATTERN,
   FIRST_PERIOD_NOTE,
+  IN_PREFIX,
   INCOMPLETE_NOTE,
   LATE_NOTE_PREFIX,
   MAX_CHANGES,
@@ -27,6 +31,8 @@ import {
   OPEN_NOTE,
   OTHERS_COLOR,
   PERIOD_NAME_PATTERN,
+  periodsLabel,
+  SHARE_SUFFIX,
   STABLE_DELTA_PCT,
   UNDETAILED_NAME,
   VERSUS_PREFIX,
@@ -65,10 +71,17 @@ const comparedItems = ({ history }: FinancialInsights): IHistoryItem[] => {
   return history.slice(0, Math.max(chosen, 0)).filter((item) => item.comparable);
 };
 
-const referenceOf = (insights: FinancialInsights): string => {
+// Só quando a média é de um período e ele está à vista.
+const comparedName = (insights: FinancialInsights): string | null => {
   const only = comparedItems(insights).at(-1);
-  if (insights.spending.periodsCompared !== 1 || !only) return NORMAL_REFERENCE;
+  if (insights.spending.periodsCompared !== 1 || !only) return null;
   return FN_UTILS_DATE.formatInBusinessTZ(only.startDate, PERIOD_NAME_PATTERN, ptBR);
+};
+
+const referenceOf = (insights: FinancialInsights): string => {
+  const name = comparedName(insights);
+  if (name) return name;
+  return NORMAL_REFERENCE;
 };
 
 // Mesma casa decimal do back.
@@ -201,10 +214,19 @@ export const categoryChanges = (insights: FinancialInsights, river: IRiver): ICa
     return { categoryId, name, color: colorOf(river, categoryId), amount, delta };
   });
 
-  return changes
-    .filter((change) => change.amount > 0 || change.delta !== 0)
-    .sort(byDifference)
-    .slice(0, MAX_CHANGES);
+  return changes.filter((change) => change.amount > 0 || change.delta !== 0).sort(byDifference);
+};
+
+// Com comparação, só o que mais mudou. Sem ela a lista é "Para onde foi" e tem que fechar a soma.
+export const changeList = (insights: FinancialInsights, river: IRiver): IChangeList => {
+  const changes = categoryChanges(insights, river);
+  const rows = changes.slice(0, MAX_CHANGES);
+  if (totalChange(insights).kind === CHANGE_KIND.average) return { rows, rest: null };
+  const left = changes.slice(MAX_CHANGES);
+  // Uma só de fora: ela mesma ocupa a linha.
+  if (left.length < 2) return { rows: changes, rest: null };
+  const amount = left.reduce((total, change) => total + change.amount, 0);
+  return { rows, rest: { count: left.length, amount } };
 };
 
 // Variação pequena não ganha cor: a média é o valor menos a diferença.
@@ -232,4 +254,27 @@ export const categoryComparison = (
     deltaPct: deltaPctOf(amount, average),
     reference: referenceOf(insights),
   });
+};
+
+// Participação no período e média da categoria, para quem teve gasto nele.
+export const categoryFacts = (insights: FinancialInsights, categoryId: string): string[] => {
+  const listed = insights.categories.find((category) => category.categoryId === categoryId);
+  if (!listed) return [];
+  const facts = [`${FN_UTILS_NUMBERS.formatShare(listed.share)} ${SHARE_SUFFIX}`];
+  const average = listed.averageAmount;
+  if (insights.spending.periodsCompared === 0 || average === null || average <= 0) return facts;
+  const money = FN_UTILS_NUMBERS.formatCurrency(average);
+  const name = comparedName(insights);
+  if (name) return [...facts, `${money} ${IN_PREFIX} ${name}`];
+  return [...facts, `${AVERAGE_PREFIX} ${money}`];
+};
+
+export const totalAverageNote = (insights: FinancialInsights): string => {
+  if (totalChange(insights).kind !== CHANGE_KIND.average) return '';
+  const { averageExpense, periodsCompared } = insights.spending;
+  if (averageExpense === null || averageExpense <= 0) return '';
+  const money = FN_UTILS_NUMBERS.formatCurrency(averageExpense);
+  const name = comparedName(insights);
+  if (name) return `${money} ${IN_PREFIX} ${name}`;
+  return `${AVERAGE_PREFIX} ${money} ${IN_PREFIX} ${periodsLabel(periodsCompared)}`;
 };

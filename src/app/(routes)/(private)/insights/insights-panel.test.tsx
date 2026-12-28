@@ -1,3 +1,4 @@
+import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 import type { IPanelScreenProps } from '@/types/routes-insights.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -417,5 +418,87 @@ describe('InsightsPanel quick open and close', () => {
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(origin()).toHaveFocus();
     expect(inPanel().queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument();
+  });
+});
+
+// Como o back manda: participação e média só para o que teve gasto no período.
+const withFigures = (
+  input: Parameters<typeof panelInsights>[0],
+  categoryId: string,
+  figures: Pick<FinancialInsights['categories'][number], 'share' | 'averageAmount'>
+) => {
+  const insights = panelInsights(input);
+  insights.categories = insights.categories.map((category) => {
+    if (category.categoryId !== categoryId) return category;
+    return { ...category, ...figures };
+  });
+  return insights;
+};
+
+describe('InsightsPanel share and average', () => {
+  const figures = { share: 24.6, averageAmount: 30000 };
+  const three = { spending: { periodsCompared: 3 } };
+
+  it('tells the share of the period and the average of the category', () => {
+    render(<Screen insights={withFigures(three, 'transport', figures)} initial="transport" />);
+
+    expect(textOf()).toContain('24,6% dos gastos');
+    expect(textOf()).toContain('média de R$ 300,00');
+  });
+
+  it('names the only compared period', () => {
+    render(<Screen insights={withFigures({}, 'transport', figures)} initial="transport" />);
+
+    expect(textOf()).toContain('R$ 300,00 em outubro');
+    expect(textOf()).not.toContain('média de');
+  });
+
+  it.each([null, -5000, 0])('has no average when it is %s', (averageAmount) => {
+    const insights = withFigures(three, 'transport', { share: 10, averageAmount });
+    render(<Screen insights={insights} initial="transport" />);
+
+    expect(textOf()).toContain('10% dos gastos');
+    expect(textOf()).not.toContain('média de');
+  });
+
+  it('has neither for a category with nothing in the period', () => {
+    render(<Screen insights={panelInsights()} initial="fun" />);
+
+    expect(textOf()).not.toContain('dos gastos');
+    expect(textOf()).not.toContain('média de');
+  });
+
+  it('tells the average total below the pill', () => {
+    render(<Screen insights={panelInsights(three)} />);
+
+    expect(textOf()).toContain('média de R$ 900,00 em 3 períodos');
+  });
+
+  it('names the only compared period in the summary', () => {
+    render(<Screen insights={panelInsights()} />);
+
+    expect(textOf()).toContain('R$ 900,00 em outubro');
+  });
+
+  it('has no average in the summary without comparison', () => {
+    render(<Screen insights={panelInsights({ selected: { isOpen: true } })} />);
+
+    expect(textOf()).not.toContain('média de');
+    expect(textOf()).not.toContain('em outubro');
+  });
+});
+
+describe('InsightsPanel long list', () => {
+  const november = Array.from({ length: 11 }, (_, index) =>
+    historyCategory(`c${index}`, 9000 - index * 100)
+  );
+
+  it('closes "Para onde foi" with the rest, which cannot be tapped', () => {
+    render(<Screen insights={panelInsights({ november, selected: { isOpen: true } })} />);
+
+    const last = inPanel().getAllByRole('listitem').at(-1)!;
+    expect(last.textContent!.replaceAll('\u00a0', ' ')).toContain('Outras 3 categorias');
+    expect(last.textContent!.replaceAll('\u00a0', ' ')).toContain('R$ 243,00');
+    expect(within(last).queryByRole('button')).not.toBeInTheDocument();
   });
 });

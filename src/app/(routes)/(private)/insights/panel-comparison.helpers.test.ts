@@ -5,6 +5,7 @@ import { historyCategory, historyItem, panelInsights } from './insights.fixtures
 import {
   categoryChanges,
   categoryComparison,
+  changeList,
   isStableChange,
   totalChange,
 } from './panel-comparison.helpers';
@@ -175,19 +176,45 @@ describe('categoryChanges', () => {
     ]);
   });
 
-  it('keeps the first eight and names what is not detailed', () => {
-    const many = Array.from({ length: 9 }, (_, index) =>
-      historyCategory(`c${index}`, 9000 - index * 100)
-    );
-    const insights = panelInsights({
-      selected: open,
-      november: [historyCategory('card-unposted', 99000, { name: 'Outro nome' }), ...many],
-    });
-    const changes = categoryChanges(insights, riverOf(insights));
+  it('names what is not detailed', () => {
+    const november = [historyCategory('card-unposted', 99000, { name: 'Outro nome' })];
+    const insights = panelInsights({ selected: open, november });
 
-    expect(changes).toHaveLength(8);
-    expect(changes[0]).toMatchObject({ name: 'Não detalhado', color: OTHERS_COLOR });
-    expect(changes[7].color).toBe(OTHERS_COLOR);
+    expect(categoryChanges(insights, riverOf(insights))[0]).toMatchObject({
+      name: 'Não detalhado',
+      color: OTHERS_COLOR,
+    });
+  });
+});
+
+const many = (length: number) =>
+  Array.from({ length }, (_, index) => historyCategory(`c${index}`, 9000 - index * 100));
+
+const listOf = (november: ReturnType<typeof many>, selected?: typeof open) => {
+  const insights = panelInsights({ selected, november, october: [] });
+  return changeList(insights, riverOf(insights));
+};
+
+describe('changeList', () => {
+  it('sums what does not fit after eight rows, without comparison', () => {
+    const { rows, rest } = listOf(many(11), open);
+
+    expect(rows).toHaveLength(8);
+    expect(rest).toEqual({ count: 3, amount: 8200 + 8100 + 8000 });
+  });
+
+  it('shows the ninth category itself when it is the only one left', () => {
+    const { rows, rest } = listOf(many(9), open);
+
+    expect(rows).toHaveLength(9);
+    expect(rest).toBeNull();
+  });
+
+  it('keeps eight and no closing row with comparison', () => {
+    const { rows, rest } = listOf(many(11));
+
+    expect(rows).toHaveLength(8);
+    expect(rest).toBeNull();
   });
 });
 
