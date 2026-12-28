@@ -461,6 +461,17 @@ describe('InsightsPanel share and average', () => {
     expect(textOf()).not.toContain('média de');
   });
 
+  it.each([
+    ['open', { isOpen: true, comparable: false }],
+    ['late', { comparable: false, dataThrough: '2026-11-30T15:00:00.000Z' }],
+  ])('keeps the share and drops the average in a period that is %s', (_label, selected) => {
+    const insights = withFigures({ ...three, selected }, 'transport', figures);
+    render(<Screen insights={insights} initial="transport" />);
+
+    expect(textOf()).toContain('24,6% dos gastos');
+    expect(textOf()).not.toContain('média de');
+  });
+
   it('has neither for a category with nothing in the period', () => {
     render(<Screen insights={panelInsights()} initial="fun" />);
 

@@ -262,7 +262,8 @@ export const categoryFacts = (insights: FinancialInsights, categoryId: string): 
   if (!listed) return [];
   const facts = [`${FN_UTILS_NUMBERS.formatShare(listed.share)} ${SHARE_SUFFIX}`];
   const average = listed.averageAmount;
-  if (insights.spending.periodsCompared === 0 || average === null || average <= 0) return facts;
+  if (totalChange(insights).kind !== CHANGE_KIND.average) return facts;
+  if (average === null || average <= 0) return facts;
   const money = FN_UTILS_NUMBERS.formatCurrency(average);
   const name = comparedName(insights);
   if (name) return [...facts, `${money} ${IN_PREFIX} ${name}`];
