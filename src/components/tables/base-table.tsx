@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from 'motion/react';
 import { Fragment } from 'react';
-import { Loader2, Table2Icon } from 'lucide-react';
+import { ArrowDown, ChevronsUpDown, Loader2, Table2Icon } from 'lucide-react';
 import Link from 'next/link';
 
 import { Pagination } from '@/components/pagination/pagination';
@@ -42,6 +42,7 @@ export function BaseTable<T>({
   mobileCard,
   paginationLabel,
   groupHeader,
+  mobileGroupHeader = groupHeader,
   mobileFooter,
 }: IBaseTableProps<T>) {
   const hasPagination = Boolean(pagination?.total);
@@ -91,12 +92,12 @@ export function BaseTable<T>({
                 duration: 0.3,
                 ease: [0.4, 0, 0.2, 1],
               }}
-              className={cn('overflow-x-auto', mobileCard && 'max-md:overflow-visible')}
+              className={cn('@container overflow-x-auto', mobileCard && 'max-md:overflow-visible')}
             >
               {mobileCard && (
                 <ul className="space-y-2 md:hidden">
                   {data.map((item, index) => {
-                    const header = groupHeader?.(item, data[index - 1]);
+                    const header = mobileGroupHeader?.(item, data[index - 1]);
                     const rowKey = keyExtractor ? keyExtractor(item, index) : index;
                     return (
                       <Fragment key={rowKey}>
@@ -115,8 +116,30 @@ export function BaseTable<T>({
                 <TableHeader>
                   <TableRow>
                     {columns.map((column) => (
-                      <TableHead key={String(column.accessorKey)} className={column.className}>
-                        {column.header}
+                      <TableHead
+                        key={String(column.accessorKey)}
+                        className={column.className}
+                        aria-sort={column.sort && (column.sort.isActive ? 'descending' : 'none')}
+                      >
+                        {column.sort ? (
+                          <button
+                            type="button"
+                            onClick={column.sort.onSort}
+                            className={cn(
+                              '-mx-1.5 inline-flex h-8 items-center gap-1 rounded-md px-1.5 transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+                              column.sort.isActive && 'text-foreground'
+                            )}
+                          >
+                            {column.header}
+                            {column.sort.isActive ? (
+                              <ArrowDown aria-hidden className="size-3.5" />
+                            ) : (
+                              <ChevronsUpDown aria-hidden className="size-3.5 opacity-60" />
+                            )}
+                          </button>
+                        ) : (
+                          column.header
+                        )}
                       </TableHead>
                     ))}
                     {actions && (
@@ -157,7 +180,7 @@ export function BaseTable<T>({
                             onClick={() => onRowClick?.(item)}
                             className={cn(
                               onRowClick && 'cursor-pointer',
-                              'hover:bg-muted/50 transition-colors'
+                              'group/row hover:bg-muted/50 transition-colors'
                             )}
                           >
                             {columns.map((column) => (

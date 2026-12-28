@@ -1,6 +1,6 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import type { Category, Transaction } from '@/api/generated';
+import type { Category, TransactionListItem } from '@/api/generated';
 import type { useAccounts } from '@/hooks/use-accounts';
 import type { IHeaderProps } from '@/types/components-layout.type';
 import type { IPeriodSlotProps } from '@/types/period.type';
@@ -11,15 +11,17 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import TransactionsPage from './page';
+import { transactionItem } from './transaction.table.fixtures';
 
 const mocks = vi.hoisted(() => ({
   header: vi.fn(),
   periodRow: vi.fn(),
   cardUnposted: 0,
   isFetching: false,
+  isPlaceholderData: false,
   isLoadingError: false,
   refetch: vi.fn(),
-  rows: [] as (Pick<Transaction, 'id' | 'title' | 'date'> & Partial<Transaction>)[],
+  rows: [] as TransactionListItem[],
   total: undefined as number | undefined,
   accountOptions: [] as ReturnType<typeof useAccounts>['options'],
   accountsLoading: false,
@@ -87,6 +89,7 @@ vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal
       },
       isLoading: false,
       isFetching: mocks.isFetching,
+      isPlaceholderData: mocks.isPlaceholderData,
       isLoadingError: mocks.isLoadingError,
       refetch: mocks.refetch,
     };
@@ -115,6 +118,7 @@ afterEach(() => {
   mocks.periodRow.mockClear();
   mocks.cardUnposted = 0;
   mocks.isFetching = false;
+  mocks.isPlaceholderData = false;
   mocks.isLoadingError = false;
   mocks.refetch.mockClear();
   mocks.rows = [];
@@ -137,7 +141,7 @@ describe('TransactionsPage card amount without entries', () => {
 
   it('shows the line along with the posted rows', () => {
     mocks.cardUnposted = 20000;
-    mocks.rows = [{ id: '1', title: 'Mercado', date: '2026-12-10T03:00:00.000Z' }];
+    mocks.rows = [transactionItem({ displayTitle: 'Mercado' })];
     render(<TransactionsPage />, { wrapper });
 
     expect(screen.getAllByText('Mercado').length).toBeGreaterThan(0);
@@ -145,9 +149,7 @@ describe('TransactionsPage card amount without entries', () => {
   });
 
   it('shows the description of a row in the phone card, where the popover is not reachable', () => {
-    mocks.rows = [
-      { id: '1', title: 'Mercado', date: '2026-12-10T03:00:00.000Z', description: 'Compra do mês' },
-    ];
+    mocks.rows = [transactionItem({ description: 'Compra do mês' })];
     render(<TransactionsPage />, { wrapper });
 
     expect(screen.getByText('Compra do mês')).toBeInTheDocument();
@@ -161,10 +163,21 @@ describe('TransactionsPage card amount without entries', () => {
 
   it('hides the line while the values of another filter are loading', () => {
     mocks.cardUnposted = 233637;
-    mocks.isFetching = true;
+    mocks.isPlaceholderData = true;
     render(<TransactionsPage />, { wrapper });
 
     expect(screen.queryByText(LINE)).not.toBeInTheDocument();
+  });
+});
+
+describe('TransactionsPage while the same filters are read again', () => {
+  it('keeps the rows on the screen, so an edited row does not blink', () => {
+    mocks.rows = [transactionItem({ displayTitle: 'Mercado' })];
+    mocks.isFetching = true;
+    render(<TransactionsPage />, { wrapper });
+
+    expect(screen.getAllByText('Mercado').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Carregando...')).not.toBeInTheDocument();
   });
 });
 
@@ -257,11 +270,11 @@ describe('TransactionsPage empty state', () => {
     expect(screen.queryByText(PERIOD_TITLE)).not.toBeInTheDocument();
   });
 
-  it('keeps the new transaction dialog open while the list is fetched again', () => {
+  it('keeps the new transaction dialog open while the list of another filter loads', () => {
     const { rerender } = render(<TransactionsPage />, { wrapper });
 
     fireEvent.click(button('Nova transação'));
-    mocks.isFetching = true;
+    mocks.isPlaceholderData = true;
     rerender(<TransactionsPage />);
 
     expect(screen.queryByText(PERIOD_TITLE)).not.toBeInTheDocument();
@@ -379,14 +392,7 @@ describe('TransactionsPage filters from the URL', () => {
   );
 
   it('names a category out of the list after the loaded rows', () => {
-    mocks.rows = [
-      {
-        id: '1',
-        title: 'Mercado',
-        date: '2026-12-10T03:00:00.000Z',
-        category: { id: CATEGORY, name: 'Alimentação' },
-      },
-    ];
+    mocks.rows = [transactionItem({ category: { id: CATEGORY, name: 'Alimentação' } })];
     render(<TransactionsPage />, { wrapper: renderWrapper(`?category=${CATEGORY}`) });
 
     expect(button(REMOVE_CATEGORY)).toBeInTheDocument();

@@ -1,0 +1,72 @@
+{
+  "allOf": [
+    {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "title": { "type": "string" },
+        "amount": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+        "description": { "type": "string", "nullable": true },
+        "date": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+        "periodId": { "type": "string", "nullable": true, "format": "uuid" },
+        "recurringTransactionId": { "type": "string", "nullable": true, "format": "uuid" },
+        "accountId": { "type": "string", "format": "uuid" },
+        "createdAt": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+        "updatedAt": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+        "category": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string", "format": "uuid" },
+            "name": { "type": "string" }
+          },
+          "required": ["id", "name"],
+          "x-readme-ref-name": "TransactionCategory"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "title",
+        "amount",
+        "description",
+        "date",
+        "periodId",
+        "recurringTransactionId",
+        "accountId",
+        "createdAt",
+        "updatedAt",
+        "category"
+      ],
+      "x-readme-ref-name": "Transaction"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "displayTitle": {
+          "type": "string",
+          "description": "Título sem o texto do banco; igual a title quando foi a pessoa que escreveu"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "nullable": true,
+          "enum": ["pix", "debit", "boleto", "refund"]
+        },
+        "installment": {
+          "type": "object",
+          "nullable": true,
+          "properties": { "number": { "type": "integer" }, "total": { "type": "integer" } },
+          "required": ["number", "total"]
+        },
+        "billDueDate": {
+          "type": "string",
+          "nullable": true,
+          "example": "2026-05-17T00:00:00.000Z"
+        },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["displayTitle", "paymentMethod", "installment", "billDueDate", "tags"]
+    }
+  ],
+  "x-readme-ref-name": "TransactionListItem"
+}

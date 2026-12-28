@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { FN_UTILS_DATE } from '@/lib/date';
+import { MAX_TAGS, TAG_MAX_LENGTH } from '@/constants/tags.constant';
 import { DESCRIPTION_MAX_LENGTH, TITLE_MAX_LENGTH } from './form-limits.constant';
 
 export const UpsertTransactionSchema = z.object({
@@ -23,6 +24,7 @@ export const UpsertTransactionSchema = z.object({
     .string()
     .max(DESCRIPTION_MAX_LENGTH, `Máximo de ${DESCRIPTION_MAX_LENGTH} caracteres`)
     .optional(),
+  tags: z.array(z.string().max(TAG_MAX_LENGTH)).max(MAX_TAGS),
   date: z.string().min(1, 'Data é obrigatória'),
 });
 
@@ -33,6 +35,7 @@ export const getUpsertTransactionDefaultValues = () => ({
   category: '',
   accountId: '',
   description: '',
+  tags: [] as string[],
   date: FN_UTILS_DATE.today(),
 });
 

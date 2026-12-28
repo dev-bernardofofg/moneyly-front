@@ -109,7 +109,14 @@ describe('everything a transaction can change is refreshed', () => {
     const spy = vi.spyOn(queryClient, 'invalidateQueries').mockResolvedValue();
     render(
       <QueryClientProvider client={queryClient}>
-        <TransactionTable transactions={[]} isLoading={false} {...tableOptions} />
+        <TransactionTable
+          transactions={[]}
+          isLoading={false}
+          sort="date"
+          onSortChange={vi.fn()}
+          onRowLeave={vi.fn()}
+          {...tableOptions}
+        />
       </QueryClientProvider>
     );
 

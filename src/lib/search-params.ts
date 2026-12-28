@@ -1,4 +1,7 @@
-import { getTransactionsQueryParamsTypeEnum } from '@/api/generated/types/GetTransactions';
+import {
+  getTransactionsQueryParamsSortEnum,
+  getTransactionsQueryParamsTypeEnum,
+} from '@/api/generated/types/GetTransactions';
 import { OTHERS_ID, UNDETAILED_ID } from '@/constants/insights.constant';
 import { ROUTES } from '@/lib/routes';
 import type { ICardBillsTarget } from '@/types/routes-card-bills.type';
@@ -25,6 +28,10 @@ export const transactionFilterParams = {
   account: parseAsUuid,
   category: parseAsUuid,
 };
+
+export const transactionSortParam = parseAsStringLiteral(
+  Object.values(getTransactionsQueryParamsSortEnum)
+).withDefault('date');
 
 const serializeTransactionFilters = createSerializer(transactionFilterParams);
 

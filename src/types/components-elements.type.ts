@@ -19,7 +19,9 @@ export interface IMarkProps {
 }
 
 export interface IDescriptionPopoverProps {
-  text: string;
+  text?: string | null;
+  // Título como veio no extrato, quando a tela mostra outro.
+  statementTitle?: string;
 }
 
 export interface IManifestIcon {

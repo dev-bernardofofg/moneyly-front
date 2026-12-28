@@ -1,6 +1,6 @@
 import { BaseDialog } from '@/components/portals/base-dialog';
 import type { Account } from '@/api/generated/types/Account';
-import type { Category, RecurringTransaction, Transaction } from '@/api/generated';
+import type { Category, RecurringTransaction, TransactionListItem } from '@/api/generated';
 import type { IMutationMockOptions } from '@/types/forms.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -63,7 +63,8 @@ const transaction = {
   amount: 2500,
   category: 'categoria',
   date: DATE,
-} as unknown as Transaction;
+  tags: [],
+} as unknown as TransactionListItem;
 
 const FORMS = [
   ['ajustar período', <AdjustPeriodForm key="1" startDate={DATE} expectedEnd={DATE} />],

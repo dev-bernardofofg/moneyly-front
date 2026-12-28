@@ -151,7 +151,14 @@ describe('mutations that move the Saldo Livre', () => {
   it('deleting a transaction', () => {
     render(
       <QueryClientProvider client={sharedClient}>
-        <TransactionTable transactions={[]} isLoading={false} {...tableOptions} />
+        <TransactionTable
+          transactions={[]}
+          isLoading={false}
+          sort="date"
+          onSortChange={vi.fn()}
+          onRowLeave={vi.fn()}
+          {...tableOptions}
+        />
       </QueryClientProvider>
     );
 

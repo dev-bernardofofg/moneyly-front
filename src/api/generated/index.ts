@@ -1317,6 +1317,10 @@ export type {
   TransactionImportPreviewRequiredAccountTypeEnumKey,
 } from './types/TransactionImportPreview.ts';
 export type { TransactionImportResult } from './types/TransactionImportResult.ts';
+export type {
+  TransactionListItem,
+  TransactionListItemPaymentMethodEnumKey,
+} from './types/TransactionListItem.ts';
 export type { TransactionListSummary } from './types/TransactionListSummary.ts';
 export type { TransactionSummary } from './types/TransactionSummary.ts';
 export type { Transfer } from './types/Transfer.ts';
@@ -1736,3 +1740,4 @@ export { itemsStatusEnum } from './types/TransactionImportPreview.ts';
 export { itemsSuggestionSourceEnum } from './types/TransactionImportPreview.ts';
 export { itemsTypeEnum } from './types/TransactionImportPreview.ts';
 export { transactionImportPreviewRequiredAccountTypeEnum } from './types/TransactionImportPreview.ts';
+export { transactionListItemPaymentMethodEnum } from './types/TransactionListItem.ts';

@@ -1,4 +1,4 @@
-import type { Transaction } from '@/api/generated';
+import type { TransactionListItem } from '@/api/generated';
 import { Dialog } from '@/components/ui/dialog';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -47,7 +47,8 @@ const transaction = {
   description: null,
   date: '2026-09-05T03:00:00.000Z',
   recurringTransactionId: null,
-} as unknown as Transaction;
+  tags: ['viagem'],
+} as unknown as TransactionListItem;
 
 const renderForm = () =>
   render(
@@ -75,6 +76,17 @@ describe('UpsertTransactionForm editing', () => {
     expect(sentData()).toMatchObject({ amount: 123456, category: 'c1', description: '' });
     expect(sentData().accountId).toBeUndefined();
     expect(sentData()).not.toHaveProperty('recurringTransactionId');
+  });
+
+  it('sends the tags, with the text left in the field', async () => {
+    renderForm();
+
+    fireEvent.change(screen.getByLabelText('Tags'), { target: { value: 'Praia' } });
+    fireEvent.blur(screen.getByLabelText('Tags'));
+    submit();
+
+    await waitFor(() => expect(updateMutate).toHaveBeenCalledTimes(1));
+    expect(sentData().tags).toEqual(['viagem', 'praia']);
   });
 
   it('links the income to the salary when marked', async () => {

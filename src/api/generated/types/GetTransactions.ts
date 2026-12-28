@@ -3,7 +3,7 @@
  * Do not edit manually.
  */
 
-import type { Transaction } from './Transaction.ts';
+import type { TransactionListItem } from './TransactionListItem.ts';
 import type { TransactionListSummary } from './TransactionListSummary.ts';
 
 export const getTransactionsQueryParamsTypeEnum = {
@@ -79,7 +79,7 @@ export type GetTransactions200 = {
   /**
    * @type array
    */
-  data: Transaction[];
+  data: TransactionListItem[];
   /**
    * @type object
    */
