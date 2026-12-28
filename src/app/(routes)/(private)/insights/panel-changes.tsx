@@ -90,7 +90,7 @@ export const PanelChanges = ({ insights, river, onSelect }: IPanelSummaryProps) 
           {rest && (
             <li className="flex min-h-11 items-center gap-2 px-1.5 text-sm md:min-h-9">
               <PanelDot color={OTHERS_COLOR} />
-              <span className="text-muted-foreground min-w-0 flex-1 truncate">
+              <span className="text-muted-foreground min-w-0 flex-1">
                 {restLabel(rest.count)}
               </span>{' '}
               <span className="shrink-0 font-semibold tabular-nums">
