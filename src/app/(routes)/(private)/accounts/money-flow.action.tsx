@@ -2,7 +2,9 @@
 
 import { useGetOverviewMoneyFlow } from '@/api/generated/hooks/overview/overview';
 import { usePeriod } from '@/contexts/period-provider';
+import { BACK_LOCK_MS } from '@/constants/panel.constant';
 import { useAccounts } from '@/hooks/use-accounts';
+import { onEntryChange } from '@/lib/history';
 import type {
   FlowLevel,
   IFlowHint,
@@ -13,7 +15,7 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MONEY_FLOW_PARAM } from './accounts.constant';
-import { ALL_LEVEL, BACK_LOCK_MS, NOTHING_PICKED } from './money-flow.constant';
+import { ALL_LEVEL, NOTHING_PICKED } from './money-flow.constant';
 import { buildFlowGraph, selectionOf } from './money-flow.helpers';
 import { lateDataDay } from './money-flow-panel.helpers';
 import {
@@ -26,7 +28,6 @@ import {
 import {
   keepTrail,
   noStoredTrail,
-  onEntryChange,
   pushTrail,
   replaceTrail,
   storedTrail,

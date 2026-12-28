@@ -62,8 +62,6 @@ export const ALL_LEVEL: FlowLevel = { kind: 'all' };
 export const NOTHING_PICKED: IFlowPick = { id: null, isListingTransfers: false };
 // Chave do caminho no history.state de cada entrada.
 export const TRAIL_STATE_KEY = 'moneyFlowTrail';
-// Reserva para o history.go que não vai a lugar nenhum: quem solta a trava é o popstate.
-export const BACK_LOCK_MS = 3000;
 
 export const NODE_WIDTH = 13;
 export const COMPACT_NODE_WIDTH = 10;

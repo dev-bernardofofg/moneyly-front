@@ -2,6 +2,7 @@
 
 import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
+import { isHeldOnButton, revealPanel } from '@/lib/panel';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import type { IMoneyFlowSectionProps } from '@/types/routes-accounts.type';
@@ -21,7 +22,7 @@ import {
 import { FlowBreadcrumb } from './flow-breadcrumb';
 import { MoneyFlowChart } from './money-flow-chart';
 import { MoneyFlowPanel } from './money-flow-panel';
-import { isHeldOnButton, nodeIdOfParam, revealPanel } from './money-flow-panel.helpers';
+import { nodeIdOfParam } from './money-flow-panel.helpers';
 import { levelToParam } from './money-flow-trail.helpers';
 
 export const MoneyFlowSection = ({ action }: IMoneyFlowSectionProps) => {

@@ -1,0 +1,17 @@
+import { PANEL_BESIDE_QUERY } from '@/constants/panel.constant';
+import type { KeyboardEvent } from 'react';
+
+// Abrir e voltar trocam o foco entre o nome e o "Voltar": com a tecla presa, cada repetição clicaria no
+// outro, até o navegador recusar as entradas do histórico.
+export const isHeldOnButton = ({ key, repeat, target }: KeyboardEvent): boolean => {
+  if (!repeat || (key !== 'Enter' && key !== ' ')) return false;
+  return (target as Element).closest('button, [role="button"]') !== null;
+};
+
+// Abaixo de lg o painel fica sob o gráfico, e o detalhe nasceria fora da tela.
+export const revealPanel = (panel: HTMLElement | null, reducedMotion: boolean | null): void => {
+  if (window.matchMedia(PANEL_BESIDE_QUERY).matches) return;
+  let behavior: ScrollBehavior = 'smooth';
+  if (reducedMotion) behavior = 'auto';
+  panel?.scrollIntoView({ block: 'nearest', behavior });
+};

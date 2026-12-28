@@ -13,11 +13,6 @@ export const storedTrail = (): string | null => {
 
 export const noStoredTrail = (): null => null;
 
-export const onEntryChange = (notify: () => void) => {
-  window.addEventListener('popstate', notify);
-  return () => window.removeEventListener('popstate', notify);
-};
-
 const lastParam = (trail: FlowLevel[]): string | null => levelToParam(trail[trail.length - 1]);
 
 const addressOf = (trail: FlowLevel[]): string => {
