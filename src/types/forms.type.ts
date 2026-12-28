@@ -1,6 +1,11 @@
 import type { Account } from '@/api/generated/types/Account';
 import type { TransactionCategory } from '@/api/generated/hooks/moneylyAPI.schemas';
-import type { Company, OvertimeRecord, RecurringTransaction, Transaction } from '@/api/generated';
+import type {
+  Company,
+  OvertimeRecord,
+  RecurringTransaction,
+  TransactionListItem,
+} from '@/api/generated';
 
 export interface IConfirmActionFormProps {
   onConfirm: () => void;
@@ -52,7 +57,7 @@ export interface IUpsertTransactionRecurringFormProps {
 }
 
 export interface IUpsertTransactionFormProps {
-  transaction?: Transaction;
+  transaction?: TransactionListItem;
 }
 
 // Escolha do formulário sobre a entrada ser o salário.

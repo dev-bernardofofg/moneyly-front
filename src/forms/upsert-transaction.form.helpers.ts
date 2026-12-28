@@ -1,6 +1,6 @@
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_STRING } from '@/lib/string';
-import type { RecurringTransaction, Transaction } from '@/api/generated';
+import type { RecurringTransaction, Transaction, TransactionListItem } from '@/api/generated';
 import type { ISalaryChoice } from '@/types/forms.type';
 import type { UpsertTransactionFormValues } from '@/types/schemas.type';
 
@@ -31,7 +31,9 @@ export const salaryLinkOf = (
   return undefined;
 };
 
-export const transactionToFormValues = (transaction: Transaction): UpsertTransactionFormValues => {
+export const transactionToFormValues = (
+  transaction: TransactionListItem
+): UpsertTransactionFormValues => {
   let category = '';
   if (transaction.category?.id != null) category = transaction.category.id;
   let description = '';
@@ -44,6 +46,7 @@ export const transactionToFormValues = (transaction: Transaction): UpsertTransac
     category,
     accountId: transaction.accountId,
     description,
+    tags: transaction.tags,
     date: FN_UTILS_DATE.formatInBusinessTZ(transaction.date, 'yyyy-MM-dd'),
   };
 };

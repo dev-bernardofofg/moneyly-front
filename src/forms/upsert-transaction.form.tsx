@@ -5,6 +5,7 @@ import { BaseForm } from '@/components/forms/base-form';
 import { BaseInput } from '@/components/forms/base-input';
 import { BaseSelect } from '@/components/forms/base-select';
 import { BaseTextarea } from '@/components/forms/base-textarea';
+import { TagsField } from '@/components/forms/tags-field';
 import { useAccounts } from '@/hooks/use-accounts';
 import { changedAccountId } from './account-field.helpers';
 import { useIdempotencyKey } from '@/hooks/use-idempotency-key';
@@ -36,7 +37,11 @@ import {
   salaryLinkOf,
   transactionToFormValues,
 } from './upsert-transaction.form.helpers';
-import { RECURRING_FOR_SALARY, SALARY_CHECKBOX_ID } from './upsert-transaction.form.constant';
+import {
+  RECURRING_FOR_SALARY,
+  SALARY_CHECKBOX_ID,
+  TAGS_FIELD_ID,
+} from './upsert-transaction.form.constant';
 
 export const UpsertTransactionForm = ({ transaction }: IUpsertTransactionFormProps) => {
   const { form, onCreated, onUpdated, onError, DialogCloseHidden } =
@@ -97,6 +102,7 @@ export const UpsertTransactionForm = ({ transaction }: IUpsertTransactionFormPro
       category: data.category,
       accountId: data.accountId || undefined,
       description,
+      tags: data.tags,
       date: data.date,
     };
     if (transaction) {
@@ -113,6 +119,7 @@ export const UpsertTransactionForm = ({ transaction }: IUpsertTransactionFormPro
   };
 
   const [showMore, setShowMore] = useState(!!transaction);
+  const [tagText, setTagText] = useState('');
 
   useEffect(() => {
     if (transaction) {
@@ -234,6 +241,27 @@ export const UpsertTransactionForm = ({ transaction }: IUpsertTransactionFormPro
                 name="description"
                 label="Descrição"
                 maxLength={DESCRIPTION_MAX_LENGTH}
+              />
+              <Controller
+                control={form.control}
+                name="tags"
+                render={({ field }) => (
+                  <div className="space-y-2 pb-2">
+                    <label
+                      htmlFor={TAGS_FIELD_ID}
+                      className="block text-sm font-medium text-muted-foreground"
+                    >
+                      Tags
+                    </label>
+                    <TagsField
+                      id={TAGS_FIELD_ID}
+                      value={field.value}
+                      onChange={field.onChange}
+                      text={tagText}
+                      onTextChange={setTagText}
+                    />
+                  </div>
+                )}
               />
               <BaseDatePicker control={form.control} name="date" label="Data" />
             </div>
