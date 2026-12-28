@@ -3,7 +3,7 @@ import type {
   IBillMismatch,
   ICheckInFile,
   ICheckInFileMenuEntry,
-  ICheckInFileMenuProps,
+  ICheckInFileActionsProps,
   ICheckInTimelineRow,
   IRowNotice,
   IRowStatus,
@@ -159,7 +159,7 @@ export const describeRow = (row: ICheckInTimelineRow): IRowStatus => {
 
 export const fileMenuEntries = (
   files: ICheckInFile[],
-  accountOptionsFor: ICheckInFileMenuProps['accountOptionsFor']
+  accountOptionsFor: ICheckInFileActionsProps['accountOptionsFor']
 ): ICheckInFileMenuEntry[] =>
   files
     .map((file) => {

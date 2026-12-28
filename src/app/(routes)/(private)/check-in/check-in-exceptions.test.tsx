@@ -16,6 +16,11 @@ import { checkInReducer } from './check-in.helpers';
 const MARKET = { id: 'market', name: 'Mercado' };
 const OTHERS = { id: 'others', name: 'Outros' };
 
+const NO_BANK_FIELDS = {
+  openBills: { cards: [], values: {}, onChange: vi.fn() },
+  savings: { accounts: [], values: {}, onChange: vi.fn() },
+};
+
 const mocks = vi.hoisted(() => ({ createCategory: vi.fn() }));
 
 vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) => ({
@@ -73,6 +78,7 @@ const renderCard = (items: ImportPreviewItem[], disabled = false) => {
         files={files}
         nameById={NAMES}
         disabled={disabled}
+        bankFields={NO_BANK_FIELDS}
         onChooseCategory={(id, title, categoryId) =>
           dispatch({ type: 'categoryChosen', id, title, categoryId })
         }

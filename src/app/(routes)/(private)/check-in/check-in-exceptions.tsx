@@ -13,9 +13,7 @@ export const ExceptionsCard = ({
 }: IExceptionsCardProps) => {
   const exceptions = listExceptions(files);
   const open = countOpenExceptions(files);
-  const hasBankFields =
-    bankFields !== undefined &&
-    bankFields.openBills.cards.length + bankFields.savings.accounts.length > 0;
+  const hasBankFields = bankFields.openBills.cards.length + bankFields.savings.accounts.length > 0;
   if (exceptions.length === 0 && !hasBankFields) return null;
 
   return (

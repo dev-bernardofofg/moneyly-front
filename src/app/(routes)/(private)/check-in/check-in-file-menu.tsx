@@ -10,11 +10,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import type { ICheckInFileMenuProps } from '@/types/routes-check-in.type';
+import type { ICheckInFileActionsProps } from '@/types/routes-check-in.type';
 import { EllipsisVertical } from 'lucide-react';
-import { Fragment, useId, useRef } from 'react';
+import { Fragment, useId } from 'react';
 import { BILL_ROWS_NOTE, MOVE_FILE_NOTE } from './check-in.constant';
 import { fileMenuEntries } from './check-in-row-status.helpers';
+import { useFocusHandOff } from './use-focus-hand-off';
 
 export const CheckInFileMenu = ({
   files,
@@ -23,28 +24,15 @@ export const CheckInFileMenu = ({
   onChooseAccount,
   onRemove,
   onFocusLost,
-}: ICheckInFileMenuProps) => {
+}: ICheckInFileActionsProps) => {
   const noteId = useId();
-  const hasChosen = useRef(false);
+  const { choose, handleCloseFocus } = useFocusHandOff(onFocusLost);
   const entries = fileMenuEntries(files, accountOptionsFor);
   if (entries.length === 0) return null;
 
   const several = files.length > 1;
   let subject = files[0]!.source.name;
   if (several) subject = `${files.length} arquivos`;
-
-  const choose = (action: () => void) => {
-    hasChosen.current = true;
-    action();
-  };
-
-  // Aberto, o Radix puxa o foco de volta; fechado, devolve ao botão, que pode já não existir.
-  const handleCloseFocus = (event: Event) => {
-    if (!hasChosen.current) return;
-    hasChosen.current = false;
-    event.preventDefault();
-    onFocusLost();
-  };
 
   return (
     <DropdownMenu>

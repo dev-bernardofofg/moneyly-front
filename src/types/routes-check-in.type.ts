@@ -303,7 +303,7 @@ export interface IExceptionsCardProps {
   files: ICheckInFile[];
   nameById: Map<string, string>;
   disabled: boolean;
-  bankFields?: Omit<ICheckInBankFieldsProps, 'disabled'>;
+  bankFields: Omit<ICheckInBankFieldsProps, 'disabled'>;
   onChooseCategory: (fileId: string, title: string, categoryId: string) => void;
   onChooseMode: (fileId: string, externalId: string, mode: IImportRowState['mode']) => void;
   onChooseSalary: (fileId: string, externalId: string, salary: boolean) => void;
@@ -422,7 +422,12 @@ export interface ICheckInTrayItem {
   state: 'reading' | 'queued' | 'needsAccount' | 'failed';
 }
 
-export interface ICheckInFileTrayProps {
+export interface IFocusHandOff {
+  choose: (action: () => void) => void;
+  handleCloseFocus: (event: Event) => void;
+}
+
+export interface ICheckInFileActionsProps {
   files: ICheckInFile[];
   busy: boolean;
   accountOptionsFor: (file: ICheckInFile) => ICheckInAccountOption[];
@@ -461,25 +466,15 @@ export interface ICheckInFileMenuEntry {
   canRemove: boolean;
 }
 
-export interface ICheckInFileMenuProps {
-  files: ICheckInFile[];
-  busy: boolean;
-  accountOptionsFor: (file: ICheckInFile) => ICheckInAccountOption[];
-  onChooseAccount: (file: ICheckInFile, accountId: string) => void;
-  onRemove: (fileId: string) => void;
-  // O controle usado saiu da tela ou deixou de valer: a tela decide para onde vai o foco.
-  onFocusLost: () => void;
-}
-
 export interface ICheckInTimelineBarProps {
   row: ICheckInTimelineRow;
 }
 
-export interface ICheckInTimelineRowProps extends Omit<ICheckInFileMenuProps, 'files'> {
+export interface ICheckInTimelineRowProps extends Omit<ICheckInFileActionsProps, 'files'> {
   row: ICheckInTimelineRow;
 }
 
-export interface ICheckInTimelineProps extends Omit<ICheckInFileMenuProps, 'files'> {
+export interface ICheckInTimelineProps extends Omit<ICheckInFileActionsProps, 'files'> {
   rows: ICheckInTimelineRow[];
   ticks: ITimelineTick[];
   title: string;

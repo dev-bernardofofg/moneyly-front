@@ -1,6 +1,5 @@
-import type { ICheckInFile, ICheckInFileTrayProps } from '@/types/routes-check-in.type';
+import type { ICheckInFile, ICheckInFileActionsProps } from '@/types/routes-check-in.type';
 import Link from 'next/link';
-import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -15,6 +14,7 @@ import { CircleAlert, Clock, FileWarning, Loader2, X } from 'lucide-react';
 import { trayFiles } from './check-in-file-tray.helpers';
 import { describeFileHints } from './check-in-row-status.helpers';
 import { MAX_ACCOUNT_BUTTONS } from './check-in.constant';
+import { useFocusHandOff } from './use-focus-hand-off';
 
 export const CheckInFileTray = ({
   files,
@@ -23,21 +23,8 @@ export const CheckInFileTray = ({
   onChooseAccount,
   onRemove,
   onFocusLost,
-}: ICheckInFileTrayProps) => {
-  const hasChosen = useRef(false);
-
-  const handleSelect = (file: ICheckInFile, accountId: string) => {
-    hasChosen.current = true;
-    onChooseAccount(file, accountId);
-  };
-
-  // Aberto, o Radix puxa o foco de volta; fechado, devolve ao campo, que já saiu da tela.
-  const handleCloseFocus = (event: Event) => {
-    if (!hasChosen.current) return;
-    hasChosen.current = false;
-    event.preventDefault();
-    onFocusLost();
-  };
+}: ICheckInFileActionsProps) => {
+  const { choose, handleCloseFocus } = useFocusHandOff(onFocusLost);
 
   const handleRemove = (file: ICheckInFile) => {
     onRemove(file.id);
@@ -142,7 +129,7 @@ export const CheckInFileTray = ({
               <Select
                 value=""
                 disabled={busy}
-                onValueChange={(accountId) => handleSelect(file, accountId)}
+                onValueChange={(accountId) => choose(() => onChooseAccount(file, accountId))}
               >
                 <SelectTrigger aria-label={`Conta de ${name}`} className="w-full md:w-56">
                   <SelectValue placeholder="Escolha a conta" />
