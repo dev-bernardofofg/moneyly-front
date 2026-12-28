@@ -466,6 +466,29 @@ describe('InsightsPage category in the address', () => {
     await waitFor(() => expect(legend('Alimentação')).toHaveFocus());
   });
 
+  it.each([
+    ['brings the legend into view with the keyboard', true, 1],
+    ['does not move the page with a tap', false, 0],
+  ])('%s when it gets the focus back', async (_, keyboard, times) => {
+    await enter();
+    const origin = legend('Alimentação');
+    press(origin);
+    const back = await inPanel().findByRole('button', { name: 'Voltar' });
+    await waitFor(() => expect(back).toHaveFocus());
+    const scroll = vi.fn();
+    origin.scrollIntoView = scroll;
+    const matches = origin.matches.bind(origin);
+    origin.matches = (selector: string) => {
+      if (selector === ':focus-visible') return keyboard;
+      return matches(selector);
+    };
+
+    escape();
+
+    await waitFor(() => expect(origin).toHaveFocus());
+    expect(scroll).toHaveBeenCalledTimes(times);
+  });
+
   it('leaves Esc to whoever is using it', async () => {
     await enter();
     fireEvent.click(legend('Alimentação'));

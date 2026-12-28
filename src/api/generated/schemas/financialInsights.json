@@ -116,8 +116,20 @@
         },
         "required": ["categoryId", "name", "amount", "share", "averageAmount", "deltaPct", "signal"]
       }
+    },
+    "zeroedCategories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "categoryId": { "type": "string" },
+          "name": { "type": "string" },
+          "averageAmount": { "type": "number" }
+        },
+        "required": ["categoryId", "name", "averageAmount"]
+      }
     }
   },
-  "required": ["period", "spending", "history", "categories"],
+  "required": ["period", "spending", "history", "categories", "zeroedCategories"],
   "x-readme-ref-name": "FinancialInsights"
 }

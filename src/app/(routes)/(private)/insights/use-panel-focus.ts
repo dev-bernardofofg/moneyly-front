@@ -3,6 +3,7 @@ import type {
   IPanelFocusOrigin,
   IPanelFocusTarget,
 } from '@/types/routes-insights.type';
+import { focusBack } from '@/lib/panel';
 import { useEffect, useRef } from 'react';
 import { PANEL_VIEW } from './insights.constant';
 
@@ -36,6 +37,7 @@ export const usePanelFocus = (openId: string | null): IPanelFocus => {
       if (row) target = row;
     }
     if (!target) target = panel;
+    if (pending.viewKey === PANEL_VIEW.summary) return focusBack(target);
     target.focus({ preventScroll: true });
   };
 
@@ -71,7 +73,7 @@ export const usePanelFocus = (openId: string | null): IPanelFocus => {
       if (!inside && !lost) return;
       const origin = originRef.current;
       originRef.current = null;
-      if (origin?.element?.isConnected) return origin.element.focus({ preventScroll: true });
+      if (origin?.element?.isConnected) return focusBack(origin.element);
       let rowId = previous.rowId;
       if (origin?.rowId) rowId = origin.rowId;
       pendingRef.current = { viewKey, rowId };

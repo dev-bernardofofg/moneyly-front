@@ -209,4 +209,21 @@ export type FinancialInsights = {
      */
     signal: CategoriesSignalEnumKey;
   }[];
+  /**
+   * @type array
+   */
+  zeroedCategories: {
+    /**
+     * @type string
+     */
+    categoryId: string;
+    /**
+     * @type string
+     */
+    name: string;
+    /**
+     * @type number
+     */
+    averageAmount: number;
+  }[];
 };

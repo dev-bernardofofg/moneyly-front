@@ -1,7 +1,13 @@
 import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { IGaugeTick } from '@/types/components-cards.type';
-import { GAUGE_ARC, GAUGE_CENTER, GAUGE_RADIUS, GAUGE_TICKS } from './free-balance-gauge.constant';
+import {
+  GAUGE_ARC,
+  GAUGE_CENTER,
+  GAUGE_DECIMALS,
+  GAUGE_RADIUS,
+  GAUGE_TICKS,
+} from './free-balance-gauge.constant';
 
 export const gaugeFill = (
   balance: Pick<ForecastResponse['freeBalance'], 'total' | 'components'>
@@ -18,6 +24,9 @@ export const describeGauge = (total: number, fill: number): string => {
   return `${label}, ${percent}% do dinheiro ainda livre`;
 };
 
+// Servidor e navegador podem diferir na última casa do cosseno, e o React acusaria a diferença.
+const coordinate = (value: number): number => Number(value.toFixed(GAUGE_DECIMALS));
+
 export const buildGaugeTicks = (fill: number): IGaugeTick[] => {
   const filledTicks = Math.round(fill * GAUGE_TICKS);
 
@@ -30,10 +39,10 @@ export const buildGaugeTicks = (fill: number): IGaugeTick[] => {
     return {
       index,
       filled: index < filledTicks,
-      x1: GAUGE_CENTER.x + GAUGE_RADIUS.inner * cos,
-      y1: GAUGE_CENTER.y + GAUGE_RADIUS.inner * sin,
-      x2: GAUGE_CENTER.x + GAUGE_RADIUS.outer * cos,
-      y2: GAUGE_CENTER.y + GAUGE_RADIUS.outer * sin,
+      x1: coordinate(GAUGE_CENTER.x + GAUGE_RADIUS.inner * cos),
+      y1: coordinate(GAUGE_CENTER.y + GAUGE_RADIUS.inner * sin),
+      x2: coordinate(GAUGE_CENTER.x + GAUGE_RADIUS.outer * cos),
+      y2: coordinate(GAUGE_CENTER.y + GAUGE_RADIUS.outer * sin),
     };
   });
 };

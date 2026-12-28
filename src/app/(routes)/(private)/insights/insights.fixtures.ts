@@ -61,6 +61,7 @@ export const insightsWith = (history: IHistoryItem[]): FinancialInsights => ({
   },
   history,
   categories: [],
+  zeroedCategories: [],
 });
 
 // Outubro comparável e novembro escolhido. "Lazer" zerou em novembro.
@@ -110,5 +111,9 @@ export const panelInsights = ({
       if (before) average = before.amount;
       return listed(category, average);
     }),
+    zeroedCategories: october
+      .filter(({ amount }) => amount > 0)
+      .filter(({ categoryId }) => !november.some((item) => item.categoryId === categoryId))
+      .map(({ categoryId, name, amount }) => ({ categoryId, name, averageAmount: amount })),
   };
 };

@@ -15,3 +15,9 @@ export const revealPanel = (panel: HTMLElement | null, reducedMotion: boolean | 
   if (reducedMotion) behavior = 'auto';
   panel?.scrollIntoView({ block: 'nearest', behavior });
 };
+
+// Pelo teclado, o foco que volta tem que estar à vista; pelo toque, a página não se mexe.
+export const focusBack = (element: HTMLElement): void => {
+  element.focus({ preventScroll: true });
+  if (element.matches(':focus-visible')) element.scrollIntoView({ block: 'nearest' });
+};
