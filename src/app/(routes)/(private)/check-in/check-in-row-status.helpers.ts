@@ -12,7 +12,12 @@ import type {
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { GAP_DAY_PATTERN } from './check-in-timeline.constant';
-import { ACCOUNT_CHANGEABLE, MISSING_CATEGORY_MESSAGE, ROW_REMOVABLE } from './check-in.constant';
+import {
+  ACCOUNT_CHANGEABLE,
+  MISSING_CATEGORY_MESSAGE,
+  ROW_REMOVABLE,
+  SAVED_LABEL,
+} from './check-in.constant';
 import {
   accountIdOf,
   billRowsTotal,
@@ -67,7 +72,7 @@ const sumResults = (files: ICheckInFile[]) => {
 
 const billMismatch = (file: ICheckInFile): IBillMismatch[] => {
   const { bill, items } = file.preview!;
-  if (!bill || bill.total === null || items.length === 0) return [];
+  if (!bill || bill.total === null) return [];
 
   const read = billRowsTotal(items);
   if (read === bill.total) return [];
@@ -78,6 +83,8 @@ const billMismatch = (file: ICheckInFile): IBillMismatch[] => {
 };
 
 const fileNotices = (file: ICheckInFile): IRowNotice[] => {
+  if (file.status === 'done') return [{ fileId: file.id, text: SAVED_LABEL, tone: 'muted' }];
+
   const { bill, discardedRows } = file.preview!;
   const notices: IRowNotice[] = [];
   const add = (tone: RowTone, text: string) => notices.push({ fileId: file.id, text, tone });
@@ -106,27 +113,27 @@ const describeRead = (files: ICheckInFile[]): IRowStatus => {
   return { ...statusOf('plain', title, existing), income, expense };
 };
 
-// Com um arquivo já salvo na conta, a linha fala só do que falta, como o resumo.
 const describePending = (row: ICheckInTimelineRow, pending: ICheckInFile[]): IRowStatus => {
   const nameOf = (text: string, file: ICheckInFile) => {
     if (row.files.length === 1) return text;
     return `${file.source.name}: ${text}`;
   };
-  const [mismatch, ...otherMismatches] = pending.flatMap(billMismatch);
   const failed = pending.some(({ status }) => status === 'confirmFailed');
   const saving = pending.some(({ status }) => status === 'confirming');
+  const mismatches = pending.flatMap(billMismatch);
 
   let status = describeRead(pending);
-  if (mismatch) {
-    status = statusOf('warning', mismatch.title, nameOf(mismatch.detail, mismatch.file));
-  }
   if (saving) status = statusOf('muted', 'salvando...');
   if (failed) status = statusOf('error', 'Não foi salvo');
+  if (!saving && !failed && mismatches.length > 0) {
+    const { file, title, detail } = mismatches.shift()!;
+    status = statusOf('warning', title, nameOf(detail, file));
+  }
 
-  const notices = pending.flatMap((file) =>
+  const notices = row.files.flatMap((file) =>
     fileNotices(file).map((notice) => ({ ...notice, text: nameOf(notice.text, file) }))
   );
-  for (const { file, title, detail } of otherMismatches) {
+  for (const { file, title, detail } of mismatches) {
     notices.push({ fileId: file.id, text: nameOf(`${title}, ${detail}`, file), tone: 'warning' });
   }
   return { ...status, notices };
@@ -140,7 +147,7 @@ export const describeRow = (row: ICheckInTimelineRow): IRowStatus => {
 
   const pending = row.files.filter((file) => file.status !== 'done');
   if (pending.length === 0) {
-    return statusOf('success', '✓ salvo', describeImportResult(sumResults(row.files)));
+    return statusOf('success', SAVED_LABEL, describeImportResult(sumResults(row.files)));
   }
   return describePending(row, pending);
 };

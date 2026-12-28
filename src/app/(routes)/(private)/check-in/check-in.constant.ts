@@ -6,6 +6,8 @@ export const ACCOUNT_CHANGEABLE: CheckInStatus[] = ['ready', 'review'];
 // Mover depois de uma falha poderia duplicar o que já foi gravado; remover só tira da tela.
 export const ROW_REMOVABLE: CheckInStatus[] = ['ready', 'review', 'confirmFailed'];
 
+export const SAVED_LABEL = '✓ salvo';
+
 export const MISSING_CATEGORY_MESSAGE =
   'Escolha a categoria de todas as linhas para importar este arquivo.';
 

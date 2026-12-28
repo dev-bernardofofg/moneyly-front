@@ -170,7 +170,33 @@ describe('describeRow with files', () => {
   it('puts a failure above a bill that does not match', () => {
     const file = billFile('a.pdf', 9000, { status: 'confirmFailed', error: 'Sem resposta.' });
 
-    expect(statusOf(file).title).toBe('Não foi salvo');
+    expect(statusOf(file)).toMatchObject({ tone: 'error', title: 'Não foi salvo', detail: '' });
+    expect(statusOf(file).notices).toContainEqual({
+      fileId: 'a.pdf',
+      text: 'Faltam R$ 10,00, lido R$ 90,00 · fatura R$ 100,00',
+      tone: 'warning',
+    });
+  });
+
+  it('keeps the bill warning while saving', () => {
+    const status = statusOf(billFile('a.pdf', 9000, { status: 'confirming' }));
+
+    expect(status.title).toBe('salvando...');
+    expect(status.notices).toContainEqual({
+      fileId: 'a.pdf',
+      text: 'Faltam R$ 10,00, lido R$ 90,00 · fatura R$ 100,00',
+      tone: 'warning',
+    });
+  });
+
+  it('says the whole bill is missing when no row was read', () => {
+    const preview = importPreview([], { bill: { dueDate: DUE, total: 10000 } });
+
+    expect(statusOf(readFile('a.pdf', preview))).toMatchObject({
+      tone: 'warning',
+      title: 'Faltam R$ 100,00',
+      detail: 'lido R$ 0,00 · fatura R$ 100,00',
+    });
   });
 });
 
@@ -207,17 +233,47 @@ describe('describeRow with two files in the account', () => {
     });
   });
 
-  it('describes only the pending file until both are saved', () => {
+  it('keeps the warning of a bill next to a file that was not saved', () => {
+    const failed = billFile('a.pdf', 10000, { status: 'confirmFailed', error: 'Sem resposta.' });
+    const status = statusOf(failed, billFile('b.pdf', 9000));
+
+    expect(status.title).toBe('Não foi salvo');
+    expect(status.notices).toEqual([
+      { fileId: 'a.pdf', text: `a.pdf: ${BILL_LINE}`, tone: 'muted' },
+      { fileId: 'a.pdf', text: 'a.pdf: Sem resposta.', tone: 'error' },
+      { fileId: 'b.pdf', text: `b.pdf: ${BILL_LINE}`, tone: 'muted' },
+      {
+        fileId: 'b.pdf',
+        text: 'b.pdf: Faltam R$ 10,00, lido R$ 90,00 · fatura R$ 100,00',
+        tone: 'warning',
+      },
+    ]);
+  });
+
+  it('describes the pending file and says which one is already saved', () => {
     const saved = readFile('a.ofx', importPreview([importItem()]), {
       status: 'done',
       result: RESULT,
     });
     const pending = readFile('b.ofx', importPreview([importItem({ amount: 700 })]));
 
-    expect(statusOf(saved, pending)).toMatchObject({ title: '1 lançamento', expense: 700 });
+    const savedNotice = { fileId: 'a.ofx', text: 'a.ofx: ✓ salvo', tone: 'muted' };
+
+    expect(statusOf(saved, pending)).toMatchObject({
+      title: '1 lançamento',
+      expense: 700,
+      notices: [savedNotice],
+    });
+    expect(
+      statusOf(saved, { ...pending, status: 'confirmFailed', error: 'Sem resposta.' })
+    ).toMatchObject({
+      title: 'Não foi salvo',
+      notices: [savedNotice, { text: 'b.ofx: Sem resposta.', tone: 'error' }],
+    });
     expect(statusOf(saved, { ...saved, id: 'b.ofx' })).toMatchObject({
       title: '✓ salvo',
       detail: '6 transações importadas, 2 já existiam',
+      notices: [],
     });
   });
 });
