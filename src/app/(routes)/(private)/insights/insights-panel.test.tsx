@@ -305,3 +305,105 @@ describe('InsightsPanel focus', () => {
     expect(document.body).toHaveFocus();
   });
 });
+
+const comparedWith = (november: number, october: number) =>
+  panelInsights({
+    november: [historyCategory('transport', november, { name: 'Transporte' })],
+    october: [historyCategory('transport', october, { name: 'Transporte' })].filter(
+      (category) => category.amount > 0
+    ),
+  });
+
+describe('InsightsPanel fixes', () => {
+  it('writes "= normal" in the row under the limit, without arrow or amount', () => {
+    render(
+      <Screen
+        insights={panelInsights({
+          november: [
+            historyCategory('food', 90000, { name: 'Alimentação' }),
+            historyCategory('home', 52000, { name: 'Moradia' }),
+            historyCategory('transport', 10000, { name: 'Transporte' }),
+          ],
+          october: [
+            historyCategory('food', 40000, { name: 'Alimentação' }),
+            historyCategory('home', 49000, { name: 'Moradia' }),
+            historyCategory('transport', 12000, { name: 'Transporte' }),
+          ],
+        })}
+      />
+    );
+
+    const stable = row('Moradia');
+    expect(stable).toHaveTextContent('= normal');
+    expect(stable).not.toHaveTextContent('▲');
+    expect(stable).not.toHaveTextContent('subiu');
+    expect(stable).not.toHaveTextContent('30,00');
+    const names = inPanel()
+      .getAllByRole('listitem')
+      .map((item) => item.textContent!.slice(0, 5));
+    expect(names).toEqual(['Alime', 'Morad', 'Trans']);
+  });
+
+  it('marks "Não detalhado" with the dashed dot', () => {
+    const november = [historyCategory('card-unposted', 5000)];
+    render(<Screen insights={panelInsights({ november, october: [] })} />);
+
+    expect(row('Não detalhado').querySelector('[aria-hidden]')).toHaveClass('border-dashed');
+  });
+
+  it('tells the screen reader which column is the chosen one', () => {
+    render(<Screen insights={panelInsights()} initial="fun" />);
+
+    const columns = inPanel().getByRole('list', { name: 'Valor em cada período' });
+    const [october, november] = within(columns).getAllByRole('listitem');
+    expect(november).toHaveTextContent('novembro, R$ 0,00, selecionado');
+    expect(october).not.toHaveTextContent('selecionado');
+  });
+
+  it('has no empty list in "Demais" nor in "Não detalhado"', async () => {
+    render(
+      <Screen
+        insights={panelInsights({ november: many.slice(0, 6), october: many })}
+        initial="others"
+      />
+    );
+    expect(inPanel().getByText('Nada neste período')).toBeInTheDocument();
+    expect(inPanel().queryByRole('list')).not.toBeInTheDocument();
+    cleanup();
+
+    const november = [historyCategory('card-unposted', 8000)];
+    render(<Screen insights={panelInsights({ november })} initial="undetailed" />);
+    await waitFor(() =>
+      expect(inPanel().queryByLabelText('Carregando as faturas')).not.toBeInTheDocument()
+    );
+    expect(inPanel().queryByRole('list')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['novo', 10000, 0],
+    ['= normal', 10500, 10000],
+  ])('says "%s" in the category view', (note, november, october) => {
+    render(<Screen insights={comparedWith(november, october)} initial="transport" />);
+
+    expect(inPanel().getByText(note)).toBeInTheDocument();
+    expect(textOf()).not.toContain('vs.');
+  });
+});
+
+describe('InsightsPanel quick open and close', () => {
+  it.each(['row', 'legend'])('keeps the focus when opened by the %s', async (from) => {
+    render(<Screen insights={panelInsights()} />);
+    const origin = () => {
+      if (from === 'row') return row('Transporte');
+      return screen.getByRole('button', { name: 'legenda' });
+    };
+    press(origin());
+    // Sem focar o botão, como o Esc: o foco continua onde a abertura o deixou.
+    fireEvent.click(screen.getByRole('button', { name: 'limpar' }));
+
+    await waitFor(() => expect(origin()).toHaveFocus());
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(origin()).toHaveFocus();
+    expect(inPanel().queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument();
+  });
+});

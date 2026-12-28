@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { OTHERS_COLOR, SERIES_COLORS } from './insights.constant';
 import { historyCategory, historyItem, insightsWith, panelInsights } from './insights.fixtures';
-import { categoryChanges, panelView, refundOf, totalChange } from './panel.helpers';
+import {
+  categoryChanges,
+  categoryDetail,
+  panelView,
+  refundOf,
+  totalChange,
+  undetailedCards,
+} from './panel.helpers';
 import { buildRiver } from './river.helpers';
+import type { CardBills } from '@/api/generated/types/CardBills';
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 
 const riverOf = (insights: FinancialInsights) =>
@@ -204,3 +212,53 @@ describe('refundOf', () => {
 });
 
 const panelSpending = (expense: number) => ({ ...insightsWith([]).spending, expense });
+
+const negativeAverage = () => {
+  const insights = panelInsights({
+    november: [historyCategory('food', 10000, { name: 'Alimentação' })],
+    october: [historyCategory('fun', -3000, { name: 'Lazer' })],
+  });
+  insights.categories[0].averageAmount = -5000;
+  return insights;
+};
+
+describe('negative average', () => {
+  it('counts as zero: "novo" in the category and the whole amount in the row', () => {
+    const insights = negativeAverage();
+    const river = riverOf(insights);
+
+    expect(categoryDetail({ insights, river }, 'food')).toMatchObject({ pill: null, note: 'novo' });
+    expect(categoryChanges(insights, river).map(({ name, delta }) => [name, delta])).toEqual([
+      ['Alimentação', 10000],
+    ]);
+  });
+});
+
+const cardBill = (accountId: string, total: number, closingDate: string) => ({
+  accountId,
+  name: accountId,
+  total,
+  closingDate,
+  categories: [],
+});
+
+describe('undetailedCards', () => {
+  const { period } = panelInsights();
+  const cardsOf = (total: number, ...bills: ReturnType<typeof cardBill>[]) =>
+    undetailedCards(bills as unknown as CardBills['bills'], { period, total });
+
+  it('keeps a bill closing on the first day and drops one closing on the end day', () => {
+    const first = cardBill('a', 5000, period.startDate);
+    const after = cardBill('b', 7000, period.endDate);
+
+    expect(cardsOf(5000, first, after)).toEqual([{ accountId: 'a', name: 'a', amount: 5000 }]);
+  });
+
+  it('joins two bills of the same card', () => {
+    const inside = '2026-11-20T03:00:00.000Z';
+
+    expect(cardsOf(12000, cardBill('a', 5000, inside), cardBill('a', 7000, inside))).toEqual([
+      { accountId: 'a', name: 'a', amount: 12000 },
+    ]);
+  });
+});
