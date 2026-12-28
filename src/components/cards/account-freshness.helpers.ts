@@ -8,26 +8,12 @@ const daysSince = (value: string, today: string) => {
   return Math.max(0, differenceInCalendarDays(parseISO(today), since));
 };
 
-export const describeAccount = (account: Account, today: string) => {
+const describeAccount = (account: Account, today: string) => {
   if (!account.dataThrough) return `${account.name} sem dados`;
   if (account.freshness === 'fresh') return `${account.name} em dia`;
 
   const days = daysSince(account.dataThrough, today);
   return `${account.name} há ${days} ${days === 1 ? 'dia' : 'dias'}`;
-};
-
-const shortDay = (value: string) => FN_UTILS_DATE.formatInBusinessTZ(value, 'dd/MM');
-
-// Fatura não tem período escolhido: o vencimento é o que identifica qual foi enviada.
-export const describeLastImport = (account: Account): string | null => {
-  const { lastImportFrom, lastImportThrough, lastImportDueDate } = account;
-  if (!lastImportThrough) return null;
-  if (lastImportDueDate) return `última fatura: venc. ${shortDay(lastImportDueDate)}`;
-
-  const end = shortDay(lastImportThrough);
-  return lastImportFrom
-    ? `último extrato: ${shortDay(lastImportFrom)} a ${end}`
-    : `último extrato: até ${end}`;
 };
 
 export const describeFreshness = (accounts: Account[], today: string): string => {

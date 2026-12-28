@@ -126,13 +126,11 @@ describe('CheckInPage values typed with no file imported', () => {
         </QueryClientProvider>
       ),
     });
-    fireEvent.change(screen.getByLabelText(/Solte os extratos aqui/), {
+    fireEvent.change(screen.getByLabelText('Extratos'), {
       target: { files: [new File(['x'], 'extrato.ofx')] },
     });
-    await waitFor(() => expect(screen.getByText('Pronto')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     const confirmButton = await screen.findByRole('button', { name: 'Confirmar check-in' });
-    fireEvent.change(screen.getByRole('textbox', { name: 'Saldo bruto no banco hoje Reserva' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reserva, saldo bruto' }), {
       target: { value: '120000' },
     });
 
@@ -155,7 +153,7 @@ describe('CheckInPage file size', () => {
       ),
     });
 
-    fireEvent.change(screen.getByLabelText(/Solte os extratos aqui/), {
+    fireEvent.change(screen.getByLabelText('Extratos'), {
       target: { files: [file] },
     });
 

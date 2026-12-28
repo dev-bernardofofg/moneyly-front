@@ -1,5 +1,6 @@
-import type { ICheckInFileTrayProps } from '@/types/routes-check-in.type';
+import type { ICheckInFile, ICheckInFileTrayProps } from '@/types/routes-check-in.type';
 import Link from 'next/link';
+import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -20,7 +21,28 @@ export const CheckInFileTray = ({
   accountOptionsFor,
   onChooseAccount,
   onRemove,
+  onFocusLost,
 }: ICheckInFileTrayProps) => {
+  const hasChosen = useRef(false);
+
+  const handleSelect = (file: ICheckInFile, accountId: string) => {
+    hasChosen.current = true;
+    onChooseAccount(file, accountId);
+  };
+
+  // Aberto, o Radix puxa o foco de volta; fechado, devolve ao campo, que já saiu da tela.
+  const handleCloseFocus = (event: Event) => {
+    if (!hasChosen.current) return;
+    hasChosen.current = false;
+    event.preventDefault();
+    onFocusLost();
+  };
+
+  const handleRemove = (file: ICheckInFile) => {
+    onRemove(file.id);
+    onFocusLost();
+  };
+
   const items = trayFiles(files);
   if (items.length === 0) return null;
 
@@ -98,7 +120,10 @@ export const CheckInFileTray = ({
                     variant="outline"
                     className="min-h-11 md:min-h-9"
                     disabled={busy}
-                    onClick={() => onChooseAccount(file, option.value)}
+                    onClick={() => {
+                      onChooseAccount(file, option.value);
+                      onFocusLost();
+                    }}
                   >
                     {option.label}
                   </Button>
@@ -110,12 +135,12 @@ export const CheckInFileTray = ({
               <Select
                 value=""
                 disabled={busy}
-                onValueChange={(accountId) => onChooseAccount(file, accountId)}
+                onValueChange={(accountId) => handleSelect(file, accountId)}
               >
                 <SelectTrigger aria-label={`Conta de ${name}`} className="w-full md:w-56">
                   <SelectValue placeholder="Escolha a conta" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent onCloseAutoFocus={handleCloseFocus}>
                   {options.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -133,7 +158,7 @@ export const CheckInFileTray = ({
                 className="size-11 md:size-9"
                 aria-label={`Remover ${name}`}
                 disabled={busy}
-                onClick={() => onRemove(file.id)}
+                onClick={() => handleRemove(file)}
               >
                 <X className="size-4" aria-hidden />
               </Button>
@@ -145,7 +170,7 @@ export const CheckInFileTray = ({
                 variant="ghost"
                 className="min-h-11 md:min-h-9"
                 disabled={busy}
-                onClick={() => onRemove(file.id)}
+                onClick={() => handleRemove(file)}
               >
                 Remover
               </Button>

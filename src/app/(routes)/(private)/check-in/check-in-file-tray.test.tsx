@@ -28,6 +28,7 @@ const renderTray = (files: ICheckInFile[], total = 2, busy = false) => {
       accountOptionsFor={() => accountOptions(total)}
       onChooseAccount={onChooseAccount}
       onRemove={onRemove}
+      onFocusLost={vi.fn()}
     />
   );
   return { onChooseAccount, onRemove };

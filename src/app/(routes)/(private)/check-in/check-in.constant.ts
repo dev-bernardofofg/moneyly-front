@@ -1,4 +1,4 @@
-import type { CheckInStage, CheckInStatus } from '@/types/routes-check-in.type';
+import type { CheckInStatus } from '@/types/routes-check-in.type';
 
 // Depois de gravar (ou falhar gravando) a conta não muda mais: parte das linhas pode já existir.
 export const ACCOUNT_CHANGEABLE: CheckInStatus[] = ['ready', 'review'];
@@ -18,24 +18,6 @@ export const BILL_ROWS_NOTE = 'Todas as linhas contam nesta fatura, inclusive pa
 // Arquivo que ainda não foi lido para uma conta.
 export const EXCLUDED_FROM_SUMMARY: CheckInStatus[] = ['failed', 'needsAccount', 'previewing'];
 
-export const CHECK_IN_STEPS = ['Enviar extratos', 'Revisar exceções', 'Confirmar'] as const;
-
-export const STAGE_STEP: Record<CheckInStage, number> = {
-  upload: 1,
-  review: 2,
-  summary: 3,
-  done: 3,
-};
-
-export const STAGE_HINT: Record<CheckInStage, string> = {
-  upload: 'envie os extratos',
-  review: 'revise as exceções',
-  summary: 'revise e confirme',
-  done: 'check-in concluído',
-};
-
-// Textos provisórios: falta conferir como o Nubank e o Inter chamam esse número.
-export const OPEN_BILL_LABEL = 'Quanto falta pagar da fatura aberta';
 export const OPEN_BILL_HINT = 'Compras desde o último fechamento. Não some a fatura já fechada.';
 
 export const SAVINGS_HINT = 'Antes do imposto de renda. Não é o valor líquido';
@@ -57,3 +39,7 @@ export const SUMMARY_STATS = [
 
 export const OPEN_ITEMS_NOTE = 'O que ficar em aberto entra como lançamento comum.';
 export const NOTHING_SAVED_NOTE = 'Nada é salvo antes disso.';
+
+// Com translate, o painel do SwapFade vira a referência do botão fixo do celular, que pularia de
+// lugar na entrada e na saída: abaixo de md ele só muda a opacidade.
+export const REVIEW_SWAP_CLASS = 'max-md:transition-opacity max-md:translate-none';

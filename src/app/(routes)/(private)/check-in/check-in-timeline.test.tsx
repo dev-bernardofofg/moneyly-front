@@ -28,6 +28,7 @@ const renderTimeline = (rows: ICheckInTimelineRow[], busy = false) => {
       accountOptionsFor={() => OPTIONS}
       onChooseAccount={onChooseAccount}
       onRemove={onRemove}
+      onFocusLost={vi.fn()}
     />
   );
   return { ...view, onChooseAccount, onRemove };
@@ -54,6 +55,7 @@ describe('CheckInTimeline', () => {
         accountOptionsFor={() => OPTIONS}
         onChooseAccount={vi.fn()}
         onRemove={vi.fn()}
+        onFocusLost={vi.fn()}
       >
         <p>Bandeja</p>
       </CheckInTimeline>

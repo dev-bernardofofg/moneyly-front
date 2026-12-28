@@ -3,7 +3,7 @@
 import type { IExceptionsCardProps } from '@/types/routes-check-in.type';
 import { CheckInBankFields } from './check-in-bank-fields';
 import { CheckInExceptionRow } from './check-in-exception-row';
-import { isOpenException, listExceptions } from './check-in.helpers';
+import { countOpenExceptions, listExceptions } from './check-in.helpers';
 
 export const ExceptionsCard = ({
   files,
@@ -12,7 +12,7 @@ export const ExceptionsCard = ({
   ...choices
 }: IExceptionsCardProps) => {
   const exceptions = listExceptions(files);
-  const open = exceptions.filter(({ item, row }) => isOpenException(item, row)).length;
+  const open = countOpenExceptions(files);
   const hasBankFields =
     bankFields !== undefined &&
     bankFields.openBills.cards.length + bankFields.savings.accounts.length > 0;

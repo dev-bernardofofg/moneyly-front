@@ -164,20 +164,6 @@ export interface ICheckInAccountOption {
   value: string;
 }
 
-export interface IBillSummaryProps {
-  file: ICheckInFile;
-}
-
-export interface ICheckInFileCardProps {
-  file: ICheckInFile;
-  busy: boolean;
-  accountOptions: ICheckInAccountOption[];
-  accountName?: string;
-  onChooseAccount: (accountId: string) => void;
-  onRetry: () => void;
-  onRemove: () => void;
-}
-
 export interface IImportCategoryPickerProps {
   label: string;
   value: string;
@@ -187,16 +173,20 @@ export interface IImportCategoryPickerProps {
   onChange: (categoryId: string) => void;
 }
 
-export interface IFinalSummaryProps {
+export interface ICheckInResultProps {
   balance: IFreeBalanceChange;
   files: ICheckInFile[];
   savingsChecks: ISavingsCheck[];
   openBillChecks: IOpenBillCheck[];
+  categoryNames: Map<string, string>;
   onRestart: () => void;
 }
 
-export interface ICheckInResultProps extends IFinalSummaryProps {
-  categoryNames: Map<string, string>;
+export interface ICheckInProgress {
+  files: ICheckInFile[];
+  importing: boolean;
+  finished: boolean;
+  balance: IFreeBalanceChange | null;
 }
 
 // Gravação feita depois da importação, listada no resumo final.
@@ -215,7 +205,6 @@ export interface ISavingsCheck extends ICheckInCheck {
 export interface ICheckInSavingsProps {
   accounts: Account[];
   values: Record<string, string>;
-  disabled: boolean;
   onChange: (accountId: string, value: string) => void;
 }
 
@@ -237,19 +226,17 @@ export interface IOpenBillCheck extends ICheckInCheck {
 export interface ICheckInOpenBillsProps {
   cards: IOpenBillCard[];
   values: Record<string, string>;
-  disabled: boolean;
   onChange: (accountId: string, value: string) => void;
 }
 
 export interface ICheckInBankFieldsProps {
-  openBills: Omit<ICheckInOpenBillsProps, 'disabled'>;
-  savings: Omit<ICheckInSavingsProps, 'disabled'>;
+  openBills: ICheckInOpenBillsProps;
+  savings: ICheckInSavingsProps;
   disabled: boolean;
 }
 
 export interface ICheckInMoneyInputProps {
   id: string;
-  labelledBy?: string;
   describedBy: string;
   value: string;
   disabled: boolean;
@@ -260,15 +247,6 @@ export interface ICheckInResultListProps<T extends ICheckInCheck> {
   label: string;
   checks: T[];
   describeCheck: (check: T) => string;
-}
-
-export interface IFileDropZoneProps {
-  busy: boolean;
-  onFiles: (files: File[]) => void;
-}
-
-export interface IAccountsFreshnessProps {
-  accounts: Account[];
 }
 
 export interface ICheckInPreviewResponse {
@@ -284,6 +262,11 @@ export interface ICheckInPreviewMutateArgs {
   data: ICheckInPreviewMutateData;
 }
 
+export interface ICheckInAccountsMockState {
+  isLoading: boolean;
+  isError: boolean;
+}
+
 export interface ICheckInHeaderMockProps {
   title: string;
 }
@@ -296,24 +279,7 @@ export interface ICheckInExternalIdRow {
   externalId: string;
 }
 
-export type CheckInStage = 'upload' | 'review' | 'summary' | 'done';
-
-export interface ICheckInStageInput {
-  finished: boolean;
-  importing: boolean;
-  summaryOpen: boolean;
-}
-
-export interface ICheckInStepperProps {
-  stage: CheckInStage;
-}
-
-export interface IImportAccountSummary {
-  accountId: string;
-  count: number;
-  income: number;
-  expense: number;
-}
+export type CheckInStage = 'upload' | 'reading' | 'review' | 'done';
 
 export interface IImportSummary {
   read: number;
@@ -325,7 +291,6 @@ export interface IImportSummary {
   ignored: number;
   income: number;
   expense: number;
-  byAccount: IImportAccountSummary[];
 }
 
 export interface IImportException {
@@ -365,16 +330,6 @@ export interface ICheckInChoiceProps {
   onChange: (mode: IImportRowState['mode']) => void;
 }
 
-export interface ISentFilesCardProps {
-  files: ICheckInFile[];
-  busy: boolean;
-  nameById: Map<string, string>;
-  accountOptionsFor: (file: ICheckInFile) => ICheckInAccountOption[];
-  onChooseAccount: (file: ICheckInFile, accountId: string) => void;
-  onRetry: (file: ICheckInFile) => void;
-  onRemove: (fileId: string) => void;
-}
-
 export interface ISalaryRow {
   fileId: string;
   item: ImportPreviewItem;
@@ -383,20 +338,7 @@ export interface ISalaryRow {
 
 export interface ICheckInSalaryProps {
   rows: ISalaryRow[];
-  disabled: boolean;
   onChange: (fileId: string, externalId: string, salary: boolean) => void;
-}
-
-export interface ICheckInSummaryProps {
-  files: ICheckInFile[];
-  nameById: Map<string, string>;
-  before: number | null;
-  importing: boolean;
-  salary: Omit<ICheckInSalaryProps, 'disabled'>;
-  savings: Omit<ICheckInSavingsProps, 'disabled'>;
-  openBills: Omit<ICheckInOpenBillsProps, 'disabled'>;
-  onConfirm: () => void;
-  onBack: () => void;
 }
 
 export interface ICheckInConfirmCardProps {
@@ -404,14 +346,8 @@ export interface ICheckInConfirmCardProps {
   openCount: number;
   importing: boolean;
   canConfirm: boolean;
-  salary: Omit<ICheckInSalaryProps, 'disabled'>;
+  salary: ICheckInSalaryProps;
   onConfirm: () => void;
-}
-
-export interface IContinueCardProps {
-  read: number;
-  canContinue: boolean;
-  onContinue: () => void;
 }
 
 // Dias em yyyy-MM-dd, os dois inclusivos.
@@ -485,6 +421,8 @@ export interface ICheckInFileTrayProps {
   accountOptionsFor: (file: ICheckInFile) => ICheckInAccountOption[];
   onChooseAccount: (file: ICheckInFile, accountId: string) => void;
   onRemove: (fileId: string) => void;
+  // O controle usado saiu da tela ou deixou de valer: a tela decide para onde vai o foco.
+  onFocusLost: () => void;
 }
 
 export type RowTone = 'muted' | 'plain' | 'warning' | 'success' | 'error';
@@ -522,6 +460,8 @@ export interface ICheckInFileMenuProps {
   accountOptionsFor: (file: ICheckInFile) => ICheckInAccountOption[];
   onChooseAccount: (file: ICheckInFile, accountId: string) => void;
   onRemove: (fileId: string) => void;
+  // O controle usado saiu da tela ou deixou de valer: a tela decide para onde vai o foco.
+  onFocusLost: () => void;
 }
 
 export interface ICheckInTimelineBarProps {

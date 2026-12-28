@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { ICheckInFileMenuProps } from '@/types/routes-check-in.type';
 import { EllipsisVertical } from 'lucide-react';
-import { Fragment, useId } from 'react';
+import { Fragment, useId, useRef } from 'react';
 import { BILL_ROWS_NOTE, MOVE_FILE_NOTE } from './check-in.constant';
 import { fileMenuEntries } from './check-in-row-status.helpers';
 
@@ -22,14 +22,29 @@ export const CheckInFileMenu = ({
   accountOptionsFor,
   onChooseAccount,
   onRemove,
+  onFocusLost,
 }: ICheckInFileMenuProps) => {
   const noteId = useId();
+  const hasChosen = useRef(false);
   const entries = fileMenuEntries(files, accountOptionsFor);
   if (entries.length === 0) return null;
 
   const several = files.length > 1;
   let subject = files[0]!.source.name;
   if (several) subject = `${files.length} arquivos`;
+
+  const choose = (action: () => void) => {
+    hasChosen.current = true;
+    action();
+  };
+
+  // Aberto, o Radix puxa o foco de volta; fechado, devolve ao botão, que pode já não existir.
+  const handleCloseFocus = (event: Event) => {
+    if (!hasChosen.current) return;
+    hasChosen.current = false;
+    event.preventDefault();
+    onFocusLost();
+  };
 
   return (
     <DropdownMenu>
@@ -44,7 +59,7 @@ export const CheckInFileMenu = ({
           <EllipsisVertical className="size-4" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-64">
+      <DropdownMenuContent align="start" className="w-64" onCloseAutoFocus={handleCloseFocus}>
         {entries.map(({ file, moves, canRemove }, position) => {
           const moveNoteId = `${noteId}-move-${position}`;
           const billNoteId = `${noteId}-bill-${position}`;
@@ -64,7 +79,7 @@ export const CheckInFileMenu = ({
                     key={option.value}
                     aria-describedby={moveNoteId}
                     className="max-md:min-h-11"
-                    onSelect={() => onChooseAccount(file, option.value)}
+                    onSelect={() => choose(() => onChooseAccount(file, option.value))}
                   >
                     Mover para {option.label}
                   </DropdownMenuItem>
@@ -82,7 +97,7 @@ export const CheckInFileMenu = ({
                 {canRemove && (
                   <DropdownMenuItem
                     className="text-expense-strong max-md:min-h-11"
-                    onSelect={() => onRemove(file.id)}
+                    onSelect={() => choose(() => onRemove(file.id))}
                   >
                     Remover arquivo
                   </DropdownMenuItem>

@@ -11,6 +11,7 @@ import {
   accountsForFile,
   buildImportPayload,
   checkInReducer,
+  checkInStage,
   confirmableFiles,
   createCheckInFile,
   describeImportResult,
@@ -938,5 +939,35 @@ describe('spentByCategory', () => {
 
   it('has nothing to show before anything is saved', () => {
     expect(spentByCategory([previewed('a', [bakery])], names)).toEqual([]);
+  });
+});
+
+describe('checkInStage', () => {
+  const ready = previewed('a', [categorizedItem]);
+  const missing = previewed('b', [item({ suggestedCategoryId: null })]);
+  const withStatus = (status: ICheckInFile['status']): ICheckInFile => ({
+    ...createCheckInFile('c', new File([], 'c')),
+    status,
+  });
+
+  it.each([
+    { name: 'no files', files: [], stage: 'upload' },
+    { name: 'a file still being read', files: [ready, withStatus('previewing')], stage: 'reading' },
+    { name: 'a read file', files: [ready, withStatus('failed')], stage: 'review' },
+    { name: 'a file waiting for a category', files: [missing], stage: 'review' },
+    { name: 'a file that was not saved', files: [withStatus('confirmFailed')], stage: 'review' },
+    { name: 'only a failed file', files: [withStatus('failed')], stage: 'upload' },
+    { name: 'only a file with no account', files: [withStatus('needsAccount')], stage: 'upload' },
+    {
+      name: 'a saved file and one with no account',
+      files: [saved(ready), withStatus('needsAccount')],
+      stage: 'upload',
+    },
+  ])('$name: $stage', ({ files, stage }) => {
+    expect(checkInStage(files, false)).toBe(stage);
+  });
+
+  it('is done as soon as the check-in is finished', () => {
+    expect(checkInStage([saved(ready), withStatus('failed')], true)).toBe('done');
   });
 });

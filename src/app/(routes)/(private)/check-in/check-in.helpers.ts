@@ -15,12 +15,12 @@ import type {
   ICheckInFile,
   ICheckInPreviewedAction,
   CheckInStage,
-  ICheckInStageInput,
-  IImportAccountSummary,
+  ICheckInProgress,
   IImportException,
   ImportPreviewItem,
   IImportRowState,
   ImportSalaryOccurrence,
+  IFreeBalanceChange,
   IImportSummary,
   IOpenBillCard,
   IOpenBillCheck,
@@ -304,7 +304,7 @@ export const confirmableFiles = (files: ICheckInFile[]) =>
   );
 
 // Arquivo com erro ou sem conta não trava os demais: só fica de fora do resumo.
-export const includedFiles = (files: ICheckInFile[]) =>
+const includedFiles = (files: ICheckInFile[]) =>
   files.filter(
     (file) =>
       file.preview !== null &&
@@ -334,6 +334,23 @@ export const describeConfirmNote = (files: ICheckInFile[], openCount: number) =>
   return notes.join(' ');
 };
 
+const describeBalance = ({ before, after }: IFreeBalanceChange) => {
+  if (after === null) return 'Importação concluída, mas não foi possível atualizar o Saldo Livre.';
+  const total = FN_UTILS_NUMBERS.formatCurrency(after.total);
+  if (before === null) return `Saldo Livre depois ${total}.`;
+  return `Saldo Livre antes ${FN_UTILS_NUMBERS.formatCurrency(before)}, depois ${total}.`;
+};
+
+export const describeProgress = ({ files, importing, finished, balance }: ICheckInProgress) => {
+  if (finished && balance) return `Check-in concluído. ${describeBalance(balance)}`;
+  if (importing) return 'Importando arquivos...';
+  if (files.some((file) => file.status === 'previewing')) return 'Lendo arquivos...';
+  if (files.length === 0) return '';
+
+  const { ready, review, failed } = summarizeFiles(files);
+  return `Prontos: ${ready} · Para revisar: ${review} · Com erro: ${failed}`;
+};
+
 // Só o que virou gasto novo: vínculo e transferência não mudam o que foi gasto.
 export const spentByCategory = (
   files: ICheckInFile[],
@@ -357,23 +374,14 @@ export const spentByCategory = (
   return [...amounts].map(([name, amount]) => ({ key: name, name, amount }));
 };
 
-const canContinueOrBusy = (files: ICheckInFile[]) =>
-  !files.some((file) => file.status === 'previewing') && includedFiles(files).length > 0;
-
-export const canContinue = (files: ICheckInFile[]) =>
-  !files.some((file) => file.status === 'previewing') && confirmableFiles(files).length > 0;
-
-// Derivado, não guardado: confirmar um lote fecha o resumo, e o que sobrar volta para a revisão.
-export const checkInStage = (
-  files: ICheckInFile[],
-  { finished, importing, summaryOpen }: ICheckInStageInput
-): CheckInStage => {
+export const checkInStage = (files: ICheckInFile[], finished: boolean): CheckInStage => {
   if (finished) return 'done';
-  if (files.length === 0) return 'upload';
-  if (!summaryOpen) return 'review';
-  if (importing) return 'summary';
-  if (canContinueOrBusy(files)) return 'summary';
-  return 'review';
+  if (files.some((file) => file.status === 'previewing')) return 'reading';
+  const hasPending = files.some(
+    (file) => file.status !== 'done' && !EXCLUDED_FROM_SUMMARY.includes(file.status)
+  );
+  if (hasPending) return 'review';
+  return 'upload';
 };
 
 export const listExceptions = (files: ICheckInFile[]): IImportException[] =>
@@ -383,6 +391,9 @@ export const listExceptions = (files: ICheckInFile[]): IImportException[] =>
       .filter((item) => file.exceptionIds.includes(item.externalId))
       .map((item) => ({ file, item, row: file.rows[item.externalId]! }));
   });
+
+export const countOpenExceptions = (files: ICheckInFile[]) =>
+  listExceptions(files).filter(({ item, row }) => isOpenException(item, row)).length;
 
 export const choiceOptions = ({ status, type }: ImportPreviewItem): ICheckInChoiceOption[] => {
   if (status === 'possible_duplicate') {
@@ -448,9 +459,7 @@ export const summarizeImport = (files: ICheckInFile[]): IImportSummary => {
     ignored: 0,
     income: 0,
     expense: 0,
-    byAccount: [],
   };
-  const byAccount = new Map<string, IImportAccountSummary>();
 
   for (const file of files) {
     const { preview } = file;
@@ -459,16 +468,8 @@ export const summarizeImport = (files: ICheckInFile[]): IImportSummary => {
     summary.through = latest(summary.through, preview.through);
     summary.from = earliest(summary.from, preview.from);
 
-    const accountId = accountIdOf(file);
-    let account = byAccount.get(accountId);
-    if (!account) {
-      account = { accountId, count: 0, income: 0, expense: 0 };
-      byAccount.set(accountId, account);
-    }
-
     for (const item of preview.items) {
       summary.read += 1;
-      account.count += 1;
       if (preview.from === null) summary.from = earliest(summary.from, item.date);
       if (item.status === 'imported') {
         summary.ignored += 1;
@@ -479,17 +480,11 @@ export const summarizeImport = (files: ICheckInFile[]): IImportSummary => {
 
       const row = file.rows[item.externalId];
       if (!row || !row.selected || row.mode !== 'create') continue;
-      if (item.type === 'income') {
-        summary.income += item.amount;
-        account.income += item.amount;
-      } else {
-        summary.expense += item.amount;
-        account.expense += item.amount;
-      }
+      if (item.type === 'income') summary.income += item.amount;
+      else summary.expense += item.amount;
     }
   }
 
-  summary.byAccount = [...byAccount.values()];
   return summary;
 };
 

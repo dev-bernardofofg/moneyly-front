@@ -44,6 +44,6 @@ export const CheckInTimeline = ({
       ))}
     </ul>
 
-    {children && <div className="mt-3">{children}</div>}
+    {children && <div className="mt-3 empty:hidden">{children}</div>}
   </section>
 );

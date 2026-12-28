@@ -1,6 +1,7 @@
 import type { Account } from '@/api/generated/types/Account';
 import type { TransactionImportPreview } from '@/api/generated/types/TransactionImportPreview';
 import type {
+  ICheckInAccountsMockState,
   ICheckInExternalIdRow,
   ICheckInHeaderMockProps,
   ICheckInPreviewMutateArgs,
@@ -10,6 +11,8 @@ import type {
 } from '@/types/routes-check-in.type';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { FN_UTILS_DATE } from '@/lib/date';
+import { compileCss } from '@/test/css.util';
+import type { ICompiledRule } from '@/types/app.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   act,
@@ -21,12 +24,13 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCheckInAction } from './check-in.action';
 import CheckInPage from './page';
 import { toBase64Url } from './import-statement.helpers';
 
-const FILE_LABEL = /Solte os extratos aqui/;
+const FILE_LABEL = 'Extratos';
 const MERCADO = { id: '99999999-9999-9999-9999-999999999999', name: 'Mercado' };
 const OUTROS = { id: '88888888-8888-8888-8888-888888888888', name: 'Outros' };
 const INTER = '11111111-1111-1111-1111-111111111111';
@@ -115,6 +119,7 @@ const contentOf = (name: string) =>
   toBase64Url(new TextEncoder().encode(name).buffer as ArrayBuffer);
 
 let accounts: Account[];
+let accountsState: ICheckInAccountsMockState;
 let previewByFile: Record<string, () => Promise<ICheckInPreviewResponse>>;
 
 const previewMutate = vi.fn(({ data }: ICheckInPreviewMutateArgs) => {
@@ -131,7 +136,7 @@ vi.mock('@/components/layout/header', () => ({
 }));
 vi.mock('@/api/generated/hooks/accounts/accounts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useGetAccounts: () => ({ data: { data: accounts }, isLoading: false, isError: false }),
+  useGetAccounts: () => ({ data: { data: accounts }, ...accountsState }),
   usePutAccountsIdOpenBill: () => ({ mutateAsync: openBillMutate }),
   usePutAccountsId: () => ({ mutateAsync: updateAccountMutate }),
   getAccounts: async () => ({ data: accounts }),
@@ -165,25 +170,38 @@ const upload = (...names: string[]) =>
     target: { files: names.map((name) => new File([name], name)) },
   });
 
+const dragOf = (...names: string[]) => {
+  const files = names.map((name) => new File([name], name));
+  return { dataTransfer: { types: ['Files'], items: files, files } };
+};
+
+// Só a bandeja: arquivo lido passa para a linha da conta.
 const fileCard = (name: string) =>
   within(screen.getByRole('listitem', { name: `Arquivo ${name}` }));
 
-// Continuar abre o resumo; só o botão de lá grava.
-const startImport = async () => {
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+const accountRow = (name = 'Inter') =>
+  within(screen.getByRole('listitem', { name: `Conta ${name}` }));
+
+const waitForRead = (label: string, name?: string) =>
+  waitFor(() => expect(accountRow(name).getByText(label)).toBeInTheDocument());
+
+const startImport = async () =>
   fireEvent.click(await screen.findByRole('button', { name: 'Confirmar check-in' }));
-};
+
+const waitForResult = () => screen.findByRole('link', { name: 'Ir para o Início' });
+
+const queryResult = () => screen.queryByRole('link', { name: 'Ir para o Início' });
+
+// O Radix abre o menu no pointerdown, que o fireEvent.click não dispara: Enter abre igual.
+const openFileMenu = (label: string) =>
+  fireEvent.keyDown(screen.getByRole('button', { name: `Opções de ${label}` }), { key: 'Enter' });
+
+const pageTitle = (name: string) => screen.getByRole('heading', { level: 2, name });
 
 const forecastOf = (total: number) => ({
   data: { freeBalance: { total, components: { accountsBalance: 20000, otherIncome: 0 } } },
 });
 const RESULT = { data: { created: 1, skipped: 0, billsPaid: 0, transfers: 0, linked: 0 } };
-
-// O Radix Select abre pelo teclado; jsdom não tem scrollIntoView.
-const chooseOption = (trigger: HTMLElement, option: string) => {
-  fireEvent.keyDown(trigger, { key: 'Enter' });
-  fireEvent.click(screen.getByRole('option', { name: option }));
-};
 
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn();
@@ -191,6 +209,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   accounts = [account({})];
+  accountsState = { isLoading: false, isError: false };
   previewByFile = {};
   previewMutate.mockClear();
   confirmMutate.mockReset();
@@ -218,11 +237,11 @@ describe('CheckInPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Arquivo não é um extrato OFX válido'
     );
-    await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('bom.ofx');
 
     await startImport();
 
-    await screen.findByText('Saldo Livre depois');
+    await waitForResult();
     expect(confirmMutate).toHaveBeenCalledTimes(1);
   });
 
@@ -267,14 +286,12 @@ describe('CheckInPage', () => {
 
     upload('novo.ofx');
 
-    const select = await screen.findByRole('combobox', { name: 'Conta de novo.ofx' });
-    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+    const choice = await screen.findByRole('button', { name: 'Nubank' });
+    expect(screen.queryByRole('button', { name: 'Confirmar check-in' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Antiga' })).not.toBeInTheDocument();
+    fireEvent.click(choice);
 
-    fireEvent.keyDown(select, { key: 'Enter' });
-    expect(screen.queryByRole('option', { name: 'Antiga' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('option', { name: 'Nubank' }));
-
-    await waitFor(() => expect(fileCard('novo.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('novo.ofx', 'Nubank');
     expect(previewMutate.mock.calls[0]![0].data).not.toHaveProperty('accountId', NUBANK);
     expect(previewMutate.mock.calls[1]![0].data).toMatchObject({
       file: contentOf('novo.ofx'),
@@ -283,7 +300,7 @@ describe('CheckInPage', () => {
 
     await startImport();
 
-    await screen.findByText('Saldo Livre depois');
+    await waitForResult();
     expect(confirmMutate.mock.calls[0]![0].data).toMatchObject({
       accountId: NUBANK,
       accountKey: '077:123',
@@ -299,17 +316,17 @@ describe('CheckInPage', () => {
     renderPage();
 
     upload('novo.ofx', 'bom.ofx');
-    await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('bom.ofx');
 
     await startImport();
 
-    await waitFor(() => expect(fileCard('bom.ofx').getByText('Importado')).toBeInTheDocument());
-    expect(screen.getByRole('combobox', { name: 'Conta de novo.ofx' })).toBeInTheDocument();
-    expect(screen.queryByText('Saldo Livre depois')).not.toBeInTheDocument();
+    await waitForRead('✓ salvo');
+    expect(fileCard('novo.ofx').getByRole('button', { name: 'Inter' })).toBeInTheDocument();
+    expect(queryResult()).not.toBeInTheDocument();
 
-    fireEvent.click(fileCard('novo.ofx').getByRole('button', { name: 'Remover' }));
+    fireEvent.click(fileCard('novo.ofx').getByRole('button', { name: 'Remover novo.ofx' }));
 
-    expect(await screen.findByText('Saldo Livre depois')).toBeInTheDocument();
+    expect(await waitForResult()).toBeInTheDocument();
   });
 
   it('mesma conta em dois arquivos segue independente', async () => {
@@ -320,10 +337,10 @@ describe('CheckInPage', () => {
     renderPage();
 
     upload('a.ofx', 'b.ofx');
-    await waitFor(() => expect(fileCard('b.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('2 arquivos');
     await startImport();
 
-    await screen.findByText('Saldo Livre depois');
+    await waitForResult();
     expect(confirmMutate).toHaveBeenCalledTimes(2);
   });
 
@@ -341,11 +358,12 @@ describe('CheckInPage', () => {
     expect(screen.getByText('Farmácia')).toBeInTheDocument();
     expect(screen.queryByText('Padaria')).not.toBeInTheDocument();
     expect(screen.queryByText('Salário')).not.toBeInTheDocument();
-    expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument();
+    expect(accountRow().getByText('3 lançamentos')).toBeInTheDocument();
+    expect(accountRow().getByText('1 já estava aqui')).toBeInTheDocument();
 
     await startImport();
 
-    await screen.findByText('Saldo Livre depois');
+    await waitForResult();
     const { items } = confirmMutate.mock.calls[0]![0].data;
     expect(items.map((row: ICheckInExternalIdRow) => row.externalId)).toEqual([
       'acc:1',
@@ -369,7 +387,7 @@ describe('CheckInPage', () => {
     expect(await screen.findByText('BOX CHINA')).toBeInTheDocument();
     await startImport();
 
-    await screen.findByText('Saldo Livre depois');
+    await waitForResult();
     expect(confirmMutate.mock.calls[0]![0].data.items[0]).toMatchObject({ categoryId: MERCADO.id });
   });
 
@@ -387,7 +405,7 @@ describe('CheckInPage', () => {
 
     await startImport();
 
-    await screen.findByText('Saldo Livre depois');
+    await waitForResult();
     const [row] = confirmMutate.mock.calls[0]![0].data.items;
     expect(row).toMatchObject({ categoryId: MERCADO.id });
     expect(row).not.toHaveProperty('duplicateOf');
@@ -398,15 +416,15 @@ describe('CheckInPage', () => {
     renderPage();
 
     upload('extrato.ofx');
-    await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('extrato.ofx');
 
     await startImport();
 
-    await screen.findByText('Saldo Livre depois');
+    await waitForResult();
     expect(confirmMutate.mock.calls[0]![0].data).toMatchObject({ items: [], billPayments: [] });
   });
 
-  it('mostra vencimento e total da fatura no resumo', async () => {
+  it('mostra vencimento e total da fatura na linha da conta', async () => {
     previewByFile = {
       'fatura.pdf': async () => ({
         data: previewOf([CATEGORIZED], {
@@ -418,8 +436,9 @@ describe('CheckInPage', () => {
 
     upload('fatura.pdf');
 
-    expect(await screen.findByText(/Fatura com vencimento em/)).toHaveTextContent('10/11/2026');
-    expect(screen.getByRole('alert')).toHaveTextContent('não bate com o total da fatura');
+    expect(await screen.findByText(/^venc\. 10\/11 · total R\$\s999,00$/)).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(/Faltam R\$\s974,00/);
+    expect(accountRow().getByText(/lido R\$\s25,00 · fatura R\$\s999,00/)).toBeInTheDocument();
   });
 
   it('says how many rows of the file were left out', async () => {
@@ -451,8 +470,9 @@ describe('CheckInPage', () => {
 
     upload('fatura.pdf');
 
-    await screen.findByText(/Fatura com vencimento em/);
-    expect(screen.queryByText(/não bate com o total da fatura/)).not.toBeInTheDocument();
+    await screen.findByText(/^venc\. 10\/11 · total R\$\s12,34$/);
+    expect(screen.queryByText(/Faltam|Sobram/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('lets the account of a recognized file be changed before importing', async () => {
@@ -466,18 +486,18 @@ describe('CheckInPage', () => {
     renderPage();
 
     upload('extrato.ofx');
-    await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('extrato.ofx');
 
-    fireEvent.click(fileCard('extrato.ofx').getByRole('button', { name: 'Trocar conta' }));
-    chooseOption(screen.getByRole('combobox', { name: 'Conta de extrato.ofx' }), 'Nubank');
+    openFileMenu('extrato.ofx');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Mover para Nubank' }));
 
     await waitFor(() => expect(previewMutate).toHaveBeenCalledTimes(2));
     expect(previewMutate.mock.calls[1]![0].data).toMatchObject({ accountId: NUBANK });
-    await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('extrato.ofx', 'Nubank');
 
     await startImport();
 
-    await screen.findByText('Saldo Livre depois');
+    await waitForResult();
     expect(confirmMutate.mock.calls[0]![0].data).toMatchObject({ accountId: NUBANK });
   });
 
@@ -486,11 +506,12 @@ describe('CheckInPage', () => {
     renderPage();
 
     upload('extrato.ofx');
-    await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('extrato.ofx');
 
-    expect(
-      fileCard('extrato.ofx').queryByRole('button', { name: 'Trocar conta' })
-    ).not.toBeInTheDocument();
+    openFileMenu('extrato.ofx');
+    expect(screen.getAllByRole('menuitem')).toEqual([
+      screen.getByRole('menuitem', { name: 'Remover arquivo' }),
+    ]);
   });
 
   it('falha ao confirmar mantém revisão do arquivo', async () => {
@@ -502,17 +523,17 @@ describe('CheckInPage', () => {
     renderPage();
 
     upload('falha.ofx', 'bom.ofx');
-    await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('2 arquivos');
     await startImport();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Servidor indisponível');
-    await waitFor(() => expect(fileCard('bom.ofx').getByText('Importado')).toBeInTheDocument());
+    await waitForRead('bom.ofx: ✓ salvo');
     expect(screen.getByText('BOX CHINA')).toBeInTheDocument();
-    expect(screen.queryByText('Saldo Livre depois')).not.toBeInTheDocument();
+    expect(queryResult()).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
 
-    expect(await screen.findByText('Saldo Livre depois')).toBeInTheDocument();
+    expect(await waitForResult()).toBeInTheDocument();
     expect(confirmMutate).toHaveBeenCalledTimes(3);
   });
 
@@ -524,13 +545,12 @@ describe('CheckInPage', () => {
     renderPage(client);
 
     upload('extrato.ofx');
-    await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('extrato.ofx');
     await startImport();
 
-    const before = (await screen.findByText('Saldo Livre antes')).closest('div')!;
-    const after = screen.getByText('Saldo Livre depois').closest('div')!;
-    expect(before).toHaveTextContent('R$ 100,00');
-    expect(after).toHaveTextContent('R$ 75,00');
+    await waitForResult();
+    expect(screen.getByText(/^antes R\$\s100,00$/)).toBeInTheDocument();
+    expect(screen.getByText(/^R\$\s75,00$/)).toBeInTheDocument();
     expect(screen.getByText(/1 transação importada/)).toBeInTheDocument();
 
     const invalidated = invalidate.mock.calls.map(([filters]) => filters?.queryKey?.[0]);
@@ -589,10 +609,10 @@ describe('CheckInPage', () => {
     renderPage();
 
     upload('extrato.ofx');
-    await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('extrato.ofx');
     await startImport();
 
-    await screen.findByText('Saldo Livre depois');
+    await waitForResult();
     expect(order).toEqual(['forecast', 'confirm', 'forecast']);
   });
 
@@ -602,11 +622,12 @@ describe('CheckInPage', () => {
     renderPage();
 
     upload('extrato.ofx');
-    await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('extrato.ofx');
     await startImport();
 
-    expect(await screen.findByText('Saldo Livre depois')).toBeInTheDocument();
-    expect(screen.queryByText('Saldo Livre antes')).not.toBeInTheDocument();
+    await waitForResult();
+    expect(screen.getByText(/^R\$\s100,00$/)).toBeInTheDocument();
+    expect(screen.queryByText(/^antes/)).not.toBeInTheDocument();
   });
 
   const finishCheckIn = async () => {
@@ -614,9 +635,9 @@ describe('CheckInPage', () => {
     const view = renderPage();
 
     upload('extrato.ofx');
-    await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('extrato.ofx');
     await startImport();
-    await screen.findByRole('heading', { name: 'Check-in concluído' });
+    await waitForResult();
 
     return view;
   };
@@ -624,7 +645,7 @@ describe('CheckInPage', () => {
   it('tela final leva o foco para o título', async () => {
     await finishCheckIn();
 
-    expect(screen.getByRole('heading', { name: 'Check-in concluído' })).toHaveFocus();
+    expect(pageTitle('Check-in concluído')).toHaveFocus();
   });
 
   it('tela final anuncia os valores no live region', async () => {
@@ -651,7 +672,7 @@ describe('CheckInPage', () => {
   it('tela final usa cores que passam no contraste', async () => {
     await finishCheckIn();
 
-    expect(screen.getByText('Saldo Livre depois')).toHaveClass('text-muted-foreground');
+    expect(screen.getByText('Saldo Livre')).toHaveClass('text-muted-foreground');
   });
 
   it('exceção mostra o valor com a cor de texto do tema', async () => {
@@ -660,10 +681,11 @@ describe('CheckInPage', () => {
 
     upload('extrato.ofx');
 
-    expect(await screen.findByText(/− R\$\s25,00/)).toHaveClass('text-expense-strong');
+    const exceptions = within(await screen.findByRole('list', { name: 'Exceções' }));
+    expect(exceptions.getByText(/− R\$\s25,00/)).toHaveClass('text-expense-strong');
   });
 
-  it('enquanto lê, o campo de arquivo continua focável e ignora novos arquivos', async () => {
+  it('enquanto lê, o foco fica no título e novos arquivos são ignorados', async () => {
     let finishPreview: (value: ICheckInPreviewResponse) => void = () => {};
     previewByFile = {
       'lento.ofx': () =>
@@ -673,25 +695,29 @@ describe('CheckInPage', () => {
     };
     renderPage();
     const input = screen.getByLabelText(FILE_LABEL);
+    const openPicker = vi.spyOn(input, 'click');
 
-    input.focus();
+    const pick = screen.getByRole('button', { name: 'Escolher arquivos' });
+    pick.focus();
+    fireEvent.click(pick);
+    expect(openPicker).toHaveBeenCalledTimes(1);
     upload('lento.ofx');
     await waitFor(() => expect(previewMutate).toHaveBeenCalledTimes(1));
 
-    expect(input).not.toBeDisabled();
-    expect(input).toHaveAttribute('aria-disabled', 'true');
-    expect(input).toHaveFocus();
-    expect(fireEvent.click(input)).toBe(false);
+    expect(pageTitle('Tudo em dia')).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Escolher arquivos' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '+ Outro arquivo' })).not.toBeInTheDocument();
 
     upload('outro.ofx');
     expect(screen.queryByRole('listitem', { name: 'Arquivo outro.ofx' })).not.toBeInTheDocument();
 
     finishPreview({ data: previewOf([CATEGORIZED]) });
-    await waitFor(() => expect(input).toHaveAttribute('aria-disabled', 'false'));
-    expect(fireEvent.click(input)).toBe(true);
+    fireEvent.click(await screen.findByRole('button', { name: '+ Outro arquivo' }));
+    expect(openPicker).toHaveBeenCalledTimes(2);
+    expect(screen.getByLabelText(FILE_LABEL)).toBe(input);
   });
 
-  it('mostra contas com frescor e link para corrigir saldo', () => {
+  it('mostra a situação de cada conta e o link para corrigir saldo', () => {
     accounts = [
       account({}),
       account({ id: NUBANK, name: 'Nubank', dataThrough: null, freshness: 'empty' }),
@@ -699,18 +725,20 @@ describe('CheckInPage', () => {
     ];
     renderPage();
 
-    expect(screen.getByText('Inter em dia')).toBeInTheDocument();
-    expect(screen.getByText('Nubank sem dados')).toBeInTheDocument();
+    expect(pageTitle('Falta 1 conta')).toBeInTheDocument();
+    expect(accountRow('Inter').getByText('em dia')).toBeInTheDocument();
+    expect(accountRow('Nubank').getByText('nunca enviado')).toBeInTheDocument();
     expect(screen.queryByText(/Antiga/)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Corrigir saldo' })).toHaveAttribute(
+    expect(accountRow('Nubank').getByRole('link', { name: 'Nubank' })).toHaveAttribute(
       'href',
       '/accounts'
     );
   });
 
-  it('mostra o período do último arquivo ao lado do frescor', () => {
+  it('mostra até onde foi o último arquivo de cada conta', () => {
     accounts = [
       account({
+        dataThrough: '2026-11-14T03:00:00.000Z',
         lastImportFrom: '2026-10-10T03:00:00.000Z',
         lastImportThrough: '2026-11-14T03:00:00.000Z',
       }),
@@ -724,8 +752,8 @@ describe('CheckInPage', () => {
     ];
     renderPage();
 
-    expect(screen.getByText('Inter em dia · último extrato: 10/10 a 14/11')).toBeInTheDocument();
-    expect(screen.getByText('Nubank em dia · última fatura: venc. 10/11')).toBeInTheDocument();
+    expect(accountRow('Inter').getByText('último extrato até 14/11')).toBeInTheDocument();
+    expect(accountRow('Nubank').getByText('última fatura venc. 10/11')).toBeInTheDocument();
   });
 
   it('sem conta ativa aponta para /accounts', () => {
@@ -763,7 +791,7 @@ describe('CheckInPage', () => {
       upload('ruim.ofx', 'bom.ofx');
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Erro inesperado');
-      await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
+      await waitForRead('bom.ofx');
     });
 
     it('na confirmação não trava o lote', async () => {
@@ -775,12 +803,12 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('ruim.ofx', 'bom.ofx');
-      await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
+      await waitForRead('2 arquivos');
       await startImport();
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Erro inesperado');
-      await waitFor(() => expect(fileCard('bom.ofx').getByText('Importado')).toBeInTheDocument());
-      expect(fileCard('ruim.ofx').getByRole('button', { name: 'Tentar novamente' })).toBeEnabled();
+      await waitForRead('bom.ofx: ✓ salvo');
+      expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeEnabled();
     });
   });
 
@@ -805,7 +833,7 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('inter.ofx', 'nubank.ofx');
-      await waitFor(() => expect(fileCard('nubank.ofx').getByText('Pronto')).toBeInTheDocument());
+      await waitForRead('nubank.ofx', 'Nubank');
       await startImport();
 
       const choice = await screen.findByRole('radio', { name: 'Transferência' });
@@ -814,7 +842,7 @@ describe('CheckInPage', () => {
       fireEvent.click(choice);
       await startImport();
 
-      await screen.findByText('Saldo Livre depois');
+      await waitForResult();
       const refreshed = previewMutate.mock.calls[2]![0].data;
       expect(refreshed).toEqual({ file: contentOf('nubank.ofx'), accountId: NUBANK });
       const [row] = confirmMutate.mock.calls[1]![0].data.items;
@@ -828,11 +856,11 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('extrato.ofx');
-      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument());
+      await screen.findByRole('list', { name: 'Exceções' });
       for (const option of screen.getAllByRole('radio')) expect(option).not.toBeChecked();
       await startImport();
 
-      await screen.findByText('Saldo Livre depois');
+      await waitForResult();
       const [sent] = confirmMutate.mock.calls[0]![0].data.items;
       expect(sent).toMatchObject({ categoryId: MERCADO.id });
       expect(sent).not.toHaveProperty('transferOf');
@@ -862,15 +890,14 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('inter.ofx', 'nubank.ofx');
-      await waitFor(() => expect(fileCard('nubank.ofx').getByText('Revisar')).toBeInTheDocument());
-      const exceptions = within(screen.getByRole('list', { name: 'Exceções' }));
+      const exceptions = within(await screen.findByRole('list', { name: 'Exceções' }));
       fireEvent.click(exceptions.getByRole('radio', { name: 'É entrada' }));
       const salary = exceptions.getByRole('checkbox', { name: /^Conta como salário/ });
       expect(salary).not.toBeChecked();
       fireEvent.click(salary);
       await startImport();
 
-      await screen.findByText('Saldo Livre depois');
+      await waitForResult();
       expect(previewMutate).toHaveBeenCalledTimes(3);
       const [sent] = confirmMutate.mock.calls[1]![0].data.items;
       expect(sent).toMatchObject({ recurringTransactionId: 'recorrencia' });
@@ -900,7 +927,7 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('inter.ofx', 'nubank.ofx');
-      await waitFor(() => expect(fileCard('nubank.ofx').getByText('Pronto')).toBeInTheDocument());
+      await waitForRead('nubank.ofx', 'Nubank');
       await startImport();
 
       const refuse = await screen.findByRole('radio', { name: 'É entrada' });
@@ -912,7 +939,7 @@ describe('CheckInPage', () => {
       expect(confirmMutate).toHaveBeenCalledTimes(1);
       await startImport();
 
-      await screen.findByText('Saldo Livre depois');
+      await waitForResult();
       const [sent] = confirmMutate.mock.calls[1]![0].data.items;
       expect(sent).toMatchObject({ recurringTransactionId: 'recorrencia' });
       expect(sent).not.toHaveProperty('transferOf');
@@ -926,8 +953,7 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('extrato.ofx');
-      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('radio', { name: 'É entrada' }));
+      fireEvent.click(await screen.findByRole('radio', { name: 'É entrada' }));
       fireEvent.click(screen.getByRole('checkbox', { name: /^Conta como salário/ }));
       fireEvent.click(screen.getByRole('radio', { name: 'Transferência' }));
       expect(
@@ -935,7 +961,7 @@ describe('CheckInPage', () => {
       ).not.toBeInTheDocument();
       await startImport();
 
-      await screen.findByText('Saldo Livre depois');
+      await waitForResult();
       const [sent] = confirmMutate.mock.calls[0]![0].data.items;
       expect(sent).toMatchObject({ transferOf: OTHER_SIDE.transactionId });
       expect(sent).not.toHaveProperty('recurringTransactionId');
@@ -946,10 +972,10 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('extrato.ofx');
-      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
+      await waitForRead('extrato.ofx');
       await startImport();
 
-      await screen.findByText('Saldo Livre depois');
+      await waitForResult();
       expect(previewMutate).toHaveBeenCalledTimes(1);
     });
 
@@ -965,13 +991,12 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('extrato.ofx');
-      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Revisar')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('radio', { name: 'Transferência' }));
+      fireEvent.click(await screen.findByRole('radio', { name: 'Transferência' }));
       await startImport();
 
-      fireEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
 
-      await screen.findByText('Saldo Livre depois');
+      await waitForResult();
       expect(previewMutate).toHaveBeenCalledTimes(2);
       expect(previewMutate.mock.calls[1]![0].data).toEqual({
         file: contentOf('extrato.ofx'),
@@ -994,17 +1019,17 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('a.ofx', 'b.ofx', 'c.ofx');
-      await waitFor(() => expect(fileCard('c.ofx').getByText('Pronto')).toBeInTheDocument());
+      await waitForRead('3 arquivos');
       await startImport();
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Prévia indisponível');
-      await waitFor(() => expect(fileCard('c.ofx').getByText('Importado')).toBeInTheDocument());
+      await waitForRead('c.ofx: ✓ salvo');
       expect(screen.getByText('BOX CHINA')).toBeInTheDocument();
       expect(confirmMutate).toHaveBeenCalledTimes(2);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
 
-      await screen.findByText('Saldo Livre depois');
+      await waitForResult();
       expect(confirmMutate).toHaveBeenCalledTimes(3);
     });
 
@@ -1026,23 +1051,397 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('a.ofx', 'b.ofx', 'c.ofx');
-      await waitFor(() => expect(fileCard('c.ofx').getByText('Pronto')).toBeInTheDocument());
+      await waitForRead('3 arquivos');
       await startImport();
 
-      await waitFor(() => expect(fileCard('c.ofx').getByText('Importado')).toBeInTheDocument());
-      await waitFor(() => expect(fileCard('b.ofx').getByText('Revisar')).toBeInTheDocument());
-      expect(fileCard('b.ofx').getByRole('alert')).toHaveTextContent('Apareceram novas exceções');
+      await waitForRead('c.ofx: ✓ salvo');
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'b.ofx: Apareceram novas exceções'
+      );
       expect(screen.getByText('Mercadinho')).toBeInTheDocument();
       expect(confirmMutate).toHaveBeenCalledTimes(2);
-      expect(screen.queryByText('Saldo Livre depois')).not.toBeInTheDocument();
+      expect(queryResult()).not.toBeInTheDocument();
 
       await startImport();
 
-      await screen.findByText('Saldo Livre depois');
+      await waitForResult();
       expect(confirmMutate).toHaveBeenCalledTimes(3);
       expect(confirmMutate.mock.calls[2]![0].data.items[0]).toMatchObject({
         duplicateOf: DUPLICATE_OF,
       });
+    });
+  });
+
+  describe('arrastar', () => {
+    const readingPage = async () => {
+      let finish: (value: ICheckInPreviewResponse) => void = () => {};
+      previewByFile = {
+        'lento.ofx': () => new Promise((resolve) => (finish = resolve)),
+      };
+      renderPage();
+      upload('lento.ofx');
+      await waitFor(() => expect(previewMutate).toHaveBeenCalledTimes(1));
+      return () => finish({ data: previewOf([CATEGORIZED]) });
+    };
+
+    it('soltar dois arquivos em qualquer ponto lê os dois, um por vez', async () => {
+      let finishFirst: (value: ICheckInPreviewResponse) => void = () => {};
+      previewByFile = {
+        'a.ofx': () => new Promise((resolve) => (finishFirst = resolve)),
+        'b.ofx': async () => ({ data: previewOf([item({ externalId: 'acc:9' })]) }),
+      };
+      renderPage();
+
+      fireEvent.dragEnter(window, dragOf('a.ofx', 'b.ofx'));
+      expect(screen.getByRole('status')).toHaveTextContent('Solte em qualquer lugar2 arquivos');
+      fireEvent.drop(window, dragOf('a.ofx', 'b.ofx'));
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+      await waitFor(() => expect(previewMutate).toHaveBeenCalledTimes(1));
+      expect(fileCard('a.ofx').getByText('lendo...')).toBeInTheDocument();
+      expect(fileCard('b.ofx').getByText('na fila')).toBeInTheDocument();
+      finishFirst({ data: previewOf([CATEGORIZED]) });
+      await waitForRead('2 arquivos');
+      expect(previewMutate).toHaveBeenCalledTimes(2);
+    });
+
+    it('soltar durante a leitura não chama a prévia', async () => {
+      const finish = await readingPage();
+
+      fireEvent.dragEnter(window, dragOf('outro.ofx'));
+      expect(screen.getByRole('status')).toHaveTextContent(/^Espere terminar de ler$/);
+      fireEvent.drop(window, dragOf('outro.ofx'));
+      finish();
+
+      await waitForRead('lento.ofx');
+      expect(previewMutate).toHaveBeenCalledTimes(1);
+    });
+
+    it('soltar durante a gravação não chama a prévia', async () => {
+      let finishConfirm: (value: typeof RESULT) => void = () => {};
+      confirmMutate.mockReturnValue(new Promise((resolve) => (finishConfirm = resolve)));
+      previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([CATEGORIZED]) }) };
+      renderPage();
+      upload('extrato.ofx');
+      await startImport();
+      await waitFor(() => expect(confirmMutate).toHaveBeenCalledTimes(1));
+
+      fireEvent.dragEnter(window, dragOf('outro.ofx'));
+      expect(screen.getByRole('status')).toHaveTextContent(/^Espere terminar de ler$/);
+      fireEvent.drop(window, dragOf('outro.ofx'));
+      expect(screen.getByRole('button', { name: '+ Outro arquivo' })).toBeDisabled();
+      finishConfirm(RESULT);
+
+      await waitForResult();
+      expect(previewMutate).toHaveBeenCalledTimes(1);
+    });
+
+    it('no resultado nada é desenhado nem lido', async () => {
+      await finishCheckIn();
+
+      fireEvent.dragEnter(window, dragOf('outro.ofx'));
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      fireEvent.drop(window, dragOf('outro.ofx'));
+
+      expect(previewMutate).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      { name: 'sem conta ativa', isActive: false, isLoading: false, isError: false },
+      { name: 'com as contas carregando', isActive: true, isLoading: true, isError: false },
+      { name: 'com erro ao carregar as contas', isActive: true, isLoading: false, isError: true },
+    ])('$name nada é desenhado nem lido', ({ isActive, isLoading, isError }) => {
+      accounts = [account({ isActive })];
+      accountsState = { isLoading, isError };
+      renderPage();
+
+      fireEvent.dragEnter(window, dragOf('outro.ofx'));
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      fireEvent.drop(window, dragOf('outro.ofx'));
+
+      expect(previewMutate).not.toHaveBeenCalled();
+    });
+  });
+
+  it('depois de confirmar, a conta já avançada segue com o trecho verde', async () => {
+    const today = FN_UTILS_DATE.today();
+    const instantOf = (days: number) =>
+      FN_UTILS_DATE.startOfBusinessDayISO(FN_UTILS_DATE.addDays(today, days));
+    accounts = [account({ dataThrough: instantOf(-10) })];
+    confirmMutate.mockImplementation(async () => {
+      accounts = [account({ dataThrough: instantOf(0) })];
+      return RESULT;
+    });
+    previewByFile = {
+      'extrato.ofx': async () => ({
+        data: previewOf([CATEGORIZED], { from: instantOf(-9), through: instantOf(0) }),
+      }),
+    };
+    renderPage();
+    const filled = () =>
+      screen
+        .getByRole('listitem', { name: 'Conta Inter' })
+        .querySelector<HTMLElement>('[data-filled="true"]');
+    expect(filled()).toBeNull();
+
+    upload('extrato.ofx');
+    await waitForRead('extrato.ofx');
+    const { left, width } = filled()!.style;
+    await startImport();
+    await waitForResult();
+
+    expect(filled()!.style).toMatchObject({ left, width });
+  });
+
+  it('um salvo e um com falha: tentar de novo repete a prévia só do que falta', async () => {
+    confirmMutate.mockResolvedValueOnce(RESULT).mockRejectedValueOnce({
+      data: { error: 'Servidor indisponível' },
+    });
+    previewByFile = {
+      'bom.ofx': async () => ({ data: previewOf([CATEGORIZED]) }),
+      'falha.ofx': async () => ({ data: previewOf([item({ externalId: 'acc:9' })]) }),
+    };
+    renderPage();
+
+    upload('bom.ofx', 'falha.ofx');
+    expect(await screen.findByText('Lidos em 2 arquivos')).toBeInTheDocument();
+    await startImport();
+
+    expect(await screen.findByText('Ainda não salvo')).toBeInTheDocument();
+    expect(screen.getByText('1 lançamento', { selector: 'section p' })).toBeInTheDocument();
+    previewMutate.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    await waitForResult();
+    expect(previewMutate.mock.calls.map(([{ data }]) => data.file)).toEqual([
+      contentOf('falha.ofx'),
+    ]);
+  });
+
+  it('o resumo não muda enquanto grava', async () => {
+    let finishConfirm: (value: typeof RESULT) => void = () => {};
+    confirmMutate
+      .mockResolvedValueOnce(RESULT)
+      .mockReturnValueOnce(new Promise((resolve) => (finishConfirm = resolve)));
+    previewByFile = {
+      'a.ofx': async () => ({ data: previewOf([UNCATEGORIZED]) }),
+      'b.ofx': async () => ({ data: previewOf([item({ externalId: 'acc:9' })]) }),
+    };
+    renderPage();
+
+    upload('a.ofx', 'b.ofx');
+    await startImport();
+    await waitForRead('a.ofx: ✓ salvo');
+
+    expect(screen.getByText('Lidos em 2 arquivos')).toBeInTheDocument();
+    expect(screen.getByText('BOX CHINA')).toBeInTheDocument();
+    finishConfirm(RESULT);
+    await waitForResult();
+  });
+
+  it('arquivo único sem categoria obrigatória só confirma depois da escolha', async () => {
+    const row = item({
+      title: 'Loja Exemplo',
+      suggestedCategoryId: null,
+      suggestionSource: 'fallback',
+    });
+    previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([row]) }) };
+    renderPage();
+
+    upload('extrato.ofx');
+
+    expect(await screen.findByText('Loja Exemplo')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar check-in' })).toBeDisabled();
+    expect(accountRow().getByRole('alert')).toHaveTextContent('Escolha a categoria');
+
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Categoria de Loja Exemplo/ }), {
+      key: 'Enter',
+    });
+    fireEvent.click(screen.getByRole('menuitemradio', { name: MERCADO.name }));
+
+    expect(screen.getByRole('button', { name: 'Confirmar check-in' })).toBeEnabled();
+  });
+
+  it('só com arquivo em erro não mostra exceções nem resumo', async () => {
+    accounts = [account({}), account({ id: 'caixinha', name: 'Reserva', type: 'savings' })];
+    renderPage();
+
+    upload('foto.png');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Envie um arquivo .ofx ou .pdf');
+    expect(screen.getByRole('button', { name: '+ Outro arquivo' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Confirmar check-in' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Nada para revisar')).not.toBeInTheDocument();
+  });
+
+  it('transferência em aberto conta no aviso e não bloqueia', async () => {
+    const row = item({
+      status: 'transfer',
+      transferOf: { transactionId: 'outra-ponta', accountId: INTER },
+    });
+    previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([row]) }) };
+    renderPage();
+
+    upload('extrato.ofx');
+
+    expect(await screen.findByRole('button', { name: 'Confirmar check-in' })).toBeEnabled();
+    expect(screen.getByText('1 em aberto')).toBeInTheDocument();
+    expect(screen.getByText(/O que ficar em aberto entra como lançamento comum/)).toBeVisible();
+  });
+
+  describe('foco no título', () => {
+    const twoAccounts = () => [
+      account({}),
+      account({ id: NUBANK, name: 'Nubank', isDefault: false }),
+    ];
+
+    it('remover o último arquivo volta à faixa de envio', async () => {
+      previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([CATEGORIZED]) }) };
+      renderPage();
+      upload('extrato.ofx');
+      await waitForRead('extrato.ofx');
+
+      openFileMenu('extrato.ofx');
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Remover arquivo' }));
+
+      expect(await screen.findByRole('button', { name: 'Escolher arquivos' })).toBeInTheDocument();
+      await waitFor(() => expect(pageTitle('Tudo em dia')).toHaveFocus());
+    });
+
+    it('mover um de dois arquivos não devolve o foco ao menu que ficou', async () => {
+      accounts = twoAccounts();
+      previewByFile = {
+        'a.ofx': vi
+          .fn()
+          .mockResolvedValueOnce({ data: previewOf([CATEGORIZED]) })
+          .mockResolvedValue({ data: previewOf([CATEGORIZED], { accountId: NUBANK }) }),
+        'b.ofx': async () => ({ data: previewOf([item({ externalId: 'acc:9' })]) }),
+      };
+      renderPage();
+      upload('a.ofx', 'b.ofx');
+      await waitForRead('2 arquivos');
+
+      openFileMenu('2 arquivos');
+      fireEvent.click(screen.getAllByRole('menuitem', { name: 'Mover para Nubank' })[0]!);
+
+      await waitForRead('a.ofx', 'Nubank');
+      await waitForRead('b.ofx');
+      await waitFor(() => expect(pageTitle('Tudo em dia')).toHaveFocus());
+    });
+
+    it('fechar o menu sem escolher devolve o foco ao botão', async () => {
+      previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([CATEGORIZED]) }) };
+      renderPage();
+      upload('extrato.ofx');
+      await waitForRead('extrato.ofx');
+
+      openFileMenu('extrato.ofx');
+      fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Opções de extrato.ofx' })).toHaveFocus()
+      );
+    });
+
+    it.each([2, 5])('escolher a conta na bandeja, com %i contas', async (total) => {
+      accounts = Array.from({ length: total }, (_, position) =>
+        account({ id: `conta-${position}`, name: `Banco ${position}` })
+      );
+      previewByFile = {
+        'novo.ofx': vi
+          .fn()
+          .mockResolvedValueOnce({ data: NEEDS_ACCOUNT })
+          .mockResolvedValue({ data: previewOf([CATEGORIZED], { accountId: 'conta-1' }) }),
+      };
+      renderPage();
+      upload('novo.ofx');
+      await waitFor(() => expect(fileCard('novo.ofx').getByText(/De qual conta/)).toBeVisible());
+
+      if (total > 4) {
+        const select = screen.getByRole('combobox', { name: 'Conta de novo.ofx' });
+        select.focus();
+        fireEvent.keyDown(select, { key: 'Enter' });
+        fireEvent.click(screen.getByRole('option', { name: 'Banco 1' }));
+      } else {
+        const choice = screen.getByRole('button', { name: 'Banco 1' });
+        choice.focus();
+        fireEvent.click(choice);
+      }
+
+      await waitForRead('novo.ofx', 'Banco 1');
+      await waitFor(() => expect(pageTitle('Tudo em dia')).toHaveFocus());
+    });
+
+    it('remover um arquivo da bandeja', async () => {
+      renderPage();
+      upload('foto.png');
+      const remove = await screen.findByRole('button', { name: 'Remover' });
+
+      remove.focus();
+      fireEvent.click(remove);
+
+      expect(pageTitle('Tudo em dia')).toHaveFocus();
+    });
+
+    it('novo check-in', async () => {
+      await finishCheckIn();
+      const restart = screen.getByRole('button', { name: 'Novo check-in' });
+
+      restart.focus();
+      fireEvent.click(restart);
+
+      expect(pageTitle('Tudo em dia')).toHaveFocus();
+      expect(screen.getByRole('button', { name: 'Escolher arquivos' })).toBeInTheDocument();
+    });
+  });
+
+  describe('montagem no celular e sem exceções', () => {
+    let rules: ICompiledRule[] = [];
+
+    beforeAll(async () => {
+      rules = await compileCss(path.resolve(import.meta.dirname, '../../../globals.css'));
+    }, 30_000);
+
+    const openPlainReview = async () => {
+      previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([CATEGORIZED]) }) };
+      const { container } = renderPage();
+      upload('extrato.ofx');
+      await screen.findByRole('button', { name: 'Confirmar check-in' });
+      return container;
+    };
+
+    // Largura de celular com movimento: fora as regras de md para cima e o @starting-style.
+    const mobileValue = (element: Element, property: string) =>
+      rules
+        .filter(
+          ({ selector, atRules, declarations }) =>
+            property in declarations &&
+            /^\.[^:]+(\\:[^:]+)*$/.test(selector) &&
+            element.matches(selector) &&
+            !atRules.some((atRule) => /starting-style|width >= /.test(atRule))
+        )
+        .at(-1)?.declarations[property];
+
+    it('o painel que troca não anima nem guarda translate, que prenderia o botão fixo', async () => {
+      await openPlainReview();
+      const button = screen.getByRole('button', { name: 'Confirmar check-in' });
+      const panel = button.closest('[class*="starting:"]')!;
+
+      expect(mobileValue(panel, 'transition-property')).toBe('opacity');
+      expect(mobileValue(panel, 'translate')).toBe('none');
+
+      fireEvent.click(button);
+      await waitFor(() => expect(panel).toHaveAttribute('inert'));
+      expect(mobileValue(panel, 'translate')).toBe('none');
+      await waitForResult();
+    });
+
+    it('sem exceções nem campos do banco o resumo ocupa a largura toda', async () => {
+      await openPlainReview();
+      const card = screen.getByText('Lidos em 1 arquivo').closest('section')!;
+
+      expect(card.parentElement!.parentElement!.children).toHaveLength(1);
+      expect(card.parentElement).toHaveClass('only:col-span-full');
     });
   });
 
@@ -1061,10 +1460,10 @@ describe('CheckInPage', () => {
     renderPage();
 
     upload('extrato.ofx', 'fatura.pdf');
-    await waitFor(() => expect(fileCard('fatura.pdf').getByText('Pronto')).toBeInTheDocument());
+    await waitForRead('fatura.pdf', 'Cartão');
     await startImport();
 
-    await screen.findByText('Saldo Livre depois');
+    await waitForResult();
     expect(confirmMutate.mock.calls.map(([{ data }]) => data.accountId)).toEqual([CARD, INTER]);
   });
 
@@ -1073,13 +1472,12 @@ describe('CheckInPage', () => {
     renderPage();
 
     upload('extrato.ofx');
-    await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await waitForRead('extrato.ofx');
     const button = await screen.findByRole('button', { name: 'Confirmar check-in' });
     fireEvent.click(button);
     fireEvent.click(button);
 
-    await screen.findByText('Saldo Livre depois');
+    await waitForResult();
     expect(confirmMutate).toHaveBeenCalledTimes(1);
   });
 
@@ -1087,6 +1485,7 @@ describe('CheckInPage', () => {
     const NUBANK_CARD = '55555555-5555-5555-5555-555555555555';
     const INTER_CARD = '66666666-6666-6666-6666-666666666666';
     const C6_CARD = '77777777-7777-7777-7777-777777777777';
+    const BANK_FIELDS_TITLE = 'Confira no app do banco, se quiser';
     const DUE_DATE = '2027-01-02T03:00:00.000Z';
     const INFORMED_AT = '2026-12-10T03:00:00.000Z';
     // Diferente do vencimento do GET: o resumo tem de mostrar o que o PUT gravou.
@@ -1114,23 +1513,22 @@ describe('CheckInPage', () => {
         ...overrides,
       });
 
-    const openSummaryStep = async () => {
+    const openReview = async () => {
       previewByFile = { 'extrato.ofx': async () => ({ data: previewOf([CATEGORIZED]) }) };
       upload('extrato.ofx');
-      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+      await waitForRead('extrato.ofx');
       await screen.findByRole('button', { name: 'Confirmar check-in' });
     };
 
     const openBillField = (name: string) =>
-      screen.getByRole('textbox', { name: `Quanto falta pagar da fatura aberta ${name}` });
+      screen.getByRole('textbox', { name: `Fatura aberta ${name}` });
 
     const typeOpenBill = (name: string, value: string) =>
       fireEvent.change(openBillField(name), { target: { value } });
 
     const confirmCheckIn = async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Confirmar check-in' }));
-      await screen.findByRole('heading', { name: 'Check-in concluído' });
+      await waitForResult();
     };
 
     it('mostra um campo por cartão ativo, com o vencimento e o valor já informado', async () => {
@@ -1143,14 +1541,14 @@ describe('CheckInPage', () => {
       ];
       renderPage();
 
-      await openSummaryStep();
+      await openReview();
 
-      expect(screen.getByRole('heading', { name: 'Faturas abertas' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: BANK_FIELDS_TITLE })).toBeInTheDocument();
       expect(screen.getAllByText('vence 02/01')).toHaveLength(3);
       expect(screen.queryByText('Crédito Antigo')).not.toBeInTheDocument();
       expect(openBillField('Crédito Nubank')).toHaveValue('');
       expect(openBillField('Crédito Nubank')).toHaveAccessibleDescription(
-        /Crédito Nubank\s*vence 02\/01.*Compras desde o último fechamento\. Não some a fatura já fechada\./
+        /^vence 02\/01 Compras desde o último fechamento\. Não some a fatura já fechada\./
       );
       expect(openBillField('Crédito Nubank')).not.toHaveAccessibleDescription(/informado/);
       expect(openBillField('Crédito Inter')).toHaveAccessibleDescription(
@@ -1164,9 +1562,9 @@ describe('CheckInPage', () => {
     it('sem cartão não mostra o bloco', async () => {
       renderPage();
 
-      await openSummaryStep();
+      await openReview();
 
-      expect(screen.queryByRole('heading', { name: 'Faturas abertas' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: BANK_FIELDS_TITLE })).not.toBeInTheDocument();
     });
 
     it('grava depois da importação e antes de reler o Saldo Livre', async () => {
@@ -1188,7 +1586,7 @@ describe('CheckInPage', () => {
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       renderPage(client);
 
-      await openSummaryStep();
+      await openReview();
       typeOpenBill('Crédito Nubank', '80000');
       expect(openBillField('Crédito Nubank')).toHaveValue('800,00');
       await confirmCheckIn();
@@ -1225,7 +1623,7 @@ describe('CheckInPage', () => {
       ];
       renderPage();
 
-      await openSummaryStep();
+      await openReview();
       typeOpenBill('Crédito Nubank', '5');
       typeOpenBill('Crédito Nubank', '');
       typeOpenBill('Crédito Inter', '000');
@@ -1246,7 +1644,7 @@ describe('CheckInPage', () => {
       ];
       renderPage();
 
-      await openSummaryStep();
+      await openReview();
       typeOpenBill('Crédito Nubank', '80000');
       typeOpenBill('Crédito Inter', '10000');
       await confirmCheckIn();
@@ -1280,16 +1678,15 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('falha.ofx', 'bom.ofx');
-      await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+      await waitForRead('2 arquivos');
       await screen.findByRole('button', { name: 'Confirmar check-in' });
       typeOpenBill('Crédito Nubank', '80000');
       typeOpenBill('Crédito Inter', '10000');
       fireEvent.click(screen.getByRole('button', { name: 'Confirmar check-in' }));
       await waitFor(() => expect(openBillMutate).toHaveBeenCalledTimes(2));
 
-      fireEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }));
-      await screen.findByRole('heading', { name: 'Check-in concluído' });
+      fireEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
+      await waitForResult();
 
       expect(openBillMutate).toHaveBeenCalledTimes(3);
       expect(openBillMutate).toHaveBeenLastCalledWith({ id: NUBANK_CARD, data: { amount: 80000 } });
@@ -1299,7 +1696,7 @@ describe('CheckInPage', () => {
       expect(results.queryByRole('alert')).not.toBeInTheDocument();
     });
 
-    it('cada campo tem nome acessível próprio, sem mudar o texto visível', async () => {
+    it('cada campo tem nome acessível próprio, igual ao texto visível', async () => {
       accounts = [
         account({}),
         card(NUBANK_CARD, 'Crédito Nubank'),
@@ -1307,10 +1704,11 @@ describe('CheckInPage', () => {
       ];
       renderPage();
 
-      await openSummaryStep();
+      await openReview();
 
       expect(openBillField('Crédito Nubank')).not.toBe(openBillField('Crédito Inter'));
-      expect(screen.getAllByText('Quanto falta pagar da fatura aberta')).toHaveLength(2);
+      expect(screen.getByText('Fatura aberta Crédito Nubank')).toBeVisible();
+      expect(screen.getByText('Fatura aberta Crédito Inter')).toBeVisible();
     });
   });
 
@@ -1322,7 +1720,7 @@ describe('CheckInPage', () => {
       account({ id, name, type: 'savings', isDefault: false, currentBalance });
 
     const balanceField = (name: string) =>
-      screen.getByRole('textbox', { name: `Saldo bruto no banco hoje ${name}` });
+      screen.getByRole('textbox', { name: `${name}, saldo bruto` });
 
     it('grava o saldo digitado e lista a conferência, com a falha em destaque', async () => {
       updateAccountMutate.mockRejectedValueOnce({ data: { error: 'Servidor indisponível' } });
@@ -1331,12 +1729,11 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('extrato.ofx');
-      await waitFor(() => expect(fileCard('extrato.ofx').getByText('Pronto')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+      await waitForRead('extrato.ofx');
       const confirmButton = await screen.findByRole('button', { name: 'Confirmar check-in' });
 
       expect(balanceField('Reserva')).toHaveAccessibleDescription(
-        'Antes do imposto de renda. Não é o valor líquido'
+        /^estimado R\$\s1\.000,00 Antes do imposto de renda\. Não é o valor líquido$/
       );
       expect(balanceField('Reserva')).toHaveAttribute('inputmode', 'numeric');
       expect(balanceField('Reserva')).toHaveAttribute('placeholder', '0,00');
@@ -1345,7 +1742,7 @@ describe('CheckInPage', () => {
       expect(balanceField('Reserva')).toHaveValue('1.200,00');
 
       fireEvent.click(confirmButton);
-      await screen.findByRole('heading', { name: 'Check-in concluído' });
+      await waitForResult();
 
       expect(updateAccountMutate).toHaveBeenCalledWith({
         id: RESERVE,
@@ -1373,16 +1770,15 @@ describe('CheckInPage', () => {
       renderPage();
 
       upload('falha.ofx', 'bom.ofx');
-      await waitFor(() => expect(fileCard('bom.ofx').getByText('Pronto')).toBeInTheDocument());
-      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+      await waitForRead('2 arquivos');
       await screen.findByRole('button', { name: 'Confirmar check-in' });
       fireEvent.change(balanceField('Reserva'), { target: { value: '120000' } });
       fireEvent.change(balanceField('Viagem'), { target: { value: '50000' } });
       fireEvent.click(screen.getByRole('button', { name: 'Confirmar check-in' }));
       await waitFor(() => expect(updateAccountMutate).toHaveBeenCalledTimes(2));
 
-      fireEvent.click(await screen.findByRole('button', { name: 'Tentar novamente' }));
-      await screen.findByRole('heading', { name: 'Check-in concluído' });
+      fireEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
+      await waitForResult();
 
       expect(updateAccountMutate).toHaveBeenCalledTimes(3);
       expect(updateAccountMutate).toHaveBeenLastCalledWith({

@@ -41,7 +41,6 @@ import type {
 import {
   accountsForFile,
   buildImportPayload,
-  canContinue,
   checkInReducer,
   checkInStage,
   confirmableFiles,
@@ -83,10 +82,10 @@ export const useCheckInAction = () => {
   const { accounts, isLoading, isError, nameById, options } = useAccounts();
   const [files, dispatch] = useReducer(checkInReducer, []);
   const [balance, setBalance] = useState<IFreeBalanceChange | null>(null);
-  const [importing, setImporting] = useState(false);
-  const [summaryOpen, setSummaryOpen] = useState(false);
+  // Arquivos como estavam ao confirmar; null = nada sendo gravado.
+  const [submitted, setSubmitted] = useState<ICheckInFile[] | null>(null);
   // undefined = ainda não lido; null = leitura falhou.
-  const [before, setBefore] = useState<number | null | undefined>(undefined);
+  const before = useRef<number | null | undefined>(undefined);
   const nextId = useRef(0);
   const [savingsValues, setSavingsValues] = useState<Record<string, string>>({});
   const [savingsChecks, setSavingsChecks] = useState<ISavingsCheck[]>([]);
@@ -105,11 +104,15 @@ export const useCheckInAction = () => {
     (account) => account.isActive && account.type === 'savings'
   );
   const cards = openBillCards(activeAccounts);
+  const importing = submitted !== null;
   const busy = importing || files.some((file) => file.status === 'previewing');
   const finished =
     !importing &&
     balance !== null &&
     files.every((file) => file.status === 'done' || file.status === 'failed');
+  // Enquanto grava, exceções e resumo ficam como no clique: só a linha da conta muda.
+  let reviewedFiles = files;
+  if (submitted) reviewedFiles = submitted;
 
   // Lida junto com a prévia: depois de gravar, a conta já avançou.
   const coveredBeforeOf = (accountId: string | null) => {
@@ -140,14 +143,12 @@ export const useCheckInAction = () => {
   };
 
   const addFiles = async (selected: File[]) => {
-    setSummaryOpen(false);
     const added = selected.map((source) => createCheckInFile(String(nextId.current++), source));
     dispatch({ type: 'added', files: added });
     for (const file of added) await previewFile(file);
   };
 
   const chooseAccount = async (file: ICheckInFile, accountId: string) => {
-    setSummaryOpen(false);
     dispatch({ type: 'previewing', id: file.id });
     await previewFile(file, accountId);
   };
@@ -252,16 +253,14 @@ export const useCheckInAction = () => {
     savingsAccounts.some((account) => savingsValues[account.id]) ||
     cards.some((card) => openBillValues[card.accountId]);
 
-  const confirmFiles = async (targets: ICheckInFile[]) => {
-    setImporting(true);
+  const confirmAll = async () => {
+    setSubmitted(files);
     try {
       // Numa nova tentativa o saldo já pode ter mudado: "antes" é sempre o da primeira leitura.
-      let beforeBalance = before;
-      if (balance) beforeBalance = balance.before;
-      if (beforeBalance === undefined) beforeBalance = await readFreeBalanceTotal();
+      if (before.current === undefined) before.current = await readFreeBalanceTotal();
 
       let confirmedAny = false;
-      for (const [index, target] of sortCardsFirst(targets, accounts).entries()) {
+      for (const [index, target] of sortCardsFirst(confirmableFiles(files), accounts).entries()) {
         const { id } = target;
         dispatch({ type: 'confirming', id });
         try {
@@ -290,35 +289,29 @@ export const useCheckInAction = () => {
         await confirmSavings();
         await confirmOpenBills();
         const after = await readFreeBalance();
-        setBalance({ before: beforeBalance, after });
+        setBalance({ before: before.current, after });
       } else if (hasTypedValues) {
         toast.warning(PENDING_VALUES_WARNING);
       }
     } finally {
-      setImporting(false);
-      setSummaryOpen(false);
+      setSubmitted(null);
     }
-  };
-
-  const openSummary = async () => {
-    setSummaryOpen(true);
-    if (before === undefined) setBefore(await readFreeBalanceTotal());
   };
 
   return {
     files,
-    stage: checkInStage(files, { finished, importing, summaryOpen }),
-    canContinue: canContinue(files),
-    before,
-    openSummary,
-    closeSummary: () => setSummaryOpen(false),
+    reviewedFiles,
+    stage: checkInStage(reviewedFiles, finished),
+    // Sem as contas, a leitura não teria a cobertura de antes para guardar.
+    canReceive: !busy && !finished && !isLoading && !isError && activeAccounts.length > 0,
+    canConfirm: confirmableFiles(files).length > 0,
     busy,
     importing,
     finished,
     balance,
     activeAccounts,
     salary: {
-      rows: listSalaryRows(files),
+      rows: listSalaryRows(reviewedFiles),
       onChange: (id: string, externalId: string, salary: boolean) =>
         dispatch({ type: 'salaryChosen', id, externalId, salary }),
     },
@@ -349,17 +342,12 @@ export const useCheckInAction = () => {
       dispatch({ type: 'categoryChosen', id, title, categoryId }),
     chooseMode: (id: string, externalId: string, mode: IImportRowState['mode']) =>
       dispatch({ type: 'modeChosen', id, externalId, mode }),
-    removeFile: (id: string) => {
-      setSummaryOpen(false);
-      dispatch({ type: 'removed', id });
-    },
-    confirmAll: () => confirmFiles(confirmableFiles(files)),
-    retryFile: (file: ICheckInFile) => confirmFiles([file]),
+    removeFile: (id: string) => dispatch({ type: 'removed', id }),
+    confirmAll,
     restart: () => {
       dispatch({ type: 'reset' });
       setBalance(null);
-      setSummaryOpen(false);
-      setBefore(undefined);
+      before.current = undefined;
       setSavingsValues({});
       setSavingsChecks([]);
       setOpenBillValues({});
