@@ -48,6 +48,12 @@ import type {
   GetOverviewInsights429,
   GetOverviewInsights500,
   GetOverviewInsightsParams,
+  GetOverviewInsightsPlaces200,
+  GetOverviewInsightsPlaces400,
+  GetOverviewInsightsPlaces401,
+  GetOverviewInsightsPlaces429,
+  GetOverviewInsightsPlaces500,
+  GetOverviewInsightsPlacesParams,
   GetOverviewMoneyFlow200,
   GetOverviewMoneyFlow400,
   GetOverviewMoneyFlow401,
@@ -518,6 +524,175 @@ export function useGetOverviewInsights<
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsights>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Onde o dinheiro de uma categoria foi gasto no período: até 5 lugares
+ */
+export const getOverviewInsightsPlaces = (
+  params: GetOverviewInsightsPlacesParams,
+  signal?: AbortSignal
+) => {
+  return customInstance<GetOverviewInsightsPlaces200>({
+    url: `/overview/insights/places`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getGetOverviewInsightsPlacesQueryKey = (params?: GetOverviewInsightsPlacesParams) => {
+  const queryKey = [`/overview/insights/places`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getOverviewInsightsPlaces>>,
+    | GetOverviewInsightsPlaces400
+    | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces429
+    | GetOverviewInsightsPlaces500
+  >;
+};
+
+export const getGetOverviewInsightsPlacesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getOverviewInsightsPlaces>>,
+  TError =
+    | GetOverviewInsightsPlaces400
+    | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces429
+    | GetOverviewInsightsPlaces500,
+>(
+  params: GetOverviewInsightsPlacesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewInsightsPlaces>>, TError, TData>
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetOverviewInsightsPlacesQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getOverviewInsightsPlaces>>> = ({
+    signal,
+  }) => getOverviewInsightsPlaces(params, signal);
+
+  return { queryKey, queryFn, staleTime: 10000, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getOverviewInsightsPlaces>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsightsPlaces>>, TError>;
+  };
+};
+
+export type GetOverviewInsightsPlacesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getOverviewInsightsPlaces>>
+>;
+export type GetOverviewInsightsPlacesQueryError =
+  | GetOverviewInsightsPlaces400
+  | GetOverviewInsightsPlaces401
+  | GetOverviewInsightsPlaces429
+  | GetOverviewInsightsPlaces500;
+
+/** @summary Onde o dinheiro de uma categoria foi gasto no período: até 5 lugares */
+export function useGetOverviewInsightsPlaces<
+  TData = Awaited<ReturnType<typeof getOverviewInsightsPlaces>>,
+  TError =
+    | GetOverviewInsightsPlaces400
+    | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces429
+    | GetOverviewInsightsPlaces500,
+>(
+  params: GetOverviewInsightsPlacesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewInsightsPlaces>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOverviewInsightsPlaces>>,
+          TError,
+          Awaited<ReturnType<typeof getOverviewInsightsPlaces>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsightsPlaces>>, TError>;
+};
+/** @summary Onde o dinheiro de uma categoria foi gasto no período: até 5 lugares */
+export function useGetOverviewInsightsPlaces<
+  TData = Awaited<ReturnType<typeof getOverviewInsightsPlaces>>,
+  TError =
+    | GetOverviewInsightsPlaces400
+    | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces429
+    | GetOverviewInsightsPlaces500,
+>(
+  params: GetOverviewInsightsPlacesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewInsightsPlaces>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOverviewInsightsPlaces>>,
+          TError,
+          Awaited<ReturnType<typeof getOverviewInsightsPlaces>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsightsPlaces>>, TError>;
+};
+/** @summary Onde o dinheiro de uma categoria foi gasto no período: até 5 lugares */
+export function useGetOverviewInsightsPlaces<
+  TData = Awaited<ReturnType<typeof getOverviewInsightsPlaces>>,
+  TError =
+    | GetOverviewInsightsPlaces400
+    | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces429
+    | GetOverviewInsightsPlaces500,
+>(
+  params: GetOverviewInsightsPlacesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewInsightsPlaces>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsightsPlaces>>, TError>;
+};
+/** @summary Onde o dinheiro de uma categoria foi gasto no período: até 5 lugares */
+export function useGetOverviewInsightsPlaces<
+  TData = Awaited<ReturnType<typeof getOverviewInsightsPlaces>>,
+  TError =
+    | GetOverviewInsightsPlaces400
+    | GetOverviewInsightsPlaces401
+    | GetOverviewInsightsPlaces429
+    | GetOverviewInsightsPlaces500,
+>(
+  params: GetOverviewInsightsPlacesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getOverviewInsightsPlaces>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsightsPlaces>>, TError>;
+} {
+  const queryOptions = getGetOverviewInsightsPlacesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOverviewInsightsPlaces>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

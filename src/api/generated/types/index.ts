@@ -434,6 +434,20 @@ export type {
   GetOverviewInsightsQueryResponse,
 } from './GetOverviewInsights.ts';
 export type {
+  GetOverviewInsightsPlaces200,
+  GetOverviewInsightsPlaces400,
+  GetOverviewInsightsPlaces400SuccessEnumKey,
+  GetOverviewInsightsPlaces401,
+  GetOverviewInsightsPlaces401SuccessEnumKey,
+  GetOverviewInsightsPlaces429,
+  GetOverviewInsightsPlaces429SuccessEnumKey,
+  GetOverviewInsightsPlaces500,
+  GetOverviewInsightsPlaces500SuccessEnumKey,
+  GetOverviewInsightsPlacesQuery,
+  GetOverviewInsightsPlacesQueryParams,
+  GetOverviewInsightsPlacesQueryResponse,
+} from './GetOverviewInsightsPlaces.ts';
+export type {
   GetOverviewMoneyFlow200,
   GetOverviewMoneyFlow400,
   GetOverviewMoneyFlow400SuccessEnumKey,
@@ -633,6 +647,7 @@ export type {
 } from './GetUserMe.ts';
 export type { Goal } from './Goal.ts';
 export type { IncomeAndPeriodUpdate } from './IncomeAndPeriodUpdate.ts';
+export type { InsightPlaces } from './InsightPlaces.ts';
 export type { AccountsTypeEnumKey, MoneyFlow } from './MoneyFlow.ts';
 export type { MonthlySummaryItem } from './MonthlySummaryItem.ts';
 export type {
@@ -1440,6 +1455,10 @@ export { getOverviewInsights400SuccessEnum } from './GetOverviewInsights.ts';
 export { getOverviewInsights401SuccessEnum } from './GetOverviewInsights.ts';
 export { getOverviewInsights429SuccessEnum } from './GetOverviewInsights.ts';
 export { getOverviewInsights500SuccessEnum } from './GetOverviewInsights.ts';
+export { getOverviewInsightsPlaces400SuccessEnum } from './GetOverviewInsightsPlaces.ts';
+export { getOverviewInsightsPlaces401SuccessEnum } from './GetOverviewInsightsPlaces.ts';
+export { getOverviewInsightsPlaces429SuccessEnum } from './GetOverviewInsightsPlaces.ts';
+export { getOverviewInsightsPlaces500SuccessEnum } from './GetOverviewInsightsPlaces.ts';
 export { getOverviewMoneyFlow400SuccessEnum } from './GetOverviewMoneyFlow.ts';
 export { getOverviewMoneyFlow401SuccessEnum } from './GetOverviewMoneyFlow.ts';
 export { getOverviewMoneyFlow429SuccessEnum } from './GetOverviewMoneyFlow.ts';

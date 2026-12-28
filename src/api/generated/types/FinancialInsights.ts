@@ -136,6 +136,43 @@ export type FinancialInsights = {
      * @type boolean
      */
     isSelected: boolean;
+    /**
+     * @type boolean
+     */
+    comparable: boolean;
+    /**
+     * @type string
+     */
+    dataThrough: string | null;
+    /**
+     * @type boolean
+     */
+    isOpen: boolean;
+    /**
+     * @type array
+     */
+    categories: {
+      /**
+       * @type string
+       */
+      categoryId: string;
+      /**
+       * @type string
+       */
+      name: string;
+      /**
+       * @type number
+       */
+      amount: number;
+      /**
+       * @type number
+       */
+      unposted: number;
+      /**
+       * @type integer
+       */
+      count: number;
+    }[];
   }[];
   /**
    * @type array

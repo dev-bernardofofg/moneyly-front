@@ -56,6 +56,10 @@ const makeInsights = (
       expense: 120000,
       projectedExpense: 120000,
       isSelected: false,
+      comparable: true,
+      dataThrough: null,
+      isOpen: false,
+      categories: [],
     },
     {
       periodId: 'p2',
@@ -66,6 +70,10 @@ const makeInsights = (
       expense: 160000,
       projectedExpense: 190000,
       isSelected: true,
+      comparable: true,
+      dataThrough: null,
+      isOpen: true,
+      categories: [],
     },
   ],
   categories: [
