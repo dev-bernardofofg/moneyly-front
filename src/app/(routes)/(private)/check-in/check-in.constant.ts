@@ -31,6 +31,9 @@ export const TRANSFER_MATCH_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export const UNNAMED_CATEGORY_NAME = 'Outros';
 
+export const CATEGORIES_MISSING_MESSAGE =
+  'Os gastos foram salvos, mas as categorias não carregaram.';
+
 // Acima disso a bandeja troca os botões de conta por um seletor.
 export const MAX_ACCOUNT_BUTTONS = 4;
 

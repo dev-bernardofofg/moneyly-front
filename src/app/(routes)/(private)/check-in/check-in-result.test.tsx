@@ -40,6 +40,19 @@ describe('CheckInResult', () => {
     expect(screen.getByText('Nenhum gasto novo')).toBeInTheDocument();
   });
 
+  it('says that the categories did not load, unless there is no new expense', () => {
+    renderResult({ categoryNames: null });
+    expect(
+      screen.getByText('Os gastos foram salvos, mas as categorias não carregaram.')
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /R\$\s25,00/ })).not.toBeInTheDocument();
+    cleanup();
+
+    renderResult({ categoryNames: null, files: [saved([importItem({ type: 'income' })])] });
+    expect(screen.getByText('Nenhum gasto novo')).toBeInTheDocument();
+    expect(screen.queryByText(/categorias não carregaram/)).not.toBeInTheDocument();
+  });
+
   it('shows only the balance after when there is none from before', () => {
     renderResult({ balance: { before: null, after: { total: 25000, fill: 0.5 } } });
 

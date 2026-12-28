@@ -16,6 +16,7 @@ import type { ICheckInResultProps } from '@/types/routes-check-in.type';
 import Link from 'next/link';
 import { CheckInResultList } from './check-in-result-list';
 import { describeBalanceChange } from './check-in-result.helpers';
+import { CATEGORIES_MISSING_MESSAGE } from './check-in.constant';
 import { describeOpenBillCheck, describeSavingsCheck, spentByCategory } from './check-in.helpers';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
@@ -28,9 +29,19 @@ export const CheckInResult = ({
   openBillChecks,
   onRestart,
 }: ICheckInResultProps) => {
-  const ranking = rankAmounts(spentByCategory(files, categoryNames));
+  let names = new Map<string, string>();
+  if (categoryNames) names = categoryNames;
+  const ranking = rankAmounts(spentByCategory(files, names));
   const pill = describeBalanceChange(balance);
   const { before, after } = balance;
+
+  let spending = <CategoryBlocks ranking={ranking} label="O que entrou" />;
+  if (!categoryNames) {
+    spending = <p className="py-4 text-sm text-muted-foreground">{CATEGORIES_MISSING_MESSAGE}</p>;
+  }
+  if (ranking.length === 0) {
+    spending = <p className="py-4 text-sm text-muted-foreground">Nenhum gasto novo</p>;
+  }
 
   let gauge = (
     <p role="alert" className="text-sm text-expense-strong">
@@ -66,11 +77,7 @@ export const CheckInResult = ({
     <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <Section title="O que entrou">
         <div className="space-y-3">
-          {ranking.length === 0 ? (
-            <p className="py-4 text-sm text-muted-foreground">Nenhum gasto novo</p>
-          ) : (
-            <CategoryBlocks ranking={ranking} label="O que entrou" />
-          )}
+          {spending}
           <CheckInResultList
             label="Caixinhas conferidas"
             checks={savingsChecks}

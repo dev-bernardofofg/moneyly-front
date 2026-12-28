@@ -179,7 +179,8 @@ export interface ICheckInResultProps {
   files: ICheckInFile[];
   savingsChecks: ISavingsCheck[];
   openBillChecks: IOpenBillCheck[];
-  categoryNames: Map<string, string>;
+  // null = as categorias não carregaram.
+  categoryNames: Map<string, string> | null;
   onRestart: () => void;
 }
 
@@ -274,6 +275,10 @@ export interface ICreateCategoryMockData {
 
 export interface ICreateCategoryMockArgs {
   data: ICreateCategoryMockData;
+}
+
+export interface ICheckInCategoriesMock {
+  data: Pick<TransactionCategory, 'id' | 'name'>[];
 }
 
 export interface ICreateCategoryMockResponse {

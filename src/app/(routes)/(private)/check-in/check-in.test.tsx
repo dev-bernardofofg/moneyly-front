@@ -2,6 +2,7 @@ import type { Account } from '@/api/generated/types/Account';
 import type { TransactionImportPreview } from '@/api/generated/types/TransactionImportPreview';
 import type {
   ICheckInAccountsMockState,
+  ICheckInCategoriesMock,
   ICheckInExternalIdRow,
   ICheckInHeaderMockProps,
   ICheckInPreviewMutateArgs,
@@ -121,6 +122,7 @@ const contentOf = (name: string) =>
 
 let accounts: Account[];
 let accountsState: ICheckInAccountsMockState;
+let categories: ICheckInCategoriesMock | undefined;
 let previewByFile: Record<string, () => Promise<ICheckInPreviewResponse>>;
 
 const previewMutate = vi.fn(({ data }: ICheckInPreviewMutateArgs) => {
@@ -145,7 +147,7 @@ vi.mock('@/api/generated/hooks/accounts/accounts', async (importOriginal) => ({
 }));
 vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useGetCategories: () => ({ data: { data: [MERCADO, OUTROS] } }),
+  useGetCategories: () => ({ data: categories }),
 }));
 vi.mock('@/lib/axios-instance', () => ({ customInstance: () => createCategory() }));
 vi.mock('@/api/generated/hooks/overview/overview', async (importOriginal) => ({
@@ -216,6 +218,7 @@ beforeAll(() => {
 beforeEach(() => {
   accounts = [account({})];
   accountsState = { isLoading: false, isError: false };
+  categories = { data: [MERCADO, OUTROS] };
   previewByFile = {};
   previewMutate.mockClear();
   confirmMutate.mockReset();
@@ -1357,6 +1360,37 @@ describe('CheckInPage', () => {
 
     expect(screen.getByRole('button', { name: 'Confirmar check-in' })).toBeEnabled();
     expect(screen.getByText('Lidos em 1 arquivo')).toBeInTheDocument();
+  });
+
+  it('o aviso do botão não conta a dúvida de um arquivo que fica de fora', async () => {
+    const row = item({
+      externalId: 'acc:9',
+      title: 'Loja Exemplo',
+      suggestedCategoryId: null,
+      suggestionSource: 'fallback',
+    });
+    previewByFile = {
+      'bom.ofx': async () => ({ data: previewOf([CATEGORIZED]) }),
+      'falta.ofx': async () => ({ data: previewOf([row]) }),
+    };
+    renderPage();
+
+    upload('bom.ofx', 'falta.ofx');
+
+    expect(await screen.findByText('1 em aberto')).toBeInTheDocument();
+    expect(
+      screen.getByText('1 arquivo fica de fora. Nada é salvo antes disso.')
+    ).toBeInTheDocument();
+  });
+
+  it('sem as categorias o resultado não chama todo gasto de "Outros"', async () => {
+    categories = undefined;
+    await finishCheckIn();
+
+    expect(
+      screen.getByText('Os gastos foram salvos, mas as categorias não carregaram.')
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /^Outros/ })).not.toBeInTheDocument();
   });
 
   it('só com arquivo em erro não mostra exceções nem resumo', async () => {

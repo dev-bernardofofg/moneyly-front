@@ -11,7 +11,7 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { type ChangeEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useCheckInAction } from './check-in.action';
 import { REVIEW_SWAP_CLASS } from './check-in.constant';
-import { countOpenExceptions, describeProgress } from './check-in.helpers';
+import { countOpenExceptions, describeProgress, summaryFiles } from './check-in.helpers';
 import { CheckInConfirmCard } from './check-in-confirm-card';
 import { CheckInDropOverlay } from './check-in-drop-overlay';
 import { ExceptionsCard } from './check-in-exceptions';
@@ -127,7 +127,7 @@ const CheckInPage = () => {
         <div className="min-w-0 only:col-span-full">
           <CheckInConfirmCard
             files={reviewedFiles}
-            openCount={countOpenExceptions(reviewedFiles)}
+            openCount={countOpenExceptions(summaryFiles(reviewedFiles))}
             importing={importing}
             canConfirm={canConfirm}
             salary={salary}
@@ -138,7 +138,7 @@ const CheckInPage = () => {
     );
   }
   if (stage === 'done' && balance) {
-    let categoryNames = new Map<string, string>();
+    let categoryNames: Map<string, string> | null = null;
     if (categories) categoryNames = new Map(categories.data.map(({ id, name }) => [id, name]));
     stageBody = (
       <CheckInResult
