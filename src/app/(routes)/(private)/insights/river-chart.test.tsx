@@ -179,7 +179,41 @@ describe('RiverChart: blocos e faixas', () => {
   });
 });
 
-describe('RiverChart: esqueleto', () => {
+describe('RiverChart: desenho', () => {
+  const rectOf = (name: string) => shape(name).querySelector('rect')!;
+
+  it('enche o bloco a 50% no período escolhido e a 32% nos outros', () => {
+    setupChart();
+
+    expect(rectOf('Alimentação, novembro, R$ 1.000,00')).toHaveAttribute('fill-opacity', '0.5');
+    expect(rectOf('Alimentação, outubro, R$ 400,00')).toHaveAttribute('fill-opacity', '0.32');
+  });
+
+  it('traceja o não detalhado e o previsto, sem filete', () => {
+    setupChart();
+
+    for (const name of ['Não detalhado, novembro, R$ 70,00', 'Previsto, novembro, R$ 90,00']) {
+      expect(rectOf(name)).toHaveAttribute('stroke-dasharray', '4 4');
+      expect(rectOf(name).getAttribute('class')).toContain('stroke-muted-foreground');
+      expect(shape(name).querySelectorAll('rect')).toHaveLength(1);
+    }
+    expect(rectOf('Alimentação, novembro, R$ 1.000,00')).not.toHaveAttribute('stroke-dasharray');
+  });
+
+  it('acende a faixa da série ativa e apaga as outras', () => {
+    setupChart('food');
+    const on = shape('Alimentação, de setembro para outubro');
+    const off = shape('Demais, de setembro para outubro');
+
+    expect(on).toHaveAttribute('data-state', 'lit');
+    expect(off).toHaveAttribute('data-state', 'dimmed');
+    expect(on.querySelector('path')!.getAttribute('class')).toContain('opacity-60');
+    expect(off.querySelector('path')!.getAttribute('class')).toContain('opacity-5');
+    expect(on.querySelector('path')!.getAttribute('class')).toContain(
+      'motion-reduce:transition-none'
+    );
+  });
+
   it('no celular, o esqueleto já tem a altura do gráfico compacto', () => {
     const desktop = window.innerWidth;
     window.innerWidth = 360;
