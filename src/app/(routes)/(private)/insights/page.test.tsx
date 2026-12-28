@@ -287,6 +287,66 @@ describe('InsightsPage on a phone', () => {
   });
 });
 
+describe('InsightsPage open category that folds into "Demais"', () => {
+  // Transporte é grande só nos meses pedidos; nos outros, a menor de oito.
+  const bigIn = (big: number[]) => async (config: AxiosRequestConfig) => {
+    const reply = await answerWith([7, 8, 9, 10, 11])(config);
+    if (config.url !== '/overview/insights') return reply;
+    const data = reply.data as FinancialInsights;
+    const history = data.history.map((item) => {
+      let amount = 100;
+      if (big.includes(Number(item.periodId.slice(1)))) amount = 900000;
+      const categories = item.categories.map((category) => {
+        if (category.categoryId !== TRANSPORT) return category;
+        return { ...category, amount };
+      });
+      return { ...item, categories };
+    });
+    return { data: { ...data, history } };
+  };
+
+  const isFolded = async () => {
+    await waitFor(() => expect(legend('Demais')).toHaveAttribute('aria-pressed', 'true'));
+    expect(screen.queryByRole('button', { name: /^Transporte, .+, R\$/ })).not.toBeInTheDocument();
+    expect(await panelTitle('Transporte')).toBeInTheDocument();
+    expect(address()).toBe(at(TRANSPORT));
+  };
+  const isOwn = async () => {
+    await waitFor(() => expect(legend('Transporte')).toHaveAttribute('aria-pressed', 'true'));
+    expect(await panelTitle('Transporte')).toBeInTheDocument();
+  };
+
+  it('when the period changes', async () => {
+    mocks.request.mockImplementation(bigIn([10, 11]));
+    screenWidth(360);
+    const view = await enter(at(TRANSPORT));
+    await isOwn();
+
+    mocks.periodId = 'p7';
+    view.rerender(pageTree(client));
+
+    await isFolded();
+  });
+
+  it('when the width goes from six columns to three', async () => {
+    mocks.request.mockImplementation(bigIn([7, 8]));
+    const listeners = new Set<() => void>();
+    const match = window.matchMedia;
+    window.matchMedia = (query: string) =>
+      ({
+        ...match(query),
+        addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+      }) as unknown as MediaQueryList;
+    await enter(at(TRANSPORT));
+    await isOwn();
+
+    screenWidth(360);
+    act(() => listeners.forEach((listener) => listener()));
+
+    await isFolded();
+  });
+});
+
 describe('InsightsPage category in the address', () => {
   it('opens the category of the address', async () => {
     await enter(at(FOOD));
