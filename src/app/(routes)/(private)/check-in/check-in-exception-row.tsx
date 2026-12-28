@@ -1,4 +1,3 @@
-import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { ICheckInExceptionRowProps } from '@/types/routes-check-in.type';
@@ -11,6 +10,7 @@ import {
   describeException,
   describeSalaryPeriod,
   isOpenException,
+  shortDay,
 } from './check-in.helpers';
 import { ImportCategoryPicker } from './import-category-picker';
 
@@ -31,7 +31,7 @@ export const CheckInExceptionRow = ({
   const createsEntry = row.mode === 'create' && !isUnanswered;
   const options = choiceOptions(item);
   const meta = [
-    FN_UTILS_DATE.formatInBusinessTZ(item.date, 'dd/MM'),
+    shortDay(item.date),
     nameById.get(accountIdOf(file)),
     describeException(exception, nameById),
   ]

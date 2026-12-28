@@ -9,9 +9,7 @@ import type {
   IRowStatus,
   RowTone,
 } from '@/types/routes-check-in.type';
-import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import { GAP_DAY_PATTERN } from './check-in-timeline.constant';
 import {
   ACCOUNT_CHANGEABLE,
   MISSING_CATEGORY_MESSAGE,
@@ -24,12 +22,11 @@ import {
   describeDiscardedRows,
   describeImportResult,
   hasMissingCategory,
+  shortDay,
   summarizeImport,
 } from './check-in.helpers';
 
 const money = FN_UTILS_NUMBERS.formatCurrency;
-
-const shortDay = (instant: string) => FN_UTILS_DATE.formatInBusinessTZ(instant, GAP_DAY_PATTERN);
 
 const statusOf = (tone: RowTone, title: string, detail = ''): IRowStatus => ({
   tone,

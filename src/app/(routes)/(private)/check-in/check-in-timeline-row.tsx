@@ -12,8 +12,6 @@ import {
   TIMELINE_GRID_CLASS,
 } from './check-in-timeline.constant';
 
-const money = FN_UTILS_NUMBERS.formatCurrency;
-
 export const CheckInTimelineRow = ({ row, ...menu }: ICheckInTimelineRowProps) => {
   const { name, lastImport, files } = row;
   const { tone, title, detail, income, expense, notices } = describeRow(row);
@@ -66,13 +64,15 @@ export const CheckInTimelineRow = ({ row, ...menu }: ICheckInTimelineRowProps) =
             {income > 0 && (
               <span>
                 <span className="sr-only">Entradas: </span>
-                <span className="text-income-strong">+ {money(income)}</span>
+                <span className="text-income-strong">
+                  + {FN_UTILS_NUMBERS.formatCurrency(income)}
+                </span>
               </span>
             )}
             {expense > 0 && (
               <span>
                 <span className="sr-only">Saídas: </span>
-                <span>− {money(expense)}</span>
+                <span>− {FN_UTILS_NUMBERS.formatCurrency(expense)}</span>
               </span>
             )}
           </p>

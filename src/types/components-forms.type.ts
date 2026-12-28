@@ -136,7 +136,6 @@ export interface ICategoryMenuProps {
   disabled?: boolean;
   className?: string;
   triggerRef?: React.Ref<HTMLButtonElement>;
-  // Itens depois da lista.
   children?: ReactNode;
   onChoose: (categoryId: string) => void;
 }

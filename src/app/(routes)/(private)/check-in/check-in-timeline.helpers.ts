@@ -23,7 +23,7 @@ import {
   TIMELINE_DAYS,
 } from './check-in-timeline.constant';
 import { EXCLUDED_FROM_SUMMARY } from './check-in.constant';
-import { accountIdOf } from './check-in.helpers';
+import { accountIdOf, shortDay } from './check-in.helpers';
 
 const daysBetween = (from: string, to: string) =>
   differenceInCalendarDays(parseISO(to), parseISO(from));
@@ -34,8 +34,6 @@ export const dayOrNull = (instant: string | null) => {
   if (!instant) return null;
   return FN_UTILS_DATE.businessDay(instant);
 };
-
-const shortDay = (instant: string) => FN_UTILS_DATE.formatInBusinessTZ(instant, GAP_DAY_PATTERN);
 
 export const timelineWindow = (today: string): ITimelineSpan => ({
   from: FN_UTILS_DATE.addDays(today, 1 - TIMELINE_DAYS),

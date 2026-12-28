@@ -491,7 +491,6 @@ export interface IRowStatus {
   notices: IRowNotice[];
 }
 
-// Fatura em que a soma das linhas lidas não dá o total.
 export interface IBillMismatch {
   file: ICheckInFile;
   title: string;
@@ -526,6 +525,5 @@ export interface ICheckInTimelineProps extends Omit<ICheckInFileMenuProps, 'file
   title: string;
   titleRef?: Ref<HTMLHeadingElement>;
   action?: ReactNode;
-  // Faixa de envio ou bandeja de arquivos.
   children?: ReactNode;
 }

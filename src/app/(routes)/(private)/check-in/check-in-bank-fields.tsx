@@ -1,12 +1,9 @@
 import { savingsBalance } from '@/components/cards/savings-yield.helpers';
-import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { ICheckInBankFieldsProps } from '@/types/routes-check-in.type';
 import { CheckInMoneyInput } from './check-in-money-input';
 import { OPEN_BILL_HINT, SAVINGS_HINT } from './check-in.constant';
-
-const money = FN_UTILS_NUMBERS.formatCurrency;
-const shortDay = (instant: string) => FN_UTILS_DATE.formatInBusinessTZ(instant, 'dd/MM');
+import { shortDay } from './check-in.helpers';
 
 export const CheckInBankFields = ({ openBills, savings, disabled }: ICheckInBankFieldsProps) => (
   <div className="@container border-t border-border pt-3">
@@ -17,7 +14,7 @@ export const CheckInBankFields = ({ openBills, savings, disabled }: ICheckInBank
         let describedBy = `${inputId}-card ${inputId}-hint`;
         let informed = '';
         if (card.amount !== null && card.informedAt) {
-          informed = `informado ${money(card.amount)} em ${shortDay(card.informedAt)}`;
+          informed = `informado ${FN_UTILS_NUMBERS.formatCurrency(card.amount)} em ${shortDay(card.informedAt)}`;
           describedBy = `${inputId}-card ${inputId}-informed ${inputId}-hint`;
         }
         return (
@@ -64,7 +61,7 @@ export const CheckInBankFields = ({ openBills, savings, disabled }: ICheckInBank
             />
             {estimated !== null && (
               <p id={`${inputId}-estimated`} className="tabular-nums">
-                estimado {money(estimated)}
+                estimado {FN_UTILS_NUMBERS.formatCurrency(estimated)}
               </p>
             )}
             <p id={`${inputId}-hint`}>{SAVINGS_HINT}</p>

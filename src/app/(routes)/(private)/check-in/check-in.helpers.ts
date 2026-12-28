@@ -34,7 +34,11 @@ import {
   SALARY_DAY_PATTERN,
   UNNAMED_CATEGORY_NAME,
 } from './check-in.constant';
+import { GAP_DAY_PATTERN } from './check-in-timeline.constant';
 import { initialRowState, isUncategorized } from './import-statement.helpers';
+
+export const shortDay = (instant: string) =>
+  FN_UTILS_DATE.formatInBusinessTZ(instant, GAP_DAY_PATTERN);
 
 export const accountIdOf = (file: ICheckInFile) => {
   if (file.preview?.accountId != null) return file.preview.accountId;
@@ -616,7 +620,7 @@ export const openBillCards = (accounts: Account[]) => {
 
 export const describeOpenBillCheck = ({ name, amount, dueDate, error }: IOpenBillCheck) => {
   if (error) return `${name}: ${error}`;
-  const due = FN_UTILS_DATE.formatInBusinessTZ(dueDate, 'dd/MM');
+  const due = shortDay(dueDate);
   const money = FN_UTILS_NUMBERS.formatCurrency(amount);
   return `${name}: fatura aberta que vence ${due} atualizada para ${money}`;
 };
