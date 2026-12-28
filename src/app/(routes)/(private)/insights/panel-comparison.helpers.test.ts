@@ -126,43 +126,21 @@ describe('categoryChanges', () => {
     expect(changes[0].color).toBe(SERIES_COLORS[0]);
   });
 
-  it('divides what zeroed by the compared periods it can see, skipping what does not count', () => {
+  it('takes the average of what zeroed from the back, even when no column shows it', () => {
     const insights = panelInsights({ spending: { periodsCompared: 3 } });
-    insights.history.unshift(
-      historyItem(9, {
-        comparable: false,
-        categories: [historyCategory('fun', 90000, { name: 'Lazer' })],
-      })
-    );
+    insights.zeroedCategories = [
+      { categoryId: 'fun', name: 'Lazer', averageAmount: 12000 },
+      { categoryId: 'trip', name: 'Viagem', averageAmount: 45000 },
+    ];
 
-    const fun = categoryChanges(insights, riverOf(insights)).find((item) => item.name === 'Lazer');
+    const changes = categoryChanges(insights, riverOf(insights));
 
-    expect(fun?.delta).toBe(-20000);
-  });
-
-  it('matches the total when a compared period is older than the window', () => {
-    // Oito períodos, p7 escolhido: a janela vai de p3 a p8 e a média, de p2 a p6.
-    const fun = [historyCategory('fun', 10000, { name: 'Lazer' })];
-    const history = [3, 4, 5, 6].map((month) => historyItem(month, { categories: fun }));
-    history.push(historyItem(7, { isSelected: true }));
-    history.push(historyItem(8, { isOpen: true, comparable: false }));
-    const base = panelInsights();
-    const insights = {
-      ...base,
-      history,
-      categories: [],
-      spending: {
-        ...base.spending,
-        expense: 0,
-        projectedExpense: 0,
-        averageExpense: 10000,
-        deltaPct: -100,
-        periodsCompared: 5,
-      },
-    };
-
-    expect(totalChange(insights).delta).toBe(-10000);
-    expect(categoryChanges(insights, riverOf(insights))[0].delta).toBe(-10000);
+    expect(changes.map(({ name, delta }) => [name, delta])).toEqual([
+      ['Alimentação', 50000],
+      ['Viagem', -45000],
+      ['Transporte', -20000],
+      ['Lazer', -12000],
+    ]);
   });
 
   it('has no difference and sorts by amount without comparison', () => {

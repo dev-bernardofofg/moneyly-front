@@ -149,9 +149,10 @@ export const colorOf = (river: IRiver, categoryId: string): string => {
 
 export const categoryName = (insights: FinancialInsights, categoryId: string): string => {
   if (categoryId === CARD_UNPOSTED_CATEGORY_ID) return UNDETAILED_NAME;
-  const found = insights.history
-    .flatMap((item) => item.categories)
-    .find((category) => category.categoryId === categoryId);
+  const listed = insights.history.flatMap((item) => item.categories);
+  const found = [...listed, ...insights.zeroedCategories].find(
+    (category) => category.categoryId === categoryId
+  );
   if (!found) return '';
   return found.name;
 };
@@ -165,18 +166,9 @@ export const selectionId = (categoryId: string): string => {
 // Média de cada categoria nos períodos comparados, inclusive da que zerou no escolhido:
 // `insights.categories` só traz o que teve gasto nele.
 const categoryAverages = (insights: FinancialInsights): Map<string, number> => {
-  // Divide pelos períodos somados aqui: `periodsCompared` conta também os de fora da janela.
-  const compared = comparedItems(insights);
-  const sums = new Map<string, number>();
-  for (const { categoryId, amount } of compared.flatMap((item) => item.categories)) {
-    let sum = amount;
-    const known = sums.get(categoryId);
-    if (known) sum += known;
-    sums.set(categoryId, sum);
-  }
   const averages = new Map<string, number>();
-  for (const [categoryId, sum] of sums) {
-    averages.set(categoryId, Math.max(Math.round(sum / compared.length), 0));
+  for (const { categoryId, averageAmount } of insights.zeroedCategories) {
+    averages.set(categoryId, averageAmount);
   }
   for (const { categoryId, averageAmount } of insights.categories) {
     // Estorno maior que as compras deixa a média negativa: conta como não ter gasto antes.

@@ -1,7 +1,7 @@
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 import { describe, expect, it } from 'vitest';
 import { historyCategory, historyItem, insightsWith, panelInsights } from './insights.fixtures';
-import { panelView, refundOf } from './panel.helpers';
+import { categoryDetail, panelView, refundOf } from './panel.helpers';
 import { buildRiver } from './river.helpers';
 
 const riverOf = (insights: FinancialInsights) =>
@@ -20,6 +20,15 @@ describe('panelView', () => {
     ['fun', 'category', 'fun'],
   ])('opens %s as %s', (categoryId, kind, id) => {
     expect(panelView({ insights, river, categoryId })).toEqual({ kind, id });
+  });
+
+  it('opens the category that zeroed and is in no column', () => {
+    const zeroed = panelInsights();
+    zeroed.zeroedCategories = [{ categoryId: 'trip', name: 'Viagem', averageAmount: 45000 }];
+    const input = { insights: zeroed, river: riverOf(zeroed) };
+
+    expect(panelView({ ...input, categoryId: 'trip' })).toEqual({ kind: 'category', id: 'trip' });
+    expect(categoryDetail(input, 'trip')).toMatchObject({ name: 'Viagem', amount: 0 });
   });
 
   it('reads the back id of what is not detailed', () => {

@@ -38,8 +38,9 @@ export const panelView = ({ insights, river, categoryId }: IPanelViewInput): IPa
 
   let id = categoryId;
   if (categoryId === UNDETAILED_ID) id = CARD_UNPOSTED_CATEGORY_ID;
-  // Pelo histórico inteiro: a linha de uma categoria que zerou abre mesmo fora das colunas.
-  if (!insights.history.some((item) => categoryIn(item, id))) return summary;
+  // A linha de uma categoria que zerou abre mesmo fora das colunas e do histórico.
+  const isZeroed = insights.zeroedCategories.some((category) => category.categoryId === id);
+  if (!isZeroed && !insights.history.some((item) => categoryIn(item, id))) return summary;
   if (id === CARD_UNPOSTED_CATEGORY_ID) return { kind: PANEL_VIEW.undetailed, id: UNDETAILED_ID };
   return { kind: PANEL_VIEW.category, id };
 };

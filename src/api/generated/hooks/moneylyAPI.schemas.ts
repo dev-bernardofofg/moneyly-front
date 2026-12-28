@@ -437,11 +437,18 @@ export type FinancialInsightsCategoriesItem = {
   signal: FinancialInsightsCategoriesItemSignal;
 };
 
+export type FinancialInsightsZeroedCategoriesItem = {
+  categoryId: string;
+  name: string;
+  averageAmount: number;
+};
+
 export interface FinancialInsights {
   period: FinancialInsightsPeriod;
   spending: FinancialInsightsSpending;
   history: FinancialInsightsHistoryItem[];
   categories: FinancialInsightsCategoriesItem[];
+  zeroedCategories: FinancialInsightsZeroedCategoriesItem[];
 }
 
 export type SubscriptionCandidateCadence =
