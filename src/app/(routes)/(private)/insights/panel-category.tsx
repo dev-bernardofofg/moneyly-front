@@ -5,7 +5,6 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { transactionsHref } from '@/lib/search-params';
 import { cn } from '@/lib/utils';
 import type { IPanelCategoryProps } from '@/types/routes-insights.type';
-import Link from 'next/link';
 import { CategoryPlaces } from './category-places';
 import {
   COLUMNS_LABEL,
@@ -15,6 +14,7 @@ import {
   seeEntriesLabel,
   UNPOSTED_INSTALLMENTS_LABEL,
 } from './insights.constant';
+import { PanelLink } from './panel-link';
 import { PanelHeading } from './panel-heading';
 import { categoryDetail } from './panel.helpers';
 
@@ -79,12 +79,9 @@ export const PanelCategory = ({
         </p>
       )}
       {count > 0 && (
-        <Link
-          href={transactionsHref({ type: 'expense', category: categoryId })}
-          className="text-primary-strong inline-flex min-h-11 items-center self-start text-sm font-medium underline-offset-2 hover:underline md:min-h-8"
-        >
+        <PanelLink href={transactionsHref({ type: 'expense', category: categoryId })}>
           {seeEntriesLabel(count)}
-        </Link>
+        </PanelLink>
       )}
     </div>
   );

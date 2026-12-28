@@ -431,3 +431,17 @@ export interface IPanelDotProps {
   color: string;
   dashed?: boolean;
 }
+
+export interface IPanelRowButtonProps {
+  rowId: string;
+  name: string;
+  color: string;
+  dashed?: boolean;
+  onSelect: (rowId: string) => void;
+  children: ReactNode;
+}
+
+export interface IPanelLinkProps {
+  href: string;
+  children: ReactNode;
+}

@@ -3,7 +3,6 @@
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ROUTES } from '@/lib/routes';
 import type { IPanelUndetailedProps } from '@/types/routes-insights.type';
-import Link from 'next/link';
 import {
   CARD_UNPOSTED_CATEGORY_ID,
   CHECK_IN_LABEL,
@@ -11,8 +10,9 @@ import {
   OTHERS_COLOR,
   UNDETAILED_NAME,
 } from './insights.constant';
+import { PanelLink } from './panel-link';
 import { PanelHeading } from './panel-heading';
-import { amountIn, chosenItem } from './panel.helpers';
+import { amountIn, chosenItem } from './panel-comparison.helpers';
 import { UndetailedCards } from './undetailed-cards';
 
 export const PanelUndetailed = ({ insights, onBack }: IPanelUndetailedProps) => {
@@ -24,12 +24,7 @@ export const PanelUndetailed = ({ insights, onBack }: IPanelUndetailedProps) => 
       <p className="text-2xl font-bold tabular-nums">{FN_UTILS_NUMBERS.formatCurrency(total)}</p>
       {total === 0 && <p className="text-muted-foreground text-sm">{NOTHING_IN_PERIOD_MESSAGE}</p>}
       {total > 0 && <UndetailedCards period={insights.period} total={total} />}
-      <Link
-        href={ROUTES.CHECK_IN}
-        className="text-primary-strong inline-flex min-h-11 items-center self-start text-sm font-medium underline-offset-2 hover:underline md:min-h-8"
-      >
-        {CHECK_IN_LABEL}
-      </Link>
+      <PanelLink href={ROUTES.CHECK_IN}>{CHECK_IN_LABEL}</PanelLink>
     </div>
   );
 };

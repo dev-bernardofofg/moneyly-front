@@ -3,7 +3,7 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { IDeltaArrow, IPanelRowDeltaProps } from '@/types/routes-insights.type';
 import { NORMAL_NOTE } from './insights.constant';
-import { isStableChange } from './panel.helpers';
+import { isStableChange } from './panel-comparison.helpers';
 
 export const PanelRowDelta = ({ change }: IPanelRowDeltaProps) => {
   const { amount, delta } = change;

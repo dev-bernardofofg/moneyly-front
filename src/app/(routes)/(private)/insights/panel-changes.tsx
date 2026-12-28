@@ -5,7 +5,6 @@ import { DELTA_ARROWS } from '@/components/cards/delta-pill.constant';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ROUTES } from '@/lib/routes';
 import type { IPanelSummaryProps } from '@/types/routes-insights.type';
-import Link from 'next/link';
 import {
   CHANGE_KIND,
   CHANGES_TITLE,
@@ -15,9 +14,11 @@ import {
   REFUNDS_SUFFIX,
   UNDETAILED_ID,
 } from './insights.constant';
-import { PanelDot } from './panel-dot';
+import { PanelLink } from './panel-link';
+import { PanelRowButton } from './panel-row-button';
 import { PanelRowDelta } from './panel-row-delta';
-import { categoryChanges, chosenItem, refundOf, selectionId, totalChange } from './panel.helpers';
+import { categoryChanges, chosenItem, selectionId, totalChange } from './panel-comparison.helpers';
+import { refundOf } from './panel.helpers';
 
 export const PanelChanges = ({ insights, river, onSelect }: IPanelSummaryProps) => {
   const { kind, delta, pill, note } = totalChange(insights);
@@ -54,14 +55,7 @@ export const PanelChanges = ({ insights, river, onSelect }: IPanelSummaryProps) 
           {pill && <DeltaPill pill={pill} />}
           {note && <span>{note}</span>}
         </p>
-        {isLate && (
-          <Link
-            href={ROUTES.CHECK_IN}
-            className="text-primary-strong inline-flex min-h-11 items-center text-sm font-medium underline-offset-2 hover:underline md:min-h-8"
-          >
-            {CHECK_IN_LABEL}
-          </Link>
-        )}
+        {isLate && <PanelLink href={ROUTES.CHECK_IN}>{CHECK_IN_LABEL}</PanelLink>}
       </div>
       {rows.length === 0 && <p className="text-muted-foreground text-sm">{NO_SPENDING_MESSAGE}</p>}
       {rows.length > 0 && (
@@ -70,16 +64,15 @@ export const PanelChanges = ({ insights, river, onSelect }: IPanelSummaryProps) 
             const id = selectionId(change.categoryId);
             return (
               <li key={change.categoryId}>
-                <button
-                  type="button"
-                  data-category-row={id}
-                  onClick={() => onSelect(id)}
-                  className="hover:bg-muted focus-visible:outline-ring flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-1.5 text-left text-sm focus-visible:outline-2 md:min-h-9"
+                <PanelRowButton
+                  rowId={id}
+                  name={change.name}
+                  color={change.color}
+                  dashed={id === UNDETAILED_ID}
+                  onSelect={onSelect}
                 >
-                  <PanelDot color={change.color} dashed={id === UNDETAILED_ID} />
-                  <span className="min-w-0 flex-1 truncate">{change.name}</span>{' '}
                   <PanelRowDelta change={change} />
-                </button>
+                </PanelRowButton>
               </li>
             );
           })}

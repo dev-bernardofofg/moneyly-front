@@ -5,7 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { IUndetailedCardsProps } from '@/types/routes-insights.type';
 import { BILLS_LOADING_LABEL } from './insights.constant';
-import { undetailedCards } from './panel.helpers';
+import { undetailedCards } from './panel-undetailed.helpers';
 
 export const UndetailedCards = ({ period, total }: IUndetailedCardsProps) => {
   const query = useGetOverviewCardBills({ periodId: period.id });
