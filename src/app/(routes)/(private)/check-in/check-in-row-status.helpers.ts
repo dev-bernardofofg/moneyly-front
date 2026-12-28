@@ -79,19 +79,27 @@ const billMismatch = (file: ICheckInFile): IBillMismatch[] => {
   return [{ file, title, detail: `lido ${money(read)} · fatura ${money(bill.total)}` }];
 };
 
-const fileNotices = (file: ICheckInFile): IRowNotice[] => {
-  if (file.status === 'done') return [{ fileId: file.id, text: SAVED_LABEL, tone: 'muted' }];
-
-  const { bill, discardedRows } = file.preview!;
-  const notices: IRowNotice[] = [];
-  const add = (tone: RowTone, text: string) => notices.push({ fileId: file.id, text, tone });
-
+// Vale também na bandeja: a fatura já diz qual é antes de ter conta.
+export const describeFileHints = ({ preview }: ICheckInFile) => {
+  if (!preview) return [];
+  const { bill, discardedRows } = preview;
+  const hints: string[] = [];
   if (bill) {
     let text = `venc. ${shortDay(bill.dueDate)}`;
     if (bill.total !== null) text = `${text} · total ${money(bill.total)}`;
-    add('muted', text);
+    hints.push(text);
   }
-  if (discardedRows > 0) add('muted', describeDiscardedRows(discardedRows));
+  if (discardedRows > 0) hints.push(describeDiscardedRows(discardedRows));
+  return hints;
+};
+
+const fileNotices = (file: ICheckInFile): IRowNotice[] => {
+  if (file.status === 'done') return [{ fileId: file.id, text: SAVED_LABEL, tone: 'muted' }];
+
+  const notices: IRowNotice[] = [];
+  const add = (tone: RowTone, text: string) => notices.push({ fileId: file.id, text, tone });
+
+  for (const hint of describeFileHints(file)) add('muted', hint);
   if (hasMissingCategory(file)) add('error', MISSING_CATEGORY_MESSAGE);
   if (file.error) add('error', file.error);
   return notices;

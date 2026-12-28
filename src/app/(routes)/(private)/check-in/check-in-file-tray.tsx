@@ -13,6 +13,7 @@ import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { CircleAlert, Clock, FileWarning, Loader2, X } from 'lucide-react';
 import { trayFiles } from './check-in-file-tray.helpers';
+import { describeFileHints } from './check-in-row-status.helpers';
 import { MAX_ACCOUNT_BUTTONS } from './check-in.constant';
 
 export const CheckInFileTray = ({
@@ -96,6 +97,12 @@ export const CheckInFileTray = ({
                   </Link>
                 </p>
               )}
+              {needsAccount &&
+                describeFileHints(file).map((hint) => (
+                  <p key={hint} className="text-[13px] text-muted-foreground">
+                    {hint}
+                  </p>
+                ))}
               {failed && (
                 <p role="alert" className="text-[13px] text-expense-strong">
                   {file.error}

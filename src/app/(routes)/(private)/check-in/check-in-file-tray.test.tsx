@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CheckInDropOverlay } from './check-in-drop-overlay';
 import { CheckInFileTray } from './check-in-file-tray';
 import { CheckInUploadStrip } from './check-in-upload-strip';
+import { importPreview, readFile } from './check-in.fixtures';
 import { createCheckInFile } from './check-in.helpers';
 
 afterEach(cleanup);
@@ -64,6 +65,22 @@ describe('CheckInFileTray', () => {
 
     fireEvent.click(item.getByRole('button', { name: 'Remover a.ofx' }));
     expect(onRemove).toHaveBeenCalledExactlyOnceWith('a.ofx');
+  });
+
+  it('keeps the bill and the discarded rows in sight while the account is unknown', () => {
+    const preview = importPreview([], {
+      accountId: null,
+      needsAccount: true,
+      bill: { dueDate: '2026-12-10T15:00:00.000Z', total: 123400 },
+      discardedRows: 2,
+    });
+    renderTray([readFile('fatura.pdf', preview)]);
+    const item = itemOf('fatura.pdf');
+
+    expect(item.getByText(/^venc\. 10\/12 · total R\$\s1\.234,00$/)).toBeInTheDocument();
+    expect(
+      item.getByText('2 linhas do arquivo ficaram de fora por valor ou data inválidos.')
+    ).toBeInTheDocument();
   });
 
   it('keeps the buttons up to four accounts', () => {
