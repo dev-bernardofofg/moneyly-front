@@ -194,7 +194,9 @@ describe('CheckInFileTray', () => {
     const item = itemOf('a.txt');
 
     expect(item.getByRole('alert')).toHaveTextContent('Envie um arquivo .ofx ou .pdf.');
-    fireEvent.click(item.getByRole('button', { name: 'Remover' }));
+    const remove = item.getByRole('button', { name: 'Remover a.txt' });
+    expect(remove).toHaveTextContent(/^Remover$/);
+    fireEvent.click(remove);
     expect(onRemove).toHaveBeenCalledExactlyOnceWith('a.txt');
   });
 

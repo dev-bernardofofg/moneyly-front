@@ -57,6 +57,18 @@ describe('useFileDrop', () => {
     expect(result.current).toBeNull();
   });
 
+  it('ignores the exit of an element that never entered', () => {
+    const child = appendChild();
+    const { result } = renderDrop();
+    fireEvent.dragEnter(document.body, { dataTransfer });
+
+    fireEvent.dragLeave(child, { dataTransfer });
+    expect(result.current).toBe(2);
+
+    fireEvent.dragLeave(document.body, { dataTransfer });
+    expect(result.current).toBeNull();
+  });
+
   it('delivers the dropped files, clears the count and stops the browser', () => {
     const { result, onFiles } = renderDrop();
     fireEvent.dragEnter(window, { dataTransfer });
@@ -77,9 +89,12 @@ describe('useFileDrop', () => {
     fireEvent.dragEnter(window, { dataTransfer });
     expect(result.current).toBe(2);
 
+    const over = createEvent.dragOver(window, { dataTransfer });
+    fireEvent(window, over);
     const drop = createEvent.drop(window, { dataTransfer });
     fireEvent(window, drop);
 
+    expect(over.defaultPrevented).toBe(true);
     expect(drop.defaultPrevented).toBe(true);
     expect(onFiles).not.toHaveBeenCalled();
     expect(result.current).toBeNull();

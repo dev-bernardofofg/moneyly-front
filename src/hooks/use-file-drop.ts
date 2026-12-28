@@ -34,7 +34,8 @@ export const useFileDrop = ({ enabled, onFiles }: IFileDropOptions) => {
 
     const leave = (event: DragEvent) => {
       if (!carriesFiles(event)) return;
-      entered.splice(entered.lastIndexOf(event.target!), 1);
+      const position = entered.lastIndexOf(event.target!);
+      if (position >= 0) entered.splice(position, 1);
       // Elemento removido durante o arrasto nunca dispara dragleave no window.
       entered = entered.filter((target) => (target as Node).isConnected !== false);
       if (entered.length === 0) reset();

@@ -183,6 +183,7 @@ export const CheckInFileTray = ({
                 size="sm"
                 variant="ghost"
                 className="min-h-11 md:min-h-9"
+                aria-label={`Remover ${name}`}
                 disabled={busy}
                 onClick={() => handleRemove(file)}
               >

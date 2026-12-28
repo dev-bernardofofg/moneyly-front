@@ -1523,7 +1523,7 @@ describe('CheckInPage', () => {
     it('remover um arquivo da bandeja', async () => {
       renderPage();
       upload('foto.png');
-      const remove = await screen.findByRole('button', { name: 'Remover' });
+      const remove = await screen.findByRole('button', { name: 'Remover foto.png' });
       const focus = vi.spyOn(pageTitle('Tudo em dia'), 'focus');
 
       remove.focus();
