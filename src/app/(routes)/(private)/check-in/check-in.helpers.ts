@@ -107,7 +107,7 @@ const mergeRow = (
 
   let previousCategoryId = '';
   if (previous.suggestedCategoryId != null) previousCategoryId = previous.suggestedCategoryId;
-  const categoryChosen = row.categoryId !== previousCategoryId;
+  const categoryChosen = row.categoryTouched || row.categoryId !== previousCategoryId;
   // Fora daqui, o modo antigo pode apontar para uma ponta que já não existe.
   let keepsMode = item.status === 'possible_duplicate' && previous.status === item.status;
   if (item.status === 'transfer') keepsMode = !hasUnseenTransfer(item, previous);
@@ -312,6 +312,7 @@ export const leftOutCount = (files: ICheckInFile[]) =>
   files.filter(
     (file) =>
       file.status !== 'done' &&
+      file.status !== 'confirming' &&
       (file.status === 'needsAccount' || file.status === 'failed' || hasMissingCategory(file))
   ).length;
 

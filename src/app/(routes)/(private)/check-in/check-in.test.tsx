@@ -562,7 +562,7 @@ describe('CheckInPage', () => {
     await act(() => result.current.addFiles([new File(['extrato.ofx'], 'extrato.ofx')]));
     expect(result.current.files[0]!.coveredBefore).toBe('2026-09-30');
 
-    // A conta avança depois de gravar: o arquivo continua com a cobertura de antes.
+    // A conta avança: confirmar não recalcula a cobertura guardada.
     accounts = [account({ dataThrough: '2026-11-01T03:00:00.000Z' })];
     rerender();
     await act(() => result.current.confirmAll());

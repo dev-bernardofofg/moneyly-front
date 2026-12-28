@@ -827,6 +827,23 @@ describe('open exceptions', () => {
     expect(isOpen(merged, 'acc:2')).toBe(false);
   });
 
+  it('keeps a category picked on purpose when the next preview suggests another', () => {
+    const file = chooseCategoryOf(
+      previewed('a', [uncategorizedItem]),
+      uncategorizedItem.title,
+      OUTROS
+    );
+    const suggestedAgain = {
+      ...uncategorizedItem,
+      suggestedCategoryId: MERCADO,
+      suggestionSource: 'history' as const,
+    };
+
+    const merged = mergePreview(file, preview([suggestedAgain]));
+
+    expect(merged.rows['acc:2']).toMatchObject({ categoryId: OUTROS, categoryTouched: true });
+  });
+
   it('reopens a transfer whose other side changed', () => {
     const file = chooseModeOf(previewed('a', [knownTransfer]), 'acc:7', 'create');
     const otherSide = {
@@ -885,6 +902,16 @@ describe('summary files', () => {
 
   it('counts the unsaved files that will not be imported', () => {
     expect(leftOutCount(files)).toBe(3);
+  });
+
+  it('does not count a file being saved, already in the summary', () => {
+    const saving: ICheckInFile = {
+      ...previewed('saving', [missingCategory]),
+      status: 'confirming',
+    };
+
+    expect(summaryFiles([saving])).toHaveLength(1);
+    expect(leftOutCount([saving])).toBe(0);
   });
 });
 
