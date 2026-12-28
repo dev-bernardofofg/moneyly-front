@@ -53,6 +53,27 @@ describe('buildRiver', () => {
     expect(ids(river.series)).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
   });
 
+  it('sums every folded category in "Demais", period by period', () => {
+    const eighth = historyCategory('h', 500);
+    const history = [
+      historyItem(9, { categories: [historyCategory('g', 300), eighth] }),
+      historyItem(10, { categories: [...seven, eighth], isSelected: true }),
+    ];
+
+    const others = riverOf(history).series[6];
+
+    expect(others.categoryIds).toEqual(['g', 'h']);
+    expect(others.amounts).toEqual([800, 1500]);
+  });
+
+  it('breaks a tie by id, whatever order the categories arrive in', () => {
+    const categories = ['c', 'a', 'b'].map((id) => historyCategory(id, 100));
+
+    const river = riverOf([historyItem(10, { categories, isSelected: true })]);
+
+    expect(ids(river.series)).toEqual(['a', 'b', 'c']);
+  });
+
   it('ranks by the sum of the periods in sight, and gives 0 where there is nothing', () => {
     const history = [
       historyItem(8, { categories: [historyCategory('old', 90000)] }),
