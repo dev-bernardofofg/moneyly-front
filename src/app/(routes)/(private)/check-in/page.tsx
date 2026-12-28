@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFileDrop } from '@/hooks/use-file-drop';
 import { FN_UTILS_DATE } from '@/lib/date';
+import type { ICheckInFile } from '@/types/routes-check-in.type';
 import { type ChangeEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useCheckInAction } from './check-in.action';
 import { REVIEW_SWAP_CLASS } from './check-in.constant';
@@ -61,13 +62,25 @@ const CheckInPage = () => {
     restart,
   } = useCheckInAction();
 
-  const focusTitle = () => titleRef.current?.focus();
+  // Quando uma leitura começa, quem precisa ficar à vista é a bandeja: o título recebe o foco sem
+  // puxar a página de volta para ele.
+  const isShowingTray = useRef(false);
+  const focusTitle = () => {
+    titleRef.current?.focus({ preventScroll: isShowingTray.current });
+    isShowingTray.current = false;
+  };
   const pickFiles = () => inputRef.current?.click();
 
   const receiveFiles = (selected: File[]) => {
+    isShowingTray.current = true;
     addFiles(selected);
     // O botão que abriu o seletor sai da tela.
     focusTitle();
+  };
+
+  const handleChooseAccount = (file: ICheckInFile, accountId: string) => {
+    isShowingTray.current = true;
+    chooseAccount(file, accountId);
   };
 
   const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
@@ -171,7 +184,7 @@ const CheckInPage = () => {
         action={addMore}
         busy={busy}
         accountOptionsFor={accountOptionsFor}
-        onChooseAccount={chooseAccount}
+        onChooseAccount={handleChooseAccount}
         onRemove={removeFile}
         onFocusLost={focusTitle}
       >
@@ -182,7 +195,7 @@ const CheckInPage = () => {
             files={files}
             busy={busy}
             accountOptionsFor={accountOptionsFor}
-            onChooseAccount={chooseAccount}
+            onChooseAccount={handleChooseAccount}
             onRemove={removeFile}
             onFocusLost={focusTitle}
           />

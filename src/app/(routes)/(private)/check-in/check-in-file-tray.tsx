@@ -8,9 +8,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { bringIntoView } from '@/lib/panel';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { CircleAlert, Clock, FileWarning, Loader2, X } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
+import { useEffect, useRef } from 'react';
 import { trayFiles } from './check-in-file-tray.helpers';
 import { describeFileHints } from './check-in-row-status.helpers';
 import { MAX_ACCOUNT_BUTTONS } from './check-in.constant';
@@ -25,17 +28,26 @@ export const CheckInFileTray = ({
   onFocusLost,
 }: ICheckInFileActionsProps) => {
   const { choose, handleCloseFocus } = useFocusHandOff(onFocusLost);
+  const listRef = useRef<HTMLUListElement>(null);
+  const reducedMotion = useReducedMotion();
+  const items = trayFiles(files);
+  const isReading = items.some(({ state }) => state === 'reading');
+
+  // No celular a bandeja nasce abaixo da dobra, e escolher arquivos pareceria não fazer nada.
+  useEffect(() => {
+    if (isReading) bringIntoView(listRef.current, reducedMotion);
+  }, [isReading, reducedMotion]);
 
   const handleRemove = (file: ICheckInFile) => {
     onRemove(file.id);
     onFocusLost();
   };
 
-  const items = trayFiles(files);
   if (items.length === 0) return null;
 
   return (
-    <ul className="grid grid-cols-1 gap-2">
+    // A margem de rolagem é a altura do botão fixo, que cobriria a bandeja.
+    <ul ref={listRef} className="grid scroll-my-3 grid-cols-1 gap-2 max-md:scroll-mb-24">
       {items.map(({ file, state }) => {
         const name = file.source.name;
         const options = accountOptionsFor(file);

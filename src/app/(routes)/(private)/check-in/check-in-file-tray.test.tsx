@@ -1,11 +1,26 @@
 import type { ICheckInFile } from '@/types/routes-check-in.type';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CheckInDropOverlay } from './check-in-drop-overlay';
 import { CheckInFileTray } from './check-in-file-tray';
 import { CheckInUploadStrip } from './check-in-upload-strip';
 import { importPreview, readFile } from './check-in.fixtures';
 import { createCheckInFile } from './check-in.helpers';
+
+const motionPreference = vi.hoisted(() => ({ reduced: false }));
+
+vi.mock('motion/react', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useReducedMotion: () => motionPreference.reduced,
+}));
+
+const scrollIntoView = vi.fn();
+
+beforeEach(() => {
+  motionPreference.reduced = false;
+  scrollIntoView.mockReset();
+  Element.prototype.scrollIntoView = scrollIntoView;
+});
 
 afterEach(cleanup);
 
@@ -43,6 +58,61 @@ describe('CheckInFileTray', () => {
 
     expect(itemOf('a.ofx').getByText('lendo...')).toBeInTheDocument();
     expect(itemOf('b.ofx').getByText('na fila')).toBeInTheDocument();
+  });
+
+  describe('brings itself into view', () => {
+    const tray = (files: ICheckInFile[]) => (
+      <CheckInFileTray
+        files={files}
+        busy
+        accountOptionsFor={() => []}
+        onChooseAccount={vi.fn()}
+        onRemove={vi.fn()}
+        onFocusLost={vi.fn()}
+      />
+    );
+
+    it('once per reading, not once per file', () => {
+      const reading = checkInFile('a.ofx');
+      const waiting = checkInFile('b.ofx');
+      const { rerender } = render(tray([reading, waiting]));
+
+      expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+        block: 'nearest',
+        behavior: 'smooth',
+      });
+      expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByRole('list'));
+
+      const failed: ICheckInFile = { ...reading, status: 'failed', error: 'Sem resposta' };
+      rerender(tray([failed, waiting]));
+      rerender(tray([failed, { ...waiting, status: 'ready' }]));
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+
+      rerender(tray([failed, { ...waiting, status: 'ready' }, checkInFile('c.ofx')]));
+      expect(scrollIntoView).toHaveBeenCalledTimes(2);
+    });
+
+    it('without animation when the person asks for less motion', () => {
+      motionPreference.reduced = true;
+      render(tray([checkInFile('a.ofx')]));
+
+      expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+        block: 'nearest',
+        behavior: 'auto',
+      });
+    });
+
+    it('only when there is something being read', () => {
+      render(tray([checkInFile('a.ofx', { status: 'needsAccount' })]));
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it('above the fixed button of the phone', () => {
+      render(tray([checkInFile('a.ofx')]));
+
+      expect(screen.getByRole('list')).toHaveClass('max-md:scroll-mb-24');
+    });
   });
 
   it('keeps a long file name inside the card', () => {

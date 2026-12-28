@@ -1422,6 +1422,18 @@ describe('CheckInPage', () => {
   });
 
   describe('foco no título', () => {
+    it('ao escolher arquivos, recebe o foco sem rolar a página para longe da bandeja', () => {
+      previewByFile = { 'extrato.ofx': () => new Promise(() => {}) };
+      renderPage();
+      const focus = vi.spyOn(pageTitle('Tudo em dia'), 'focus');
+
+      upload('extrato.ofx');
+
+      expect(pageTitle('Tudo em dia')).toHaveFocus();
+      expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+      expect(fileCard('extrato.ofx').getByText('lendo...')).toBeInTheDocument();
+    });
+
     const twoAccounts = () => [
       account({}),
       account({ id: NUBANK, name: 'Nubank', isDefault: false }),
@@ -1452,6 +1464,7 @@ describe('CheckInPage', () => {
       renderPage();
       upload('a.ofx', 'b.ofx');
       await waitForRead('2 arquivos');
+      const focus = vi.spyOn(pageTitle('Tudo em dia'), 'focus');
 
       openFileMenu('2 arquivos');
       fireEvent.click(screen.getAllByRole('menuitem', { name: 'Mover para Nubank' })[0]!);
@@ -1459,6 +1472,7 @@ describe('CheckInPage', () => {
       await waitForRead('a.ofx', 'Nubank');
       await waitForRead('b.ofx');
       await waitFor(() => expect(pageTitle('Tudo em dia')).toHaveFocus());
+      expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
     });
 
     it('fechar o menu sem escolher devolve o foco ao botão', async () => {
@@ -1488,6 +1502,7 @@ describe('CheckInPage', () => {
       renderPage();
       upload('novo.ofx');
       await waitFor(() => expect(fileCard('novo.ofx').getByText(/De qual conta/)).toBeVisible());
+      const focus = vi.spyOn(pageTitle('Tudo em dia'), 'focus');
 
       if (total > 4) {
         const select = screen.getByRole('combobox', { name: 'Conta de novo.ofx' });
@@ -1502,17 +1517,21 @@ describe('CheckInPage', () => {
 
       await waitForRead('novo.ofx', 'Banco 1');
       await waitFor(() => expect(pageTitle('Tudo em dia')).toHaveFocus());
+      expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
     });
 
     it('remover um arquivo da bandeja', async () => {
       renderPage();
       upload('foto.png');
       const remove = await screen.findByRole('button', { name: 'Remover' });
+      const focus = vi.spyOn(pageTitle('Tudo em dia'), 'focus');
 
       remove.focus();
       fireEvent.click(remove);
 
       expect(pageTitle('Tudo em dia')).toHaveFocus();
+      // Aqui nada é lido: o título com o foco tem que estar à vista.
+      expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: false });
     });
 
     it('novo check-in', async () => {
