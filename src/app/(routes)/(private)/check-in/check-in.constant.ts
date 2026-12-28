@@ -3,6 +3,16 @@ import type { CheckInStage, CheckInStatus } from '@/types/routes-check-in.type';
 // Depois de gravar (ou falhar gravando) a conta não muda mais: parte das linhas pode já existir.
 export const ACCOUNT_CHANGEABLE: CheckInStatus[] = ['ready', 'review'];
 
+// Mover depois de uma falha poderia duplicar o que já foi gravado; remover só tira da tela.
+export const ROW_REMOVABLE: CheckInStatus[] = ['ready', 'review', 'confirmFailed'];
+
+export const MISSING_CATEGORY_MESSAGE =
+  'Escolha a categoria de todas as linhas para importar este arquivo.';
+
+export const MOVE_FILE_NOTE =
+  'Ao mover, o arquivo é lido de novo e as categorias voltam ao sugerido.';
+export const BILL_ROWS_NOTE = 'Todas as linhas contam nesta fatura, inclusive parcelas antigas.';
+
 // Arquivo que ainda não foi lido para uma conta.
 export const EXCLUDED_FROM_SUMMARY: CheckInStatus[] = ['failed', 'needsAccount', 'previewing'];
 

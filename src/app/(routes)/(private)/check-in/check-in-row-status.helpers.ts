@@ -1,0 +1,158 @@
+import type { TransactionImportResult } from '@/api/generated/types/TransactionImportResult';
+import type {
+  IBillMismatch,
+  ICheckInFile,
+  ICheckInFileMenuEntry,
+  ICheckInFileMenuProps,
+  ICheckInTimelineRow,
+  IRowNotice,
+  IRowStatus,
+  RowTone,
+} from '@/types/routes-check-in.type';
+import { FN_UTILS_DATE } from '@/lib/date';
+import { FN_UTILS_NUMBERS } from '@/lib/number';
+import { GAP_DAY_PATTERN } from './check-in-timeline.constant';
+import { ACCOUNT_CHANGEABLE, MISSING_CATEGORY_MESSAGE, ROW_REMOVABLE } from './check-in.constant';
+import {
+  accountIdOf,
+  billRowsTotal,
+  describeDiscardedRows,
+  describeImportResult,
+  hasMissingCategory,
+  summarizeImport,
+} from './check-in.helpers';
+
+const money = FN_UTILS_NUMBERS.formatCurrency;
+
+const shortDay = (instant: string) => FN_UTILS_DATE.formatInBusinessTZ(instant, GAP_DAY_PATTERN);
+
+const statusOf = (tone: RowTone, title: string, detail = ''): IRowStatus => ({
+  tone,
+  title,
+  detail,
+  income: 0,
+  expense: 0,
+  notices: [],
+});
+
+const describePeriod = (from: string | null, through: string) => {
+  if (!from) return `até ${shortDay(through)}`;
+  return `${shortDay(from)} a ${shortDay(through)}`;
+};
+
+const describeExisting = (total: number) => {
+  if (total === 0) return '';
+  if (total === 1) return '1 já estava aqui';
+  return `${total} já estavam aqui`;
+};
+
+const sumResults = (files: ICheckInFile[]) => {
+  const total: TransactionImportResult = {
+    created: 0,
+    skipped: 0,
+    linked: 0,
+    transfers: 0,
+    billsPaid: 0,
+  };
+  for (const { result } of files) {
+    if (!result) continue;
+    total.created += result.created;
+    total.skipped += result.skipped;
+    total.linked += result.linked;
+    total.transfers += result.transfers;
+    total.billsPaid += result.billsPaid;
+  }
+  return total;
+};
+
+const billMismatch = (file: ICheckInFile): IBillMismatch[] => {
+  const { bill, items } = file.preview!;
+  if (!bill || bill.total === null || items.length === 0) return [];
+
+  const read = billRowsTotal(items);
+  if (read === bill.total) return [];
+
+  let title = `Faltam ${money(bill.total - read)}`;
+  if (read > bill.total) title = `Sobram ${money(read - bill.total)}`;
+  return [{ file, title, detail: `lido ${money(read)} · fatura ${money(bill.total)}` }];
+};
+
+const fileNotices = (file: ICheckInFile): IRowNotice[] => {
+  const { bill, discardedRows } = file.preview!;
+  const notices: IRowNotice[] = [];
+  const add = (tone: RowTone, text: string) => notices.push({ fileId: file.id, text, tone });
+
+  if (bill) {
+    let text = `venc. ${shortDay(bill.dueDate)}`;
+    if (bill.total !== null) text = `${text} · total ${money(bill.total)}`;
+    add('muted', text);
+  }
+  if (discardedRows > 0) add('muted', describeDiscardedRows(discardedRows));
+  if (hasMissingCategory(file)) add('error', MISSING_CATEGORY_MESSAGE);
+  if (file.error) add('error', file.error);
+  return notices;
+};
+
+const describeRead = (files: ICheckInFile[]): IRowStatus => {
+  const { read, ignored, income, expense, from, through } = summarizeImport(files);
+  if (read === 0) return statusOf('plain', 'Sem movimento', describePeriod(from, through!));
+
+  const existing = describeExisting(ignored);
+  const added = read - ignored;
+  if (added === 0) return statusOf('plain', 'Nada novo', existing);
+
+  let title = `${added} lançamentos`;
+  if (added === 1) title = '1 lançamento';
+  return { ...statusOf('plain', title, existing), income, expense };
+};
+
+// Com um arquivo já salvo na conta, a linha fala só do que falta, como o resumo.
+const describePending = (row: ICheckInTimelineRow, pending: ICheckInFile[]): IRowStatus => {
+  const nameOf = (text: string, file: ICheckInFile) => {
+    if (row.files.length === 1) return text;
+    return `${file.source.name}: ${text}`;
+  };
+  const [mismatch, ...otherMismatches] = pending.flatMap(billMismatch);
+  const failed = pending.some(({ status }) => status === 'confirmFailed');
+  const saving = pending.some(({ status }) => status === 'confirming');
+
+  let status = describeRead(pending);
+  if (mismatch) {
+    status = statusOf('warning', mismatch.title, nameOf(mismatch.detail, mismatch.file));
+  }
+  if (saving) status = statusOf('muted', 'salvando...');
+  if (failed) status = statusOf('error', 'Não foi salvo');
+
+  const notices = pending.flatMap((file) =>
+    fileNotices(file).map((notice) => ({ ...notice, text: nameOf(notice.text, file) }))
+  );
+  for (const { file, title, detail } of otherMismatches) {
+    notices.push({ fileId: file.id, text: nameOf(`${title}, ${detail}`, file), tone: 'warning' });
+  }
+  return { ...status, notices };
+};
+
+export const describeRow = (row: ICheckInTimelineRow): IRowStatus => {
+  if (row.files.length === 0) {
+    if (row.gap) return statusOf('warning', row.gap.label);
+    return statusOf('muted', 'em dia');
+  }
+
+  const pending = row.files.filter((file) => file.status !== 'done');
+  if (pending.length === 0) {
+    return statusOf('success', '✓ salvo', describeImportResult(sumResults(row.files)));
+  }
+  return describePending(row, pending);
+};
+
+export const fileMenuEntries = (
+  files: ICheckInFile[],
+  accountOptionsFor: ICheckInFileMenuProps['accountOptionsFor']
+): ICheckInFileMenuEntry[] =>
+  files
+    .map((file) => {
+      let moves = accountOptionsFor(file).filter(({ value }) => value !== accountIdOf(file));
+      if (!ACCOUNT_CHANGEABLE.includes(file.status)) moves = [];
+      return { file, moves, canRemove: ROW_REMOVABLE.includes(file.status) };
+    })
+    .filter(({ moves, canRemove }) => canRemove || moves.length > 0);

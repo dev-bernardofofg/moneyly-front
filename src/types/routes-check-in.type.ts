@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { Account } from '@/api/generated/types/Account';
 import type { TransactionImportPreview } from '@/api/generated/types/TransactionImportPreview';
 import type { TransactionImportResult } from '@/api/generated/types/TransactionImportResult';
@@ -442,4 +442,60 @@ export interface ICheckInFileTrayProps {
   accountOptionsFor: (file: ICheckInFile) => ICheckInAccountOption[];
   onChooseAccount: (file: ICheckInFile, accountId: string) => void;
   onRemove: (fileId: string) => void;
+}
+
+export type RowTone = 'muted' | 'plain' | 'warning' | 'success' | 'error';
+
+export interface IRowNotice {
+  fileId: string;
+  text: string;
+  tone: RowTone;
+}
+
+export interface IRowStatus {
+  tone: RowTone;
+  title: string;
+  detail: string;
+  income: number;
+  expense: number;
+  notices: IRowNotice[];
+}
+
+// Fatura em que a soma das linhas lidas não dá o total.
+export interface IBillMismatch {
+  file: ICheckInFile;
+  title: string;
+  detail: string;
+}
+
+export interface ICheckInFileMenuEntry {
+  file: ICheckInFile;
+  moves: ICheckInAccountOption[];
+  canRemove: boolean;
+}
+
+export interface ICheckInFileMenuProps {
+  files: ICheckInFile[];
+  busy: boolean;
+  accountOptionsFor: (file: ICheckInFile) => ICheckInAccountOption[];
+  onChooseAccount: (file: ICheckInFile, accountId: string) => void;
+  onRemove: (fileId: string) => void;
+}
+
+export interface ICheckInTimelineBarProps {
+  row: ICheckInTimelineRow;
+}
+
+export interface ICheckInTimelineRowProps extends Omit<ICheckInFileMenuProps, 'files'> {
+  row: ICheckInTimelineRow;
+}
+
+export interface ICheckInTimelineProps extends Omit<ICheckInFileMenuProps, 'files'> {
+  rows: ICheckInTimelineRow[];
+  ticks: ITimelineTick[];
+  title: string;
+  titleRef?: Ref<HTMLHeadingElement>;
+  action?: ReactNode;
+  // Faixa de envio ou bandeja de arquivos.
+  children?: ReactNode;
 }

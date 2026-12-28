@@ -19,7 +19,7 @@ import {
   hasMissingCategory,
   summarizeImport,
 } from './check-in.helpers';
-import { ACCOUNT_CHANGEABLE } from './check-in.constant';
+import { ACCOUNT_CHANGEABLE, MISSING_CATEGORY_MESSAGE } from './check-in.constant';
 import { FileText } from 'lucide-react';
 import { useState } from 'react';
 import type {
@@ -189,7 +189,7 @@ export const CheckInFileCard = ({
 
       {missingCategory && status !== 'done' && (
         <p role="alert" className="text-sm text-expense-strong">
-          Escolha a categoria de todas as linhas para importar este arquivo.
+          {MISSING_CATEGORY_MESSAGE}
         </p>
       )}
 

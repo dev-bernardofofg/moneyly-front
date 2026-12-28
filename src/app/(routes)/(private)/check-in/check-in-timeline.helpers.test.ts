@@ -15,6 +15,7 @@ import {
   fileSpan,
   lastClosing,
   lastImportLabel,
+  mergeBoxes,
   subtractSpans,
   timelineTicks,
   timelineWindow,
@@ -109,6 +110,22 @@ describe('timeline window', () => {
     expect(box('2026-10-24', today)).toEqual({ left: 0, width: 100 });
     expect(toBox(span('2026-10-01', '2026-10-23'), window)).toBeNull();
     expect(toBox(span('2026-12-08', '2026-12-09'), window)).toBeNull();
+  });
+});
+
+describe('mergeBoxes', () => {
+  it('joins the overlapping spans of two files, and keeps a hole between them', () => {
+    const merged = mergeBoxes([
+      { left: 50, width: 10 },
+      { left: 10, width: 20 },
+      { left: 10, width: 20 },
+      { left: 20, width: 15 },
+    ]);
+
+    expect(merged).toEqual([
+      { left: 10, width: 25 },
+      { left: 50, width: 10 },
+    ]);
   });
 });
 

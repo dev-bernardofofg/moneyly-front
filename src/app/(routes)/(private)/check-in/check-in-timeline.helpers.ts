@@ -148,6 +148,20 @@ export const subtractSpans = (span: ITimelineSpan, taken: ITimelineSpan[]): ITim
   return free;
 };
 
+// Dois arquivos do mesmo período somariam o verde, que é translúcido.
+export const mergeBoxes = (boxes: ITimelineBox[]): ITimelineBox[] => {
+  const merged: ITimelineBox[] = [];
+  for (const box of [...boxes].sort((a, b) => a.left - b.left)) {
+    const last = merged.at(-1);
+    if (!last || box.left > last.left + last.width) {
+      merged.push({ ...box });
+      continue;
+    }
+    last.width = Math.max(last.left + last.width, box.left + box.width) - last.left;
+  }
+  return merged;
+};
+
 export const dailyColumns = (files: ICheckInFile[], window: ITimelineSpan): ITimelineColumn[] => {
   const amounts = new Map<string, number>();
   // Arquivos com períodos sobrepostos trazem a mesma linha.
