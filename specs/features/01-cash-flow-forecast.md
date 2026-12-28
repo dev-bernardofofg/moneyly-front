@@ -32,13 +32,13 @@ Tela de rotina semanal (`check-in/page.tsx`, estado em `check-in.action.tsx`, he
 1. O usuário solta ou escolhe vários `.ofx` e `.pdf`. Cada arquivo faz uma prévia por chamada
    (`usePostTransactionsImportPreview`).
 2. Conta conhecida pelo `accountKey` segue sozinha; conta nova é perguntada uma vez e salva na confirmação.
-3. Só viram exceção as linhas sem categoria identificada e as `possible_duplicate`
-   (`check-in-review.tsx`). O resto entra com um clique em confirmar.
+3. Só viram exceção as linhas sem categoria identificada, as `possible_duplicate` e as `transfer`
+   (`check-in-exceptions.tsx`). O resto entra com um clique em confirmar.
 4. Arquivo não reconhecido falha sozinho e os demais continuam. Falha ao confirmar mantém a revisão para
    nova tentativa. Reenviar o mesmo arquivo não duplica, pelo `external_id`.
 5. A tela final mostra Saldo Livre antes e depois e o resultado por arquivo.
 
-A lista de contas da tela mostra o frescor e leva a `/accounts` para corrigir o saldo. Sem conta ativa, a
+A linha do tempo mostra até onde cada conta está coberta e o nome leva a `/accounts`. Sem conta ativa, a
 tela pede para cadastrar uma.
 
 ### Janela "Como é calculado"

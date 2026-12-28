@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { CATEGORY_BLOCK_TONES } from './category-blocks.constant';
 import { MAX_RANKED_CATEGORIES } from './category-ranking.constant';
 
-const css = readFileSync(path.resolve(import.meta.dirname, '../../../globals.css'), 'utf8');
+const css = readFileSync(path.resolve(import.meta.dirname, '../../app/globals.css'), 'utf8');
 
 const opacityOf = (tone: string) => {
   const percent = tone.match(/bg-primary-strong\/(\d+)/);

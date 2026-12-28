@@ -14,6 +14,7 @@ import {
   usePostTransactionsImport,
   usePostTransactionsImportPreview,
 } from '@/api/generated/hooks/transactions/transactions';
+import { getPostCategoriesCreateMutationKey } from '@/api/generated/hooks/categories/categories';
 import { getGetUserFinancialPeriodsQueryKey } from '@/api/generated/hooks/user/user';
 import {
   getAccounts,
@@ -21,17 +22,19 @@ import {
   usePutAccountsId,
   usePutAccountsIdOpenBill,
 } from '@/api/generated/hooks/accounts/accounts';
+import { gaugeFill } from '@/components/cards/free-balance-gauge.helpers';
 import { savingsBalance } from '@/components/cards/savings-yield.helpers';
 import { useAccounts } from '@/hooks/use-accounts';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_STRING } from '@/lib/string';
 import { getErrorMessage } from '@/lib/errors';
 import type { CustomAxiosError } from '@/types/error.type';
-import { useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useQueryClient } from '@tanstack/react-query';
 import { useReducer, useRef, useState } from 'react';
 import type {
   ICheckInFile,
   IFreeBalanceChange,
+  IFreeBalanceReading,
   IImportRowState,
   IOpenBillCheck,
   ISavingsCheck,
@@ -39,7 +42,6 @@ import type {
 import {
   accountsForFile,
   buildImportPayload,
-  canContinue,
   checkInReducer,
   checkInStage,
   confirmableFiles,
@@ -53,19 +55,28 @@ import {
   sortCardsFirst,
 } from './check-in.helpers';
 import { toast } from 'sonner';
+import { UNSAVED_VALUES_WARNING } from './check-in.constant';
 import { MAX_STATEMENT_BYTES, STATEMENT_TOO_LARGE_MESSAGE } from './check-in-upload.constant';
 import { PENDING_VALUES_WARNING } from './check-in-pending.constant';
 import { toBase64Url } from './import-statement.helpers';
+import { dayOrNull } from './check-in-timeline.helpers';
 
 const messageOf = (error: unknown) => getErrorMessage(error as CustomAxiosError);
 
-const readFreeBalance = async () => {
+const readFreeBalance = async (): Promise<IFreeBalanceReading | null> => {
   try {
     const { data } = await getOverviewForecast();
-    return data.freeBalance.total;
+    const { freeBalance } = data;
+    return { total: freeBalance.total, fill: gaugeFill(freeBalance) };
   } catch {
     return null;
   }
+};
+
+const readFreeBalanceTotal = async () => {
+  const reading = await readFreeBalance();
+  if (!reading) return null;
+  return reading.total;
 };
 
 export const useCheckInAction = () => {
@@ -73,10 +84,10 @@ export const useCheckInAction = () => {
   const { accounts, isLoading, isError, nameById, options } = useAccounts();
   const [files, dispatch] = useReducer(checkInReducer, []);
   const [balance, setBalance] = useState<IFreeBalanceChange | null>(null);
-  const [importing, setImporting] = useState(false);
-  const [summaryOpen, setSummaryOpen] = useState(false);
+  // Arquivos como estavam ao confirmar; null = nada sendo gravado.
+  const [submitted, setSubmitted] = useState<ICheckInFile[] | null>(null);
   // undefined = ainda não lido; null = leitura falhou.
-  const [before, setBefore] = useState<number | null | undefined>(undefined);
+  const before = useRef<number | null | undefined>(undefined);
   const nextId = useRef(0);
   const [savingsValues, setSavingsValues] = useState<Record<string, string>>({});
   const [savingsChecks, setSavingsChecks] = useState<ISavingsCheck[]>([]);
@@ -86,6 +97,8 @@ export const useCheckInAction = () => {
   const confirm = usePostTransactionsImport();
   const updateAccount = usePutAccountsId();
   const updateOpenBill = usePutAccountsIdOpenBill();
+  const creatingCategory = { mutationKey: getPostCategoriesCreateMutationKey() };
+  const isCreatingCategory = useIsMutating(creatingCategory) > 0;
 
   // Caixinha não tem extrato para enviar nem frescor para mostrar.
   const activeAccounts = accounts.filter(
@@ -95,11 +108,23 @@ export const useCheckInAction = () => {
     (account) => account.isActive && account.type === 'savings'
   );
   const cards = openBillCards(activeAccounts);
+  const importing = submitted !== null;
   const busy = importing || files.some((file) => file.status === 'previewing');
-  const finished =
+  const isFinished = (current: ICheckInFile[]) =>
     !importing &&
     balance !== null &&
-    files.every((file) => file.status === 'done' || file.status === 'failed');
+    current.every((file) => file.status === 'done' || file.status === 'failed');
+  const finished = isFinished(files);
+  // Enquanto grava, exceções e resumo ficam como no clique: só a linha da conta muda.
+  let reviewedFiles = files;
+  if (submitted) reviewedFiles = submitted;
+
+  // Lida junto com a prévia: depois de gravar, a conta já avançou.
+  const coveredBeforeOf = (accountId: string | null) => {
+    const account = accounts.find(({ id }) => id === accountId);
+    if (!account) return null;
+    return dayOrNull(account.dataThrough);
+  };
 
   const previewFile = async ({ id, source, content }: ICheckInFile, accountId?: string) => {
     if (!isSupportedFile(source.name)) {
@@ -115,21 +140,20 @@ export const useCheckInAction = () => {
       if (content != null) file = content;
       else file = toBase64Url(await source.arrayBuffer());
       const { data } = await preview.mutateAsync({ data: { file, accountId } });
-      dispatch({ type: 'previewed', id, preview: data, content: file });
+      const coveredBefore = coveredBeforeOf(data.accountId);
+      dispatch({ type: 'previewed', id, preview: data, content: file, coveredBefore });
     } catch (error) {
       dispatch({ type: 'previewFailed', id, error: messageOf(error) });
     }
   };
 
   const addFiles = async (selected: File[]) => {
-    setSummaryOpen(false);
     const added = selected.map((source) => createCheckInFile(String(nextId.current++), source));
     dispatch({ type: 'added', files: added });
     for (const file of added) await previewFile(file);
   };
 
   const chooseAccount = async (file: ICheckInFile, accountId: string) => {
-    setSummaryOpen(false);
     dispatch({ type: 'previewing', id: file.id });
     await previewFile(file, accountId);
   };
@@ -234,16 +258,25 @@ export const useCheckInAction = () => {
     savingsAccounts.some((account) => savingsValues[account.id]) ||
     cards.some((card) => openBillValues[card.accountId]);
 
-  const confirmFiles = async (targets: ICheckInFile[]) => {
-    setImporting(true);
+  const removeFile = (id: string) => {
+    dispatch({ type: 'removed', id });
+    // Sem mais o que confirmar, os campos do banco saem da tela com o que foi digitado.
+    if (!finished && hasTypedValues && isFinished(files.filter((file) => file.id !== id))) {
+      toast.warning(UNSAVED_VALUES_WARNING);
+    }
+  };
+
+  const confirmAll = async () => {
+    // A gravação usa as linhas de agora: a categoria sendo criada ainda não está nelas. Lido na
+    // hora, porque o botão só desabilita no próximo render.
+    if (queryClient.isMutating(creatingCategory) > 0) return;
+    setSubmitted(files);
     try {
       // Numa nova tentativa o saldo já pode ter mudado: "antes" é sempre o da primeira leitura.
-      let beforeBalance = before;
-      if (balance) beforeBalance = balance.before;
-      if (beforeBalance === undefined) beforeBalance = await readFreeBalance();
+      if (before.current === undefined) before.current = await readFreeBalanceTotal();
 
       let confirmedAny = false;
-      for (const [index, target] of sortCardsFirst(targets, accounts).entries()) {
+      for (const [index, target] of sortCardsFirst(confirmableFiles(files), accounts).entries()) {
         const { id } = target;
         dispatch({ type: 'confirming', id });
         try {
@@ -272,35 +305,29 @@ export const useCheckInAction = () => {
         await confirmSavings();
         await confirmOpenBills();
         const after = await readFreeBalance();
-        setBalance({ before: beforeBalance, after });
+        setBalance({ before: before.current, after });
       } else if (hasTypedValues) {
         toast.warning(PENDING_VALUES_WARNING);
       }
     } finally {
-      setImporting(false);
-      setSummaryOpen(false);
+      setSubmitted(null);
     }
-  };
-
-  const openSummary = async () => {
-    setSummaryOpen(true);
-    if (before === undefined) setBefore(await readFreeBalance());
   };
 
   return {
     files,
-    stage: checkInStage(files, { finished, importing, summaryOpen }),
-    canContinue: canContinue(files),
-    before,
-    openSummary,
-    closeSummary: () => setSummaryOpen(false),
+    reviewedFiles,
+    stage: checkInStage(reviewedFiles, finished),
+    // Sem as contas, a leitura não teria a cobertura de antes para guardar.
+    canReceive: !busy && !finished && !isLoading && !isError && activeAccounts.length > 0,
+    canConfirm: confirmableFiles(files).length > 0 && !isCreatingCategory,
     busy,
     importing,
     finished,
     balance,
     activeAccounts,
     salary: {
-      rows: listSalaryRows(files),
+      rows: listSalaryRows(reviewedFiles),
       onChange: (id: string, externalId: string, salary: boolean) =>
         dispatch({ type: 'salaryChosen', id, externalId, salary }),
     },
@@ -331,17 +358,12 @@ export const useCheckInAction = () => {
       dispatch({ type: 'categoryChosen', id, title, categoryId }),
     chooseMode: (id: string, externalId: string, mode: IImportRowState['mode']) =>
       dispatch({ type: 'modeChosen', id, externalId, mode }),
-    removeFile: (id: string) => {
-      setSummaryOpen(false);
-      dispatch({ type: 'removed', id });
-    },
-    confirmAll: () => confirmFiles(confirmableFiles(files)),
-    retryFile: (file: ICheckInFile) => confirmFiles([file]),
+    removeFile,
+    confirmAll,
     restart: () => {
       dispatch({ type: 'reset' });
       setBalance(null);
-      setSummaryOpen(false);
-      setBefore(undefined);
+      before.current = undefined;
       setSavingsValues({});
       setSavingsChecks([]);
       setOpenBillValues({});

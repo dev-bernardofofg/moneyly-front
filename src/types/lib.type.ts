@@ -1,4 +1,4 @@
-import type { LucideProps } from 'lucide-react';
+import type { LucideIcon, LucideProps } from 'lucide-react';
 import type { ForwardRefExoticComponent, RefAttributes } from 'react';
 import type { InternalAxiosRequestConfig } from 'axios';
 
@@ -41,4 +41,9 @@ export interface IScaleSearch {
 export interface IUndetailedBill {
   total: number;
   categories: { amount: number }[];
+}
+
+export interface ICategoryStyle {
+  Icon: LucideIcon;
+  color: string;
 }

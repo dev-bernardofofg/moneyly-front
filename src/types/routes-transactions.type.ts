@@ -5,7 +5,6 @@ import type {
   GetTransactionsQueryParamsTypeEnumKey,
 } from '@/api/generated/types/GetTransactions';
 import type { IBaseTableOptions } from '@/types/components-tables.type';
-import type { LucideIcon } from 'lucide-react';
 
 // Dias yyyy-MM-dd, os dois inclusivos.
 export interface IDateRange {
@@ -61,11 +60,6 @@ export interface ITransactionMobileCardProps {
 }
 
 export type IPatchTransactionInput = Pick<PutTransactionsIdBody, 'category' | 'tags'>;
-
-export interface ICategoryStyle {
-  Icon: LucideIcon;
-  color: string;
-}
 
 export interface ICardUnpostedLineProps {
   amount: number;

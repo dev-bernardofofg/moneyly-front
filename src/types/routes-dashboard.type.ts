@@ -169,37 +169,6 @@ export interface IFlowCard {
   through?: string;
 }
 
-export interface IRankedCategory {
-  key: string;
-  name: string;
-  amount: number;
-}
-
-export interface IBlockBox {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-export interface IBlockRect extends IBlockBox {
-  key: string;
-  labelled: boolean;
-}
-
-export interface ICategoryBlock extends IBlockRect {
-  name: string;
-  amount: string;
-  label: string;
-  tone: string;
-}
-
-// Total do período e o que os blocos somam a mais que ele.
-export interface ISpentSummary {
-  total: string;
-  refund: string | null;
-}
-
 export interface ICategoryRankingSectionProps {
   series: DashboardChartSeries;
   stats?: DashboardStats;

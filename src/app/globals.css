@@ -314,6 +314,23 @@
   }
 }
 
+/* Dias que faltam no check-in. No claro, o âmbar fraco some no branco. */
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    hsl(var(--warn) / 0.6) 0 5px,
+    hsl(var(--warn) / 0.2) 5px 10px
+  );
+
+  @variant dark {
+    background-image: repeating-linear-gradient(
+      135deg,
+      hsl(var(--warn) / 0.26) 0 5px,
+      hsl(var(--warn) / 0.08) 5px 10px
+    );
+  }
+}
+
 /* Só o painel de fora desfoca, pinta fundo e projeta sombra: vidro empilhado reprova em AA. */
 .glass .glass {
   background-color: transparent;

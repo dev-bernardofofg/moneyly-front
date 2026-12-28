@@ -1,12 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { transactionItem } from './transaction.table.fixtures';
-import {
-  categoryStyle,
-  dayLabel,
-  paymentLabel,
-  repeatedDayIds,
-  weekdayLabel,
-} from './transaction.table.helpers';
+import { dayLabel, paymentLabel, repeatedDayIds, weekdayLabel } from './transaction.table.helpers';
 
 const EARLY_DAY = '2026-12-05T02:00:00.000Z';
 
@@ -58,16 +52,5 @@ describe('paymentLabel', () => {
 
   it('has nothing to say without either', () => {
     expect(paymentLabel(transactionItem())).toBeNull();
-  });
-});
-
-describe('categoryStyle', () => {
-  it('gives known categories their own color and icon', () => {
-    expect(categoryStyle('Contas').color).toBe('var(--series-1)');
-    expect(categoryStyle('Contas').Icon).not.toBe(categoryStyle('Lazer').Icon);
-  });
-
-  it('uses one neutral style for a category the person created', () => {
-    expect(categoryStyle('Aquário')).toBe(categoryStyle('constructor'));
   });
 });

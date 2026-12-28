@@ -65,7 +65,9 @@ vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) =>
 }));
 vi.mock('@/api/generated/hooks/overview/overview', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getOverviewForecast: async () => ({ data: { freeBalance: { total: 10000 } } }),
+  getOverviewForecast: async () => ({
+    data: { freeBalance: { total: 10000, components: { accountsBalance: 20000, otherIncome: 0 } } },
+  }),
 }));
 vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -115,22 +117,23 @@ afterEach(() => {
   Object.values(mocks).forEach((mock) => mock.mockReset());
 });
 
+const renderPage = () =>
+  render(<CheckInPage />, {
+    wrapper: ({ children }: ICheckInWrapperProps) => (
+      <QueryClientProvider client={new QueryClient()}>
+        <SidebarProvider>{children}</SidebarProvider>
+      </QueryClientProvider>
+    ),
+  });
+
 describe('CheckInPage values typed with no file imported', () => {
   it('warns that the savings balance was not saved when the import fails', async () => {
-    render(<CheckInPage />, {
-      wrapper: ({ children }: ICheckInWrapperProps) => (
-        <QueryClientProvider client={new QueryClient()}>
-          <SidebarProvider>{children}</SidebarProvider>
-        </QueryClientProvider>
-      ),
-    });
-    fireEvent.change(screen.getByLabelText(/Solte os extratos aqui/), {
+    renderPage();
+    fireEvent.change(screen.getByLabelText('Extratos'), {
       target: { files: [new File(['x'], 'extrato.ofx')] },
     });
-    await waitFor(() => expect(screen.getByText('Pronto')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     const confirmButton = await screen.findByRole('button', { name: 'Confirmar check-in' });
-    fireEvent.change(screen.getByRole('textbox', { name: 'Saldo bruto no banco hoje Reserva' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reserva, saldo bruto' }), {
       target: { value: '120000' },
     });
 
@@ -141,19 +144,94 @@ describe('CheckInPage values typed with no file imported', () => {
   });
 });
 
+describe('CheckInPage values typed after a partial save', () => {
+  const openWithOneSaved = async () => {
+    mocks.confirm.mockResolvedValueOnce({
+      data: { created: 1, skipped: 0, billsPaid: 0, transfers: 0, linked: 0 },
+    });
+    renderPage();
+    fireEvent.change(screen.getByLabelText('Extratos'), {
+      target: { files: [new File(['x'], 'salvo.ofx'), new File(['x'], 'falha.ofx')] },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmar check-in' }));
+    await screen.findByRole('button', { name: 'Tentar de novo' });
+  };
+
+  const removeFailed = () => {
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Opções de/ }), { key: 'Enter' });
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Remover/ }));
+  };
+
+  it('warns that they were not saved when removing the last file finishes the check-in', async () => {
+    await openWithOneSaved();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reserva, saldo bruto' }), {
+      target: { value: '120000' },
+    });
+
+    removeFailed();
+
+    expect(await screen.findByRole('link', { name: 'Ir para o Início' })).toBeInTheDocument();
+    expect(mocks.warning).toHaveBeenCalledExactlyOnceWith(
+      'Os valores que você digitou não foram salvos.'
+    );
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
+  it('says nothing when no value was typed', async () => {
+    await openWithOneSaved();
+
+    removeFailed();
+
+    expect(await screen.findByRole('link', { name: 'Ir para o Início' })).toBeInTheDocument();
+    expect(mocks.warning).not.toHaveBeenCalled();
+  });
+
+  it('does not warn again when a broken file is removed from the result', async () => {
+    mocks.confirm.mockResolvedValueOnce({
+      data: { created: 1, skipped: 0, billsPaid: 0, transfers: 0, linked: 0 },
+    });
+    mocks.updateAccount.mockRejectedValue({ data: { error: 'Servidor indisponível' } });
+    renderPage();
+    fireEvent.change(screen.getByLabelText('Extratos'), {
+      target: { files: [new File(['x'], 'salvo.ofx'), new File(['x'], 'foto.png')] },
+    });
+    const confirmButton = await screen.findByRole('button', { name: 'Confirmar check-in' });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reserva, saldo bruto' }), {
+      target: { value: '120000' },
+    });
+    fireEvent.click(confirmButton);
+    expect(await screen.findByText('Reserva: Servidor indisponível')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Remover/ }));
+
+    expect(screen.queryByText('foto.png')).not.toBeInTheDocument();
+    expect(mocks.warning).not.toHaveBeenCalled();
+  });
+
+  it('says nothing while another file still waits', async () => {
+    await openWithOneSaved();
+    fireEvent.change(screen.getByLabelText('Extratos'), {
+      target: { files: [new File(['x'], 'outro.ofx')] },
+    });
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Reserva, saldo bruto' }), {
+      target: { value: '120000' },
+    });
+
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Opções de/ }), { key: 'Enter' });
+    fireEvent.click(screen.getAllByRole('menuitem', { name: /^Remover/ })[0]!);
+
+    expect(screen.getByRole('textbox', { name: 'Reserva, saldo bruto' })).toHaveValue('1.200,00');
+    expect(mocks.warning).not.toHaveBeenCalled();
+  });
+});
+
 describe('CheckInPage file size', () => {
   it('refuses a statement above the API limit without reading it', async () => {
     const file = new File(['x'], 'grande.pdf');
     Object.defineProperty(file, 'size', { value: 6_000_000 });
-    render(<CheckInPage />, {
-      wrapper: ({ children }: ICheckInWrapperProps) => (
-        <QueryClientProvider client={new QueryClient()}>
-          <SidebarProvider>{children}</SidebarProvider>
-        </QueryClientProvider>
-      ),
-    });
+    renderPage();
 
-    fireEvent.change(screen.getByLabelText(/Solte os extratos aqui/), {
+    fireEvent.change(screen.getByLabelText('Extratos'), {
       target: { files: [file] },
     });
 

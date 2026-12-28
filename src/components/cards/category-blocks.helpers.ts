@@ -1,13 +1,13 @@
 import type { DashboardStats } from '@/api/generated/types/DashboardStats';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import type { IElementSize } from '@/types/hooks.type';
 import type {
   IBlockBox,
   IBlockRect,
   ICategoryBlock,
   ISpentSummary,
   IRankedCategory,
-} from '@/types/routes-dashboard.type';
+} from '@/types/components-cards.type';
+import type { IElementSize } from '@/types/hooks.type';
 import {
   AMOUNT_CHAR_WIDTH_PX,
   BELOW_ONE_PERCENT_LABEL,

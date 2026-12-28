@@ -70,3 +70,9 @@ export interface IElementSize {
 export interface IUpsertDialogTestValues {
   date: string;
 }
+
+export interface IFileDropOptions {
+  // false = o arquivo solto não é entregue, mas o navegador continua sem abri-lo.
+  enabled: boolean;
+  onFiles: (files: File[]) => void;
+}
