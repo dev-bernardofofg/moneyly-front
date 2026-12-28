@@ -10,7 +10,7 @@
 - **HTTP:** axios (instância única `src/lib/axios-instance.ts`)
 - **Forms:** react-hook-form + zod (`@hookform/resolvers`)
 - **Geração de contrato:** Kubb 4.33 (tipos TS + Zod) + Orval 8.5 (hooks React Query) — `pnpm generate-hooks`
-- **Gráficos:** recharts · **Datas:** date-fns + date-fns-tz · **URL state:** nuqs
+- **Gráficos:** SVG próprio · **Datas:** date-fns + date-fns-tz · **URL state:** nuqs
 - **Auth Google:** `@react-oauth/google` · **Toaster:** sonner
 - **Package manager:** pnpm · **Dev:** `pnpm dev` porta default Next **3000**
 

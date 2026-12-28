@@ -26,7 +26,7 @@ UI e como base para um redesenho: **descreve o que existe hoje, inclusive as inc
 ## Stack visual (resumo)
 
 Next.js 15 (App Router) · React 19 · Tailwind CSS v4 (`@theme` em `src/app/globals.css`) · shadcn/ui (estilo `default`,
-base `neutral`, ícones Lucide) · Radix UI · framer-motion · Recharts (+ componentes `evilcharts`) · Sonner (toasts) ·
+base `neutral`, ícones Lucide) · Radix UI · framer-motion · Sonner (toasts) ·
 `next-themes` (claro/escuro) · fonte Outfit.
 
 ## Como foi levantado

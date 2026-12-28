@@ -66,7 +66,6 @@ Estados: carregando (2 skeletons), erro (`role=alert`, texto muted).
 | Badge de tipo     | nas tabelas                 | "Entrada" (fundo `income`, ícone seta ↗) e "Saída" (fundo `expense`, seta ↘), branco sobre o fundo.                                                                                                         |
 | `TransactionItem` | `list/transaction-item.tsx` | Linha de "Transações recentes": nome do lançamento e categoria embaixo.                                                                                                                                     |
 | `Pagination`      | `pagination/`               | Botões ‹ 1 2 › com página ativa verde, dentro do fluxo da página. **Alvo:** barra fixa no rodapé com itens por página (`09-redesign-decisions.md`).                                                         |
-| Gráficos          | `evilcharts/`               | Sem uso desde o redesenho de Faturas; a remoção é decidida com o redesenho de Gastos.                                                                                                                       |
 | `MoneyFlowChart`  | `(private)/accounts/`       | Sankey em SVG próprio com `motion`: nomes e faixas são botões (Tab, Enter e Espaço). Local à tela de Contas.                                                                                                |
 
 `RowActionsMenu` (`tables/row-actions-menu.tsx`) aceita `triggerClassName`, para o "⋯" de 44 px dos blocos de Contas.
