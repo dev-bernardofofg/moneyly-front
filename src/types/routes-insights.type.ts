@@ -53,3 +53,36 @@ export interface ISubscriptionRowProps {
 export interface IInsightsTestWrapperProps {
   children: ReactNode;
 }
+
+export type IHistoryItem = FinancialInsights['history'][number];
+export type IHistoryCategory = IHistoryItem['categories'][number];
+
+export interface IRiverCategory {
+  id: string;
+  name: string;
+  total: number;
+}
+
+export interface IRiverSeries {
+  id: string;
+  name: string;
+  color: string;
+  // Um valor por período, na ordem das colunas.
+  amounts: number[];
+  categoryIds: string[];
+}
+
+export interface IRiverPeriod {
+  id: string;
+  name: string;
+  total: number;
+  isOpen: boolean;
+  status: 'open' | 'partial' | 'late' | null;
+}
+
+export interface IRiver {
+  periods: IRiverPeriod[];
+  series: IRiverSeries[];
+  undetailed: number[];
+  upcoming: number[];
+}
