@@ -1,4 +1,4 @@
-import type { RecurringTransaction, Transaction } from '@/api/generated';
+import type { RecurringTransaction, TransactionListItem } from '@/api/generated';
 import { describe, expect, it } from 'vitest';
 import {
   isSalaryTransaction,
@@ -20,7 +20,7 @@ const recurrence = (id: string, overrides: Partial<RecurringTransaction> = {}) =
     ...overrides,
   }) as RecurringTransaction;
 
-const transaction = (overrides: Partial<Transaction> = {}) =>
+const transaction = (overrides: Partial<TransactionListItem> = {}) =>
   ({
     id: 't1',
     title: 'Pix recebido',
@@ -31,8 +31,9 @@ const transaction = (overrides: Partial<Transaction> = {}) =>
     description: null,
     date: '2026-12-04T03:00:00.000Z',
     recurringTransactionId: null,
+    tags: ['viagem'],
     ...overrides,
-  }) as Transaction;
+  }) as TransactionListItem;
 
 describe('pickSalaryRecurrence', () => {
   it('picks the largest active monthly income', () => {
@@ -109,6 +110,7 @@ describe('transactionToFormValues', () => {
       category: 'c1',
       accountId: 'a1',
       description: '',
+      tags: ['viagem'],
       date: '2026-12-04',
     });
   });

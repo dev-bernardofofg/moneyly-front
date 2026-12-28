@@ -241,6 +241,29 @@ describe('useTransactionsAction filters in the URL', () => {
     );
   });
 
+  it('orders by amount from page 1, and keeps the order when the filters are cleared', async () => {
+    const { result } = renderAt('?type=expense&page=6');
+    expect(mocks.listParams).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'date' }));
+
+    act(() => result.current.setSort('amount'));
+
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(1));
+    expect(mocks.listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1, sort: 'amount' })
+    );
+
+    act(() => result.current.clearFilters());
+
+    await waitFor(() => expect(result.current.hasFilters).toBe(false));
+    expect(result.current.sort).toBe('amount');
+  });
+
+  it('ignores an unknown order in the URL', () => {
+    renderAt('?sort=lixo');
+
+    expect(mocks.listParams).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'date' }));
+  });
+
   it('takes the filters out of the URL when they are cleared', async () => {
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
     const { result } = renderAt(
