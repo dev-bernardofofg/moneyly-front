@@ -37,3 +37,8 @@ export interface IScaleSearch {
   fits: (scale: number) => boolean;
   ceiling: number;
 }
+
+export interface IUndetailedBill {
+  total: number;
+  categories: { amount: number }[];
+}

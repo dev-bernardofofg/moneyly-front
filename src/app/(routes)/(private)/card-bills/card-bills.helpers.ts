@@ -4,6 +4,7 @@ import {
   OTHER_LABEL,
   UNDETAILED_LABEL,
 } from '@/constants/card-bills.constant';
+import { undetailedOf } from '@/lib/card-bill';
 import { FN_UTILS_DATE, format } from '@/lib/date';
 import type {
   BillPhase,
@@ -145,7 +146,7 @@ export const billBreakdown = (bill: HistoryBill): IBreakdownItem[] => {
     });
   }
 
-  const undetailed = bill.total - sumOf(ranked);
+  const undetailed = undetailedOf(bill);
   if (undetailed !== 0) {
     let tone: number | null = null;
     if (undetailed > 0) tone = UNDETAILED_TONE;
