@@ -1,0 +1,158 @@
+import type { ICheckInFileTrayProps } from '@/types/routes-check-in.type';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { ROUTES } from '@/lib/routes';
+import { cn } from '@/lib/utils';
+import { CircleAlert, Clock, FileWarning, Loader2, X } from 'lucide-react';
+import { trayFiles } from './check-in-file-tray.helpers';
+import { MAX_ACCOUNT_BUTTONS } from './check-in.constant';
+
+export const CheckInFileTray = ({
+  files,
+  busy,
+  accountOptionsFor,
+  onChooseAccount,
+  onRemove,
+}: ICheckInFileTrayProps) => {
+  const items = trayFiles(files);
+  if (items.length === 0) return null;
+
+  return (
+    <ul className="grid gap-2">
+      {items.map(({ file, state }) => {
+        const name = file.source.name;
+        const options = accountOptionsFor(file);
+        const needsAccount = state === 'needsAccount';
+        const failed = state === 'failed';
+
+        return (
+          <li
+            key={file.id}
+            aria-label={`Arquivo ${name}`}
+            className={cn(
+              'flex min-h-[52px] flex-wrap items-center gap-3 rounded-xl border bg-muted/40 px-3 py-2',
+              needsAccount && 'border-warn/40 bg-warn/5',
+              failed && 'border-expense/40 bg-expense/10'
+            )}
+          >
+            {state === 'reading' && (
+              <Loader2
+                className="size-[18px] shrink-0 animate-spin text-primary-strong motion-reduce:animate-none"
+                aria-hidden
+              />
+            )}
+            {state === 'queued' && (
+              <Clock className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
+            )}
+            {needsAccount && <CircleAlert className="size-[18px] shrink-0 text-warn" aria-hidden />}
+            {failed && (
+              <FileWarning className="size-[18px] shrink-0 text-expense-strong" aria-hidden />
+            )}
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{name}</p>
+              {needsAccount && options.length > 0 && (
+                <p className="text-[13px] text-muted-foreground">
+                  De qual conta é? Da próxima vez eu já sei
+                </p>
+              )}
+              {needsAccount && options.length === 0 && (
+                <p className="text-[13px] text-muted-foreground">
+                  <span>Nenhuma conta aceita este arquivo.</span>{' '}
+                  <Link
+                    href={ROUTES.ACCOUNTS}
+                    className="inline-flex min-h-11 items-center font-medium text-primary-strong underline-offset-2 hover:underline md:min-h-8"
+                  >
+                    Criar em Contas
+                  </Link>
+                </p>
+              )}
+              {failed && (
+                <p role="alert" className="text-[13px] text-expense-strong">
+                  {file.error}
+                </p>
+              )}
+            </div>
+
+            {state === 'reading' && (
+              <span className="text-[13px] text-muted-foreground">lendo...</span>
+            )}
+            {state === 'queued' && (
+              <span className="text-[13px] text-muted-foreground">na fila</span>
+            )}
+
+            {needsAccount && options.length > 0 && options.length <= MAX_ACCOUNT_BUTTONS && (
+              <div className="flex flex-wrap gap-2">
+                {options.map((option) => (
+                  <Button
+                    key={option.value}
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="min-h-11 md:min-h-9"
+                    disabled={busy}
+                    onClick={() => onChooseAccount(file, option.value)}
+                  >
+                    {option.label}
+                  </Button>
+                ))}
+              </div>
+            )}
+
+            {needsAccount && options.length > MAX_ACCOUNT_BUTTONS && (
+              <Select
+                value=""
+                disabled={busy}
+                onValueChange={(accountId) => onChooseAccount(file, accountId)}
+              >
+                <SelectTrigger aria-label={`Conta de ${name}`} className="w-full md:w-56">
+                  <SelectValue placeholder="Escolha a conta" />
+                </SelectTrigger>
+                <SelectContent>
+                  {options.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+
+            {needsAccount && (
+              <Button
+                type="button"
+                size="icon"
+                variant="rowAction"
+                className="size-11 md:size-9"
+                aria-label={`Remover ${name}`}
+                disabled={busy}
+                onClick={() => onRemove(file.id)}
+              >
+                <X className="size-4" aria-hidden />
+              </Button>
+            )}
+            {failed && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="min-h-11 md:min-h-9"
+                disabled={busy}
+                onClick={() => onRemove(file.id)}
+              >
+                Remover
+              </Button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+};

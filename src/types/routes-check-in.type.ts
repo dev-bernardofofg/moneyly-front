@@ -421,3 +421,25 @@ export interface ITimelineInput {
   files: ICheckInFile[];
   today: string;
 }
+
+export interface ICheckInDropOverlayProps {
+  count: number | null;
+  busy: boolean;
+}
+
+export interface ICheckInUploadStripProps {
+  onPick: () => void;
+}
+
+export interface ICheckInTrayItem {
+  file: ICheckInFile;
+  state: 'reading' | 'queued' | 'needsAccount' | 'failed';
+}
+
+export interface ICheckInFileTrayProps {
+  files: ICheckInFile[];
+  busy: boolean;
+  accountOptionsFor: (file: ICheckInFile) => ICheckInAccountOption[];
+  onChooseAccount: (file: ICheckInFile, accountId: string) => void;
+  onRemove: (fileId: string) => void;
+}

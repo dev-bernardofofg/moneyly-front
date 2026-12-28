@@ -29,3 +29,6 @@ export const OPEN_BILL_HINT = 'Compras desde o último fechamento. Não some a f
 export const SALARY_DAY_PATTERN = 'dd/MM';
 
 export const UNNAMED_CATEGORY_NAME = 'Outros';
+
+// Acima disso a bandeja troca os botões de conta por um seletor.
+export const MAX_ACCOUNT_BUTTONS = 4;

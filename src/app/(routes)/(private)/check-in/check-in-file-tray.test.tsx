@@ -1,0 +1,143 @@
+import type { ICheckInFile } from '@/types/routes-check-in.type';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CheckInDropOverlay } from './check-in-drop-overlay';
+import { CheckInFileTray } from './check-in-file-tray';
+import { CheckInUploadStrip } from './check-in-upload-strip';
+import { createCheckInFile } from './check-in.helpers';
+
+afterEach(cleanup);
+
+const checkInFile = (name: string, overrides: Partial<ICheckInFile> = {}): ICheckInFile => ({
+  ...createCheckInFile(name, new File([], name)),
+  ...overrides,
+});
+
+const accountOptions = (total: number) =>
+  ['Banco A', 'Banco B', 'Cartão C', 'Cartão D', 'Banco E']
+    .slice(0, total)
+    .map((label) => ({ label, value: label }));
+
+const renderTray = (files: ICheckInFile[], total = 2, busy = false) => {
+  const onChooseAccount = vi.fn();
+  const onRemove = vi.fn();
+  render(
+    <CheckInFileTray
+      files={files}
+      busy={busy}
+      accountOptionsFor={() => accountOptions(total)}
+      onChooseAccount={onChooseAccount}
+      onRemove={onRemove}
+    />
+  );
+  return { onChooseAccount, onRemove };
+};
+
+const itemOf = (name: string) => within(screen.getByRole('listitem', { name: `Arquivo ${name}` }));
+
+describe('CheckInFileTray', () => {
+  it('shows the first file being read and the others waiting', () => {
+    renderTray([checkInFile('a.ofx'), checkInFile('b.ofx')]);
+
+    expect(itemOf('a.ofx').getByText('lendo...')).toBeInTheDocument();
+    expect(itemOf('b.ofx').getByText('na fila')).toBeInTheDocument();
+  });
+
+  it('leaves out files that were already read', () => {
+    renderTray([checkInFile('a.ofx', { status: 'ready' })]);
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
+
+  it('offers one button per account for an unknown account', () => {
+    const file = checkInFile('a.ofx', { status: 'needsAccount' });
+    const { onChooseAccount, onRemove } = renderTray([file]);
+    const item = itemOf('a.ofx');
+
+    expect(item.getByText('De qual conta é? Da próxima vez eu já sei')).toBeInTheDocument();
+    expect(item.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(item.getByRole('button', { name: 'Banco A' })).toBeInTheDocument();
+
+    fireEvent.click(item.getByRole('button', { name: 'Banco B' }));
+    expect(onChooseAccount).toHaveBeenCalledExactlyOnceWith(file, 'Banco B');
+
+    fireEvent.click(item.getByRole('button', { name: 'Remover a.ofx' }));
+    expect(onRemove).toHaveBeenCalledExactlyOnceWith('a.ofx');
+  });
+
+  it('keeps the buttons up to four accounts', () => {
+    renderTray([checkInFile('a.ofx', { status: 'needsAccount' })], 4);
+
+    expect(itemOf('a.ofx').getByRole('button', { name: 'Cartão D' })).toBeInTheDocument();
+    expect(itemOf('a.ofx').queryByRole('combobox')).not.toBeInTheDocument();
+  });
+
+  it('uses a select above four accounts', () => {
+    renderTray([checkInFile('a.ofx', { status: 'needsAccount' })], 5);
+    const item = itemOf('a.ofx');
+
+    expect(item.getByRole('combobox', { name: 'Conta de a.ofx' })).toBeInTheDocument();
+    expect(item.queryByRole('button', { name: 'Banco A' })).not.toBeInTheDocument();
+  });
+
+  it('points to the accounts page when no account accepts the file', () => {
+    renderTray([checkInFile('a.ofx', { status: 'needsAccount' })], 0);
+    const item = itemOf('a.ofx');
+
+    expect(item.getByText('Nenhuma conta aceita este arquivo.')).toBeInTheDocument();
+    expect(item.getByRole('link', { name: 'Criar em Contas' })).toHaveAttribute(
+      'href',
+      '/accounts'
+    );
+    expect(item.getByRole('button', { name: 'Remover a.ofx' })).toBeInTheDocument();
+  });
+
+  it('shows why a file failed and removes it', () => {
+    const { onRemove } = renderTray([
+      checkInFile('a.txt', { status: 'failed', error: 'Envie um arquivo .ofx ou .pdf.' }),
+    ]);
+    const item = itemOf('a.txt');
+
+    expect(item.getByRole('alert')).toHaveTextContent('Envie um arquivo .ofx ou .pdf.');
+    fireEvent.click(item.getByRole('button', { name: 'Remover' }));
+    expect(onRemove).toHaveBeenCalledExactlyOnceWith('a.txt');
+  });
+
+  it('locks the choices while busy', () => {
+    renderTray([checkInFile('a.ofx', { status: 'needsAccount' })], 2, true);
+
+    for (const button of itemOf('a.ofx').getAllByRole('button')) expect(button).toBeDisabled();
+  });
+});
+
+describe('CheckInDropOverlay', () => {
+  it('draws nothing while there is no drag', () => {
+    const { container } = render(<CheckInDropOverlay count={null} busy={false} />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('says how many files are being dragged', () => {
+    const { rerender } = render(<CheckInDropOverlay count={3} busy={false} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Solte em qualquer lugar3 arquivos');
+
+    rerender(<CheckInDropOverlay count={1} busy={false} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Solte em qualquer lugar1 arquivo');
+  });
+
+  it('asks to wait while busy, without the count', () => {
+    render(<CheckInDropOverlay count={3} busy />);
+
+    expect(screen.getByRole('status')).toHaveTextContent(/^Espere terminar de ler$/);
+  });
+});
+
+describe('CheckInUploadStrip', () => {
+  it('opens the file picker from its button', () => {
+    const onPick = vi.fn();
+    render(<CheckInUploadStrip onPick={onPick} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher arquivos' }));
+    expect(onPick).toHaveBeenCalledOnce();
+  });
+});
