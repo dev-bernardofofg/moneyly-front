@@ -153,6 +153,10 @@ export type PostTransactionsCreateMutationRequest = {
    */
   date?: string;
   /**
+   * @type array | undefined
+   */
+  tags?: string[];
+  /**
    * @description Chave gerada pelo cliente por envio (ex.: UUID). Reenviar a mesma chave devolve o registro já criado em vez de duplicar.
    * @minLength 1
    * @maxLength 128

@@ -36,6 +36,39 @@ export interface Transaction {
   category: TransactionCategory;
 }
 
+/**
+ * @nullable
+ */
+export type TransactionListItemPaymentMethod =
+  (typeof TransactionListItemPaymentMethod)[keyof typeof TransactionListItemPaymentMethod] | null;
+
+export const TransactionListItemPaymentMethod = {
+  pix: 'pix',
+  debit: 'debit',
+  boleto: 'boleto',
+  refund: 'refund',
+} as const;
+
+/**
+ * @nullable
+ */
+export type TransactionListItemInstallment = {
+  number: number;
+  total: number;
+} | null;
+
+export type TransactionListItem = Transaction & {
+  /** Título sem o texto do banco; igual a title quando foi a pessoa que escreveu */
+  displayTitle: string;
+  /** @nullable */
+  paymentMethod: TransactionListItemPaymentMethod;
+  /** @nullable */
+  installment: TransactionListItemInstallment;
+  /** @nullable */
+  billDueDate: string | null;
+  tags: string[];
+};
+
 export interface Category {
   id: string;
   /** @nullable */
@@ -3321,6 +3354,12 @@ export type PostTransactionsCreateBody = {
   description?: string;
   date?: string;
   /**
+   * @maxItems 5
+   * @items.minLength 1
+   * @items.maxLength 20
+   */
+  tags?: string[];
+  /**
    * Chave gerada pelo cliente por envio (ex.: UUID). Reenviar a mesma chave devolve o registro já criado em vez de duplicar.
    * @minLength 1
    * @maxLength 128
@@ -3396,7 +3435,7 @@ export type GetTransactions200Pagination = {
 
 export type GetTransactions200 = {
   success: true;
-  data: Transaction[];
+  data: TransactionListItem[];
   pagination: GetTransactions200Pagination;
   summary: TransactionListSummary;
   message?: string;
@@ -3450,6 +3489,12 @@ export type PutTransactionsIdBody = {
   /** @maxLength 500 */
   description?: string;
   date?: string;
+  /**
+   * @maxItems 5
+   * @items.minLength 1
+   * @items.maxLength 20
+   */
+  tags?: string[];
   /** @nullable */
   recurringTransactionId?: string | null;
 };

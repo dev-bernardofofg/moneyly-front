@@ -182,6 +182,10 @@ export type PutTransactionsIdMutationRequest = {
    */
   date?: string;
   /**
+   * @type array | undefined
+   */
+  tags?: string[];
+  /**
    * @type string, uuid
    */
   recurringTransactionId?: string | null;
