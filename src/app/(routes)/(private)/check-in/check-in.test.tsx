@@ -1435,7 +1435,7 @@ describe('CheckInPage', () => {
             property in declarations &&
             /^\.[^:]+(\\:[^:]+)*$/.test(selector) &&
             element.matches(selector) &&
-            !atRules.some((atRule) => /starting-style|width >= /.test(atRule))
+            !atRules.some((atRule) => /starting-style|^@media \(min-width/.test(atRule))
         )
         .at(-1)?.declarations[property];
 
@@ -1485,6 +1485,13 @@ describe('CheckInPage', () => {
 
       expect(tabletValue('left')).toBe('var(--sidebar-offset, 0px)');
       expect(tabletValue('bottom')).toBe('0');
+    });
+
+    it('a coluna única não cresce com nome comprido', async () => {
+      await openPlainReview();
+      const grid = screen.getByText('Lidos em 1 arquivo').closest('.grid')!;
+
+      expect(mobileValue(grid, 'grid-template-columns')).toBe('repeat(1, minmax(0, 1fr))');
     });
 
     it('sem exceções nem campos do banco o resumo ocupa a largura toda', async () => {

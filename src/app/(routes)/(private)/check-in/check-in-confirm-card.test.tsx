@@ -70,6 +70,12 @@ describe('CheckInConfirmCard', () => {
     expect(salary.onChange).toHaveBeenCalledWith('a.ofx', 'pay', false);
   });
 
+  it('writes the whole name of a salary candidate', () => {
+    renderCard([statement()]);
+
+    expect(screen.getByText(/^Empresa Exemplo/)).not.toHaveClass('truncate');
+  });
+
   it('names the salary choice where it can be seen', () => {
     renderCard([statement()]);
 

@@ -63,7 +63,7 @@ export const CheckInResult = ({
   }
 
   return (
-    <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <Section title="O que entrou">
         <div className="space-y-3">
           {ranking.length === 0 ? (

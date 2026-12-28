@@ -45,6 +45,13 @@ describe('CheckInFileTray', () => {
     expect(itemOf('b.ofx').getByText('na fila')).toBeInTheDocument();
   });
 
+  it('keeps a long file name inside the card', () => {
+    renderTray([checkInFile('a.ofx')]);
+
+    // Sem coluna declarada, a grade cresce até o nome inteiro caber.
+    expect(screen.getByRole('list')).toHaveClass('grid-cols-1');
+  });
+
   it('leaves out files that were already read', () => {
     renderTray([checkInFile('a.ofx', { status: 'ready' })]);
 

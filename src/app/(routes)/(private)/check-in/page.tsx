@@ -113,7 +113,7 @@ const CheckInPage = () => {
   let stageBody: ReactNode = null;
   if (stage === 'review') {
     stageBody = (
-      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <ExceptionsCard
           files={reviewedFiles}
           nameById={nameById}

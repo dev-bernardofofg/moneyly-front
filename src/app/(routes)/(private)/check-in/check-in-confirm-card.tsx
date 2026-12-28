@@ -50,7 +50,7 @@ export const CheckInConfirmCard = ({
 
           <ul className="grid grid-cols-3 gap-2">
             {SUMMARY_STATS.map(({ key, label }) => (
-              <li key={key} className="rounded-xl bg-card p-3">
+              <li key={key} className="rounded-xl bg-card p-3 lg:max-xl:px-2">
                 <p className="text-xl font-semibold tabular-nums">{summary[key]}</p>
                 <p className="text-[13px] text-muted-foreground">{label}</p>
               </li>
@@ -85,10 +85,9 @@ export const CheckInConfirmCard = ({
                   />
                   <div className="min-w-0 flex-1">
                     <label htmlFor={inputId} className="flex justify-between gap-3">
-                      {/* A data fica fora do truncate: é ela que separa duas entradas iguais. */}
-                      <span className="flex min-w-0 gap-1 font-medium">
-                        <span className="truncate">{item.title}</span>
-                        <span className="shrink-0">· {shortDay(item.date)}</span>
+                      <span className="min-w-0 font-medium wrap-anywhere">
+                        {item.title}{' '}
+                        <span className="whitespace-nowrap">· {shortDay(item.date)}</span>
                       </span>
                       <span className="shrink-0 font-semibold tabular-nums text-income-strong">
                         + {money(item.amount)}

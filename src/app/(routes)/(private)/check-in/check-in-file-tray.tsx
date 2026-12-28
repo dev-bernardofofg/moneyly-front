@@ -35,7 +35,7 @@ export const CheckInFileTray = ({
   if (items.length === 0) return null;
 
   return (
-    <ul className="grid gap-2">
+    <ul className="grid grid-cols-1 gap-2">
       {items.map(({ file, state }) => {
         const name = file.source.name;
         const options = accountOptionsFor(file);
@@ -71,7 +71,7 @@ export const CheckInFileTray = ({
               <FileWarning className="size-[18px] shrink-0 text-expense-strong" aria-hidden />
             )}
 
-            <div className="min-w-0 flex-1">
+            <div className={cn('min-w-0 flex-1', needsAccount && 'basis-40')}>
               <p className="truncate text-sm font-medium">{name}</p>
               {needsAccount && options.length > 0 && (
                 <p className="text-[13px] text-muted-foreground">
@@ -109,58 +109,61 @@ export const CheckInFileTray = ({
               <span className="text-[13px] text-muted-foreground">na fila</span>
             )}
 
-            {needsAccount && options.length > 0 && options.length <= MAX_ACCOUNT_BUTTONS && (
-              <div className="flex flex-wrap gap-2">
-                {options.map((option) => (
-                  <Button
-                    key={option.value}
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="min-h-11 md:min-h-9"
-                    disabled={busy}
-                    onClick={() => {
-                      onChooseAccount(file, option.value);
-                      onFocusLost();
-                    }}
-                  >
-                    {option.label}
-                  </Button>
-                ))}
-              </div>
-            )}
-
-            {needsAccount && options.length > MAX_ACCOUNT_BUTTONS && (
-              <Select
-                value=""
-                disabled={busy}
-                onValueChange={(accountId) => choose(() => onChooseAccount(file, accountId))}
-              >
-                <SelectTrigger aria-label={`Conta de ${name}`} className="w-full md:w-56">
-                  <SelectValue placeholder="Escolha a conta" />
-                </SelectTrigger>
-                <SelectContent onCloseAutoFocus={handleCloseFocus}>
-                  {options.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-
             {needsAccount && (
-              <Button
-                type="button"
-                size="icon"
-                variant="rowAction"
-                className="size-11 md:size-9"
-                aria-label={`Remover ${name}`}
-                disabled={busy}
-                onClick={() => handleRemove(file)}
-              >
-                <X className="size-4" aria-hidden />
-              </Button>
+              <div className="ml-auto flex w-full min-w-0 items-center gap-2 md:w-auto">
+                {options.length > 0 && options.length <= MAX_ACCOUNT_BUTTONS && (
+                  <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+                    {options.map((option) => (
+                      <Button
+                        key={option.value}
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="h-auto min-h-11 max-w-full whitespace-normal py-1.5 md:min-h-9"
+                        disabled={busy}
+                        onClick={() => {
+                          onChooseAccount(file, option.value);
+                          onFocusLost();
+                        }}
+                      >
+                        {option.label}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+                {options.length > MAX_ACCOUNT_BUTTONS && (
+                  <Select
+                    value=""
+                    disabled={busy}
+                    onValueChange={(accountId) => choose(() => onChooseAccount(file, accountId))}
+                  >
+                    <SelectTrigger
+                      aria-label={`Conta de ${name}`}
+                      className="min-w-0 flex-1 md:w-56 md:flex-none"
+                    >
+                      <SelectValue placeholder="Escolha a conta" />
+                    </SelectTrigger>
+                    <SelectContent onCloseAutoFocus={handleCloseFocus}>
+                      {options.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="rowAction"
+                  className="ml-auto size-11 shrink-0 md:size-9"
+                  aria-label={`Remover ${name}`}
+                  disabled={busy}
+                  onClick={() => handleRemove(file)}
+                >
+                  <X className="size-4" aria-hidden />
+                </Button>
+              </div>
             )}
             {failed && (
               <Button
