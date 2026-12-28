@@ -41,6 +41,8 @@ export interface ICheckInFile {
   exceptionIds: string[];
   error: string | null;
   result: TransactionImportResult | null;
+  // Dia (yyyy-MM-dd, não instante) até onde a conta ia quando o arquivo foi lido.
+  coveredBefore: string | null;
 }
 
 export interface ICheckInAddedAction {
@@ -357,4 +359,55 @@ export interface IContinueCardProps {
   read: number;
   canContinue: boolean;
   onContinue: () => void;
+}
+
+// Dias em yyyy-MM-dd, os dois inclusivos.
+export interface ITimelineSpan {
+  from: string;
+  through: string;
+}
+
+// Posição e largura em % da janela.
+export interface ITimelineBox {
+  left: number;
+  width: number;
+}
+
+export interface ITimelineTick {
+  day: string;
+  label: string;
+  left: number;
+}
+
+export interface ITimelineColumn extends ITimelineBox {
+  day: string;
+  amount: number;
+  height: number;
+}
+
+export type TimelineGapKind = 'days' | 'bill' | 'never' | 'late';
+
+export interface ITimelineGap {
+  kind: TimelineGapKind;
+  span: ITimelineSpan | null;
+  label: string;
+}
+
+export interface ICheckInTimelineRow {
+  accountId: string;
+  name: string;
+  lastImport: string;
+  files: ICheckInFile[];
+  // null = em dia. Não considera os arquivos do lote.
+  gap: ITimelineGap | null;
+  covered: ITimelineBox | null;
+  filled: ITimelineBox[];
+  missing: ITimelineBox[];
+  columns: ITimelineColumn[];
+}
+
+export interface ITimelineInput {
+  accounts: Account[];
+  files: ICheckInFile[];
+  today: string;
 }

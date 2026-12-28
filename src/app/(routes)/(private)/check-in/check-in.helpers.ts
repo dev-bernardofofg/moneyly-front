@@ -26,7 +26,7 @@ import type {
 } from '@/types/routes-check-in.type';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
-import { SALARY_DAY_PATTERN } from './check-in.constant';
+import { EXCLUDED_FROM_SUMMARY, SALARY_DAY_PATTERN } from './check-in.constant';
 import { initialRowState, isUncategorized } from './import-statement.helpers';
 
 export const accountIdOf = (file: ICheckInFile) => {
@@ -64,6 +64,7 @@ export const createCheckInFile = (id: string, source: File): ICheckInFile => ({
   exceptionIds: [],
   error: null,
   result: null,
+  coveredBefore: null,
 });
 
 const applyPreview = (
@@ -280,8 +281,6 @@ export const confirmableFiles = (files: ICheckInFile[]) =>
     (file) =>
       ['ready', 'review', 'confirmFailed'].includes(file.status) && !hasMissingCategory(file)
   );
-
-const EXCLUDED_FROM_SUMMARY: ICheckInFile['status'][] = ['failed', 'needsAccount', 'previewing'];
 
 // Arquivo com erro ou sem conta não trava os demais: só fica de fora do resumo.
 export const includedFiles = (files: ICheckInFile[]) =>
