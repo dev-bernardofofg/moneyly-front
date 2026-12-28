@@ -101,6 +101,7 @@ export const REFUNDS_SUFFIX = 'em estornos';
 export const NO_SPENDING_MESSAGE = 'Nenhum gasto neste período';
 export const NOTHING_IN_PERIOD_MESSAGE = 'Nada neste período';
 export const BACK_LABEL = 'Voltar';
+export const SELECTED_WORD = 'selecionado';
 export const COLUMNS_LABEL = 'Valor em cada período';
 export const PLACES_TITLE = 'Onde gastou';
 export const PLACES_LOADING_LABEL = 'Carregando os lugares';

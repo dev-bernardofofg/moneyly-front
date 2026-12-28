@@ -27,6 +27,7 @@ import {
   MIN_NAME_CHARACTERS,
   NARROW_HEADER_SIZES,
   REAIS_PER_THOUSAND,
+  SELECTED_WORD,
   SHORT_NAME_LENGTH,
   VALUE_MIN_HEIGHT,
 } from './insights.constant';
@@ -131,7 +132,7 @@ export const periodName = ({ period, selected }: IRiverPeriodNameInput): string 
   const parts = [period.name, FN_UTILS_NUMBERS.formatCurrency(period.total)];
   const status = statusText(period);
   if (status) parts.push(status);
-  if (selected) parts.push('selecionado');
+  if (selected) parts.push(SELECTED_WORD);
   return parts.join(', ');
 };
 

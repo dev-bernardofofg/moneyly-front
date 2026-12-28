@@ -10,6 +10,7 @@ import { CategoryPlaces } from './category-places';
 import {
   COLUMNS_LABEL,
   NOTHING_IN_PERIOD_MESSAGE,
+  SELECTED_WORD,
   SHORT_NAME_LENGTH,
   seeEntriesLabel,
   UNPOSTED_INSTALLMENTS_LABEL,
@@ -40,6 +41,7 @@ export const PanelCategory = ({
           <li key={column.periodId} className="flex min-w-0 flex-1 flex-col items-center gap-1">
             <span className="sr-only">
               {`${column.name}, ${FN_UTILS_NUMBERS.formatCurrency(column.amount)}`}
+              {column.selected && `, ${SELECTED_WORD}`}
             </span>
             <span
               aria-hidden
