@@ -4,8 +4,11 @@ import type {
   IHistoryItem,
   IRiver,
   IRiverCategory,
+  IRiverDrawnSeries,
+  IRiverLit,
   IRiverPeriod,
   IRiverSeries,
+  RiverShapeState,
 } from '@/types/routes-insights.type';
 import { ptBR } from 'date-fns/locale';
 import {
@@ -16,6 +19,10 @@ import {
   PERIOD_NAME_PATTERN,
   SERIES_COLORS,
   TOP_CATEGORIES,
+  UNDETAILED_ID,
+  UNDETAILED_NAME,
+  UPCOMING_ID,
+  UPCOMING_NAME,
 } from './insights.constant';
 
 // Tocar num período à vista não mexe nas colunas: a janela que começa em firstPeriodId
@@ -111,3 +118,61 @@ export const seriesOf = (river: IRiver, categoryId: string): IRiverSeries | null
   if (!found) return null;
   return found;
 };
+
+// Tudo que vira bloco, de baixo para cima.
+export const drawnSeries = (river: IRiver): IRiverDrawnSeries[] => {
+  const categories = river.series.map(({ id, name, color, amounts }) => ({
+    id,
+    name,
+    color,
+    amounts,
+    dashed: false,
+    tappable: true,
+  }));
+  const undetailed = {
+    id: UNDETAILED_ID,
+    name: UNDETAILED_NAME,
+    color: OTHERS_COLOR,
+    amounts: river.undetailed,
+    dashed: true,
+    tappable: true,
+  };
+  const upcoming = {
+    id: UPCOMING_ID,
+    name: UPCOMING_NAME,
+    color: OTHERS_COLOR,
+    amounts: river.upcoming,
+    dashed: true,
+    tappable: false,
+  };
+  return [...categories, undetailed, upcoming];
+};
+
+// Id da série que fica acesa: categoria dobrada acende "Demais". Sem nada à vista, nenhuma.
+export const litSeriesId = ({ river, activeSeriesId }: IRiverLit): string | null => {
+  if (!activeSeriesId) return null;
+  let id = activeSeriesId;
+  if (id === CARD_UNPOSTED_CATEGORY_ID) id = UNDETAILED_ID;
+  const category = seriesOf(river, id);
+  if (category) id = category.id;
+  const found = drawnSeries(river).find((series) => series.id === id && series.tappable);
+  if (!found || !found.amounts.some((amount) => amount > 0)) return null;
+  return found.id;
+};
+
+// Período escolhido fora da janela: vale o último.
+export const periodIndex = (river: IRiver, periodId: string): number => {
+  const index = river.periods.findIndex((period) => period.id === periodId);
+  if (index >= 0) return index;
+  return river.periods.length - 1;
+};
+
+export const shapeState = (litId: string | null, seriesId: string): RiverShapeState => {
+  if (!litId) return 'idle';
+  if (litId === seriesId) return 'lit';
+  return 'dimmed';
+};
+
+// A legenda: o que dá para tocar e tem valor no período escolhido.
+export const legendSeries = (river: IRiver, index: number): IRiverDrawnSeries[] =>
+  drawnSeries(river).filter((series) => series.tappable && series.amounts[index] > 0);

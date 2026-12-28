@@ -18,3 +18,53 @@ export const SERIES_COLORS = [
 export const OTHERS_NAME = 'Demais';
 export const OTHERS_COLOR = 'hsl(var(--muted-foreground))';
 export const PERIOD_NAME_PATTERN = 'MMMM';
+export const DAY_MONTH_PATTERN = 'dd/MM';
+
+export const UNDETAILED_NAME = 'Não detalhado';
+export const UPCOMING_NAME = 'Previsto';
+export const RIVER_LABEL = 'Gastos por categoria em cada período';
+
+export const CHART_HEIGHT = 380;
+export const COMPACT_CHART_HEIGHT = 340;
+// Faixa acima de cada coluna, onde ficam o botão do período e até cinco linhas de texto.
+export const HEADER_HEIGHT = 72;
+export const HEADER_GAP = 2;
+export const HEADER_CLEARANCE = 4;
+export const HEADER_SIZES = { name: 12, amount: 12.5, status: 11 };
+export const NARROW_HEADER_SIZES = { name: 11, amount: 11, status: 10 };
+// Os valores saem em negrito: mais largos que a média da fonte.
+export const AMOUNT_WIDTH_RATIO = 0.6;
+export const SHORT_NAME_LENGTH = 3;
+export const REAIS_PER_THOUSAND = 1000;
+
+export const BLOCK_GAP = 2;
+export const MIN_BLOCK_HEIGHT = 3;
+export const FULL_COLUMNS = 3;
+export const FULL_COLUMN_FILL = 0.75;
+export const MAX_COLUMN_WIDTH = 220;
+export const SELECTED_COLUMN_SHARE = 0.28;
+export const MIN_SELECTED_WIDTH = 90;
+export const MAX_SELECTED_WIDTH = 180;
+export const COLUMN_GAP_SHARE = 0.03;
+export const MIN_COLUMN_GAP = 8;
+export const MAX_COLUMN_GAP = 24;
+
+export const LABEL_MIN_HEIGHT = 15;
+export const VALUE_MIN_HEIGHT = 30;
+export const BLOCK_TEXT_SIZE = 12;
+export const COMPACT_BLOCK_TEXT_SIZE = 11;
+export const BLOCK_TEXT_LEFT = 11;
+export const COMPACT_BLOCK_TEXT_LEFT = 9;
+export const BLOCK_TEXT_RIGHT = 6;
+export const MIN_NAME_CHARACTERS = 3;
+export const BLOCK_RADIUS = 6;
+export const ACCENT_WIDTH = 4;
+// Linhas de base do texto em relação ao meio do bloco.
+export const ONE_LINE_OFFSET = 4;
+export const FIRST_LINE_OFFSET = -2;
+export const SECOND_LINE_OFFSET = 12;
+export const SELECTED_FILL_OPACITY = 0.5;
+export const FILL_OPACITY = 0.32;
+export const DASHED_FILL_OPACITY = 0.18;
+export const DASH_PATTERN = '4 4';
+export const TABLE_LABEL = 'Gastos por período';

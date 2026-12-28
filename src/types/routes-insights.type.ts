@@ -93,3 +93,166 @@ export interface IBuildRiverInput {
   maxPeriods: number;
   firstPeriodId: string | null;
 }
+
+export interface IRiverDrawnSeries {
+  id: string;
+  name: string;
+  color: string;
+  amounts: number[];
+  dashed: boolean;
+  tappable: boolean;
+}
+
+export interface IRiverLit {
+  river: IRiver;
+  activeSeriesId: string | null;
+}
+
+export interface IRiverLayoutInput {
+  river: IRiver;
+  width: number;
+  compact: boolean;
+  selectedPeriodId: string;
+}
+
+export interface IRiverBlock {
+  seriesId: string;
+  periodId: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  label: string | null;
+  value: string | null;
+}
+
+export interface IRiverRibbon {
+  seriesId: string;
+  fromPeriodId: string;
+  toPeriodId: string;
+  path: string;
+}
+
+export interface IRiverColumn {
+  periodId: string;
+  x: number;
+  width: number;
+  top: number;
+  wide: boolean;
+}
+
+export interface IRiverLayout {
+  height: number;
+  columns: IRiverColumn[];
+  blocks: IRiverBlock[];
+  ribbons: IRiverRibbon[];
+}
+
+export interface IRiverHeaderSlotInput {
+  columns: IRiverColumn[];
+  index: number;
+  width: number;
+}
+
+export interface IRiverHeaderSlot {
+  x: number;
+  width: number;
+}
+
+export interface IRiverBlockTextInput {
+  name: string;
+  amount: number;
+  width: number;
+  height: number;
+  compact: boolean;
+}
+
+export type IRiverBlockText = Pick<IRiverBlock, 'label' | 'value'>;
+
+export interface IRiverHeaderInput {
+  period: IRiverPeriod;
+  room: number;
+  wide: boolean;
+  compact: boolean;
+}
+
+export interface IRiverLine {
+  text: string;
+  size: number;
+}
+
+export interface IRiverHeader {
+  name: IRiverLine;
+  amount: IRiverLine[];
+  status: IRiverLine[];
+}
+
+export interface IRiverHeaderSizes {
+  name: number;
+  amount: number;
+  status: number;
+}
+
+export interface IRiverPeriodNameInput {
+  period: IRiverPeriod;
+  selected: boolean;
+}
+
+export interface IRiverChartProps {
+  river: IRiver;
+  activeSeriesId: string | null;
+  selectedPeriodId: string;
+  onSelectSeries: (seriesId: string | null) => void;
+  onSelectPeriod: (periodId: string) => void;
+}
+
+export type IRiverLegendProps = Pick<
+  IRiverChartProps,
+  'river' | 'activeSeriesId' | 'selectedPeriodId' | 'onSelectSeries'
+>;
+
+export interface IRiverTableProps {
+  history: IHistoryItem[];
+}
+
+export type RiverShapeState = 'idle' | 'lit' | 'dimmed';
+
+export interface IRiverBlockShapeProps {
+  block: IRiverBlock;
+  series: IRiverDrawnSeries;
+  title: string;
+  state: RiverShapeState;
+  selected: boolean;
+  compact: boolean;
+  onTap: () => void;
+}
+
+export interface IRiverRibbonShapeProps {
+  path: string;
+  color: string;
+  title: string;
+  state: RiverShapeState;
+  onTap: () => void;
+}
+
+export interface IRiverPeriodButtonProps {
+  header: IRiverHeader;
+  label: string;
+  selected: boolean;
+  x: number;
+  y: number;
+  width: number;
+  onSelect: () => void;
+}
+
+export interface IRiverBlockName {
+  series: string;
+  period: string;
+  cents: number;
+}
+
+export interface IRiverRibbonName {
+  series: string;
+  from: string;
+  to: string;
+}
