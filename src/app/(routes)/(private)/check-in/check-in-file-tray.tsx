@@ -61,7 +61,12 @@ export const CheckInFileTray = ({
             {state === 'queued' && (
               <Clock className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
             )}
-            {needsAccount && <CircleAlert className="size-[18px] shrink-0 text-warn" aria-hidden />}
+            {needsAccount && (
+              <CircleAlert
+                className="size-[18px] shrink-0 text-foreground dark:text-warn"
+                aria-hidden
+              />
+            )}
             {failed && (
               <FileWarning className="size-[18px] shrink-0 text-expense-strong" aria-hidden />
             )}

@@ -11,7 +11,7 @@ export const CheckInMoneyInput = ({
   disabled,
   onChange,
 }: ICheckInMoneyInputProps) => (
-  <div className="relative rounded-[10px] border border-border bg-card pl-8 focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30">
+  <div className="relative rounded-[10px] border border-input bg-card pl-8 focus-within:border-primary-strong focus-within:ring-[3px] focus-within:ring-primary-strong/30">
     <span
       aria-hidden
       className="absolute left-3 top-1/2 -translate-y-1/2 font-medium text-muted-foreground"
@@ -26,7 +26,7 @@ export const CheckInMoneyInput = ({
       disabled={disabled}
       value={value}
       onChange={(event) => onChange(maskMoney(event.target.value))}
-      className="h-10 border-none bg-transparent text-foreground shadow-none focus-visible:ring-0"
+      className="h-10 border-none bg-transparent read-only:bg-transparent text-foreground shadow-none focus-visible:ring-0"
     />
   </div>
 );
