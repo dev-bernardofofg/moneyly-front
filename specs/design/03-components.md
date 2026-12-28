@@ -68,6 +68,9 @@ Estados: carregando (2 skeletons), erro (`role=alert`, texto muted).
 | `Pagination`      | `pagination/`               | Botões ‹ 1 2 › com página ativa verde, dentro do fluxo da página. **Alvo:** barra fixa no rodapé com itens por página (`09-redesign-decisions.md`).                                                         |
 | `MoneyFlowChart`  | `(private)/accounts/`       | Sankey em SVG próprio com `motion`: nomes e faixas são botões (Tab, Enter e Espaço). Local à tela de Contas.                                                                                                |
 
+`BaseTable` é um container (`@container`): coluna que some por largura usa `@min-[…]:table-cell`, não a largura da
+tela. Coluna com `sort` vira botão no cabeçalho, com `aria-sort`. `mobileGroupHeader` agrupa só os cartões do celular.
+
 `RowActionsMenu` (`tables/row-actions-menu.tsx`) aceita `triggerClassName`, para o "⋯" de 44 px dos blocos de Contas.
 
 "Tentar de novo" (`BlockError`, `states/block-error.tsx`) tem 44 px de altura abaixo de `md` e 36 px acima.
