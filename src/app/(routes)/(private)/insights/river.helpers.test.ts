@@ -1,6 +1,7 @@
 import type { IHistoryItem, IRiverSeries } from '@/types/routes-insights.type';
 import { describe, expect, it } from 'vitest';
-import { OTHERS_ID, UNDETAILED_ID, UPCOMING_ID } from './insights.constant';
+import { OTHERS_ID, UNDETAILED_ID } from '@/constants/insights.constant';
+import { UPCOMING_ID } from './insights.constant';
 import { historyCategory, historyItem, insightsWith } from './insights.fixtures';
 import { buildRiver, seriesOf } from './river.helpers';
 

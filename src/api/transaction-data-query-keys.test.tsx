@@ -2,6 +2,7 @@ import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import {
   getGetOverviewCardBillsHistoryQueryKey,
   getGetOverviewCardBillsQueryKey,
+  getGetOverviewInsightsPlacesQueryKey,
   getGetOverviewInsightsQueryKey,
   getGetOverviewMoneyFlowQueryKey,
 } from '@/api/generated/hooks/overview/overview';
@@ -68,6 +69,7 @@ const EVERY_KEY = [
   getGetTransactionsQueryKey(),
   getGetTransactionsSummaryQueryKey(),
   getGetOverviewInsightsQueryKey(),
+  getGetOverviewInsightsPlacesQueryKey(),
   getGetUserFinancialPeriodsQueryKey(),
   getGetOverviewCardBillsQueryKey(),
   getGetOverviewCardBillsHistoryQueryKey(),

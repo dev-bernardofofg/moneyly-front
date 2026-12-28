@@ -5,6 +5,7 @@ import { DELTA_ARROWS } from '@/components/cards/delta-pill.constant';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ROUTES } from '@/lib/routes';
 import type { IPanelSummaryProps } from '@/types/routes-insights.type';
+import { UNDETAILED_ID } from '@/constants/insights.constant';
 import {
   CHANGE_KIND,
   CHANGES_TITLE,
@@ -12,7 +13,6 @@ import {
   DESTINATION_TITLE,
   NO_SPENDING_MESSAGE,
   REFUNDS_SUFFIX,
-  UNDETAILED_ID,
 } from './insights.constant';
 import { PanelLink } from './panel-link';
 import { PanelRowButton } from './panel-row-button';

@@ -1,47 +1,8 @@
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
-import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import type { SubscriptionCandidate } from '@/api/generated/types/SubscriptionCandidate';
+import type { QueryClient } from '@tanstack/react-query';
 import type { ReactNode, RefCallback, RefObject } from 'react';
 import type { IDeltaPill } from './components-cards.type';
-
-export type InsightCategory = FinancialInsights['categories'][number];
-
-export interface IAdjustmentsSectionProps {
-  categories: InsightCategory[];
-}
-
-export interface IFreeBalanceBreakdownBlockProps {
-  forecast?: ForecastResponse;
-  loading: boolean;
-  error: boolean;
-  onRetry?: () => void;
-}
-
-export interface IVersusAverageNote {
-  text: string;
-  className: string;
-}
-
-export interface ICategoryRowProps {
-  name: string;
-  amount: number;
-  share: number;
-  note?: IVersusAverageNote | null;
-}
-
-export interface ISpendingByCategorySectionProps {
-  insights?: FinancialInsights;
-  loading: boolean;
-  error: boolean;
-  onRetry?: () => void;
-}
-
-export interface ISpendingHistorySectionProps {
-  insights?: FinancialInsights;
-  loading: boolean;
-  error: boolean;
-  onRetry?: () => void;
-}
 
 export interface IInsightsPanelProps {
   insights: FinancialInsights;
@@ -51,14 +12,8 @@ export interface IInsightsPanelProps {
   onSelect: (categoryId: string | null) => void;
 }
 
-export type ISpendingHistoryProps = Pick<IInsightsPanelProps, 'insights'>;
-
 export interface ISubscriptionRowProps {
   candidate: SubscriptionCandidate;
-}
-
-export interface IInsightsTestWrapperProps {
-  children: ReactNode;
 }
 
 export type IHistoryItem = FinancialInsights['history'][number];
@@ -213,6 +168,8 @@ export interface IRiverChartProps {
   river: IRiver;
   activeSeriesId: string | null;
   selectedPeriodId: string;
+  // Os períodos que o seletor lista: só neles o toque vale.
+  selectableIds: string[];
   onSelectSeries: (seriesId: string | null) => void;
   onSelectPeriod: (periodId: string) => void;
 }
@@ -253,6 +210,7 @@ export interface IRiverPeriodButtonProps {
   x: number;
   y: number;
   width: number;
+  disabled: boolean;
   onSelect: () => void;
 }
 
@@ -444,4 +402,41 @@ export interface IPanelRowButtonProps {
 export interface IPanelLinkProps {
   href: string;
   children: ReactNode;
+}
+
+export interface IInsightsView {
+  insights: FinancialInsights;
+  river: IRiver;
+}
+
+export interface IInsightsAction {
+  view: IInsightsView | null;
+  categoryId: string | null;
+  selectableIds: string[];
+  isLoading: boolean;
+  isStale: boolean;
+  hasError: boolean;
+  retry: () => void;
+  selectCategory: (categoryId: string | null) => void;
+  selectPeriod: (periodId: string) => void;
+}
+
+export interface IOpenCategory {
+  categoryId: string | null;
+  selectCategory: (categoryId: string | null) => void;
+}
+
+export type IRiverSectionProps = IInsightsView &
+  Pick<IInsightsAction, 'categoryId' | 'selectableIds' | 'selectCategory' | 'selectPeriod'>;
+
+export type IInsightsTotalsProps = Pick<IInsightsView, 'insights'>;
+
+export interface IInsightsTotal {
+  label: string;
+  amount: number;
+  tone?: string;
+}
+
+export interface IWipedProps {
+  queries: QueryClient;
 }

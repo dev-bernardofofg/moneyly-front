@@ -3,6 +3,7 @@ import { transferQueryKeys } from '@/api/transfer-query-keys';
 import {
   getGetOverviewCardBillsHistoryQueryKey,
   getGetOverviewCardBillsQueryKey,
+  getGetOverviewInsightsPlacesQueryKey,
   getGetOverviewInsightsQueryKey,
   getGetOverviewMoneyFlowQueryKey,
   getOverviewForecast,
@@ -141,6 +142,7 @@ export const useCheckInAction = () => {
       getGetOverviewCardBillsHistoryQueryKey(),
       // Marcar o salário muda a transação de período: gastos e a lista de períodos também mudam.
       getGetOverviewInsightsQueryKey(),
+      getGetOverviewInsightsPlacesQueryKey(),
       getGetUserFinancialPeriodsQueryKey(),
       ...transferQueryKeys(),
     ].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));

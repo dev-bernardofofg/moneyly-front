@@ -11,6 +11,7 @@ import type {
   ITotalChange,
 } from '@/types/routes-insights.type';
 import { ptBR } from 'date-fns/locale';
+import { UNDETAILED_ID } from '@/constants/insights.constant';
 import {
   CARD_UNPOSTED_CATEGORY_ID,
   CHANGE_KIND,
@@ -27,7 +28,6 @@ import {
   OTHERS_COLOR,
   PERIOD_NAME_PATTERN,
   STABLE_DELTA_PCT,
-  UNDETAILED_ID,
   UNDETAILED_NAME,
   VERSUS_PREFIX,
 } from './insights.constant';

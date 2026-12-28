@@ -8,7 +8,7 @@ import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import type { CardBills } from '@/api/generated/types/CardBills';
 import AccountsPage from '@/app/(routes)/(private)/accounts/page';
 import { BillPaymentStatus } from '@/components/cards/bill-payment-status';
-import { SubscriptionRow } from '@/app/(routes)/(private)/insights/subscription-candidates';
+import { SubscriptionRow } from '@/app/(routes)/(private)/insights/subscription-row';
 import { RecurringTransactionTable } from '@/app/(routes)/(private)/recurring-transactions/recurring-transaction.table';
 import { TransactionTable } from '@/app/(routes)/(private)/transactions/transaction.table';
 import { SidebarProvider } from '@/components/ui/sidebar';

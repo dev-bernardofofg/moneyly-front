@@ -11,14 +11,20 @@ export const RiverPeriod = ({
   x,
   y,
   width,
+  disabled,
   onSelect,
 }: IRiverPeriodButtonProps) => (
   <button
     type="button"
     aria-label={label}
     aria-pressed={selected}
-    onClick={onSelect}
-    className="hover:bg-muted/60 focus-visible:outline-ring absolute flex cursor-pointer flex-col items-center justify-end whitespace-nowrap rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2"
+    // aria-disabled, e não disabled: o botão continua na ordem do teclado e dizendo o valor.
+    aria-disabled={disabled || undefined}
+    onClick={disabled ? undefined : onSelect}
+    className={cn(
+      'focus-visible:outline-ring absolute flex flex-col items-center justify-end whitespace-nowrap rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2',
+      disabled ? 'cursor-default' : 'hover:bg-muted/60 cursor-pointer'
+    )}
     style={{ left: x, top: y, width, height: HEADER_HEIGHT }}
   >
     <span

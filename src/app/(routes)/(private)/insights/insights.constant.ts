@@ -1,8 +1,4 @@
-export const CATEGORY_SKELETON_IDS = ['first', 'second', 'third', 'fourth'];
-
 export const TOP_CATEGORIES = 6;
-export const OTHERS_ID = 'others';
-export const UNDETAILED_ID = 'undetailed';
 export const UPCOMING_ID = 'upcoming';
 
 // Id com que o back manda a fatura informada sem as compras.
@@ -70,6 +66,8 @@ export const FILL_OPACITY = 0.32;
 export const DASHED_FILL_OPACITY = 0.18;
 export const DASH_PATTERN = '4 4';
 export const TABLE_LABEL = 'Gastos por período';
+// Vence o respiro e a letra da tabela do Shadcn: no celular as quatro colunas não cabem com eles.
+export const TABLE_CELL_CLASS = 'px-1 text-[11px] first:pl-0 last:pr-0 sm:px-2 sm:text-xs';
 
 export const CHANGE_KIND = { average: 'average', samePoint: 'samePoint', none: 'none' } as const;
 export const PANEL_VIEW = {
@@ -115,3 +113,25 @@ export const seeEntriesLabel = (count: number) => {
   if (count === 1) return 'Ver 1 lançamento';
   return `Ver ${count} lançamentos`;
 };
+
+export const PAGE_TITLE = 'Gastos';
+export const MAX_COLUMNS = 6;
+export const NARROW_COLUMNS = 3;
+// Marca, no estado do histórico, a entrada que a própria tela empilhou.
+export const PUSHED_STATE_KEY = 'insightsCategory';
+
+export const TOTALS_TITLE = 'Números do período';
+export const SPENT_LABEL = 'Gastou';
+export const INCOME_LABEL = 'Entrou';
+export const LEFT_LABEL = 'Sobrou';
+export const MISSING_LABEL = 'Faltou';
+export const FORECAST_LABEL = 'Previsto';
+export const RIVER_TITLE = 'Categorias por período';
+export const INSIGHTS_ERROR_MESSAGE = 'Não foi possível carregar os gastos.';
+export const INSIGHTS_LOADING_LABEL = 'Carregando os gastos';
+
+export const SUBSCRIPTIONS_TITLE = 'Possíveis assinaturas';
+export const SUBSCRIPTIONS_DESCRIPTION =
+  'Cobranças que se repetem e ainda não são recorrências. Cadastre para elas entrarem previstas no Saldo Livre.';
+export const SUBSCRIPTIONS_ERROR_MESSAGE = 'Não foi possível carregar as possíveis assinaturas.';
+export const CADENCE_LABELS = { weekly: 'Semanal', monthly: 'Mensal', yearly: 'Anual' } as const;

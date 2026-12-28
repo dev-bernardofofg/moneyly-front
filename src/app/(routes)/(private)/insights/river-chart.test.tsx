@@ -62,13 +62,20 @@ const shape = (name: string) =>
   screen.getByText((_, node) => node?.tagName === 'title' && plain(node.textContent) === name)
     .parentElement!;
 
-const setupChart = (activeSeriesId: string | null = null, selectedPeriodId = 'novembro') => {
+const ALL_IDS = ['setembro', 'outubro', 'novembro'];
+
+const setupChart = (
+  activeSeriesId: string | null = null,
+  selectedPeriodId = 'novembro',
+  selectableIds = ALL_IDS
+) => {
   const handlers = { onSelectSeries: vi.fn(), onSelectPeriod: vi.fn() };
   const view = render(
     <RiverChart
       river={river}
       activeSeriesId={activeSeriesId}
       selectedPeriodId={selectedPeriodId}
+      selectableIds={selectableIds}
       {...handlers}
     />
   );
@@ -99,6 +106,19 @@ describe('RiverChart: períodos', () => {
     expect(screen.getByText('incompleto')).toBeVisible();
     expect(screen.getByText('aberto')).toBeVisible();
     expect(screen.getByText('30/11', { exact: false })).toBeVisible();
+  });
+});
+
+describe('RiverChart: período fora do seletor', () => {
+  it('vem aria-disabled e o toque não faz nada', () => {
+    const { onSelectPeriod } = setupChart(null, 'novembro', ['outubro', 'novembro']);
+    const september = button('setembro, R$ 500,00, incompleto');
+
+    fireEvent.click(september);
+
+    expect(september).toHaveAttribute('aria-disabled', 'true');
+    expect(button('outubro, R$ 800,00, dados até 30/11')).not.toHaveAttribute('aria-disabled');
+    expect(onSelectPeriod).not.toHaveBeenCalled();
   });
 });
 

@@ -8,14 +8,13 @@ import type {
   IPanelViewInput,
   IRiver,
 } from '@/types/routes-insights.type';
+import { OTHERS_ID, UNDETAILED_ID } from '@/constants/insights.constant';
 import {
   CARD_UNPOSTED_CATEGORY_ID,
   MINI_BAR_MAX_HEIGHT,
   MINI_BAR_MIN_HEIGHT,
-  OTHERS_ID,
   OTHERS_NAME,
   PANEL_VIEW,
-  UNDETAILED_ID,
   UNDETAILED_NAME,
 } from './insights.constant';
 import {

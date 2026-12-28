@@ -12,15 +12,14 @@ import type {
   RiverShapeState,
 } from '@/types/routes-insights.type';
 import { ptBR } from 'date-fns/locale';
+import { OTHERS_ID, UNDETAILED_ID } from '@/constants/insights.constant';
 import {
   CARD_UNPOSTED_CATEGORY_ID,
   OTHERS_COLOR,
-  OTHERS_ID,
   OTHERS_NAME,
   PERIOD_NAME_PATTERN,
   SERIES_COLORS,
   TOP_CATEGORIES,
-  UNDETAILED_ID,
   UNDETAILED_NAME,
   UPCOMING_ID,
   UPCOMING_NAME,

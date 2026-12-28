@@ -29,6 +29,7 @@ export const RiverChart = ({
   river,
   activeSeriesId,
   selectedPeriodId,
+  selectableIds,
   onSelectSeries,
   onSelectPeriod,
 }: IRiverChartProps) => {
@@ -126,6 +127,7 @@ export const RiverChart = ({
             x={slot.x}
             y={column.top - HEADER_GAP - HEADER_HEIGHT}
             width={slot.width}
+            disabled={!selectableIds.includes(column.periodId)}
             onSelect={() => onSelectPeriod(column.periodId)}
           />
         );
