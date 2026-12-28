@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { NAVIGATOR_ARROW_CLASS } from '@/constants/navigator.constant';
 import type { IOvertimeMonthNavigatorProps } from '@/types/routes-overtime.type';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { reportPeriodLabel } from './overtime-report.helpers';
@@ -11,7 +12,7 @@ export const OvertimeMonthNavigator = ({ monthYear, onChange }: IOvertimeMonthNa
     <Button
       variant="ghost"
       size="icon"
-      className="size-8 shrink-0"
+      className={NAVIGATOR_ARROW_CLASS}
       onClick={() => onChange(shiftMonth(monthYear, -1))}
       aria-label="Mês anterior"
     >
@@ -25,7 +26,7 @@ export const OvertimeMonthNavigator = ({ monthYear, onChange }: IOvertimeMonthNa
     <Button
       variant="ghost"
       size="icon"
-      className="size-8 shrink-0"
+      className={NAVIGATOR_ARROW_CLASS}
       onClick={() => onChange(shiftMonth(monthYear, 1))}
       aria-label="Próximo mês"
     >

@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { NAVIGATOR_ARROW_CLASS } from '@/constants/navigator.constant';
 import { compareAsc } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { shortPeriodLabel } from './period-navigator.helpers';
@@ -51,7 +52,7 @@ export const PeriodNavigator = ({
       <Button
         variant="ghost"
         size="icon"
-        className="size-8 shrink-0"
+        className={NAVIGATOR_ARROW_CLASS}
         disabled={disabled || !canGoPrev}
         onClick={() => onPeriodSelect(chronological[currentIndex - 1].id)}
         aria-label="Período anterior"
@@ -83,7 +84,7 @@ export const PeriodNavigator = ({
       <Button
         variant="ghost"
         size="icon"
-        className="size-8 shrink-0"
+        className={NAVIGATOR_ARROW_CLASS}
         disabled={disabled || !canGoNext}
         onClick={() => onPeriodSelect(chronological[currentIndex + 1].id)}
         aria-label="Próximo período"
