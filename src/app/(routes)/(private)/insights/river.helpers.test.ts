@@ -1,4 +1,4 @@
-import type { IRiverSeries } from '@/types/routes-insights.type';
+import type { IHistoryItem, IRiverSeries } from '@/types/routes-insights.type';
 import { describe, expect, it } from 'vitest';
 import { OTHERS_ID, UNDETAILED_ID, UPCOMING_ID } from './insights.constant';
 import { historyCategory, historyItem, insightsWith } from './insights.fixtures';
@@ -16,10 +16,13 @@ const months = (count: number, selected: number) =>
     historyItem(index + 1, { isSelected: index + 1 === selected })
   );
 
+const riverOf = (history: IHistoryItem[], maxPeriods = 6, firstPeriodId: string | null = null) =>
+  buildRiver({ insights: insightsWith(history), maxPeriods, firstPeriodId });
+
 describe('buildRiver', () => {
   it('keeps the 6 largest categories with the series colors in order and folds the rest', () => {
-    const river = buildRiver(
-      insightsWith([historyItem(10, { categories: [...seven].reverse(), isSelected: true })]),
+    const river = riverOf(
+      [historyItem(10, { categories: [...seven].reverse(), isSelected: true })],
       6
     );
 
@@ -42,8 +45,8 @@ describe('buildRiver', () => {
   });
 
   it('has no "Demais" when nothing is left over', () => {
-    const river = buildRiver(
-      insightsWith([historyItem(10, { categories: seven.slice(0, 6), isSelected: true })]),
+    const river = riverOf(
+      [historyItem(10, { categories: seven.slice(0, 6), isSelected: true })],
       6
     );
 
@@ -57,7 +60,7 @@ describe('buildRiver', () => {
       historyItem(10, { categories: [historyCategory('a', 600)], isSelected: true }),
     ];
 
-    const river = buildRiver(insightsWith(history), 2);
+    const river = riverOf(history, 2);
 
     expect(ids(river.series)).toEqual(['a', 'b']);
     expect(river.series.map((series) => series.amounts)).toEqual([
@@ -67,25 +70,43 @@ describe('buildRiver', () => {
   });
 
   it('shows the last periods while the selected one is among them', () => {
-    const river = buildRiver(insightsWith(months(6, 4)), 3);
+    const river = riverOf(months(6, 4), 3);
 
     expect(ids(river.periods)).toEqual(['p4', 'p5', 'p6']);
   });
 
   it('ends at the selected period when it is older than those', () => {
-    const river = buildRiver(insightsWith(months(6, 3)), 3);
+    const river = riverOf(months(6, 3), 3);
 
     expect(ids(river.periods)).toEqual(['p1', 'p2', 'p3']);
   });
 
   it('keeps the columns full when the selected period is one of the first', () => {
-    const river = buildRiver(insightsWith(months(6, 1)), 3);
+    const river = riverOf(months(6, 1), 3);
 
     expect(ids(river.periods)).toEqual(['p1', 'p2', 'p3']);
   });
 
+  it('does not move the columns when another visible period is tapped', () => {
+    expect(ids(riverOf(months(4, 1), 3).periods)).toEqual(['p1', 'p2', 'p3']);
+    expect(ids(riverOf(months(4, 2), 3, 'p1').periods)).toEqual(['p1', 'p2', 'p3']);
+    expect(ids(riverOf(months(5, 3), 3, 'p1').periods)).toEqual(['p1', 'p2', 'p3']);
+  });
+
+  it('leaves the first column when the chosen period is outside its window', () => {
+    expect(ids(riverOf(months(5, 5), 3, 'p1').periods)).toEqual(['p3', 'p4', 'p5']);
+  });
+
+  it('ignores a first column that is not in the history', () => {
+    expect(ids(riverOf(months(5, 4), 3, 'unknown').periods)).toEqual(['p3', 'p4', 'p5']);
+  });
+
+  it('fills from the older side when the first column leaves too few periods', () => {
+    expect(ids(riverOf(months(6, 5), 3, 'p5').periods)).toEqual(['p4', 'p5', 'p6']);
+  });
+
   it('shows every period when they all fit', () => {
-    const river = buildRiver(insightsWith(months(2, 2)), 6);
+    const river = riverOf(months(2, 2), 6);
 
     expect(ids(river.periods)).toEqual(['p1', 'p2']);
   });
@@ -97,7 +118,7 @@ describe('buildRiver', () => {
       historyItem(10, { categories: [unposted, ...seven], isSelected: true }),
     ];
 
-    const river = buildRiver(insightsWith(history), 6);
+    const river = riverOf(history, 6);
 
     expect(river.undetailed).toEqual([0, 90000]);
     expect(ids(river.series)).toEqual(['a', 'b', 'c', 'd', 'e', 'f', OTHERS_ID]);
@@ -110,7 +131,7 @@ describe('buildRiver', () => {
       historyItem(10, { expense: 1000, projectedExpense: 4000, isOpen: true, isSelected: true }),
     ];
 
-    const river = buildRiver(insightsWith(history), 6);
+    const river = riverOf(history, 6);
 
     expect(river.upcoming).toEqual([0, 3000]);
     expect(river.periods.map((period) => period.total)).toEqual([1000, 1000]);
@@ -122,7 +143,7 @@ describe('buildRiver', () => {
       historyItem(10, { expense: -5000, projectedExpense: -5000, isOpen: true, isSelected: true }),
     ];
 
-    const river = buildRiver(insightsWith(history), 6);
+    const river = riverOf(history, 6);
 
     expect(river.periods[1].total).toBe(0);
     expect(river.upcoming).toEqual([0, 0]);
@@ -136,7 +157,7 @@ describe('buildRiver', () => {
       historyItem(11),
     ];
 
-    const river = buildRiver(insightsWith(history), 6);
+    const river = riverOf(history, 6);
 
     expect(river.periods.map((period) => period.name)).toEqual(['outubro', 'novembro']);
   });
@@ -154,7 +175,7 @@ describe('buildRiver', () => {
       }),
     ];
 
-    const river = buildRiver(insightsWith(history), 6);
+    const river = riverOf(history, 6);
 
     expect(river.periods.map((period) => period.status)).toEqual(['partial', 'late', null, 'open']);
     expect(river.periods.map((period) => period.isOpen)).toEqual([false, false, false, true]);
@@ -166,7 +187,7 @@ describe('buildRiver', () => {
       historyItem(10, { isSelected: true }),
     ];
 
-    const river = buildRiver(insightsWith(history), 6);
+    const river = riverOf(history, 6);
 
     expect(river.periods.map((period) => period.dataThrough)).toEqual([
       '2026-09-30T15:00:00.000Z',
@@ -176,13 +197,13 @@ describe('buildRiver', () => {
 });
 
 describe('seriesOf', () => {
-  const river = buildRiver(
-    insightsWith([
+  const river = riverOf(
+    [
       historyItem(10, {
         categories: [historyCategory('card-unposted', 500), ...seven],
         isSelected: true,
       }),
-    ]),
+    ],
     6
   );
 

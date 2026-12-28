@@ -87,3 +87,9 @@ export interface IRiver {
   undetailed: number[];
   upcoming: number[];
 }
+
+export interface IBuildRiverInput {
+  insights: FinancialInsights;
+  maxPeriods: number;
+  firstPeriodId: string | null;
+}

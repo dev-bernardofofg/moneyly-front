@@ -1,6 +1,6 @@
-import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 import { FN_UTILS_DATE } from '@/lib/date';
 import type {
+  IBuildRiverInput,
   IHistoryItem,
   IRiver,
   IRiverCategory,
@@ -18,12 +18,22 @@ import {
   TOP_CATEGORIES,
 } from './insights.constant';
 
-// O período escolhido fica sempre à vista, sem sobrar coluna vazia.
-const visiblePeriods = (history: IHistoryItem[], maxPeriods: number): IHistoryItem[] => {
+// Tocar num período à vista não mexe nas colunas: a janela que começa em firstPeriodId
+// vale enquanto contiver o escolhido.
+const windowStart = ({ insights, maxPeriods, firstPeriodId }: IBuildRiverInput): number => {
+  const { history } = insights;
+  const lastStart = Math.max(history.length - maxPeriods, 0);
   const selected = history.findIndex((item) => item.isSelected);
-  let start = Math.max(history.length - maxPeriods, 0);
-  if (selected >= 0 && selected < start) start = Math.max(selected - maxPeriods + 1, 0);
-  return history.slice(start, start + maxPeriods);
+  const first = history.findIndex((item) => item.periodId === firstPeriodId);
+  const keeps = first >= 0 && selected >= first && selected < first + maxPeriods;
+  if (keeps) return Math.min(first, lastStart);
+  if (selected >= 0 && selected < lastStart) return Math.max(selected - maxPeriods + 1, 0);
+  return lastStart;
+};
+
+const visiblePeriods = (input: IBuildRiverInput): IHistoryItem[] => {
+  const start = windowStart(input);
+  return input.insights.history.slice(start, start + input.maxPeriods);
 };
 
 const periodStatus = (item: IHistoryItem): IRiverPeriod['status'] => {
@@ -84,8 +94,8 @@ const upcomingOf = (item: IHistoryItem): number => {
   return Math.max(item.projectedExpense - item.expense, 0);
 };
 
-export const buildRiver = (insights: FinancialInsights, maxPeriods: number): IRiver => {
-  const items = visiblePeriods(insights.history, maxPeriods);
+export const buildRiver = (input: IBuildRiverInput): IRiver => {
+  const items = visiblePeriods(input);
   return {
     periods: items.map(toPeriod),
     series: toSeries(items),
