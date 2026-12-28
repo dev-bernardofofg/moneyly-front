@@ -171,10 +171,11 @@ const categoryAverages = (insights: FinancialInsights): Map<string, number> => {
   const averages = new Map<string, number>();
   if (periodsCompared === 0) return averages;
   for (const [categoryId, sum] of sums) {
-    averages.set(categoryId, Math.round(sum / periodsCompared));
+    averages.set(categoryId, Math.max(Math.round(sum / periodsCompared), 0));
   }
   for (const { categoryId, averageAmount } of insights.categories) {
-    if (averageAmount !== null) averages.set(categoryId, averageAmount);
+    // Estorno maior que as compras deixa a média negativa: conta como não ter gasto antes.
+    if (averageAmount !== null) averages.set(categoryId, Math.max(averageAmount, 0));
   }
   return averages;
 };
