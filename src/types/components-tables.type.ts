@@ -2,10 +2,17 @@ import type { PaginationType } from '@/types/pagination.type';
 
 export type Row = { name: string; hours: string; amount: string };
 
+export interface IColumnSort {
+  isActive: boolean;
+  onSort: () => void;
+}
+
 export interface IColumn<T> {
   header: string;
   accessorKey: keyof T;
   className?: string;
+  /** Cabeçalho vira botão; a ordem é sempre do maior para o menor. */
+  sort?: IColumnSort;
   cell?: (value: T[keyof T], item: T) => React.ReactNode;
 }
 
@@ -31,6 +38,8 @@ export interface IBaseTableProps<T> {
   mobileFooter?: React.ReactNode;
   /** Cabeçalho de grupo antes da linha; devolva null para não abrir grupo novo. */
   groupHeader?: (item: T, previous?: T) => React.ReactNode;
+  /** Igual ao groupHeader, só na lista de cards. */
+  mobileGroupHeader?: (item: T, previous?: T) => React.ReactNode;
 }
 
 export interface IBaseTableOptions {
