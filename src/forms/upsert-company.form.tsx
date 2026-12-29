@@ -12,6 +12,7 @@ import {
   usePostCompanies,
   usePutCompaniesId,
 } from '@/api/generated/hooks/companies/companies';
+import { getGetOvertimeQueryKey } from '@/api/generated/hooks/overtime/overtime';
 import { UpsertCompanyDefaultValues, UpsertCompanySchema } from '@/schemas/overtime.schema';
 import type { IUpsertCompanyFormProps } from '@/types/forms.type';
 import type { UpsertCompanyFormValues } from '@/types/schemas.type';
@@ -28,7 +29,8 @@ export const UpsertCompanyForm = ({ company }: IUpsertCompanyFormProps) => {
             hourlyRate: FN_UTILS_STRING.formatCentsToMoneyInput(company.hourlyRate),
           }
         : UpsertCompanyDefaultValues,
-      invalidateKeys: [getGetCompaniesQueryKey()],
+      // Os plantões carregam o nome da empresa.
+      invalidateKeys: [getGetCompaniesQueryKey(), getGetOvertimeQueryKey()],
       errorFields: [...FIELDS],
       successMessage: {
         create: 'Empresa criada com sucesso',

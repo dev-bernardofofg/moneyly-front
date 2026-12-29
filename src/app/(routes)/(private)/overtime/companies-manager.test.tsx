@@ -1,8 +1,11 @@
 import type { Company } from '@/api/generated';
 import type { GetCompanies200 } from '@/api/generated/hooks/moneylyAPI.schemas';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { IMutationOptionsMock } from '@/types/routes-overtime.type';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CompaniesManager } from './companies-manager';
+
+const mocks = vi.hoisted(() => ({ invalidate: vi.fn(), onRemoved: () => {} }));
 
 const query = vi.hoisted(() => ({
   data: undefined as GetCompanies200 | undefined,
@@ -16,10 +19,13 @@ const query = vi.hoisted(() => ({
 
 vi.mock('@/api/generated/hooks/companies/companies', () => ({
   useGetCompanies: () => ({ ...query }),
-  useDeleteCompaniesId: () => ({ mutate: vi.fn() }),
+  useDeleteCompaniesId: (options: IMutationOptionsMock) => {
+    mocks.onRemoved = options.mutation.onSuccess;
+    return { mutate: vi.fn() };
+  },
   getGetCompaniesQueryKey: () => ['/companies'],
 }));
-vi.mock('@/contexts', () => ({ queryClient: { invalidateQueries: vi.fn() } }));
+vi.mock('@/contexts', () => ({ queryClient: { invalidateQueries: mocks.invalidate } }));
 vi.mock('@/forms/upsert-company.form', () => ({ UpsertCompanyForm: () => null }));
 
 const COMPANY: Company = {
@@ -41,6 +47,7 @@ afterEach(() => {
   query.fetchStatus = 'idle';
   query.errorUpdateCount = 0;
   query.refetch.mockReset();
+  mocks.invalidate.mockReset();
 });
 
 describe('CompaniesManager', () => {
@@ -93,6 +100,16 @@ describe('CompaniesManager', () => {
 
     expect(screen.getByText('Nenhuma empresa cadastrada')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('refreshes the companies and the history after a removal', () => {
+    query.data = { data: [COMPANY] };
+    render(<CompaniesManager />);
+
+    act(() => mocks.onRemoved());
+
+    const keys = mocks.invalidate.mock.calls.map(([filters]) => filters.queryKey[0]);
+    expect(keys).toEqual(['/companies', '/overtime/']);
   });
 
   it('names the company in the edit and remove buttons', () => {

@@ -4,6 +4,7 @@ import {
   getGetCompaniesQueryKey,
   useDeleteCompaniesId,
 } from '@/api/generated/hooks/companies/companies';
+import { getGetOvertimeQueryKey } from '@/api/generated/hooks/overtime/overtime';
 import type { Company } from '@/api/generated';
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
@@ -28,6 +29,7 @@ export const CompaniesManager = () => {
       onSuccess: () => {
         toast.success('Empresa removida');
         queryClient.invalidateQueries({ queryKey: getGetCompaniesQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetOvertimeQueryKey() });
       },
       onError: (error: CustomAxiosError) => {
         toastError(getErrorMessage(error));

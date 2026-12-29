@@ -1,22 +1,28 @@
 import { Dialog } from '@/components/ui/dialog';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UpsertCompanyForm } from './upsert-company.form';
 import type { IUpsertCompanyFormProps } from '@/types/forms.type';
+import type { IMutationOptionsMock } from '@/types/routes-overtime.type';
 
-const { createMutate, updateMutate } = vi.hoisted(() => ({
+const { createMutate, updateMutate, invalidate, saved } = vi.hoisted(() => ({
   createMutate: vi.fn(),
   updateMutate: vi.fn(),
+  invalidate: vi.fn(),
+  saved: { onSuccess: () => {} },
 }));
 
 vi.mock('@/api/generated/hooks/companies/companies', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePostCompanies: () => ({ isPending: false, mutate: createMutate }),
-  usePutCompaniesId: () => ({ isPending: false, mutate: updateMutate }),
+  usePutCompaniesId: (options: IMutationOptionsMock) => {
+    saved.onSuccess = options.mutation.onSuccess;
+    return { isPending: false, mutate: updateMutate };
+  },
 }));
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-query')>()),
-  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+  useQueryClient: () => ({ invalidateQueries: invalidate }),
 }));
 
 const company = { id: 'e1', name: 'Acme', hourlyRate: 2500 } as NonNullable<
@@ -38,6 +44,7 @@ const submit = (label: string) => fireEvent.click(screen.getByRole('button', { n
 beforeEach(() => {
   createMutate.mockClear();
   updateMutate.mockClear();
+  invalidate.mockClear();
 });
 
 afterEach(cleanup);
@@ -52,6 +59,15 @@ describe('UpsertCompanyForm', () => {
 
     await waitFor(() => expect(createMutate).toHaveBeenCalledTimes(1));
     expect(createMutate.mock.calls[0]![0]).toEqual({ data: { name: 'Acme', hourlyRate: 4550 } });
+  });
+
+  it('refreshes the history after a change, because the shifts carry the name', () => {
+    renderForm({ company });
+
+    act(() => saved.onSuccess());
+
+    const keys = invalidate.mock.calls.map(([filters]) => filters.queryKey[0]);
+    expect(keys).toEqual(['/companies/', '/overtime/']);
   });
 
   it('keeps the stored rate when only the name changes', async () => {
