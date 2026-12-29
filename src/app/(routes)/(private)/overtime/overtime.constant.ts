@@ -17,3 +17,5 @@ export const CAPTION_PERCENT_RANGE = { min: 1, max: 99 } as const;
 export const OVERTIME_PAGE_LIMIT = 100;
 // Sufixo da chave: o prefixo continua sendo o das horas extras, então a invalidação alcança.
 export const OVERTIME_HISTORY_KEY = 'all';
+export const CSV_MIME_TYPE = 'text/csv;charset=utf-8;';
+export const CSV_BOM = '\uFEFF';

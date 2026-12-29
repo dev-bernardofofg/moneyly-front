@@ -28,6 +28,11 @@ export interface IOvertimeRecordsParams {
   companyId?: string;
 }
 
+export interface IExportOvertimeCsvParams extends IOvertimeRecordsParams {
+  month: number;
+  year: number;
+}
+
 export interface IOvertimeRecordsState {
   records: OvertimeRecord[] | null;
   isLoading: boolean;
@@ -35,10 +40,7 @@ export interface IOvertimeRecordsState {
   retry: () => void;
 }
 
-export interface IExportOvertimePdfParams {
-  month: number;
-  year: number;
-  companyId?: string;
+export interface IExportOvertimePdfParams extends IExportOvertimeCsvParams {
   companyName?: string;
   ownerName?: string;
 }

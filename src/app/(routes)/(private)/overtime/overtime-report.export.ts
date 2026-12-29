@@ -1,17 +1,7 @@
 import type { IExportOvertimePdfParams } from '@/types/routes-overtime.type';
+import { downloadBlob } from './overtime-export';
 import { fetchOvertimeRecords } from './overtime-records';
 import { reportFileName } from './overtime-report.helpers';
-
-const download = (blob: Blob, fileName: string) => {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-};
 
 export const exportOvertimePdf = async (params: IExportOvertimePdfParams) => {
   // react-pdf pesa ~500 KB: só carrega quando alguém exporta.
@@ -37,5 +27,5 @@ export const exportOvertimePdf = async (params: IExportOvertimePdfParams) => {
       generatedAt: Date.now(),
     })
   ).toBlob();
-  download(blob, `${reportFileName(params.month, params.year)}.pdf`);
+  downloadBlob(blob, `${reportFileName(params.month, params.year)}.pdf`);
 };

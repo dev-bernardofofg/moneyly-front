@@ -12,7 +12,6 @@ import { formatHoursLong } from './overtime-report.helpers';
 import { UpsertCompanyForm } from '@/forms/upsert-company.form';
 import { UpsertOvertimeForm } from '@/forms/upsert-overtime.form';
 import { useGetCompanies } from '@/api/generated/hooks/companies/companies';
-import { getOvertimeExport } from '@/api/generated/hooks/overtime/overtime';
 import { queryClient } from '@/contexts';
 import { getErrorMessage } from '@/lib/errors';
 import { CustomAxiosError } from '@/types/error.type';
@@ -47,8 +46,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/contexts/auth-provider';
+import { exportOvertimeCsv } from './overtime-export';
 import { exportOvertimePdf } from './overtime-report.export';
-import { reportFileName } from './overtime-report.helpers';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
@@ -172,20 +171,7 @@ const OvertimePage = () => {
 
   const handleExportCsv = async () => {
     try {
-      const csv = await getOvertimeExport({
-        month: monthYear.month,
-        year: monthYear.year,
-        companyId,
-      });
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${reportFileName(monthYear.month, monthYear.year)}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      await exportOvertimeCsv({ month: monthYear.month, year: monthYear.year, companyId });
       toast.success('CSV exportado com sucesso');
     } catch {
       toastError('Falha ao exportar CSV');
