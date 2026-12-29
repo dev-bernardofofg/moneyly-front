@@ -1,5 +1,9 @@
 import type { Account } from '@/api/generated/types/Account';
-import type { TransactionCategory } from '@/api/generated/hooks/moneylyAPI.schemas';
+import type {
+  Category,
+  GetCategoriesHidden200,
+  TransactionCategory,
+} from '@/api/generated/hooks/moneylyAPI.schemas';
 import type {
   Company,
   OvertimeRecord,
@@ -103,4 +107,17 @@ export interface ISalaryChoiceState {
 // Opções que o mock de uma mutation recebe nos testes de formulário.
 export interface IMutationMockOptions {
   mutation: Record<'onSuccess', () => void>;
+}
+
+export interface IShowMutationMockOptions {
+  mutation: Record<'onSuccess', (response: IShownCategoryResponse) => void>;
+}
+
+export interface IShownCategoryResponse {
+  data: Pick<Category, 'name'>;
+}
+
+export interface IHiddenCategoriesMockState {
+  isLoading: boolean;
+  data?: GetCategoriesHidden200;
 }

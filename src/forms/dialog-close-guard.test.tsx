@@ -21,6 +21,8 @@ vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) =>
     isPending: false,
     mutate: () => mutation.onSuccess(),
   }),
+  useGetCategoriesHidden: () => ({ data: { data: [] }, isLoading: false }),
+  usePutCategoriesShowId: () => ({ isPending: false, mutate: vi.fn() }),
 }));
 
 // Os forms de período só precisam do refresh depois de salvar, que aqui não acontece.

@@ -53,6 +53,7 @@ vi.mock(
 );
 vi.mock('@/api/generated/hooks/categories/categories', () => ({
   useGetCategories: () => ({ data: { data: [] }, isLoading: false }),
+  useGetCategoriesHidden: () => ({ data: { data: [] }, isLoading: false }),
 }));
 vi.mock('@/hooks/use-accounts', () => ({
   useAccounts: () => ({ accounts: [], postableOptions: [], isLoading: false }),

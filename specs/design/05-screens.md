@@ -150,8 +150,22 @@ Responde quanto há em cada conta, de onde veio o dinheiro do período, por onde
 
 ## /categories — Categorias
 
-Tabela (Nome, Criado em, Atualizado em, Ações) com paginação "Total de 16 ocorrências · 1–10 de 16". Categorias globais
-não são editáveis. Botão "Nova categoria" no header.
+Mostra todas as categorias de uma vez e o que cada uma movimentou contra a própria média. Header com "Nova categoria"
+(FAB no celular).
+
+- **Período** (primeira célula, do tamanho de duas; a largura toda no celular): seletor do período global, "Saiu",
+  "Entrou" e com quantos períodos a média compara.
+- **Blocos:** ícone, nome, valor inteiro do período, selo "Sua", pílula da média, até 6 colunas com a linha da média e
+  seta para os lançamentos (some no celular). Ordem: quem gastou, quem recebeu, paradas pela média e nunca usadas de A a
+  Z. Três colunas no celular; acima, quantas couberem a partir de 160 px.
+- **Ocultas** (última célula): abre o diálogo com "Mostrar de novo".
+- **Painel** (ao lado a partir de 1200 px; antes disso, folha de baixo aberta pelo toque no bloco): valor com centavos,
+  "Sua média", colunas que trocam o período do app, "Onde foi" ou "Em quais contas entrou", "Ver lançamentos" e
+  "Ocultar" (do Moneyly) ou "Renomear" e "Remover" (próprias). Depois de ocultar ou remover, o foco vai para o bloco
+  que passou a estar escolhido.
+- **Estados:** esqueleto na primeira carga; lista com falha vira um aviso com "Tentar de novo"; valores com falha
+  deixam os blocos com "—", de A a Z, e as ações; só as entradas com falha, "—" nas de entrada. Troca de período
+  esmaece a grade, sem spinner.
 
 ## /profile — Perfil
 

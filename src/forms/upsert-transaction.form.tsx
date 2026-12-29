@@ -16,11 +16,13 @@ import { ChevronDown, ChevronUp, TrendingDown, TrendingUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { cn } from '@/lib/utils';
-import { Category, type RecurringTransaction } from '@/api/generated';
+import type { RecurringTransaction } from '@/api/generated';
 import type { PutTransactionsIdBody } from '@/api/generated/hooks/moneylyAPI.schemas';
 import { useGetRecurringTransactions } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { useGetCategories } from '@/api/generated/hooks/categories/categories';
 import { transactionDataQueryKeys } from '@/api/transaction-data-query-keys';
+import { categoryOptions } from '@/lib/category-options';
+import type { Option } from '@/types/components-forms.type';
 import {
   usePostTransactionsCreate,
   usePutTransactionsId,
@@ -60,6 +62,9 @@ export const UpsertTransactionForm = ({ transaction }: IUpsertTransactionFormPro
 
   const { data: categories, isLoading: isLoadingCategories } = useGetCategories();
   const { postableOptions: accountOptions, isLoading: isLoadingAccounts } = useAccounts();
+  // Sem a lista não dá para saber se a atual está oculta.
+  let categoryChoices: Option[] = [];
+  if (categories) categoryChoices = categoryOptions(categories.data, transaction?.category);
 
   // Só na edição: marcar o salário muda o período de uma entrada que já existe.
   const { data: recurringData } = useGetRecurringTransactions(RECURRING_FOR_SALARY, {
@@ -199,12 +204,7 @@ export const UpsertTransactionForm = ({ transaction }: IUpsertTransactionFormPro
             label="Categoria"
             isLoading={isLoadingCategories}
             emptyMessage="Nenhuma categoria. Crie em Categorias."
-            options={
-              categories?.data?.map((category: Category) => ({
-                label: category.name || '',
-                value: category.id || '',
-              })) || []
-            }
+            options={categoryChoices}
           />
 
           <BaseSelect

@@ -59,8 +59,12 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 ## Categories — `/categories`
 
-- `page.tsx` + `category.table.tsx`; form `src/forms/upsert-category.form.tsx`, schema `src/schemas/category.schema.tsx`.
-- Hooks `categories/categories.ts`: list, create, update/{id}, delete/{id}. **Global (`isGlobal`/`userId=null`) não editável/deletável no UI.**
+- `(routes)/(private)/categories/page.tsx`: grade de blocos (`category-period.tsx`, `category-tile.tsx`, `hidden-categories.tsx`) e painel da escolhida (`category-panel.tsx`), ao lado a partir de 1200 px e em `Sheet` de baixo antes disso. Sem paginação. `categories-skeleton.tsx` na primeira carga.
+- Estado e dados em `category.action.tsx`; ordem, tipo (saída, entrada, nunca usada), médias e nomes acessíveis em `category.helpers.ts`. Categoria escolhida e folha são estado local: nada vai para a URL.
+- Hooks: `categories/categories.ts` (`useGetCategories` sem parâmetros, `useGetCategoriesHidden`, `usePutCategoriesShowId`, `useDeleteCategoriesDeleteId`) e `overview/overview.ts` (`useGetOverviewInsights`, um `GET /overview/money-flow` por período do `history` para as entradas, `useGetOverviewInsightsPlaces`).
+- Valores, entradas e ocultas falham em separado da lista; consulta pausada sem dado conta como erro, e valor que falhou nunca aparece como zero. Só a falha da lista troca a tela pelo erro.
+- Do Moneyly (`userId=null`): nome fixo, só "Ocultar" (volta por "Ocultas"). Próprias: "Renomear" e "Remover". Ocultar e remover usam a mesma rota. Toda escrita invalida `categoryDataQueryKeys()`.
+- Form `src/forms/upsert-category.form.tsx` (nome de uma oculta oferece "Mostrar de novo"), schema `src/schemas/category.schema.tsx`. **Depende de `GET /categories/hidden` e `PUT /categories/show/:id` publicados no back.**
 
 ## Planner (Budgets + Goals) — removido
 
