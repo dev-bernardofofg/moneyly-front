@@ -94,3 +94,5 @@ export interface IPushView {
   disabled: boolean;
   busy: boolean;
 }
+
+export type SessionAction = 'current' | 'all';

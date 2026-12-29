@@ -90,12 +90,13 @@ describe('ProfilePage', () => {
     expect(screen.getByText('AL').closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
-  it('orders identity, device and shortcuts', () => {
+  it('orders identity, device, session and shortcuts', () => {
     renderPage();
 
     const blocks = [
       identity(),
       screen.getByRole('region', { name: 'Neste dispositivo' }),
+      screen.getByRole('region', { name: 'Sessão' }),
       screen.getByRole('list', { name: 'Configurado em outras telas' }),
     ];
     blocks.slice(1).forEach((block, position) => {
@@ -110,6 +111,7 @@ describe('ProfilePage', () => {
 
     const grid = identity().parentElement as HTMLElement;
     expect(grid).toContainElement(screen.getByRole('region', { name: 'Neste dispositivo' }));
+    expect(grid).toContainElement(screen.getByRole('region', { name: 'Sessão' }));
     expect(grid).not.toContainElement(
       screen.getByRole('list', { name: 'Configurado em outras telas' })
     );

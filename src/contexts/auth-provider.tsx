@@ -7,7 +7,7 @@ import { deleteSessionCookie, getCookie, setSessionCookie } from '@/lib/cookies'
 import { PUSH_FID_STORAGE_KEY } from '@/lib/firebase';
 import { releasePushSubscription } from '@/lib/session';
 import { SETUP_CHECKLIST_DISMISS_KEY } from '@/lib/session.constant';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useRef, useState } from 'react';
 import { User } from '@/api/generated';
 import type { AuthSuccessResponse, IAuthContextProps } from '@/types/contexts.type';
 
@@ -49,7 +49,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     localStorage.setItem('auth_user', JSON.stringify(userData));
   };
 
-  const signOut = async () => {
+  const endSession = async () => {
     // Espera as chamadas antes de apagar os cookies: sem o token elas dão 401 e o
     // interceptor de refresh recria a sessão de quem acabou de sair.
     const refreshToken = getCookie('refresh_token');
@@ -69,6 +69,14 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     localStorage.removeItem(SETUP_CHECKLIST_DISMISS_KEY);
     // Recarga completa: zera o cache de queries e o período em memória.
     window.location.assign('/auth');
+  };
+
+  const signOutRef = useRef<Promise<void> | null>(null);
+
+  // Toque duplo em "Sair" não repete as chamadas.
+  const signOut = () => {
+    if (!signOutRef.current) signOutRef.current = endSession();
+    return signOutRef.current;
   };
 
   return (

@@ -9,6 +9,7 @@ import { IdentityPanel } from './identity-panel';
 import { OvertimeShortcut } from './overtime-shortcut';
 import { PAGE_TITLE, SHORTCUTS_LABEL } from './profile.constant';
 import { RecurringShortcut } from './recurring-shortcut';
+import { SessionPanel } from './session-panel';
 
 export default function ProfilePage() {
   return (
@@ -20,6 +21,7 @@ export default function ProfilePage() {
         <div className="grid grid-cols-1 gap-3 tablet:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)] lg:grid-rows-[1fr_auto]">
           <IdentityPanel />
           <DevicePanel />
+          <SessionPanel />
         </div>
         <ul aria-label={SHORTCUTS_LABEL} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <AccountsShortcut />

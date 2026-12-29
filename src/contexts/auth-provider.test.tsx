@@ -207,6 +207,19 @@ describe('AuthProvider sign out', () => {
     expect(document.cookie).not.toContain('auth_token');
   });
 
+  it('revokes once when signOut is called twice', async () => {
+    signInStored();
+    renderProvider();
+
+    fireEvent.click(screen.getByText('sign out'));
+    fireEvent.click(screen.getByText('sign out'));
+
+    await waitFor(() => expect(assign).toHaveBeenCalled());
+    expect(mocks.postAuthLogout).toHaveBeenCalledTimes(1);
+    expect(mocks.deleteNotificationsDevicesFid).toHaveBeenCalledTimes(1);
+    expect(assign).toHaveBeenCalledTimes(1);
+  });
+
   it('skips the server calls when there is no refresh token or push device', async () => {
     renderProvider();
 

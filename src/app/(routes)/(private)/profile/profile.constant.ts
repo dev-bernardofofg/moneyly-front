@@ -103,3 +103,20 @@ export const IOS_STEPS = [
   { id: 'add', Icon: SquarePlus, text: '2. Escolha “Adicionar à Tela de Início”' },
   { id: 'confirm', Icon: Check, text: '3. Confirme em “Adicionar”' },
 ] as const;
+
+export const SESSION_TITLE = 'Sessão';
+export const SIGN_OUT_LABEL = 'Sair';
+export const SIGNING_OUT_LABEL = 'Saindo…';
+export const SIGN_OUT_HINT = 'Só deste dispositivo';
+export const SIGN_OUT_ALL_SHORT_LABEL = 'Sair de todos';
+export const SIGN_OUT_ALL_REST_LABEL = 'os dispositivos';
+export const SIGNING_OUT_ALL_LABEL = 'Encerrando…';
+export const SIGN_OUT_ALL_HINT = 'Inclusive este';
+export const SIGN_OUT_ALL_CONFIRM_TITLE = 'Sair de todos os dispositivos?';
+export const SIGN_OUT_ALL_CONFIRM_DESCRIPTION =
+  'Este dispositivo também sai. Os outros perdem o acesso em até 15 minutos, e os avisos ativados neles continuam até serem desligados lá.';
+export const SIGN_OUT_ALL_ERROR_MESSAGE = 'Não foi possível encerrar as sessões';
+export const SESSION_BUTTON_CLASS =
+  'flex min-h-14 w-full min-w-0 items-center gap-2 rounded-xl border border-border px-2 py-1.5 text-left hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-progress aria-disabled:opacity-65 tablet:gap-3 tablet:px-2.5';
+export const SESSION_ICON_CLASS =
+  'flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted tablet:size-10';
