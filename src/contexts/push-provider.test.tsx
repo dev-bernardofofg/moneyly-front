@@ -2,6 +2,7 @@ import { PushProvider, usePushNotifications } from '@/contexts/push-provider';
 import { toastError } from '@/lib/toast';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -242,6 +243,36 @@ describe('PushProvider', () => {
     await act(async () => deliverFid());
 
     expect(mocks.postDevice).not.toHaveBeenCalled();
+    expect(read('profile', 'enabled')).toBe('false');
+  });
+
+  it('keeps enabling until the device is registered', async () => {
+    localStorage.setItem('push_opt_out', '1');
+    const post = deferred();
+    mocks.postDevice.mockReturnValue(post.promise);
+    await mount();
+
+    await click('enable');
+
+    expect(read('profile', 'pending')).toBe('enable');
+    expect(toast.success).not.toHaveBeenCalled();
+
+    await act(async () => post.resolve());
+
+    expect(read('profile', 'pending')).toBe('null');
+    expect(read('profile', 'enabled')).toBe('true');
+    expect(toast.success).toHaveBeenCalledWith('Notificações ativadas');
+  });
+
+  it('reports the error when the device cannot be registered', async () => {
+    localStorage.setItem('push_opt_out', '1');
+    mocks.postDevice.mockRejectedValue(new Error('offline'));
+    await mount();
+
+    await click('enable');
+
+    expect(toastError).toHaveBeenCalledWith('Não foi possível ativar as notificações');
+    expect(toast.success).not.toHaveBeenCalled();
     expect(read('profile', 'enabled')).toBe('false');
   });
 

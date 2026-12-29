@@ -165,6 +165,13 @@ export const usePushRegistration = (): IPushNotifications => {
       attachRegistrationHandlers(messaging);
       const serviceWorkerRegistration = await registerMessagingSw();
       await register(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration });
+
+      // O register resolve antes de o back conhecer o dispositivo.
+      const registered = await deviceSyncRef.current;
+      if (registered === false) {
+        toastError('Não foi possível ativar as notificações');
+        return;
+      }
       toast.success('Notificações ativadas');
     } catch (error) {
       console.error('[push] falha ao ativar notificações', error);
