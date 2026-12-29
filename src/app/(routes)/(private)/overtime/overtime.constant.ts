@@ -1,0 +1,15 @@
+export const HISTORY_MONTHS = 8;
+export const MINUTES_PER_HOUR = 60;
+export const AVERAGE_ROUNDING_MINUTES = 15;
+// Teto, em minutos, dos degraus 1 e 2 do calendário; acima do último é o degrau 3.
+export const HEAT_LIMIT_MINUTES = [150, 300] as const;
+// Unificar com o WEEKDAY_LABELS do calendário do Início quando o branch de recorrentes entrar.
+export const OVERTIME_WEEKDAY_LABELS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'] as const;
+export const REMOVED_SUFFIX = '(removida)';
+
+export const MONTH_NAME_PATTERN = 'MMMM';
+export const MONTH_SHORT_PATTERN = 'MMM';
+export const ISO_WEEKDAY_PATTERN = 'i';
+export const BEST_MONTH_CAPTION = 'Seu maior mês até agora';
+// Abaixo do recorde o arredondamento não pode anunciar 0% nem 100%.
+export const CAPTION_PERCENT_RANGE = { min: 1, max: 99 } as const;

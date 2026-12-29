@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
+import type { IDeltaPill } from '@/types/components-cards.type';
 import type { IBaseTableOptions } from '@/types/components-tables.type';
 
 export interface IOvertimeCompanyTotals {
@@ -49,6 +51,86 @@ export interface IMonthYear {
   month: number;
   year: number;
 }
+
+export interface IMonthData {
+  monthYear: IMonthYear;
+  records: OvertimeRecord[];
+}
+
+export interface ICompanySlice {
+  companyId: string;
+  name: string;
+  isRemoved: boolean;
+  minutes: number;
+  amount: number;
+}
+
+export interface IGaugeSummary {
+  fill: number;
+  caption: string | null;
+}
+
+export interface IGaugeSummaryInput {
+  records: OvertimeRecord[];
+  viewed: IMonthYear;
+}
+
+export interface IComparison {
+  pill: IDeltaPill | null;
+  note: string | null;
+}
+
+export interface IAverage {
+  minutes: number;
+  months: number;
+}
+
+export interface IMonthViewInput {
+  viewed: IMonthYear;
+  records: OvertimeRecord[];
+  today: string;
+}
+
+export interface IShiftDay {
+  day: string;
+  dayNumber: number;
+  minutes: number;
+  count: number;
+  level: 0 | 1 | 2 | 3;
+  isToday: boolean;
+  isFuture: boolean;
+}
+
+export interface IShiftMonth {
+  // A semana começa na segunda.
+  leadingBlanks: number;
+  days: IShiftDay[];
+}
+
+export interface IPageOfDayInput {
+  records: OvertimeRecord[];
+  day: string;
+  limit: number;
+}
+
+export type INextPayment = NonNullable<ForecastResponse['freeBalance']['nextPayment']>;
+
+export interface IPaymentInput {
+  viewed: IMonthYear;
+  nextPayment: INextPayment | null;
+  today: string;
+}
+
+export type PaymentNote =
+  | {
+      kind: 'next';
+      date: string;
+      daysLeft: number;
+      salary: number;
+      overtime: number;
+      total: number;
+    }
+  | { kind: 'entry'; hasEntered: boolean; salaryMonth: number };
 
 export interface IOvertimeMonthNavigatorProps {
   monthYear: IMonthYear;
