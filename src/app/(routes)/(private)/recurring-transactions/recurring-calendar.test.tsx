@@ -60,6 +60,7 @@ const renderCalendar = (
 
 const dayButton = (name: RegExp) => screen.getByRole('button', { name });
 const text = (element: Element) => element.textContent!.replace(/\s+/g, ' ');
+const nameOf = (name: RegExp) => dayButton(name).getAttribute('aria-label')!.replace(/\s+/g, ' ');
 
 describe('RecurringCalendar', () => {
   afterEach(cleanup);
@@ -90,6 +91,23 @@ describe('RecurringCalendar', () => {
     expect(text(button)).toContain('−100');
     expect(text(dayButton(/^15 de dezembro/))).toContain('+5.000');
     expect(text(dayButton(/^20 de dezembro/))).not.toContain('✓');
+  });
+
+  it('says that the money of an income day comes in', () => {
+    renderCalendar();
+
+    expect(nameOf(/^15 de dezembro/)).toBe('15 de dezembro: entra Item B R$ 5.000,00');
+  });
+
+  it('names every item and the totals of a day with more than one', () => {
+    const salary = onDay(10, { id: 'item-b', type: 'income', title: 'Item B', amount: 500000 });
+    const second = commitment({ id: 'd', title: 'Item D', amount: 4500 });
+    renderCalendar([paid, second, salary]);
+
+    expect(nameOf(/^10 de dezembro/)).toBe(
+      '10 de dezembro: Item A R$ 100,00, paga; Item D R$ 45,00; entra Item B R$ 5.000,00; ' +
+        'entra R$ 5.000,00; sai R$ 145,00'
+    );
   });
 
   it('shows 3 category icons and the count of the rest, without ✓ for a partly paid day', () => {

@@ -1,4 +1,4 @@
-import { DAY_WORDS_PATTERN, DAYS_PER_WEEK } from '@/constants/calendar.constant';
+import { DAY_WORDS_PATTERN, DAYS_PER_WEEK, FLOW_WORDS } from '@/constants/calendar.constant';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type {
@@ -130,11 +130,26 @@ export const remainingExpense = (weeks: ICommitmentCell[][]): number => {
 export const describeRange = (from: string, through: string): string =>
   `${FN_UTILS_DATE.formatDayWords(from, PERIOD_DAY_PATTERN)} ${CALENDAR_WORDS.to} ${FN_UTILS_DATE.formatDayWords(through, PERIOD_DAY_PATTERN)}`;
 
+// O nome do botão substitui o conteúdo da célula: o sinal e a cor do valor precisam virar palavra.
 const describeEntry = ({ commitment, isPaid }: ICommitmentEntry) => {
-  const words = `${commitment.title} ${FN_UTILS_NUMBERS.formatCurrency(commitment.amount)}`;
-  if (isPaid) return `${words}, ${CALENDAR_WORDS.paid}`;
-  return words;
+  const words = [`${commitment.title} ${FN_UTILS_NUMBERS.formatCurrency(commitment.amount)}`];
+  if (commitment.type === 'income') words.unshift(FLOW_WORDS.income);
+  const named = words.join(' ');
+  if (isPaid) return `${named}, ${CALENDAR_WORDS.paid}`;
+  return named;
 };
 
-export const describeCommitmentCell = ({ day, entries }: ICommitmentCell): string =>
-  `${FN_UTILS_DATE.formatDayWords(day, DAY_WORDS_PATTERN)}: ${entries.map(describeEntry).join('; ')}`;
+// Com um item só, o valor dele já é o total.
+const describeTotals = ({ entries, income, expense }: ICommitmentCell) => {
+  const totals: string[] = [];
+  if (entries.length < 2) return totals;
+  const money = FN_UTILS_NUMBERS.formatCurrency;
+  if (income > 0) totals.push(`${FLOW_WORDS.income} ${money(income)}`);
+  if (expense > 0) totals.push(`${FLOW_WORDS.outgoing} ${money(expense)}`);
+  return totals;
+};
+
+export const describeCommitmentCell = (cell: ICommitmentCell): string => {
+  const words = [...cell.entries.map(describeEntry), ...describeTotals(cell)];
+  return `${FN_UTILS_DATE.formatDayWords(cell.day, DAY_WORDS_PATTERN)}: ${words.join('; ')}`;
+};
