@@ -101,7 +101,7 @@ describe('CategoryTile', () => {
   it('tags the own categories', () => {
     show(categoryTile({ isOwn: true }));
 
-    expect(screen.getByText('Sua')).toBeInTheDocument();
+    expect(screen.getByText('Lazer').parentElement).toContainElement(screen.getByText('Sua'));
   });
 
   it('keeps the own tag while the values load', () => {

@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 import { categoryStyle } from '@/lib/category-style';
 import { transactionsHref } from '@/lib/search-params';
 import { cn } from '@/lib/utils';
@@ -6,7 +7,12 @@ import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { CategoryChip } from './category-chip';
 import { CategoryTileBody } from './category-tile-body';
-import { CATEGORY_TILE_KIND, seeEntriesOfLabel } from './category.constant';
+import {
+  CATEGORY_TAG_CLASS,
+  CATEGORY_TILE_KIND,
+  OWN_TAG,
+  seeEntriesOfLabel,
+} from './category.constant';
 import { describeLoadingTile, describeTile } from './category.helpers';
 
 export const CategoryTile = ({
@@ -50,7 +56,8 @@ export const CategoryTile = ({
         <div
           className={cn(
             'flex min-w-0 items-center gap-2 pr-6 max-tablet:flex-col max-tablet:items-start max-tablet:gap-1 max-tablet:pr-0',
-            isStill && 'max-tablet:gap-0.5'
+            isStill && 'max-tablet:gap-0.5',
+            tile.isOwn && 'tablet:gap-1 tablet:pr-5'
           )}
         >
           <CategoryChip name={tile.name} className="max-tablet:size-6" />
@@ -62,6 +69,7 @@ export const CategoryTile = ({
           >
             {tile.name}
           </span>
+          {tile.isOwn && <Badge className={CATEGORY_TAG_CLASS}>{OWN_TAG}</Badge>}
         </div>
         <CategoryTileBody tile={tile} isLoading={isLoading} periodId={periodId} />
       </div>

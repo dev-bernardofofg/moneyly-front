@@ -1,5 +1,4 @@
 import { SwapFade } from '@/components/motions/swap-fade';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import type { ICategoryTileBodyProps } from '@/types/routes-categories.type';
@@ -7,10 +6,10 @@ import { CategoryBars } from './category-bars';
 import { CategoryDeltaPill } from './category-delta-pill';
 import {
   CATEGORY_PILL_CLASS,
-  CATEGORY_TAG_CLASS,
   CATEGORY_TILE_KIND,
+  HUGE_VALUE_LENGTH,
+  LONG_VALUE_LENGTH,
   NEVER_USED_LABEL,
-  OWN_TAG,
   STILL_AVERAGE_LABEL,
   STILL_LABEL,
 } from './category.constant';
@@ -18,18 +17,10 @@ import { flowOf, tileAmountText, wholeMoney } from './category.helpers';
 
 export const CategoryTileBody = ({ tile, isLoading, periodId }: ICategoryTileBodyProps) => {
   const { kind, amount, average, deltaPct } = tile;
-  let tag: React.ReactNode = null;
-  if (tile.isOwn) {
-    tag = <Badge className={CATEGORY_TAG_CLASS}>{OWN_TAG}</Badge>;
-  }
-
   if (isLoading) {
     return (
       <>
-        <div className="flex items-center gap-x-1">
-          <Skeleton className="mr-auto h-5 w-20 max-w-full" />
-          {tag}
-        </div>
+        <Skeleton className="h-5 w-20 max-w-full" />
         <Skeleton className="min-h-3 flex-1" />
       </>
     );
@@ -48,7 +39,6 @@ export const CategoryTileBody = ({ tile, isLoading, periodId }: ICategoryTileBod
             ))}
           </div>
         </div>
-        {tag}
       </>
     );
   }
@@ -67,6 +57,8 @@ export const CategoryTileBody = ({ tile, isLoading, periodId }: ICategoryTileBod
           <span
             className={cn(
               'text-lg font-semibold whitespace-nowrap tabular-nums max-tablet:text-[15px]',
+              !isStill && value.length >= LONG_VALUE_LENGTH && 'tablet:text-base',
+              !isStill && value.length >= HUGE_VALUE_LENGTH && 'tablet:text-[13px]',
               flow === 'income' && Boolean(amount) && 'text-income-strong',
               (isStill || amount === null) && 'text-muted-foreground',
               isStill && 'text-sm font-medium max-tablet:text-[12.5px] max-tablet:leading-tight'
@@ -75,7 +67,6 @@ export const CategoryTileBody = ({ tile, isLoading, periodId }: ICategoryTileBod
             {value}
           </span>
         </SwapFade>
-        {tag}
         {/* Fora do SwapFade do valor: o translate dele prenderia o canto do celular. */}
         {deltaPct !== null && Boolean(amount) && (
           <div className={CATEGORY_PILL_CLASS}>
