@@ -9,16 +9,8 @@ import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { formatHoursLong } from './overtime-report.helpers';
-import { UpsertCompanyForm } from '@/forms/upsert-company.form';
 import { UpsertOvertimeForm } from '@/forms/upsert-overtime.form';
 import { useGetCompanies } from '@/api/generated/hooks/companies/companies';
-import { queryClient } from '@/contexts';
-import { getErrorMessage } from '@/lib/errors';
-import { CustomAxiosError } from '@/types/error.type';
-import {
-  getGetCompaniesQueryKey,
-  useDeleteCompaniesId,
-} from '@/api/generated/hooks/companies/companies';
 import { Company } from '@/api/generated';
 import type { OvertimeSummary } from '@/api/generated/types/OvertimeSummary';
 import {
@@ -28,17 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Briefcase,
-  Building2,
-  Clock,
-  Download,
-  FileText,
-  PencilIcon,
-  Plus,
-  Sheet,
-  Trash2,
-} from 'lucide-react';
+import { Briefcase, Building2, Clock, Download, FileText, Plus, Sheet } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,100 +33,12 @@ import { exportOvertimePdf } from './overtime-report.export';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
-import { ConfirmActionForm } from '@/forms/confirm-action';
 import { BlockError } from '@/components/states/block-error';
 import { OvertimeTable } from './overtime.table';
 import { OvertimeMonthNavigator } from './overtime-month-navigator';
 import { useOvertimeAction } from './overtime.action';
 import { ALL_COMPANIES } from './overtime-filter.constant';
-
-const CompaniesManager = () => {
-  const { data: companiesData, isLoading } = useGetCompanies();
-  let companies: Company[] = [];
-  if (companiesData?.data != null) companies = companiesData.data;
-
-  const { mutate: remove } = useDeleteCompaniesId({
-    mutation: {
-      onSuccess: () => {
-        toast.success('Empresa removida');
-        queryClient.invalidateQueries({ queryKey: getGetCompaniesQueryKey() });
-      },
-      onError: (error: CustomAxiosError) => {
-        toastError(getErrorMessage(error));
-      },
-    },
-  });
-
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-muted-foreground">
-          {companies.length} empresa{companies.length !== 1 ? 's' : ''} cadastrada
-          {companies.length !== 1 ? 's' : ''}
-        </span>
-        <BaseDialog
-          title="Nova empresa"
-          description="Cadastre uma nova empresa para registrar horas extras"
-          trigger={
-            <BaseButton clickAction="create" className="text-xs h-8 px-3">
-              Nova empresa
-            </BaseButton>
-          }
-        >
-          <UpsertCompanyForm />
-        </BaseDialog>
-      </div>
-
-      {isLoading ? (
-        <div className="text-sm text-muted-foreground text-center py-4">Carregando...</div>
-      ) : companies.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-6 text-center text-muted-foreground">
-          <Building2 className="size-10 opacity-40" />
-          <span className="text-sm">Nenhuma empresa cadastrada</span>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {companies.map((company: Company) => (
-            <div
-              key={company.id}
-              className="flex items-center justify-between rounded-md border border-border px-3 py-2"
-            >
-              <div className="flex flex-col">
-                <span className="text-sm font-medium">{company.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {FN_UTILS_NUMBERS.formatCurrency(company.hourlyRate)}/h
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <BaseDialog
-                  title="Editar empresa"
-                  description="Editar dados da empresa"
-                  trigger={
-                    <BaseButton variant="rowAction" size="icon" aria-label="Editar">
-                      <PencilIcon className="size-4" />
-                    </BaseButton>
-                  }
-                >
-                  <UpsertCompanyForm company={company} />
-                </BaseDialog>
-                <ConfirmActionForm
-                  onConfirm={() => remove({ id: company.id })}
-                  title="Remover empresa"
-                  description={`Remover a empresa "${company.name}"? Registros existentes serão mantidos.`}
-                  trigger={
-                    <BaseButton variant="rowActionDestructive" size="icon" aria-label="Remover">
-                      <Trash2 className="size-4" />
-                    </BaseButton>
-                  }
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
+import { CompaniesManager } from './companies-manager';
 
 const OvertimePage = () => {
   const [isExportingPdf, setIsExportingPdf] = useState(false);
