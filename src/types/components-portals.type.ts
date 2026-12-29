@@ -15,3 +15,10 @@ export interface IBaseDialogProps {
 export interface IDialogGuardContextValue {
   setGuard: (guard: CloseGuard | null) => void;
 }
+
+export interface IDiscardDialogProps {
+  open: boolean;
+  onKeepEditing: () => void;
+  onDiscard: () => void;
+  onCloseAutoFocus: (event: Event) => void;
+}

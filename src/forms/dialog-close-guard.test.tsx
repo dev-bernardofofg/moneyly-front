@@ -92,7 +92,7 @@ const FORMS = [
   ['transação existente', <UpsertTransactionForm key="15" transaction={transaction} />],
 ] as const;
 
-const confirmDiscard = vi.fn(() => false);
+const nativeConfirm = vi.fn(() => false);
 
 const openDialog = (form: React.ReactNode) => {
   const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
@@ -108,6 +108,14 @@ const openDialog = (form: React.ReactNode) => {
 
 const pressEscape = () => fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
 
+// A pergunta aberta esconde o formulário da árvore de acessibilidade.
+const nameInput = () => screen.getByRole('textbox', { hidden: true });
+
+const openEditedDialog = () => {
+  openDialog(<UpsertCategoryForm />);
+  fireEvent.input(nameInput(), { target: { value: 'Mercado' } });
+};
+
 beforeAll(() => {
   globalThis.ResizeObserver = class {
     observe() {}
@@ -118,8 +126,8 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
-  confirmDiscard.mockClear();
-  vi.stubGlobal('confirm', confirmDiscard);
+  nativeConfirm.mockClear();
+  vi.stubGlobal('confirm', nativeConfirm);
 });
 
 afterEach(() => {
@@ -134,26 +142,112 @@ describe('aviso de alterações não salvas', () => {
     pressEscape();
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(confirmDiscard).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
-  it('pede confirmação depois de digitar', () => {
-    openDialog(<UpsertCategoryForm />);
-    fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Mercado' } });
+  it('pede confirmação depois de digitar, sem o aviso do navegador', () => {
+    openEditedDialog();
 
     pressEscape();
 
-    expect(confirmDiscard).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('alertdialog', { name: 'Descartar alterações?' })).toBeInTheDocument();
+    expect(nameInput()).toHaveValue('Mercado');
+    expect(nativeConfirm).not.toHaveBeenCalled();
+  });
+
+  it('volta ao que foi digitado ao continuar editando', async () => {
+    openEditedDialog();
+    nameInput().focus();
+    pressEscape();
+    expect(screen.getByRole('button', { name: 'Continuar editando' })).toHaveFocus();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar editando' }));
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('dialog', { name: 'Formulário' })).toBeInTheDocument();
+    expect(nameInput()).toHaveValue('Mercado');
+    await waitFor(() => expect(nameInput()).toHaveFocus());
+  });
+
+  it('devolve o foco ao campo mesmo quando o clique fora já o tirou de lá', async () => {
+    openEditedDialog();
+    nameInput().focus();
+    screen.getByRole('dialog').focus();
+    pressEscape();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar editando' }));
+
+    await waitFor(() => expect(nameInput()).toHaveFocus());
+  });
+
+  it('volta ao campo da data quando o clique fora fecha também o calendário', async () => {
+    openDialog(<UpsertTransferForm />);
+    fireEvent.input(screen.getByLabelText('Valor'), { target: { value: '1000' } });
+    const datePicker = screen.getByRole('button', { name: /^Data: / });
+    datePicker.focus();
+    fireEvent.click(datePicker);
+    screen.getByRole('button', { name: 'Mês anterior' }).focus();
+    // O Radix só passa a ouvir o clique fora no ciclo seguinte à abertura.
+    await new Promise((resolve) => setTimeout(resolve));
+
+    const overlay = screen.getByRole('dialog', { name: 'Formulário' }).previousElementSibling!;
+    fireEvent.pointerDown(overlay, { button: 0 });
+    fireEvent.click(overlay);
+    fireEvent.click(await screen.findByRole('button', { name: 'Continuar editando' }));
+
+    await waitFor(() => expect(datePicker).toHaveFocus());
+  });
+
+  it('trata Esc na pergunta como continuar editando', async () => {
+    openEditedDialog();
+    pressEscape();
+
+    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' });
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('dialog', { name: 'Formulário' })).toBeInTheDocument();
+  });
+
+  it('fecha tudo ao descartar e abre limpo depois', async () => {
+    openEditedDialog();
+    pressEscape();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Descartar' }));
+
+    const trigger = await screen.findByRole('button', { name: 'Abrir' });
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    fireEvent.click(trigger);
+    expect(screen.getByRole('dialog', { name: 'Formulário' })).toBeInTheDocument();
+    expect(nameInput()).toHaveValue('');
+  });
+
+  it('some com a pergunta quando quem controla o dialog o fecha', async () => {
+    const renderControlled = (open: boolean) => (
+      <QueryClientProvider client={new QueryClient()}>
+        <BaseDialog trigger={<button>Abrir</button>} title="Formulário" open={open}>
+          <UpsertCategoryForm />
+        </BaseDialog>
+      </QueryClientProvider>
+    );
+    const { rerender } = render(renderControlled(true));
+    fireEvent.input(nameInput(), { target: { value: 'Mercado' } });
+    pressEscape();
+
+    rerender(renderControlled(false));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    rerender(renderControlled(true));
+
+    expect(screen.getByRole('dialog', { name: 'Formulário' })).toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
   it('fecha sem perguntar depois de salvar', async () => {
-    openDialog(<UpsertCategoryForm />);
-    fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Mercado' } });
+    openEditedDialog();
 
-    fireEvent.submit(screen.getByRole('textbox').closest('form')!);
+    fireEvent.submit(nameInput().closest('form')!);
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(confirmDiscard).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 });
