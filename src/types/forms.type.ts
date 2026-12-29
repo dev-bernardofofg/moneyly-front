@@ -45,6 +45,31 @@ export interface IUpsertCompanyFormProps {
 
 export interface IUpsertOvertimeFormProps {
   overtimeRecord?: OvertimeRecord;
+  // Dia de um registro novo, em yyyy-MM-dd.
+  defaultDate?: string;
+}
+
+export interface IPreviewRate {
+  rate: number;
+  isFrozen: boolean;
+}
+
+export type IRecordCompany = OvertimeRecord['company'];
+
+export interface IPreviewRateInput {
+  record?: OvertimeRecord;
+  company?: Company;
+  companyId: string;
+}
+
+export interface ICompanyOptionsInput {
+  companies: Company[] | null;
+  record?: IRecordCompany;
+}
+
+export interface IOvertimeInitialValuesInput {
+  record?: OvertimeRecord;
+  defaultDate?: string;
 }
 
 export interface IUpsertTransferFormProps {

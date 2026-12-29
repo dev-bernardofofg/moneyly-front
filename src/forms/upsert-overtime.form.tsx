@@ -19,25 +19,28 @@ import {
   usePostOvertime,
   usePutOvertimeId,
 } from '@/api/generated/hooks/overtime/overtime';
-import {
-  overtimeRange,
-  getUpsertOvertimeDefaultValues,
-  UpsertOvertimeSchema,
-} from '@/schemas/overtime.schema';
+import { overtimeRange, UpsertOvertimeSchema } from '@/schemas/overtime.schema';
+import { formatHoursShort } from '@/app/(routes)/(private)/overtime/overtime.helpers';
+import { MINUTES_PER_HOUR } from '@/app/(routes)/(private)/overtime/overtime.constant';
+import type { Company } from '@/api/generated';
 import type { PostOvertimeBody } from '@/api/generated/hooks/moneylyAPI.schemas';
 import type { IUpsertOvertimeFormProps } from '@/types/forms.type';
 import type { UpsertOvertimeFormValues } from '@/types/schemas.type';
-import { calcHours, toOvertimeFormValues } from './upsert-overtime.form.helpers';
+import {
+  calcHours,
+  companyOptions,
+  getOvertimeInitialValues,
+  previewAmount,
+  previewRate,
+} from './upsert-overtime.form.helpers';
 
 const FIELDS = ['companyId', 'description', 'date', 'start', 'end'] as const;
 
-export const UpsertOvertimeForm = ({ overtimeRecord }: IUpsertOvertimeFormProps) => {
+export const UpsertOvertimeForm = ({ overtimeRecord, defaultDate }: IUpsertOvertimeFormProps) => {
   const { form, onCreated, onUpdated, onError, DialogCloseHidden } =
     useUpsertDialog<UpsertOvertimeFormValues>({
       schema: UpsertOvertimeSchema,
-      defaultValues: overtimeRecord
-        ? toOvertimeFormValues(overtimeRecord)
-        : getUpsertOvertimeDefaultValues(),
+      defaultValues: getOvertimeInitialValues({ record: overtimeRecord, defaultDate }),
       invalidateKeys: [
         getGetOvertimeQueryKey(),
         getGetOvertimeSummaryQueryKey(),
@@ -57,10 +60,17 @@ export const UpsertOvertimeForm = ({ overtimeRecord }: IUpsertOvertimeFormProps)
 
   const { data: companies, isLoading: isLoadingCompanies } = useGetCompanies();
 
-  const selectedCompany = companies?.data?.find((c) => c.id === companyId);
+  let companyList: Company[] | null = null;
+  if (companies?.data != null) companyList = companies.data;
+  const options = companyOptions({ companies: companyList, record: overtimeRecord?.company });
   const hours = calcHours(date, start, end);
-  const preview =
-    hours !== null && selectedCompany ? Math.round(hours * selectedCompany.hourlyRate) : null;
+  const preview = previewRate({
+    record: overtimeRecord,
+    company: companyList?.find((company) => company.id === companyId),
+    companyId,
+  });
+  let rateSource = 'valor atual da empresa';
+  if (preview?.isFrozen) rateSource = 'valor deste registro';
 
   const { mutate: createOvertime, isPending: isCreating } = usePostOvertime({
     mutation: {
@@ -106,22 +116,29 @@ export const UpsertOvertimeForm = ({ overtimeRecord }: IUpsertOvertimeFormProps)
             label="Empresa"
             isLoading={isLoadingCompanies}
             emptyMessage="Nenhuma empresa. Cadastre em Gerenciar empresas."
-            options={
-              companies?.data?.map((c) => ({
-                label: c.name,
-                value: c.id,
-              })) || []
-            }
+            options={options}
           />
-          <BaseShiftPicker control={form.control} dateName="date" startName="start" endName="end" />
-          {hours !== null && preview !== null && (
-            <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-              {hours.toFixed(2).replace('.', ',')} h ={' '}
-              <span className="font-semibold text-foreground">
-                {FN_UTILS_NUMBERS.formatCurrency(preview)}
-              </span>
+          <div>
+            <BaseShiftPicker
+              control={form.control}
+              dateName="date"
+              startName="start"
+              endName="end"
+            />
+            {/* A região fica sempre montada: criada junto com o texto, o leitor não anuncia. */}
+            <div aria-live="polite" aria-atomic="true">
+              {hours !== null && preview !== null && (
+                <div className="mt-3 rounded-md border border-border bg-muted/40 px-3 py-2 tabular-nums">
+                  <p className="text-xl font-semibold text-foreground">
+                    {`${formatHoursShort(Math.round(hours * MINUTES_PER_HOUR))} = ${FN_UTILS_NUMBERS.formatCurrency(previewAmount(hours, preview.rate))}`}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {`${FN_UTILS_NUMBERS.formatCurrency(preview.rate)}/h, ${rateSource}`}
+                  </p>
+                </div>
+              )}
             </div>
-          )}
+          </div>
           <BaseInput
             control={form.control}
             name="description"

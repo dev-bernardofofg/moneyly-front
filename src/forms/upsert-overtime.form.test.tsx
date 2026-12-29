@@ -1,8 +1,11 @@
 import { getGetOverviewForecastQueryKey } from '@/api/generated/hooks/overview/overview';
 import { Dialog } from '@/components/ui/dialog';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UpsertOvertimeForm } from './upsert-overtime.form';
+import type { Company, OvertimeRecord } from '@/api/generated';
+import type { GetCompanies200 } from '@/api/generated/hooks/moneylyAPI.schemas';
+import type { IUpsertOvertimeFormProps } from '@/types/forms.type';
 
 const captured = vi.hoisted(() => ({ invalidateKeys: [] as readonly (readonly unknown[])[] }));
 
@@ -17,8 +20,17 @@ vi.mock('@/hooks/use-upsert-dialog', async () => {
     },
   };
 });
+const companiesQuery = vi.hoisted(() => ({
+  data: { data: [] } as GetCompanies200 | undefined,
+  isLoading: false,
+  isPending: false,
+  isLoadingError: false,
+  fetchStatus: 'idle',
+  refetch: vi.fn(),
+}));
+
 vi.mock('@/api/generated/hooks/companies/companies', () => ({
-  useGetCompanies: () => ({ data: { data: [] }, isLoading: false }),
+  useGetCompanies: () => ({ ...companiesQuery }),
 }));
 vi.mock('@/api/generated/hooks/categories/categories', () => ({
   useGetCategories: () => ({ data: { data: [] }, isLoading: false }),
@@ -34,7 +46,39 @@ vi.mock('@tanstack/react-query', async (importOriginal) => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
 
-afterEach(cleanup);
+const company = (id: string, name: string, hourlyRate: number): Company => ({
+  id,
+  userId: 'user-1',
+  name,
+  hourlyRate,
+  isActive: true,
+  createdAt: '2026-01-01T12:00:00.000Z',
+  updatedAt: '2026-01-01T12:00:00.000Z',
+});
+
+// 18:00 às 22:15 no fuso de São Paulo.
+const RECORD = {
+  id: 'record-1',
+  companyId: 'company-1',
+  company: { id: 'company-1', name: 'Oficina Marés' },
+  description: null,
+  hourlyRateSnapshot: 3500,
+  startTime: '2026-12-10T21:00:00.000Z',
+  endTime: '2026-12-11T01:15:00.000Z',
+} as unknown as OvertimeRecord;
+
+const renderForm = (props: IUpsertOvertimeFormProps = {}) =>
+  render(
+    <Dialog>
+      <UpsertOvertimeForm {...props} />
+    </Dialog>
+  );
+
+afterEach(() => {
+  cleanup();
+  companiesQuery.data = { data: [] };
+  companiesQuery.isLoadingError = false;
+});
 
 describe('UpsertOvertimeForm', () => {
   it('invalidates the forecast so the next payment reflects the saved hours', () => {
@@ -55,5 +99,40 @@ describe('UpsertOvertimeForm', () => {
     );
 
     expect(screen.queryByText(/categoria/i)).toBeNull();
+  });
+});
+
+describe('UpsertOvertimeForm when editing', () => {
+  it('previews the frozen rate when editing', () => {
+    companiesQuery.data = { data: [company('company-1', 'Oficina Marés', 4200)] };
+    renderForm({ overtimeRecord: RECORD });
+
+    const preview = screen.getByText('4h15 = R$ 148,75');
+    expect(preview.closest('[aria-live="polite"]')).not.toBeNull();
+    expect(screen.getByText('R$ 35,00/h, valor deste registro')).toBeInTheDocument();
+  });
+
+  it('shows the removed company in the select', () => {
+    companiesQuery.data = { data: [company('company-2', 'Ateliê Cambuí', 4200)] };
+    renderForm({ overtimeRecord: RECORD });
+
+    expect(screen.getByRole('combobox', { name: 'Empresa' })).toHaveTextContent(
+      'Oficina Marés (removida)'
+    );
+    expect(screen.getByText('R$ 35,00/h, valor deste registro')).toBeInTheDocument();
+  });
+});
+
+describe('UpsertOvertimeForm on a new shift', () => {
+  it('starts on the given date', () => {
+    renderForm({ defaultDate: '2026-12-10' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dia, início e fim' }));
+    fireEvent.click(screen.getByRole('button', { name: '18' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo' }));
+    fireEvent.click(screen.getByRole('button', { name: '21' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Concluir' }));
+
+    expect(screen.getByText('10/12/26 · 18:00 → 21:00')).toBeInTheDocument();
   });
 });
