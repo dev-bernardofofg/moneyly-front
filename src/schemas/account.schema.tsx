@@ -34,6 +34,10 @@ export const AccountSchema = z
     message: 'Informe o dia de vencimento',
     path: ['dueDay'],
   })
+  .refine((data) => data.type === 'credit_card' || data.openingBalance !== '-', {
+    message: 'Informe o valor do saldo',
+    path: ['openingBalance'],
+  })
   .refine(
     (data) => data.type === 'credit_card' || !data.openingBalance || !!data.openingBalanceDate,
     {
