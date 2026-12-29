@@ -3,10 +3,11 @@ import { cn } from '@/lib/utils';
 import type { ICompanyBlocksProps } from '@/types/routes-overtime.type';
 import { formatHoursLong } from './overtime-report.helpers';
 import { companyLabel, formatHoursShort } from './overtime.helpers';
-import { MINUTES_PER_HOUR } from './overtime.constant';
+import { MINUTES_PER_HOUR, REMOVED_SUFFIX } from './overtime.constant';
 
 export const CompanyBlocks = ({ slices, selectedId, onToggle }: ICompanyBlocksProps) => {
   if (slices.length < 2) return null;
+  const hasRemoved = slices.some((slice) => slice.isRemoved);
 
   return (
     <div
@@ -34,6 +35,8 @@ export const CompanyBlocks = ({ slices, selectedId, onToggle }: ICompanyBlocksPr
               'h-12 min-w-[76px] cursor-pointer overflow-hidden rounded-[10px] border-2 px-2 text-left whitespace-nowrap',
               // O anel por dentro: a rolagem do grupo cortaria um anel por fora.
               'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset',
+              // Com uma marca de terceira linha, todos alinham por cima: senão as horas desencontram.
+              hasRemoved && 'flex flex-col',
               isSelected
                 ? 'border-primary-strong bg-primary-strong/34 text-foreground'
                 : 'border-transparent bg-muted first:bg-primary-strong/14'
@@ -48,8 +51,11 @@ export const CompanyBlocks = ({ slices, selectedId, onToggle }: ICompanyBlocksPr
                 !isSelected && 'text-muted-foreground'
               )}
             >
-              {name}
+              {slice.name}
             </span>
+            {slice.isRemoved && (
+              <span className="block text-[10px] leading-none">{REMOVED_SUFFIX}</span>
+            )}
           </button>
         );
       })}

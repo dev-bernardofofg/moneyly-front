@@ -1,5 +1,5 @@
 import type { ICompanySlice } from '@/types/routes-overtime.type';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CompanyBlocks } from './company-blocks';
 
@@ -44,8 +44,9 @@ describe('CompanyBlocks', () => {
     const removed = { ...slice('mares', 'Oficina Marés', 60), isRemoved: true };
     render(<CompanyBlocks slices={[slices[0], removed]} selectedId={null} onToggle={vi.fn()} />);
 
-    expect(
-      screen.getByRole('button', { name: /^Oficina Marés \(removida\): 1h,/ })
-    ).toHaveTextContent('Oficina Marés (removida)');
+    const block = screen.getByRole('button', { name: /^Oficina Marés \(removida\): 1h,/ });
+    // A marca tem linha própria: as reticências cortam só o nome.
+    expect(within(block).getByText('(removida)')).not.toHaveClass('truncate');
+    expect(within(block).getByText('Oficina Marés')).toHaveClass('truncate');
   });
 });
