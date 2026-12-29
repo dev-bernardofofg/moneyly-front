@@ -206,6 +206,8 @@ export const usePushRegistration = (): IPushNotifications => {
 
       const messaging = await getMessagingClient();
       if (messaging) await unregister(messaging);
+      // Antes do DELETE: se ele falhar, a próxima carga não pode registrar de novo.
+      localStorage.setItem(PUSH_OPT_OUT_STORAGE_KEY, '1');
 
       // Rede de segurança: se o unregister não emitiu onUnregistered (device
       // que já não estava registrado no FCM), removemos do backend na mão.
@@ -214,7 +216,6 @@ export const usePushRegistration = (): IPushNotifications => {
         localStorage.removeItem(PUSH_FID_STORAGE_KEY);
       }
 
-      localStorage.setItem(PUSH_OPT_OUT_STORAGE_KEY, '1');
       setFid(null);
       toast.success('Notificações desativadas neste dispositivo');
     } catch (error) {

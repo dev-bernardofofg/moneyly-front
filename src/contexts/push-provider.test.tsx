@@ -210,13 +210,29 @@ describe('PushProvider', () => {
   });
 
   it('keeps the choice when disabling fails', async () => {
-    mocks.deleteDevice.mockRejectedValue(new Error('offline'));
+    mocks.unregister.mockRejectedValue(new Error('offline'));
     await mount();
 
     await click('disable');
 
     expect(toastError).toHaveBeenCalledWith('Não foi possível desativar as notificações');
     expect(localStorage.getItem('push_opt_out')).toBeNull();
+  });
+
+  it('stays off after a reload when only the server removal fails', async () => {
+    mocks.deleteDevice.mockRejectedValue(new Error('offline'));
+    const { unmount } = await mount();
+
+    await click('disable');
+
+    expect(toastError).toHaveBeenCalledWith('Não foi possível desativar as notificações');
+    expect(localStorage.getItem('push_opt_out')).toBe('1');
+
+    unmount();
+    mocks.register.mockClear();
+    await mount();
+
+    expect(mocks.register).not.toHaveBeenCalled();
   });
 
   it('waits for the device registration in flight before disabling', async () => {
