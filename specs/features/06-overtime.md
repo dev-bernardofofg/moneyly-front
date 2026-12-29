@@ -4,208 +4,64 @@ status: concluida
 lado: front
 ---
 
-# F7 (Front) — Registro de Horas Extras (Overtime)
+# F7 (Front): Horas extras em ritmo e plantões
 
-**Status:** Done. Espelha `moneyly-back/specs/features/06-overtime.md`.
-
----
+Espelha `moneyly-back/specs/features/06-overtime.md`. A tela responde quanto o mês rendeu, se é mais ou menos que antes e quando o dinheiro cai, e deixa registrar um plantão a partir do dia.
 
 ## Rota
 
 `/overtime` → `src/app/(routes)/(private)/overtime/page.tsx`
 
----
+## Mês civil
 
-## Período
+A tela anda por mês civil (`month`/`year` do registro, no fuso de São Paulo), com navegador próprio. Não usa o período financeiro. As horas do mês M são pagas no salário do mês M+1.
 
-Overtime filtra por **mês civil** (`month`/`year`) derivado de `startTime`, não por `periodId` financeiro.
-O front extrai `month`/`year` do `startDate` do período selecionado no `PeriodProvider`:
+## Dados
 
-```ts
-const d = new Date(selectedPeriod.startDate);
-month = d.getMonth() + 1;
-year = d.getFullYear();
-```
+| Hook                     | Endpoint                 | Uso                                                      |
+| ------------------------ | ------------------------ | -------------------------------------------------------- |
+| `useOvertimeRecords`     | `GET /overtime/`         | Histórico inteiro, sem mês, `limit=100`, página a página |
+| `useCompanies`           | `GET /companies`         | Nomes, taxas e quais foram removidas                     |
+| `useGetOverviewForecast` | `GET /overview/forecast` | `freeBalance.nextPayment`                                |
+| `getOvertimeExport`      | `GET /overtime/export`   | CSV do mês visto, com a empresa do filtro                |
+| `useDeleteOvertimeId`    | `DELETE /overtime/:id`   | Invalida horas extras, resumo e Saldo Livre              |
+| `usePost/PutOvertime`    | `POST` e `PUT /overtime` | No formulário, com as mesmas invalidações                |
 
-A transaction gerada internamente pelo back recebe `periodId` financeiro normalmente — transparente pro front.
+- `GET /overtime/summary` não é mais usado pela tela.
+- Trocar de mês ou de filtro não faz requisição.
+- Uma página que falha vira erro com "Tentar de novo": nunca um total parcial.
+- Editar ou remover empresa também recarrega o histórico, porque o plantão carrega o nome dela.
 
----
+## Tela
 
-## Entidades consumidas
+A barra do topo tem "Exportar", "Empresas" e "Nova hora extra" (abaixo de 997 px, no FAB; lá "Exportar" abre um diálogo com PDF e CSV). Abaixo: navegador de mês, resumo da lista (só em Plantões), chip do filtro e as abas **Ritmo** e **Plantões N**.
 
-### `OvertimeRecord`
+### Ritmo
 
-```ts
-{
-  id: string;
-  companyId: string;
-  description: string | null;
-  startTime: string; // ISO UTC
-  endTime: string; // ISO UTC
-  hoursWorked: string; // decimal como string → parseFloat()
-  hourlyRateSnapshot: number; // centavos, congelado no momento do registro
-  amount: number; // centavos, hoursWorked × hourlyRateSnapshot
-  periodId: string | null;
-  transactionId: string | null;
-  month: number; // 1–12, mês civil de startTime — pendente openapi update
-  year: number; // ano de startTime — pendente openapi update
-  company: {
-    id: string;
-    name: string;
-  } // eager loaded
-}
-```
+| Bloco         | Arquivo                    | Mostra                                                                                       |
+| ------------- | -------------------------- | -------------------------------------------------------------------------------------------- |
+| Medidor       | `overtime-gauge-panel.tsx` | Valor, horas e dias; fração do maior mês; comparação com o mês anterior (até aqui, no atual) |
+| Empresas      | `company-blocks.tsx`       | Só com 2 ou mais no mês; um toque filtra, o segundo limpa                                    |
+| Pagamento     | `payment-note.tsx`         | "Cai em", "Entra no salário de" ou "Entrou no salário de"                                    |
+| Ritmo do mês  | `rhythm-panel.tsx`         | Horas somadas dia a dia contra o mês anterior e a média; uma barra por dia                   |
+| Mês a mês     | `month-columns-panel.tsx`  | 8 colunas; tocar troca o mês                                                                 |
+| Calendário    | `shift-calendar-panel.tsx` | Semana começa na segunda; intensidade por horas; ponto com 2 ou mais plantões                |
+| Dia escolhido | `day-panel.tsx`            | Plantões do dia, editar, remover, "Ver na lista" e "Registrar neste dia"                     |
 
-### `OvertimeSummary`
+Ordem abaixo de 768 px: medidor, calendário, dia, gráfico, mês a mês. Acima: medidor, gráfico, mês a mês, calendário e dia. A ordem é a do DOM, sem `order` do CSS. O medidor fica ao lado do gráfico a partir de 997 px; os três blocos de baixo dividem uma linha a partir de 1280 px.
 
-```ts
-{
-  periodId: string;
-  totalHours: number;
-  totalAmount: number;
-  byCompany: {
-    companyId: string;
-    companyName: string;
-    hours: number;
-    amount: number;
-  }
-  [];
-}
-```
+### Plantões
 
-### `Company`
+`overtime.table.tsx` sobre os registros do mês já carregados, com a paginação atual. O rodapé diz "Total do mês" ou "Total do mês · {empresa}". O dia escolhido por toque fica destacado e a lista abre na página dele. Mês vazio oferece registrar.
 
-```ts
-{
-  id: string;
-  name: string;
-  hourlyRate: number; // centavos
-  isActive: boolean;
-}
-```
+## Regras
 
----
+- Dinheiro em centavos. Minutos de um registro: `round(hoursWorked × 60)`. Na tela, "49h30"; a forma "49h 30min" fica em nome acessível, tabela e exportação.
+- O maior mês olha todo o histórico; o gráfico, a média e as colunas olham 8 meses. A média só aparece com 2 ou mais meses com plantão.
+- O filtro de empresa vale para medidor, gráficos, calendário, dia, tabela, total e exportação. Volta para todas quando o mês visto não tem a empresa. Empresa removida aparece como "(removida)" e continua filtrável; o chip sempre limpa.
+- Sem salário cadastrado ou com o forecast em erro, a tela não inventa valor: diz só em qual salário as horas entram.
+- A prévia do formulário usa a taxa congelada do registro enquanto a empresa não muda.
 
-## Hooks gerados
+## Fora
 
-| Hook                    | Endpoint                | Params                                                    |
-| ----------------------- | ----------------------- | --------------------------------------------------------- |
-| `useGetOvertime`        | `GET /overtime/`        | `{ month?, year?, companyId?, page?, limit? }` — paginado |
-| `useGetOvertimeSummary` | `GET /overtime/summary` | `{ month, year }` (obrigatórios)                          |
-| `usePostOvertime`       | `POST /overtime/`       | body: `PostOvertimeBody`                                  |
-| `usePutOvertimeId`      | `PUT /overtime/:id`     | body: `PutOvertimeIdBody`                                 |
-| `useDeleteOvertimeId`   | `DELETE /overtime/:id`  | —                                                         |
-| `useGetCompanies`       | `GET /companies/`       | —                                                         |
-| `usePostCompanies`      | `POST /companies/`      | body: `PostCompaniesBody`                                 |
-| `usePutCompaniesId`     | `PUT /companies/:id`    | body: `PutCompaniesIdBody`                                |
-| `useDeleteCompaniesId`  | `DELETE /companies/:id` | —                                                         |
-
----
-
-## Schemas Zod
-
-`src/schemas/overtime.schema.tsx`
-
-### `UpsertCompanySchema`
-
-```ts
-{ name: string (min 1), hourlyRate: string (texto da máscara, ex. "1.234,56"; maior que zero) }
-```
-
-### `UpsertOvertimeSchema`
-
-```ts
-{
-  companyId: string (uuid),
-  categoryId: string (opcional, uuid ou vazio),
-  description: string (opcional),
-  startTime: string (YYYY-MM-DDTHH:mm),
-  endTime: string (YYYY-MM-DDTHH:mm),
-}
-// superRefine: new Date(endTime) > new Date(startTime)
-```
-
----
-
-## Componentes
-
-### `BaseDateTimePicker`
-
-`src/components/forms/base-date-time-picker.tsx`
-
-- Popover com calendário ShadCN (`react-day-picker v9`) + selects de hora (00–23) e minuto (múltiplos de 5)
-- Cabeçalho custom (select de ano + nome do mês + prev/next) sobrepõe o nav nativo (oculto via `classNames={{ nav: 'hidden', month_caption: 'hidden' }}`)
-- Valor armazenado no RHF como `"YYYY-MM-DDTHH:mm"` (sem segundos, sem Z)
-- Display: `"dd/MM/yy · HH:mm"` via `format(parseISO(`${value}:00`))`
-- Props: `disableFutureDates`, `disablePastDates`
-
-### `UpsertOvertimeForm`
-
-`src/forms/upsert-overtime.form.tsx`
-
-- Create / Update via `useUpsertDialog`
-- Campos: `companyId` (BaseSelect), `startTime` + `endTime` (BaseDateTimePicker, grid 2 cols), preview de horas + valor, `description` (opcional), `categoryId` (opcional)
-- Preview live: `calcHours(startTime, endTime)` × `selectedCompany.hourlyRate`
-- Conversão: `toDatetimeLocal(iso)` no defaultValues (edit), `toISO(datetimeLocal)` no submit
-- `categoryId: data.categoryId || undefined` — string vazio → omitido (back usa fallback "Salário")
-
-### `UpsertCompanyForm`
-
-`src/forms/upsert-company.form.tsx`
-
-- Campos: `name`, `hourlyRate` (input `money`; vai em centavos no submit, via `formatMoneyInputToCents`)
-- Invalida `getGetCompaniesQueryKey()` em success
-
-### `OvertimeTable`
-
-`src/app/(routes)/(private)/overtime/overtime.table.tsx`
-
-- Colunas: Empresa (`company.name`), Data (`startTime dd/MM/yyyy`), Horário (`HH:mm → HH:mm`), Horas (`hoursWorked` → `12h 30min`), Valor (`amount`, BRL)
-- Ações: editar (BaseDialog + UpsertOvertimeForm), remover (ConfirmActionForm)
-- Invalida `getGetOvertimeQueryKey()` + `getGetOvertimeSummaryQueryKey()` em success
-
-### `CompaniesManager` (inline na page)
-
-- Lista empresas com nome + taxa/h
-- Ações: editar (BaseDialog + UpsertCompanyForm), remover (ConfirmActionForm → `useDeleteCompaniesId`)
-- Botão "Nova empresa"
-
----
-
-## Layout da página
-
-```
-Header
-  ├── [desktop] "Empresas" (BaseDialog → CompaniesManager)
-  ├── [desktop] "Nova hora extra" (BaseDialog → UpsertOvertimeForm)
-  └── [mobile]  FAB → CompaniesManager | UpsertOvertimeForm
-
-PeriodNavigatorWrapper
-
-StaggeredFade grid-cols-2
-  ├── BaseStats "Total Horas"  (totalHours, Clock)
-  └── BaseStats "Total Valor"  (totalAmount, Briefcase, isMonetary)
-
-OvertimeTable
-```
-
----
-
-## Invariantes / decisões front
-
-- `hoursWorked` chega como **string decimal** (horas, não dinheiro) → `parseFloat()` antes de usar
-- `amount` e `hourlyRateSnapshot` chegam em **centavos** (inteiro) → exibir com `FN_UTILS_NUMBERS.formatCurrency(cents)`
-- `startTime`/`endTime` chegam como ISO UTC → `format(new Date(iso), ...)` para exibição
-- Validação `endTime > startTime` feita no Zod (`superRefine`) antes de enviar ao back
-- `categoryId` vazio é convertido para `undefined` no submit (back usa "Salário" como fallback)
-- `hourlyRate` da empresa chega em **centavos** (inteiro) — `Math.round(hours * hourlyRate)` no preview live
-- Summary usa `byCompany[]` mas **não está sendo renderizado** na UI ainda (só `totalHours` + `totalAmount`)
-- Soft-delete de empresa no back (`isActive = false`) — front não distingue: `GET /companies/` já filtra ativas
-
----
-
-## Não feito (v1)
-
-- `byCompany` breakdown no summary não renderizado — oportunidade de gráfico por empresa
-- Filtro por `companyId` na listagem não exposto na UI
-- Exportar horas como CSV (análogo ao transactions export)
+- Endpoint e migration. O PDF não foi redesenhado.
