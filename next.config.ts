@@ -12,10 +12,12 @@ const apiOrigin = process.env.NEXT_PUBLIC_API_URL
   : '';
 
 // 'unsafe-inline' em script: o Next injeta script inline de hidratação e não usamos nonce.
+// 'wasm-unsafe-eval': o react-pdf usa WebAssembly no PDF de horas extras. A falta dele só aparece
+// no build, porque no dev o 'unsafe-eval' já libera WebAssembly.
 // 'unsafe-eval' só no dev (React Refresh).
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval' " : ''}${GOOGLE_SIGN_IN}client ${GSTATIC}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${isDev ? "'unsafe-eval' " : ''}${GOOGLE_SIGN_IN}client ${GSTATIC}`,
   `style-src 'self' 'unsafe-inline' ${GOOGLE_SIGN_IN}style`,
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
