@@ -27,7 +27,7 @@ import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
 import type { IPushNotifications, PushAction, PushStatus } from '@/types/hooks.type';
 import { NOTIFICATIONS_QUERY_PARAMS } from '@/components/notifications/notification-bell.constant';
-import { registerMessagingSw } from './use-push-notifications.helpers';
+import { registerMessagingSw, watchNotificationPermission } from './use-push-notifications.helpers';
 
 // Uma instância só, no PushProvider: cada chamada registraria o dispositivo de novo.
 export const usePushRegistration = (): IPushNotifications => {
@@ -36,8 +36,10 @@ export const usePushRegistration = (): IPushNotifications => {
   const [status, setStatus] = useState<PushStatus>('checking');
   const [fid, setFid] = useState<string | null>(null);
   const [pending, setPending] = useState<PushAction | null>(null);
+  const [permissionChanges, setPermissionChanges] = useState(0);
   const silentSyncRef = useRef<Promise<void> | null>(null);
   const deviceSyncRef = useRef<Promise<boolean> | null>(null);
+  const enablingRef = useRef(false);
 
   /**
    * register() não devolve o FID — ele chega pelo handler de onRegistered, e o
@@ -110,7 +112,17 @@ export const usePushRegistration = (): IPushNotifications => {
       active = false;
       unsubscribes.forEach((unsubscribe) => unsubscribe());
     };
-  }, [user, attachRegistrationHandlers]);
+  }, [user, permissionChanges, attachRegistrationHandlers]);
+
+  // Liberar ou bloquear pelo cadeado não recarrega a página. Durante o enable()
+  // quem registra é ele.
+  useEffect(
+    () =>
+      watchNotificationPermission(() => {
+        if (!enablingRef.current) setPermissionChanges((count) => count + 1);
+      }),
+    []
+  );
 
   // Push com o app em foco não passa pelo service worker: o Firebase entrega
   // aqui e nós mostramos um toast, além de atualizar o sino.
@@ -142,6 +154,7 @@ export const usePushRegistration = (): IPushNotifications => {
 
   const enable = useCallback(async () => {
     setPending('enable');
+    enablingRef.current = true;
     try {
       const messaging = await getMessagingClient();
       if (!messaging) {
@@ -177,6 +190,7 @@ export const usePushRegistration = (): IPushNotifications => {
       console.error('[push] falha ao ativar notificações', error);
       toastError('Não foi possível ativar as notificações');
     } finally {
+      enablingRef.current = false;
       setPending(null);
     }
   }, [attachRegistrationHandlers]);

@@ -35,7 +35,8 @@ vi.mock('@/api/generated/hooks/notifications/notifications', () => ({
   deleteNotificationsDevicesFid: mocks.deleteDevice,
   getGetNotificationsQueryKey: () => ['notifications'],
 }));
-vi.mock('@/hooks/use-push-notifications.helpers', () => ({
+vi.mock('@/hooks/use-push-notifications.helpers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/use-push-notifications.helpers')>()),
   registerMessagingSw: vi.fn().mockResolvedValue({}),
 }));
 vi.mock('@/lib/toast', () => ({ toastError: vi.fn() }));
@@ -46,6 +47,16 @@ const requestPermission = vi.fn();
 const stubPermission = (permission: NotificationPermission) => {
   requestPermission.mockResolvedValue(permission);
   vi.stubGlobal('Notification', { permission, requestPermission });
+};
+
+// O jsdom não tem a Permissions API.
+const permissionStatus = new EventTarget();
+
+const changePermission = async (permission: NotificationPermission) => {
+  stubPermission(permission);
+  await act(async () => {
+    permissionStatus.dispatchEvent(new Event('change'));
+  });
 };
 
 const deferred = () => {
@@ -61,6 +72,10 @@ const deferred = () => {
 const deliverFid = () => mocks.onRegistered.mock.lastCall?.[1]('fid-1');
 
 beforeEach(() => {
+  Object.defineProperty(navigator, 'permissions', {
+    configurable: true,
+    value: { query: vi.fn().mockResolvedValue(permissionStatus) },
+  });
   stubPermission('granted');
   mocks.onRegistered.mockReturnValue(() => {});
   // Como o SDK: o FID chega pelo handler montado, não pelo retorno.
@@ -77,6 +92,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.clearAllMocks();
+  Reflect.deleteProperty(navigator, 'permissions');
 });
 
 const Consumer = ({ name }: Pick<HTMLInputElement, 'name'>) => {
@@ -274,6 +290,41 @@ describe('PushProvider', () => {
     expect(toastError).toHaveBeenCalledWith('Não foi possível ativar as notificações');
     expect(toast.success).not.toHaveBeenCalled();
     expect(read('profile', 'enabled')).toBe('false');
+  });
+
+  it('follows the permission unblocked in the browser', async () => {
+    stubPermission('denied');
+    await mount();
+
+    await changePermission('granted');
+
+    expect(read('profile', 'status')).toBe('granted');
+    expect(read('profile', 'enabled')).toBe('true');
+    expect(mocks.register).toHaveBeenCalledTimes(1);
+  });
+
+  it('follows the permission blocked in the browser', async () => {
+    await mount();
+
+    await changePermission('denied');
+
+    expect(read('profile', 'status')).toBe('denied');
+    expect(read('profile', 'enabled')).toBe('false');
+  });
+
+  it('registers once when the permission is granted while enabling', async () => {
+    stubPermission('default');
+    await mount();
+    requestPermission.mockImplementation(async () => {
+      // Sem act: o clique já está dentro de um.
+      stubPermission('granted');
+      permissionStatus.dispatchEvent(new Event('change'));
+      return 'granted';
+    });
+
+    await click('enable');
+
+    expect(mocks.register).toHaveBeenCalledTimes(1);
   });
 
   it('throws outside the provider', () => {
