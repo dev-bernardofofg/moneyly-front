@@ -4,6 +4,7 @@ import { SwapFade } from '@/components/motions/swap-fade';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { IShortcutTileProps } from '@/types/routes-profile.type';
+import { onlineManager } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRef } from 'react';
@@ -66,8 +67,8 @@ export const ShortcutTile = ({
                 aria-label={retryShortcutLabel(title)}
                 className="relative z-10 h-8 self-start text-[13px]"
                 onClick={() => {
-                  // O botão some ao recarregar: o foco vai para o link do painel.
-                  linkRef.current?.focus();
+                  // O botão some ao recarregar: o foco vai para o link do painel. Sem rede ele fica.
+                  if (onlineManager.isOnline()) linkRef.current?.focus();
                   onRetry();
                 }}
               >

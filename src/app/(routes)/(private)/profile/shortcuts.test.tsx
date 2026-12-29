@@ -147,6 +147,17 @@ describe.each(TILES)('$title shortcut', ({ title, href, url, Tile }) => {
     skeletons.forEach((skeleton) => expect(skeleton).toHaveClass('pointer-events-none'));
   });
 
+  it('keeps focus on retry while offline, as the button stays', async () => {
+    onlineManager.setOnline(false);
+    show(<Tile />);
+
+    const retry = await screen.findByRole('button', { name: `Tentar de novo: ${title}` });
+    retry.focus();
+    fireEvent.click(retry);
+
+    expect(retry).toHaveFocus();
+  });
+
   it('is unavailable, not loading forever, when offline', async () => {
     onlineManager.setOnline(false);
     show(<Tile />);
