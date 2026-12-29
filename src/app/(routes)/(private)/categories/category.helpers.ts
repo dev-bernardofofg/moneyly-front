@@ -73,8 +73,10 @@ const expenseAverageOf = (insights: FinancialInsights, categoryId: string): numb
 const kindOf = ({ movements, expenseAverage }: IKindInput): CategoryTileKind => {
   const spent = total(movements.map((movement) => movement.spent));
   const earned = total(movements.map((movement) => movement.earned || 0));
-  if (earned > spent) return CATEGORY_TILE_KIND.income;
-  if (spent > 0 || expenseAverage !== null) return CATEGORY_TILE_KIND.expense;
+  // Estorno deixa a soma do gasto em zero ou negativa: sem entrada não é entrada, e há histórico.
+  if (earned > 0 && earned > spent) return CATEGORY_TILE_KIND.income;
+  const hasSpending = movements.some((movement) => movement.spent !== 0);
+  if (hasSpending || expenseAverage !== null) return CATEGORY_TILE_KIND.expense;
   const isLoading = movements.some((movement) => movement.earned === null);
   if (isLoading) return CATEGORY_TILE_KIND.unknown;
   return CATEGORY_TILE_KIND.unused;

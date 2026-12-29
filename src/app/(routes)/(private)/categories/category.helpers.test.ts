@@ -349,6 +349,20 @@ describe('buildCategoryTiles', () => {
     expect(gifts.columns.map((column) => column.amount)).toEqual([0, 0, 0]);
   });
 
+  it.each([
+    ['nets to zero', 100, -100],
+    ['is only a refund', -100, 0],
+  ])('keeps as an expense a category whose history %s', (_, first, second) => {
+    const [leisure] = buildCategoryTiles({
+      categories: listed('Lazer'),
+      insights: withSpending([{ Lazer: first }, { Lazer: second }, {}]),
+      flows: emptyFlows,
+    });
+
+    expect(leisure).toMatchObject({ kind: 'expense', amount: 0 });
+    expect(leisure.columns.map((column) => column.amount)).toEqual([first, second, 0]);
+  });
+
   it('ignores card-unposted and hidden ids', () => {
     const tiles = buildCategoryTiles({
       categories: listed('Contas'),
