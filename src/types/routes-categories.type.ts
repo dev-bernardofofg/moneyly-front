@@ -192,6 +192,8 @@ export interface ICategoryView {
   accounts: ICategoryAccountRow[];
   selectableIds: string[];
   valuesLoading: boolean;
+  // Alguma entrada do histórico ainda não respondeu.
+  incomeLoading: boolean;
   hiddenError: boolean;
   spentById: Map<string, number>;
   select: (id: string) => void;

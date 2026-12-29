@@ -8,6 +8,7 @@ import { BlockError } from '@/components/states/block-error';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { UpsertCategoryForm } from '@/forms/upsert-category.form';
 import { cn } from '@/lib/utils';
+import type { ICategoryTile } from '@/types/routes-categories.type';
 import { Tag } from 'lucide-react';
 import { useRef } from 'react';
 import { CategoriesSkeleton } from './categories-skeleton';
@@ -38,6 +39,10 @@ const CategoriesPage = () => {
     view.retry();
   };
 
+  // Valor que ainda espera as entradas é carregando, não indisponível.
+  const isTileLoading = (tile: ICategoryTile) =>
+    valuesLoading || (view.incomeLoading && tile.amount === null);
+
   let panel: React.ReactNode = null;
   if (selected) {
     panel = (
@@ -46,7 +51,7 @@ const CategoriesPage = () => {
         periodId={periodId}
         accounts={view.accounts}
         selectableIds={view.selectableIds}
-        isLoading={valuesLoading}
+        isLoading={isTileLoading(selected)}
         valuesError={view.valuesError}
         incomeError={view.incomeError}
         onSelectPeriod={view.selectPeriod}
@@ -104,7 +109,7 @@ const CategoriesPage = () => {
                   key={tile.id}
                   tile={tile}
                   isSelected={tile.id === selected?.id}
-                  isLoading={valuesLoading}
+                  isLoading={isTileLoading(tile)}
                   periodId={periodId}
                   onSelect={view.select}
                 />

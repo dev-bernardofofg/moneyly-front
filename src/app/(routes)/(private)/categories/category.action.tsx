@@ -86,6 +86,7 @@ export const useCategoryAction = (): ICategoryView => {
     return { periodId, flow: data.data };
   });
   const failedFlows = flowQueries.filter(hasNoAnswer);
+  const incomeLoading = flowQueries.some((query) => !query.data && !hasNoAnswer(query));
 
   const tiles = buildCategoryTiles({ categories, insights, flows });
   let selected: ICategoryTile | null = null;
@@ -173,6 +174,7 @@ export const useCategoryAction = (): ICategoryView => {
     accounts,
     selectableIds: periods.map((period) => period.id),
     valuesLoading: !insights && !valuesError,
+    incomeLoading,
     hiddenError,
     spentById,
     select,

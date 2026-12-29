@@ -168,7 +168,9 @@ describe('CategoriesPage', () => {
     renderPage(client);
 
     await waitFor(async () => expect(await tile('Alimentação')).toHaveAccessibleName(/gasto de/));
-    expect(await tile('Salário')).toHaveAccessibleName('Salário: valor indisponível. Ver detalhe');
+    expect(await tile('Salário')).toHaveAccessibleName('Salário: carregando valor. Ver detalhe');
+    fireEvent.click(await tile('Salário'));
+    expect(inPanel().queryByText('—')).not.toBeInTheDocument();
     expect(
       within(await tile('Salário').then((b) => b.closest('li')!)).queryByText('Nunca usada')
     ).toBe(null);
