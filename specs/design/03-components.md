@@ -87,7 +87,7 @@ ação primária). Rótulo acima do campo, placeholder "Ex: …", erro abaixo do
 campos secundários.
 
 `BaseDialog` (`portals/`): título, descrição, corpo; **bloqueia o fechamento com formulário sujo** e pede confirmação
-(`useDialogCloseGuard`).
+(`useDialogCloseGuard`): a pergunta é o `DiscardDialog`, com "Continuar editando" e "Descartar".
 
 ### Feedback
 
