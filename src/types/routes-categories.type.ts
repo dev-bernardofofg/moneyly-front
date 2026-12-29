@@ -1,6 +1,7 @@
 import type { Category } from '@/api/generated/hooks/moneylyAPI.schemas';
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
+import type { DeltaFlow } from '@/types/components-cards.type';
 import type { IBaseTableOptions } from '@/types/components-tables.type';
 import type { IHistoryItem } from '@/types/routes-insights.type';
 
@@ -89,4 +90,96 @@ export interface ITileValuesInput {
   categoryId: string;
   insights: FinancialInsights;
   movements: ICategoryMovement[];
+}
+
+export interface ICategoryAccountRow {
+  key: string;
+  name: string;
+  amount: number;
+}
+
+export interface IPeriodTotal {
+  text: string;
+  // Só valor positivo leva cor.
+  isColored: boolean;
+}
+
+export interface ICategoryPeriodProps {
+  summary: ICategoryPeriodSummary | null;
+  isLoading: boolean;
+}
+
+export interface ICategoryPeriodTotalProps {
+  label: string;
+  value: number | null;
+  flow: DeltaFlow;
+  isLoading: boolean;
+}
+
+export interface ICategoryChipProps {
+  name: string;
+  className?: string;
+}
+
+export interface ICategoryTileProps {
+  tile: ICategoryTile;
+  isSelected: boolean;
+  isLoading: boolean;
+  // Do período dos dados na tela: é a chave da troca dos valores.
+  periodId: string | null;
+  onSelect: (id: string) => void;
+}
+
+export type ICategoryTileBodyProps = Pick<ICategoryTileProps, 'tile' | 'isLoading' | 'periodId'>;
+
+export interface ICategoryBarsProps {
+  tile: ICategoryTile;
+}
+
+export interface ICategoryColumnsProps {
+  tile: ICategoryTile;
+  selectableIds: string[];
+  onSelectPeriod: (periodId: string) => void;
+}
+
+export interface ICategoryActionsProps {
+  tile: ICategoryTile;
+  // Ocultar (do Moneyly) ou excluir (própria): a rota é a mesma.
+  onRemove: (tile: ICategoryTile) => void;
+}
+
+export interface ICategoryPlacesProps {
+  tile: ICategoryTile;
+  periodId: string | null;
+  accounts: ICategoryAccountRow[];
+}
+
+export interface ICategoryPanelProps
+  extends ICategoryColumnsProps, ICategoryActionsProps, ICategoryPlacesProps {
+  isLoading: boolean;
+  valuesError: boolean;
+  incomeError: boolean;
+  onRetry: () => void;
+}
+
+export type ICategoryPanelValuesProps = Pick<ICategoryPanelProps, 'tile' | 'periodId'>;
+
+export type ICategoryPanelBodyProps = Omit<ICategoryPanelProps, 'onRemove'>;
+
+export interface IHiddenCategoriesProps {
+  // null sem erro = carregando.
+  hidden: Category[] | null;
+  hasError: boolean;
+  spentById: Map<string, number>;
+  onRetry: () => void;
+}
+
+export interface IHiddenSummaryProps {
+  hidden: Category[] | null;
+  hasError: boolean;
+  spent: number;
+}
+
+export interface IPlacesMockOptions {
+  query: Record<'enabled', boolean>;
 }

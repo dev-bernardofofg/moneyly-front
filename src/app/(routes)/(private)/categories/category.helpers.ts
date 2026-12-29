@@ -15,6 +15,7 @@ import type {
   IKindInput,
   IMovementsInput,
   IPeriodFlow,
+  IPeriodTotal,
   ITileValues,
   ITileValuesInput,
 } from '@/types/routes-categories.type';
@@ -27,6 +28,7 @@ import {
   COMPARED_PREFIX,
   EXPENSE_WORDS,
   INCOME_WORDS,
+  LOADING_VALUE_WORDS,
   MIN_BAR_PCT,
   NEVER_USED_WORDS,
   NO_VALUES_LABEL,
@@ -35,8 +37,10 @@ import {
   OPEN_PERIOD_LABEL,
   OWN_SUFFIX,
   SEE_DETAIL_WORDS,
+  SHORT_MONTH_LENGTH,
   STILL_AVERAGE_WORDS,
   STILL_WORDS,
+  UNAVAILABLE_AMOUNT,
   UNAVAILABLE_VALUE_WORDS,
   ZERO_BAR_PCT,
 } from './category.constant';
@@ -215,11 +219,43 @@ const valueWords = (tile: ICategoryTile): string => {
   return `${verb} ${FN_UTILS_NUMBERS.formatCurrency(amount)}${deltaWords(tile)}`;
 };
 
-export const describeTile = (tile: ICategoryTile): string => {
-  let name = tile.name;
-  if (tile.isOwn) name = `${tile.name}, ${OWN_SUFFIX}`;
-  return `${name}: ${valueWords(tile)}. ${SEE_DETAIL_WORDS}`;
+const spokenName = ({ name, isOwn }: ICategoryTile): string => {
+  if (!isOwn) return name;
+  return `${name}, ${OWN_SUFFIX}`;
 };
+
+export const describeTile = (tile: ICategoryTile): string =>
+  `${spokenName(tile)}: ${valueWords(tile)}. ${SEE_DETAIL_WORDS}`;
+
+// Na primeira carga o valor ainda não falhou: o nome não pode dizer "indisponível".
+export const describeLoadingTile = (tile: ICategoryTile): string =>
+  `${spokenName(tile)}: ${LOADING_VALUE_WORDS}. ${SEE_DETAIL_WORDS}`;
+
+// Valor inteiro dos blocos: "R$ 1.840", com o sinal antes da moeda.
+export const wholeMoney = (cents: number): string => {
+  const text = `R$ ${FN_UTILS_NUMBERS.formatWholeAmount(Math.abs(cents))}`;
+  if (cents < 0) return `− ${text}`;
+  return text;
+};
+
+export const tileAmountText = ({ kind, amount }: ICategoryTile): string => {
+  if (amount === null) return UNAVAILABLE_AMOUNT;
+  if (kind === CATEGORY_TILE_KIND.income && amount > 0) return `+ ${wholeMoney(amount)}`;
+  return wholeMoney(amount);
+};
+
+export const periodTotal = (value: number | null, flow: DeltaFlow): IPeriodTotal => {
+  if (value === null) return { text: UNAVAILABLE_AMOUNT, isColored: false };
+  if (value === 0) return { text: wholeMoney(0), isColored: false };
+  // Estorno maior que o gasto inverte o sinal de "Saiu".
+  const isIn = (flow === 'income') === value > 0;
+  let sign = '−';
+  if (isIn) sign = '+';
+  return { text: `${sign} ${wholeMoney(Math.abs(value))}`, isColored: value > 0 };
+};
+
+export const shortMonth = (month: string): string =>
+  `${month.charAt(0).toUpperCase()}${month.slice(1, SHORT_MONTH_LENGTH)}`;
 
 export const comparedLabel = (summary: ICategoryPeriodSummary | null): string => {
   if (!summary) return NO_VALUES_LABEL;

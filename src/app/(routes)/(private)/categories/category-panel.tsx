@@ -1,0 +1,43 @@
+'use client';
+
+import type { ICategoryPanelProps } from '@/types/routes-categories.type';
+import { Lock } from 'lucide-react';
+import { useRef } from 'react';
+import { CategoryActions } from './category-actions';
+import { CategoryChip } from './category-chip';
+import { CategoryPanelBody } from './category-panel-body';
+import { GLOBAL_ORIGIN_LABEL, OWN_ORIGIN_LABEL } from './category.constant';
+
+export const CategoryPanel = ({ onRemove, onRetry, ...body }: ICategoryPanelProps) => {
+  const { tile } = body;
+  const rootRef = useRef<HTMLDivElement>(null);
+  let origin = GLOBAL_ORIGIN_LABEL;
+  if (tile.isOwn) origin = OWN_ORIGIN_LABEL;
+
+  const retry = () => {
+    // O botão sai da tela ao recarregar: sem isto o foco cairia no body.
+    rootRef.current?.focus({ preventScroll: true });
+    onRetry();
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      tabIndex={-1}
+      className="flex min-h-full flex-1 flex-col gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <div className="flex items-center gap-2.5">
+        <CategoryChip name={tile.name} className="size-10 rounded-xl" />
+        <div className="min-w-0">
+          <h2 className="text-lg leading-tight font-semibold break-words">{tile.name}</h2>
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            {!tile.isOwn && <Lock aria-hidden className="size-3" />}
+            {origin}
+          </p>
+        </div>
+      </div>
+      <CategoryPanelBody {...body} onRetry={retry} />
+      <CategoryActions key={tile.id} tile={tile} onRemove={onRemove} />
+    </div>
+  );
+};
