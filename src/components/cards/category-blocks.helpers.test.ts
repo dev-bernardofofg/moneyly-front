@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORY_BLOCK_TONES } from './category-blocks.constant';
+import { CATEGORY_BLOCK_COLOR_PCTS, CATEGORY_BLOCK_TONES } from './category-blocks.constant';
 import { buildCategoryBlocks, layoutBlocks } from './category-blocks.helpers';
 
 const rows = (...amounts: number[]) =>
@@ -96,5 +96,27 @@ describe('buildCategoryBlocks with a measured box', () => {
       expect((block.height / 100) * height).toBeGreaterThanOrEqual(47);
       expect((block.width / 100) * width).toBeGreaterThanOrEqual(block.amount.length * 7.5 + 18);
     }
+  });
+});
+
+describe('buildCategoryBlocks with a category colour', () => {
+  it('mixes seven tones with the card, the strongest for the biggest amount', () => {
+    const blocks = buildCategoryBlocks(
+      rows(100, 700, 600, 500, 400, 300, 200),
+      undefined,
+      'var(--series-1)'
+    );
+
+    expect(blocks.map(({ tone }) => tone)).toEqual(Array(7).fill('text-foreground'));
+    expect(blocks[1]!.fill).toBe(
+      `color-mix(in srgb, var(--series-1) ${CATEGORY_BLOCK_COLOR_PCTS[0]}%, hsl(var(--card)))`
+    );
+    expect(new Set(blocks.map(({ fill }) => fill)).size).toBe(7);
+  });
+
+  it('keeps the weakest tone past the seventh block', () => {
+    const blocks = buildCategoryBlocks(rows(8, 7, 6, 5, 4, 3, 2, 1), undefined, '#000000');
+
+    expect(blocks[7]!.fill).toBe(blocks[6]!.fill);
   });
 });

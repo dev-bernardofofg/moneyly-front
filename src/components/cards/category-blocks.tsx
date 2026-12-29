@@ -1,22 +1,25 @@
 import { useElementSize } from '@/hooks/use-element-size';
 import { cn } from '@/lib/utils';
 import type { ICategoryBlocksProps } from '@/types/components-cards.type';
+import type { CSSProperties } from 'react';
 import { CATEGORY_BLOCKS_ASPECT } from './category-blocks.constant';
 import { buildCategoryBlocks } from './category-blocks.helpers';
 
-export const CategoryBlocks = ({ ranking, label }: ICategoryBlocksProps) => {
+export const CategoryBlocks = ({ ranking, label, color, isFluid }: ICategoryBlocksProps) => {
   const [boxRef, boxSize] = useElementSize<HTMLUListElement>();
-  const blocks = buildCategoryBlocks(ranking, boxSize);
+  const blocks = buildCategoryBlocks(ranking, boxSize, color);
   const unlabelled = blocks.filter((block) => !block.labelled);
 
-  return (
+  let boxClass = 'relative w-full';
+  let boxStyle: CSSProperties | undefined = { aspectRatio: CATEGORY_BLOCKS_ASPECT };
+  if (isFluid) {
+    boxClass = 'relative min-h-[200px] w-full flex-1';
+    boxStyle = undefined;
+  }
+
+  const content = (
     <>
-      <ul
-        ref={boxRef}
-        className="relative w-full"
-        style={{ aspectRatio: CATEGORY_BLOCKS_ASPECT }}
-        aria-label={label}
-      >
+      <ul ref={boxRef} className={boxClass} style={boxStyle} aria-label={label}>
         {blocks.map((block) => (
           <li
             key={block.key}
@@ -37,6 +40,7 @@ export const CategoryBlocks = ({ ranking, label }: ICategoryBlocksProps) => {
                 block.labelled && 'px-2 py-1.5',
                 block.tone
               )}
+              style={{ backgroundColor: block.fill }}
             >
               {block.labelled && (
                 <>
@@ -57,7 +61,10 @@ export const CategoryBlocks = ({ ranking, label }: ICategoryBlocksProps) => {
             // Na coluna estreita o valor desce, para o nome não virar uma letra.
             <li key={block.key} className="flex flex-wrap items-center justify-between gap-x-3">
               <span className="flex min-w-0 items-center gap-2">
-                <span className={cn('size-2.5 shrink-0 rounded-sm', block.tone)} />
+                <span
+                  className={cn('size-2.5 shrink-0 rounded-sm', block.tone)}
+                  style={{ backgroundColor: block.fill }}
+                />
                 <span className="truncate">{block.name}</span>
               </span>
               <span className="ml-auto shrink-0 tabular-nums">{block.amount}</span>
@@ -67,4 +74,7 @@ export const CategoryBlocks = ({ ranking, label }: ICategoryBlocksProps) => {
       )}
     </>
   );
+
+  if (!isFluid) return content;
+  return <div className="flex h-full flex-1 flex-col">{content}</div>;
 };

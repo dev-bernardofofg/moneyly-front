@@ -44,3 +44,16 @@ export const contrast = (a: Rgb, b: Rgb) => {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (light + 0.05) / (dark + 0.05);
 };
+
+const hex = (block: string, token: string): Rgb => {
+  const match = block.match(new RegExp(`--${token}:\\s*#([\\da-f]{2})([\\da-f]{2})([\\da-f]{2})`));
+  if (!match) throw new Error(`token ausente: ${token}`);
+  return [parseInt(match[1]!, 16), parseInt(match[2]!, 16), parseInt(match[3]!, 16)];
+};
+
+// Cor como o app escreve: var(--x) aponta para um token em hex, hsl(var(--x)) para um em hsl.
+export const cssColor = (block: string, value: string): Rgb => {
+  const token = value.match(/var\(--([\w-]+)\)/)![1]!;
+  if (value.startsWith('hsl(')) return hsl(block, token);
+  return hex(block, token);
+};
