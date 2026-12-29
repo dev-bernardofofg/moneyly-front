@@ -29,6 +29,7 @@ export const BaseDialog = ({
   open,
   onOpenChange,
   onCloseAutoFocus,
+  onEscapeKeyDown,
 }: IBaseDialogProps) => {
   const guardRef = useRef<CloseGuard | null>(null);
   const [internalOpen, setInternalOpen] = useState(false);
@@ -61,6 +62,7 @@ export const BaseDialog = ({
         <DialogContent
           className="max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] overflow-y-auto"
           onCloseAutoFocus={onCloseAutoFocus}
+          onEscapeKeyDown={onEscapeKeyDown}
         >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>

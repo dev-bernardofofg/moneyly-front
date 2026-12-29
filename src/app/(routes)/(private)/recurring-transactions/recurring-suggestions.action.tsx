@@ -10,6 +10,7 @@ import { CustomAxiosError } from '@/types/error.type';
 import type { IIdempotencyKeyState } from '@/types/hooks.type';
 import type {
   IRecurringSuggestionsAction,
+  IRecurringSuggestionsOptions,
   ISuggestionChange,
   ISuggestionItem,
   ISuggestionPayload,
@@ -24,7 +25,9 @@ import {
 } from './recurring-suggestions.helpers';
 import { useCommitmentNames } from './recurring-transaction.action';
 
-export const useRecurringSuggestions = (): IRecurringSuggestionsAction => {
+export const useRecurringSuggestions = ({
+  onRegistered,
+}: IRecurringSuggestionsOptions = {}): IRecurringSuggestionsAction => {
   const [changes, setChanges] = useState<Record<string, ISuggestionChange>>({});
   // Uma chave por item: o back recusa o lote com duas iguais, e useIdempotencyKey dá uma por envio.
   const keys = useRef(new Map<string, IIdempotencyKeyState>());
@@ -47,6 +50,7 @@ export const useRecurringSuggestions = (): IRecurringSuggestionsAction => {
         setChanges((current) =>
           Object.fromEntries(Object.entries(current).filter(([id]) => !sent.includes(id)))
         );
+        onRegistered?.();
       },
       onError: (error: CustomAxiosError) => {
         toastError(batchErrorMessage(error));

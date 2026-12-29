@@ -40,6 +40,7 @@ export const RecurringTransactionTable = ({
   isLoading,
   selectedDay,
   onHighlight,
+  onRemoved,
   tableOptions,
   onPaginationChange,
 }: IRecurringTransactionTableProps) => {
@@ -168,7 +169,7 @@ export const RecurringTransactionTable = ({
                 <RecurringRowAmount item={row.source} />
                 <div className="flex items-center gap-1">
                   {statusSwitch(row)}
-                  <RecurringRowMenu item={row.source} />
+                  <RecurringRowMenu item={row.source} onRemoved={onRemoved} />
                 </div>
               </div>
             </div>
@@ -233,7 +234,7 @@ export const RecurringTransactionTable = ({
           header: TABLE_WORDS.actions,
           accessorKey: 'id',
           className: 'w-14',
-          cell: (_, row) => <RecurringRowMenu item={row.source} />,
+          cell: (_, row) => <RecurringRowMenu item={row.source} onRemoved={onRemoved} />,
         },
       ]}
     />

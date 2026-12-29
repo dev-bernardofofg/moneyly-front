@@ -2,9 +2,16 @@ import { useGetCategories } from '@/api/generated/hooks/categories/categories';
 import { useGetRecurringTransactions } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { useAccounts } from '@/hooks/use-accounts';
 import { usePagination } from '@/hooks/use-pagination';
-import type { ICommitmentNames } from '@/types/routes-recurring-transactions.type';
+import { usePeriods } from '@/hooks/use-periods';
+import { FN_UTILS_DATE } from '@/lib/date';
+import type {
+  ICommitmentNames,
+  IRecurringFocus,
+  IRecurringPeriod,
+} from '@/types/routes-recurring-transactions.type';
 import { keepPreviousData } from '@tanstack/react-query';
-import { RECURRING_SUMMARY_LIMIT } from './recurring-transaction.constant';
+import { useRef, useState } from 'react';
+import { RECURRING_LIST_LIMIT } from './recurring-transaction.constant';
 
 export const useCommitmentNames = (): ICommitmentNames => {
   const { data: categories } = useGetCategories();
@@ -18,9 +25,11 @@ export const useCommitmentNames = (): ICommitmentNames => {
 };
 
 export const useRecurringTransactionsAction = () => {
-  const { paginationParams, setPaginationParams } = usePagination();
+  const { paginationParams, setPaginationParams } = usePagination({
+    initialLimit: RECURRING_LIST_LIMIT,
+  });
 
-  const { data, isLoading, isPlaceholderData, isLoadingError, refetch } =
+  const { data, isPending, isLoading, isPlaceholderData, isLoadingError, fetchStatus, refetch } =
     useGetRecurringTransactions(
       {
         includeInactive: true,
@@ -30,33 +39,74 @@ export const useRecurringTransactionsAction = () => {
       { query: { placeholderData: keepPreviousData } }
     );
 
-  // Os totais mensais precisam de todas as ativas, não só da página atual (máx. 100 no back).
-  const {
-    data: activeData,
-    isLoading: activeLoading,
-    isLoadingError: activeError,
-    refetch: refetchActive,
-  } = useGetRecurringTransactions({
-    includeInactive: false,
-    limit: RECURRING_SUMMARY_LIMIT,
-  });
-
   const names = useCommitmentNames();
+  // Pausada offline não tem resposta a caminho: sem isto a tela esperaria para sempre.
+  const isUnanswered = fetchStatus === 'paused' && (isPending || isPlaceholderData);
 
   return {
     names,
     data,
-    activeData,
-    activeLoading,
     // Releitura da mesma página não troca a tabela pelo carregando: o foco e a edição se perderiam.
     isLoading: isLoading || isPlaceholderData,
-    hasError: isLoadingError,
-    activeError,
+    hasError: isLoadingError || isUnanswered,
     retry: () => {
-      if (isLoadingError) refetch();
-      if (activeError) refetchActive();
+      refetch();
     },
     paginationParams,
     setPaginationParams,
+  };
+};
+
+export const useCurrentPeriod = (): IRecurringPeriod | null => {
+  // A barra do topo desta tela não tem período: sem isto ninguém carregaria a lista.
+  const { periods } = usePeriods();
+  const current = periods.find(({ isCurrent }) => isCurrent);
+  if (!current) return null;
+  return {
+    from: FN_UTILS_DATE.businessDay(current.startDate),
+    through: FN_UTILS_DATE.lastDayOf(current.endDate),
+  };
+};
+
+export const useRecurringFocus = (): IRecurringFocus => {
+  const [isDialogOpen, setDialogOpen] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const isWaitingHeading = useRef(false);
+  const hasRegistered = useRef(false);
+
+  // Vindo das sugestões, a tabela só monta depois: o foco espera o título aparecer.
+  const setHeading = (node: HTMLHeadingElement | null) => {
+    headingRef.current = node;
+    if (!node || !isWaitingHeading.current) return;
+    isWaitingHeading.current = false;
+    node.focus();
+  };
+
+  const focusHeading = () => {
+    if (headingRef.current) headingRef.current.focus();
+    else isWaitingHeading.current = true;
+  };
+
+  return {
+    setHeading,
+    focusHeading,
+    buttonRef,
+    isDialogOpen,
+    setDialogOpen: (open) => {
+      hasRegistered.current = false;
+      setDialogOpen(open);
+    },
+    closeAfterRegister: () => {
+      hasRegistered.current = true;
+      setDialogOpen(false);
+      focusHeading();
+    },
+    // Aberto, o diálogo prende o foco: o título só o recebe depois de fechar.
+    handleCloseFocus: (event) => {
+      event.preventDefault();
+      if (hasRegistered.current) focusHeading();
+      else buttonRef.current?.focus();
+    },
   };
 };

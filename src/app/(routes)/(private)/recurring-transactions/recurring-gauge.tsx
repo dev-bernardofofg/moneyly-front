@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import type { IRecurringGaugeProps } from '@/types/routes-recurring-transactions.type';
 import { GAUGE_WORDS } from './recurring-transaction.constant';
 
-export const RecurringGauge = ({ totals }: IRecurringGaugeProps) => {
+export const RecurringGauge = ({ totals, isPartial }: IRecurringGaugeProps) => {
   const { income, expense, left, pct } = totals;
   const money = FN_UTILS_NUMBERS.formatCurrency;
 
@@ -64,6 +64,7 @@ export const RecurringGauge = ({ totals }: IRecurringGaugeProps) => {
           )}
         </div>
       </div>
+      {isPartial && <p className="mt-2 text-xs text-muted-foreground">{GAUGE_WORDS.partial}</p>}
     </Section>
   );
 };

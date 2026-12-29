@@ -9,6 +9,7 @@ export interface IBaseDialogProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onCloseAutoFocus?: (event: Event) => void;
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
 }
 
 export interface IDialogGuardContextValue {

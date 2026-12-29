@@ -23,11 +23,15 @@ export const RecurringSuggestions = ({
   setAmount,
   register,
   isRegistering,
+  isEmbedded,
 }: IRecurringSuggestionsProps) => {
   const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId} className="glass rounded-2xl border p-4 md:p-5">
+    <section
+      aria-labelledby={titleId}
+      className={cn(!isEmbedded && 'glass rounded-2xl border p-4 md:p-5')}
+    >
       <h2 id={titleId} className="text-[15px] font-semibold">
         {suggestionsTitle(suggestions.length)}
       </h2>

@@ -10,7 +10,7 @@ const PANELS = [
   'app/(routes)/(private)/dashboard/flow-cards.tsx',
   'app/(routes)/(private)/dashboard/setup-checklist.tsx',
   'app/(routes)/(private)/overtime/page.tsx',
-  'app/(routes)/(private)/recurring-transactions/recurring-summary.tsx',
+  'app/(routes)/(private)/recurring-transactions/recurring-suggestions.tsx',
   'app/(routes)/(private)/transactions/card-unposted-line.tsx',
 ];
 

@@ -98,3 +98,14 @@ export const batchErrorMessage = (error: CustomAxiosError) => {
   }
   return getErrorMessage(error);
 };
+
+export const suggestionsButtonLabel = (count: number): string => {
+  if (count === 1) return `${count} ${SUGGESTION_WORDS.suggestionOne}`;
+  return `${count} ${SUGGESTION_WORDS.suggestionMany}`;
+};
+
+// O Radix ouve o Esc no documento, antes do campo: sem segurar, desistir do valor fecharia o diálogo.
+export const keepsDialogOpen = (event: KeyboardEvent) => {
+  const { target } = event;
+  if (target instanceof HTMLInputElement && target.type !== 'checkbox') event.preventDefault();
+};

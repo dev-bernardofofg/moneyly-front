@@ -1,4 +1,4 @@
-export const RECURRING_SUMMARY_LIMIT = 100;
+export const RECURRING_LIST_LIMIT = 100;
 export const MONTHS_PER_YEAR = 12;
 
 // Na ordem do dayOfWeek da API (0 = domingo).
@@ -33,6 +33,7 @@ export const GAUGE_WORDS = {
   left: 'Sobra',
   missing: 'Falta',
   noIncome: 'Cadastre o salário',
+  partial: 'só os itens desta página',
 } as const;
 
 export const PERIOD_DAY_PATTERN = 'd MMM';
@@ -100,4 +101,19 @@ export const SUGGESTION_WORDS = {
   checkedMany: 'marcadas',
   registeredOne: 'recorrente cadastrada',
   registeredMany: 'recorrentes cadastradas',
+  suggestionOne: 'sugestão',
+  suggestionMany: 'sugestões',
+  dialogTitle: 'Sugestões',
+  dialogDescription: 'O que se repete nos seus lançamentos e ainda não é recorrente',
+} as const;
+
+export const SCREEN_WORDS = {
+  tableTitle: 'Suas recorrentes',
+  emptyTitle: 'Nada se repetiu ainda',
+  emptyDescription: 'Cadastre o salário e as contas fixas para o Saldo Livre contar com eles.',
+  listError: 'Não foi possível carregar as recorrentes.',
+  suggestionsError: 'Não foi possível carregar as sugestões.',
+  loadingList: 'Carregando recorrentes',
+  loadingGauge: 'Carregando medidor',
+  loadingCalendar: 'Carregando calendário',
 } as const;

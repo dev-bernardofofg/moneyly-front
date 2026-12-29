@@ -19,16 +19,17 @@ import { toastError } from '@/lib/toast';
 import { CustomAxiosError } from '@/types/error.type';
 import type {
   IRecurringRowDialog,
-  IRecurringRowProps,
+  IRecurringRowMenuProps,
 } from '@/types/routes-recurring-transactions.type';
 import { EllipsisVertical } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { isCompletedInstallment } from './recurring-transaction.utils';
 
-export const RecurringRowMenu = ({ item }: IRecurringRowProps) => {
+export const RecurringRowMenu = ({ item, onRemoved }: IRecurringRowMenuProps) => {
   const [dialog, setDialog] = useState<IRecurringRowDialog>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const hasConfirmed = useRef(false);
   // Escolhido um item, o foco fica com o diálogo: o menu não o puxa de volta.
   const { choose, handleCloseFocus } = useFocusHandOff(() => {});
 
@@ -39,6 +40,7 @@ export const RecurringRowMenu = ({ item }: IRecurringRowProps) => {
         recurringDataQueryKeys().forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
       },
       onError: (error: CustomAxiosError) => {
+        triggerRef.current?.focus();
         toastError(getErrorMessage(error));
       },
     },
@@ -50,7 +52,10 @@ export const RecurringRowMenu = ({ item }: IRecurringRowProps) => {
 
   const returnFocus = (event: Event) => {
     event.preventDefault();
-    triggerRef.current?.focus();
+    // Confirmada a remoção, a linha vai sair: o foco no ⋮ dela iria junto.
+    if (hasConfirmed.current && onRemoved) onRemoved();
+    else triggerRef.current?.focus();
+    hasConfirmed.current = false;
   };
 
   return (
@@ -101,7 +106,10 @@ export const RecurringRowMenu = ({ item }: IRecurringRowProps) => {
         open={dialog === 'remove'}
         onOpenChange={handleOpenChange}
         onCloseAutoFocus={returnFocus}
-        onConfirm={() => remove({ id: item.id })}
+        onConfirm={() => {
+          hasConfirmed.current = true;
+          remove({ id: item.id });
+        }}
       />
     </>
   );

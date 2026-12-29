@@ -1,7 +1,6 @@
 import type {
   PostRecurringTransactionsFromSuggestionsMutationRequest,
   RecurringSuggestion,
-  RecurringTransaction,
   RecurringTransactionFrequencyEnumKey,
   RecurringTransactionListItem,
   RecurringTransactionTypeEnumKey,
@@ -14,6 +13,7 @@ export interface IRecurringTransactionTableProps extends IBaseTableOptions {
   isLoading: boolean;
   selectedDay?: string | null;
   onHighlight?: (id: string | null) => void;
+  onRemoved?: () => void;
 }
 
 export interface IRecurringAmountFieldProps {
@@ -31,10 +31,8 @@ export interface IRecurringRowProps {
 
 export type IRecurringRowDialog = 'edit' | 'remove' | null;
 
-export interface IRecurringSummaryProps {
-  recurringTransactions: RecurringTransaction[];
-  loading: boolean;
-  unavailable?: boolean;
+export interface IRecurringRowMenuProps extends IRecurringRowProps {
+  onRemoved?: () => void;
 }
 
 // Recorrente ou sugestão, com os dias já em yyyy-MM-dd de São Paulo.
@@ -95,6 +93,7 @@ export interface ICommitmentCalendarInput {
 
 export interface IRecurringGaugeProps {
   totals: ICommitmentTotals;
+  isPartial?: boolean;
 }
 
 export interface IRecurringCalendarProps {
@@ -147,6 +146,8 @@ export interface IRecurringSuggestionsProps {
   setAmount: (id: string, cents: number) => void;
   register: () => void;
   isRegistering: boolean;
+  // Dentro do diálogo, que já é o cartão.
+  isEmbedded?: boolean;
 }
 
 export interface IRecurringSuggestionsAction extends IRecurringSuggestionsProps {
@@ -161,4 +162,42 @@ export interface IRecurringSuggestionRowProps {
   disabled: boolean;
   onToggle: (id: string) => void;
   onAmountChange: (id: string, cents: number) => void;
+}
+
+export interface IRecurringSuggestionsOptions {
+  onRegistered?: () => void;
+}
+
+export interface IRecurringPeriod {
+  from: string;
+  through: string;
+}
+
+export interface IRecurringOverviewProps {
+  commitments: ICommitment[];
+  period: IRecurringPeriod | null;
+  isLoading: boolean;
+  isPartial: boolean;
+  selectedDay: string | null;
+  highlightedId: string | null;
+  onSelectDay: (day: string | null) => void;
+}
+
+export interface IRecurringStartProps {
+  suggestions: IRecurringSuggestionsAction;
+}
+
+export interface IRecurringFocus {
+  setHeading: (node: HTMLHeadingElement | null) => void;
+  focusHeading: () => void;
+  buttonRef: React.RefObject<HTMLButtonElement | null>;
+  isDialogOpen: boolean;
+  setDialogOpen: (open: boolean) => void;
+  closeAfterRegister: () => void;
+  handleCloseFocus: (event: Event) => void;
+}
+
+export interface IRecurringRegisteredProps extends IRecurringTransactionTableProps {
+  suggestions: IRecurringSuggestionsAction;
+  focus: IRecurringFocus;
 }
