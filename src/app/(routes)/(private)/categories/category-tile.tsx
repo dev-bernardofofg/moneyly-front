@@ -46,7 +46,12 @@ export const CategoryTile = ({
       >
         <div className="flex min-w-0 items-center gap-2 pr-6 max-tablet:flex-col max-tablet:items-start max-tablet:gap-1 max-tablet:pr-0">
           <CategoryChip name={tile.name} className="max-tablet:size-6" />
-          <span className="truncate text-sm font-medium max-tablet:w-full max-tablet:text-[13px]">
+          <span
+            className={cn(
+              'truncate text-sm font-medium max-tablet:w-full max-tablet:text-[13px]',
+              tile.isOwn && 'max-tablet:pr-8'
+            )}
+          >
             {tile.name}
           </span>
         </div>

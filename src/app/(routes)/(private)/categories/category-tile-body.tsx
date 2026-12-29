@@ -8,6 +8,8 @@ import type { DeltaFlow } from '@/types/components-cards.type';
 import type { ICategoryTileBodyProps } from '@/types/routes-categories.type';
 import { CategoryBars } from './category-bars';
 import {
+  CATEGORY_PILL_CLASS,
+  CATEGORY_TAG_CLASS,
   CATEGORY_TILE_KIND,
   NEVER_USED_LABEL,
   ON_AVERAGE_WORDS,
@@ -21,17 +23,16 @@ export const CategoryTileBody = ({ tile, isLoading, periodId }: ICategoryTileBod
   const { kind, amount, average, deltaPct } = tile;
   let tag: React.ReactNode = null;
   if (tile.isOwn) {
-    tag = (
-      <Badge className="mr-auto px-1.5 py-0 text-[11px] max-tablet:absolute max-tablet:top-3.5 max-tablet:left-9">
-        {OWN_TAG}
-      </Badge>
-    );
+    tag = <Badge className={CATEGORY_TAG_CLASS}>{OWN_TAG}</Badge>;
   }
 
   if (isLoading) {
     return (
       <>
-        <Skeleton className="h-5 w-20 max-w-full" />
+        <div className="flex items-center gap-x-1">
+          <Skeleton className="mr-auto h-5 w-20 max-w-full" />
+          {tag}
+        </div>
         <Skeleton className="min-h-3 flex-1" />
       </>
     );
@@ -87,7 +88,7 @@ export const CategoryTileBody = ({ tile, isLoading, periodId }: ICategoryTileBod
         {tag}
         {/* Fora do SwapFade do valor: o translate dele prenderia o canto do celular. */}
         {pill && (
-          <div className="ml-auto shrink-0 max-tablet:absolute max-tablet:top-2 max-tablet:right-1.5">
+          <div className={CATEGORY_PILL_CLASS}>
             <SwapFade swapKey={swapKey}>{pill}</SwapFade>
           </div>
         )}

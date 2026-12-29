@@ -33,6 +33,11 @@ export const CATEGORY_GRID_CLASS =
   'grid auto-rows-[minmax(104px,150px)] grid-cols-3 content-start gap-2.5 tablet:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]';
 export const CATEGORY_PANEL_CLASS =
   'glass hidden h-full max-h-[720px] flex-col self-start overflow-y-auto rounded-2xl border p-4 min-[1200px]:flex';
+// No celular o selo vai para a linha do nome: ao lado do ícone, a pílula do canto o cobre.
+export const CATEGORY_TAG_CLASS =
+  'mr-auto px-1.5 py-0 text-[11px] max-tablet:absolute max-tablet:top-[38px] max-tablet:right-1.5 max-tablet:px-[5px] max-tablet:text-[10px]';
+export const CATEGORY_PILL_CLASS =
+  'ml-auto shrink-0 max-tablet:absolute max-tablet:top-2 max-tablet:right-1.5 [&_[data-slot=badge]]:gap-[3px] [&_[data-slot=badge]]:px-[7px] [&_[data-slot=badge]]:text-[11.5px] max-tablet:[&_[data-slot=badge]]:px-[5px] max-tablet:[&_[data-slot=badge]]:py-0 max-tablet:[&_[data-slot=badge]]:text-[10.5px]';
 export const CATEGORY_PERIOD_CELL_CLASS = 'col-span-full tablet:col-span-2';
 
 // 17 categorias e a célula de "Ocultas".

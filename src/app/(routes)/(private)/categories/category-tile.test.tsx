@@ -104,6 +104,12 @@ describe('CategoryTile', () => {
     expect(screen.getByText('Sua')).toBeInTheDocument();
   });
 
+  it('keeps the own tag while the values load', () => {
+    show(categoryTile({ isOwn: true, amount: null }), { isLoading: true });
+
+    expect(screen.getByText('Sua')).toBeInTheDocument();
+  });
+
   it('does not call the value unavailable while it loads', () => {
     show(categoryTile({ kind: 'unknown', amount: null, columns: [] }), { isLoading: true });
 
