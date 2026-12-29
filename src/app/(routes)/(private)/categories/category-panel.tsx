@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from '@/lib/utils';
 import type { ICategoryPanelProps } from '@/types/routes-categories.type';
 import { Lock } from 'lucide-react';
 import { useRef } from 'react';
@@ -8,7 +9,12 @@ import { CategoryChip } from './category-chip';
 import { CategoryPanelBody } from './category-panel-body';
 import { GLOBAL_ORIGIN_LABEL, OWN_ORIGIN_LABEL } from './category.constant';
 
-export const CategoryPanel = ({ onRemove, onRetry, ...body }: ICategoryPanelProps) => {
+export const CategoryPanel = ({
+  isStale = false,
+  onRemove,
+  onRetry,
+  ...body
+}: ICategoryPanelProps) => {
   const { tile } = body;
   const rootRef = useRef<HTMLDivElement>(null);
   let origin = GLOBAL_ORIGIN_LABEL;
@@ -24,7 +30,12 @@ export const CategoryPanel = ({ onRemove, onRetry, ...body }: ICategoryPanelProp
     <div
       ref={rootRef}
       tabIndex={-1}
-      className="flex min-h-full flex-1 flex-col gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-busy={isStale}
+      className={cn(
+        'flex min-h-full flex-1 flex-col gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'transition-opacity duration-200 motion-reduce:transition-none',
+        isStale && 'opacity-60'
+      )}
     >
       <div className="flex items-center gap-2.5">
         <CategoryChip name={tile.name} className="size-10 rounded-xl" />

@@ -149,12 +149,14 @@ export interface ICategoryPanelProps
   isLoading: boolean;
   valuesError: boolean;
   incomeError: boolean;
+  // Os valores na tela ainda são os do período anterior.
+  isStale?: boolean;
   onRetry: () => void;
 }
 
 export type ICategoryPanelValuesProps = Pick<ICategoryPanelProps, 'tile' | 'periodId'>;
 
-export type ICategoryPanelBodyProps = Omit<ICategoryPanelProps, 'onRemove'>;
+export type ICategoryPanelBodyProps = Omit<ICategoryPanelProps, 'onRemove' | 'isStale'>;
 
 export interface IHiddenCategoriesProps {
   // null sem erro = carregando.

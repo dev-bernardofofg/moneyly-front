@@ -44,6 +44,7 @@ const CategoriesPage = () => {
         onSelectPeriod={view.selectPeriod}
         onRemove={view.remove}
         onRetry={view.retry}
+        isStale={isStale}
       />
     );
   }

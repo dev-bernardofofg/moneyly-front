@@ -199,6 +199,9 @@ describe('CategoriesPage', () => {
     expect(await tile('Alimentação')).toHaveAccessibleName(/gasto de/);
     expect(screen.queryByText(/Carregando/)).not.toBeInTheDocument();
     expect(screen.queryByRole('status', { name: 'Carregando categorias' })).not.toBeInTheDocument();
+    const content = inPanel().getByRole('heading', { level: 2 }).closest('[aria-busy]');
+    expect(content).toHaveAttribute('aria-busy', 'true');
+    expect(content).toHaveClass('opacity-60');
   });
 
   it('follows the selected category across periods', async () => {
