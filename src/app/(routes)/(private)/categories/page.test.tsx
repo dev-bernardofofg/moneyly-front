@@ -1,5 +1,6 @@
 import { categoryDataQueryKeys } from '@/api/category-data-query-keys';
 import type { IHeaderProps } from '@/types/components-layout.type';
+import type { IInsightsBody } from '@/types/routes-categories.type';
 import { onlineManager, type QueryClient } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AxiosRequestConfig } from 'axios';
@@ -14,14 +15,19 @@ const mocks = vi.hoisted(() => ({ request: vi.fn() }));
 // Só o HTTP é falso: erro, pausa e placeholder são os do TanStack.
 vi.mock('@/lib/axios-instance', () => ({ customInstance: mocks.request }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock('@/components/layout/header', () => ({
-  Header: ({ title, actions }: IHeaderProps) => (
-    <header>
-      <h1>{title}</h1>
-      {actions}
-    </header>
-  ),
-}));
+// O cabeçalho real tem o sino e a barra lateral; aqui só o que a página pede a ele.
+vi.mock('@/components/layout/header', async () => {
+  const { PeriodNavigatorWrapper } = await import('@/components/layout/period-navigator-wrapper');
+  return {
+    Header: ({ title, actions, showPeriod }: IHeaderProps) => (
+      <header>
+        <h1>{title}</h1>
+        {showPeriod && window.innerWidth >= 768 && <PeriodNavigatorWrapper />}
+        {actions}
+      </header>
+    ),
+  };
+});
 
 let client: QueryClient;
 let server: ReturnType<typeof createServer>;
@@ -53,7 +59,11 @@ const tileNames = () =>
 const panel = () => screen.getByRole('complementary', { name: 'Detalhe da categoria' });
 const inPanel = () => within(panel());
 const panelTitle = (name: string) => inPanel().findByRole('heading', { level: 2, name });
-const grid = () => screen.getByRole('list', { name: 'Categorias' });
+const grid = () => screen.getByRole('region', { name: 'Categorias' });
+const strip = () => screen.getByRole('region', { name: 'Resumo do período' });
+const cards = () => screen.getByRole('list', { name: 'Com movimento neste período' });
+const shelf = () =>
+  screen.getByRole('list', { name: /Sem movimento neste período|Suas categorias/ });
 const previousPeriod = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Período anterior' }));
 const money = (text: string) => text.replaceAll('R$ ', 'R$\u00a0');
@@ -69,6 +79,7 @@ beforeEach(() => {
   client = createClient();
   server = createServer();
   isWide = true;
+  window.innerWidth = 1024;
   mocks.request.mockImplementation(server);
   localStorage.clear();
   stubChartSize();
@@ -96,19 +107,137 @@ afterEach(() => {
 });
 
 describe('CategoriesPage', () => {
-  it('shows every category without pagination', async () => {
+  it('splits the categories into cards and shelf, without pagination', async () => {
     renderPage(client);
 
     await ready();
     expect(tileNames()).toHaveLength(NAMES.length);
     expect(tileNames().slice(0, 3)).toEqual(['Alimentação', 'Transporte', 'Salário']);
+    expect(within(cards()).getAllByRole('listitem')).toHaveLength(3);
     expect(requested('/categories/')[0].params).toBeUndefined();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Nova categoria' })).toBeInTheDocument();
     expect(await panelTitle('Alimentação')).toBeInTheDocument();
-    expect(screen.getByText('− R$ 1.200')).toBeInTheDocument();
-    const cells = within(grid()).getAllByRole('listitem');
-    expect(cells.at(-1)).toHaveTextContent('Ocultas');
+    expect(within(strip()).getByText('− R$ 1.200')).toBeInTheDocument();
+    expect(within(shelf()).getAllByRole('listitem').at(-1)).toHaveTextContent('Ocultas');
+  });
+
+  it('chooses by the strip, by a card and by the shelf', async () => {
+    renderPage(client);
+    await ready();
+
+    fireEvent.click(within(strip()).getByTitle(/^Transporte/));
+    expect(await panelTitle('Transporte')).toBeInTheDocument();
+
+    fireEvent.click(await tile('Salário'));
+    expect(await panelTitle('Salário')).toBeInTheDocument();
+
+    fireEvent.click(await tile('Lazer'));
+    expect(await panelTitle('Lazer')).toBeInTheDocument();
+    expect(within(shelf()).getByRole('button', { name: /^Lazer:/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  });
+
+  it('shows the bill without purchases and sends it from the panel', async () => {
+    server = createServer({ unpostedMonths: [11] });
+    mocks.request.mockImplementation(server);
+    renderPage(client);
+    await ready();
+
+    fireEvent.click(await tile('Não detalhado'));
+
+    expect(await panelTitle('Não detalhado')).toBeInTheDocument();
+    expect(await tile('Não detalhado')).toHaveAttribute('aria-pressed', 'true');
+    expect(inPanel().getByText('R$ 900,00')).toBeInTheDocument();
+    expect(
+      inPanel().getByText(
+        'As compras desta fatura ainda não entraram. Envie a fatura e cada uma cai no card certo.'
+      )
+    ).toBeInTheDocument();
+    expect(inPanel().getByRole('link', { name: 'Enviar a fatura' })).toHaveAttribute(
+      'href',
+      '/check-in'
+    );
+    expect(within(strip()).getByText(/não detalhado 43%$/)).toBeInTheDocument();
+  });
+
+  it('goes back to the first category when the new period has no open bill', async () => {
+    server = createServer({ unpostedMonths: [11] });
+    mocks.request.mockImplementation(server);
+    renderPage(client);
+    await ready();
+    fireEvent.click(await tile('Não detalhado'));
+    await panelTitle('Não detalhado');
+
+    previousPeriod();
+
+    expect(await panelTitle('Transporte')).toBeInTheDocument();
+    expect(await tile('Transporte')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('button', { name: /^Não detalhado:/ })).not.toBeInTheDocument();
+  });
+
+  it('turns a late income into a card without dropping the focus or the choice', async () => {
+    const waiting: (() => void)[] = [];
+    answer((config) =>
+      config.url === '/overview/money-flow'
+        ? new Promise((resolve) => waiting.push(() => resolve(server(config))))
+        : undefined
+    );
+    renderPage(client);
+    await ready();
+    const early = await tile('Salário');
+    expect(shelf()).toContainElement(early);
+    expect(screen.getByTestId('income-card-skeleton')).toBeInTheDocument();
+    act(() => early.focus());
+
+    await act(async () => waiting.forEach((finish) => finish()));
+
+    await waitFor(async () => expect(cards()).toContainElement(await tile('Salário')));
+    expect(await tile('Salário')).toHaveFocus();
+    expect(await panelTitle('Alimentação')).toBeInTheDocument();
+    expect(screen.queryByTestId('income-card-skeleton')).not.toBeInTheDocument();
+  });
+
+  it('says nothing was posted and keeps the categories on the shelf', async () => {
+    answer((config) => {
+      if (config.url === '/overview/money-flow') {
+        return Promise.resolve({
+          data: { accounts: [], income: [], expenses: [], transfers: [], billPayments: [] },
+        });
+      }
+      if (config.url !== '/overview/insights') return undefined;
+      return server(config).then((body) => {
+        const { data } = body as IInsightsBody;
+        const history = data.history.map((item) => ({ ...item, categories: [] }));
+        const spending = { ...data.spending, income: 0, expense: 0 };
+        return { data: { ...data, history, spending, categories: [] } };
+      });
+    });
+    renderPage(client);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Nada lançado neste período' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Fazer check-in' })).toHaveAttribute(
+      'href',
+      '/check-in'
+    );
+    expect(screen.getByText('Nada saiu neste período')).toBeInTheDocument();
+    expect(within(shelf()).getAllByRole('listitem')).toHaveLength(NAMES.length + 1);
+  });
+
+  it('keeps the period in the body on a phone', async () => {
+    isWide = false;
+    window.innerWidth = 390;
+    renderPage(client);
+    await ready();
+
+    const navigator = screen.getByRole('button', { name: 'Período anterior' });
+    expect(screen.getByRole('banner')).not.toContainElement(navigator);
+    fireEvent.click(await tile('Transporte'));
+    expect(await screen.findByRole('dialog', { name: 'Detalhe da categoria' })).toBeInTheDocument();
   });
 
   it('shows the block error when the list fails', async () => {
@@ -118,7 +247,7 @@ describe('CategoriesPage', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Não foi possível carregar as categorias.');
     expect(screen.queryByText(/Nenhuma categoria/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('list', { name: 'Categorias' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Categorias' })).not.toBeInTheDocument();
 
     mocks.request.mockImplementation(server);
     const retry = within(alert).getByRole('button', { name: 'Tentar de novo' });
@@ -140,7 +269,9 @@ describe('CategoriesPage', () => {
     );
     expect(screen.getByText('Valores não carregaram')).toBeInTheDocument();
     expect(tileNames()).toEqual(NAMES);
-    expect(screen.getByText('Valores indisponíveis')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Suas categorias' })).toBeInTheDocument();
+    expect(within(strip()).getAllByText('—')).toHaveLength(2);
+    expect(within(strip()).queryByText('Nada saiu neste período')).not.toBeInTheDocument();
     expect(inPanel().getByRole('button', { name: 'Ocultar Alimentação' })).toBeInTheDocument();
 
     mocks.request.mockImplementation(server);
@@ -172,7 +303,7 @@ describe('CategoriesPage', () => {
     fireEvent.click(await tile('Salário'));
     expect(inPanel().queryByText('—')).not.toBeInTheDocument();
     expect(
-      within(await tile('Salário').then((b) => b.closest('li')!)).queryByText('Nunca usada')
+      within(await tile('Salário').then((b) => b.closest('li')!)).queryByText('nunca usada')
     ).toBe(null);
   });
 
@@ -456,7 +587,7 @@ describe('CategoriesPage', () => {
     mocks.request.mockImplementation(server);
     renderPage(client);
 
-    await screen.findByRole('list', { name: 'Categorias' });
+    await screen.findByRole('region', { name: 'Categorias' });
 
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
   });

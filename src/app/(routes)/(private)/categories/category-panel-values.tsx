@@ -7,7 +7,6 @@ import { CategoryDeltaPill } from './category-delta-pill';
 import {
   ALSO_EARNED_LABEL,
   ALSO_SPENT_LABEL,
-  AVERAGE_LINE_LABEL,
   AVERAGE_PREFIX,
   CATEGORY_TILE_KIND,
   STILL_IN_PERIOD_LABEL,
@@ -30,7 +29,6 @@ export const CategoryPanelValues = ({ tile, periodId }: ICategoryPanelValuesProp
   if (amount === 0) facts.push(STILL_IN_PERIOD_LABEL);
   if (average !== null) {
     facts.push(`${AVERAGE_PREFIX} ${FN_UTILS_NUMBERS.formatCurrency(average)}`);
-    facts.push(AVERAGE_LINE_LABEL);
   }
 
   return (
@@ -38,7 +36,7 @@ export const CategoryPanelValues = ({ tile, periodId }: ICategoryPanelValuesProp
       <div className="flex flex-wrap items-center gap-2">
         <p
           className={cn(
-            'text-3xl leading-tight font-semibold tabular-nums',
+            'text-[32px] leading-tight font-semibold tabular-nums',
             isIn && 'text-income-strong'
           )}
         >

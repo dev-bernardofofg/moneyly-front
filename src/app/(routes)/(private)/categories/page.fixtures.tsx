@@ -43,12 +43,26 @@ const SPENT: Record<number, Record<string, number>> = {
   11: { Alimentação: 90000, Transporte: 30000 },
 };
 
-const spentIn = (month: number) =>
-  Object.entries(SPENT[month]).map(([name, amount]) => historyCategory(name, amount, { name }));
+// Fatura sem as compras: a linha do card e a parcela que já caiu no Transporte.
+const UNPOSTED_BILL = 90000;
+const UNPOSTED_INSTALLMENT = 10000;
 
-const insightsFor = (periodId: string): FinancialInsights => {
+const spentIn = (month: number, billed: number[] = []) => {
+  const rows = Object.entries(SPENT[month]).map(([name, amount]) => {
+    let unposted = 0;
+    if (billed.includes(month) && name === 'Transporte') unposted = UNPOSTED_INSTALLMENT;
+    return historyCategory(name, amount, { name, unposted });
+  });
+  if (billed.includes(month)) rows.push(historyCategory('card-unposted', UNPOSTED_BILL));
+  return rows;
+};
+
+const insightsFor = (periodId: string, billed: number[]): FinancialInsights => {
   const history = [9, 10, 11].map((month) =>
-    historyItem(month, { isSelected: `p${month}` === periodId, categories: spentIn(month) })
+    historyItem(month, {
+      isSelected: `p${month}` === periodId,
+      categories: spentIn(month, billed),
+    })
   );
   const base = insightsWith(history);
   const chosen = Number(periodId.slice(1));
@@ -92,7 +106,12 @@ const ownCategory = (name: string): Category => ({
   isGlobal: false,
 });
 
-export const createServer = ({ names = NAMES, own = [] }: IServerOptions = {}) => {
+export const createServer = ({
+  names = NAMES,
+  own = [],
+  unpostedMonths = [],
+  places = [],
+}: IServerOptions = {}) => {
   const hidden: string[] = [];
   const visible = (name: string) => !hidden.includes(name);
 
@@ -110,7 +129,9 @@ export const createServer = ({ names = NAMES, own = [] }: IServerOptions = {}) =
     if (url === '/categories/hidden') {
       return { data: hidden.filter((name) => !own.includes(name)).map(category) };
     }
-    if (url === '/overview/insights') return { data: insightsFor(periodId) };
+    if (url === '/overview/insights') return { data: insightsFor(periodId, unpostedMonths) };
+    if (url === '/overview/insights/places') return { data: places };
+    if (url === '/overview/card-bills') return { data: { bills: [] } };
     if (url === '/overview/money-flow') return { data: flowFor(periodId) };
     if (url === '/user/financial-periods') return { data: periods };
     return { data: [] };

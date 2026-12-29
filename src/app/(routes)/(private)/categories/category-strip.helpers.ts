@@ -3,6 +3,7 @@ import { UNDETAILED_ID } from '@/constants/insights.constant';
 import type {
   ICategorySegment,
   ICategorySegmentRow,
+  ISegmentContent,
   IPeriodSegmentsInput,
   IUndetailed,
 } from '@/types/routes-categories.type';
@@ -14,6 +15,10 @@ import {
   HIDDEN_LABEL,
   HIDDEN_SEGMENT_ID,
   SEGMENT_FILL_PCT,
+  SEGMENT_ICON_PX,
+  SEGMENT_SHARE_PX,
+  SEGMENT_STRIPED_SHARE_PX,
+  SEGMENT_STRIPED_WORDS_PX,
 } from './category.constant';
 
 export const segmentFill = (color: string): string =>
@@ -84,3 +89,30 @@ export const undetailedOf = (insights: FinancialInsights): IUndetailed | null =>
   const postedPct = Math.min(99, Math.max(1, share));
   return { amount, missingPct: 100 - postedPct, postedPct };
 };
+
+// O que cabe no segmento, pela largura medida.
+export const segmentContent = (
+  { kind, sharePct }: ICategorySegment,
+  width: number
+): ISegmentContent => {
+  const share = `${sharePct}%`;
+  if (kind === CATEGORY_SEGMENT_KIND.undetailed) {
+    let text = '';
+    if (width >= SEGMENT_STRIPED_SHARE_PX) text = share;
+    if (width >= SEGMENT_STRIPED_WORDS_PX) text = `${share} ${UNDETAILED_NAME.toLowerCase()}`;
+    return { hasIcon: false, text };
+  }
+  let text = '';
+  if (width >= SEGMENT_SHARE_PX) text = share;
+  return { hasIcon: width >= SEGMENT_ICON_PX, text };
+};
+
+// A barra inteira numa frase, para quem não a vê.
+export const segmentsSentence = (segments: ICategorySegment[]): string =>
+  segments
+    .map(({ kind, name, sharePct }) => {
+      let spoken = name;
+      if (kind === CATEGORY_SEGMENT_KIND.undetailed) spoken = name.toLowerCase();
+      return `${spoken} ${sharePct}%`;
+    })
+    .join(', ');

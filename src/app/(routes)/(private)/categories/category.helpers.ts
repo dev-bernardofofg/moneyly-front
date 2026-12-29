@@ -11,6 +11,7 @@ import type {
   ICategoryBars,
   ICategoryColumn,
   ICategoryGroups,
+  ICategoryLoading,
   ICategoryMovement,
   ICategoryPeriodSummary,
   ICategoryTile,
@@ -24,7 +25,7 @@ import type {
   ITileValuesInput,
 } from '@/types/routes-categories.type';
 import { ptBR } from 'date-fns/locale';
-import { FACT_SEPARATOR, PERIOD_NAME_PATTERN, periodsLabel } from '../insights/insights.constant';
+import { PERIOD_NAME_PATTERN } from '../insights/insights.constant';
 import { amountIn } from '../insights/panel-comparison.helpers';
 import {
   AVERAGE_DIRECTION_WORDS,
@@ -32,16 +33,12 @@ import {
   CHART_CHAR_WIDTH_PX,
   CHART_COLUMN_GAP_PX,
   CHART_LABEL_PADDING_PX,
-  COMPARED_PREFIX,
   EXPENSE_WORDS,
   INCOME_WORDS,
   LOADING_VALUE_WORDS,
   MIN_BAR_PCT,
   NEVER_USED_WORDS,
-  NO_VALUES_LABEL,
-  NOTHING_COMPARED_LABEL,
   ON_AVERAGE_WORDS,
-  OPEN_PERIOD_LABEL,
   OWN_SUFFIX,
   SEE_DETAIL_WORDS,
   SHORT_MONTH_LENGTH,
@@ -289,14 +286,6 @@ export const periodTotal = (value: number | null, flow: DeltaFlow): IPeriodTotal
 export const shortMonth = (month: string): string =>
   `${month.charAt(0).toUpperCase()}${month.slice(1, SHORT_MONTH_LENGTH)}`;
 
-export const comparedLabel = (summary: ICategoryPeriodSummary | null): string => {
-  if (!summary) return NO_VALUES_LABEL;
-  let label = NOTHING_COMPARED_LABEL;
-  if (summary.compared > 0) label = `${COMPARED_PREFIX} ${periodsLabel(summary.compared)}`;
-  if (!summary.isOpen) return label;
-  return `${label}${FACT_SEPARATOR}${OPEN_PERIOD_LABEL}`;
-};
-
 export const categoryBars = ({ columns, average }: ICategoryTile): ICategoryBars => {
   const amounts = columns.map((column) => column.amount || 0);
   let scale = Math.max(0, ...amounts);
@@ -314,9 +303,11 @@ export const categoryBars = ({ columns, average }: ICategoryTile): ICategoryBars
 export const periodSummary = (insights: FinancialInsights): ICategoryPeriodSummary => ({
   spent: insights.spending.expense,
   earned: insights.spending.income,
-  compared: insights.spending.periodsCompared,
-  isOpen: insights.period.isOpen,
 });
+
+// Valor que ainda espera as entradas é carregando, não indisponível.
+export const isTileLoading = (tile: ICategoryTile, loading: ICategoryLoading): boolean =>
+  loading.valuesLoading || (loading.incomeLoading && tile.amount === null);
 
 export const categoryAccounts = ({
   categoryId,

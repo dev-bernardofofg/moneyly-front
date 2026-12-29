@@ -50,7 +50,7 @@ export const HiddenCategories = ({
           <button
             type="button"
             aria-label={loadingName}
-            className="flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-input p-2 text-center text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            className="glass flex min-w-0 cursor-pointer flex-col items-start gap-0.5 rounded-[14px] border p-2.5 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
             <HiddenSummary hidden={hidden} hasError={hasError} spent={spent} />
           </button>

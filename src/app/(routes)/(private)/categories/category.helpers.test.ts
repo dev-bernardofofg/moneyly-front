@@ -7,7 +7,6 @@ import { historyCategory, historyItem } from '../insights/insights.fixtures';
 import {
   buildCategoryTiles,
   categoryBars,
-  comparedLabel,
   describeTile,
   labelsFit,
   rowsFor,
@@ -467,30 +466,6 @@ describe('describeTile', () => {
     ],
   ])('says %o', (extra, expected) => {
     expect(spoken(tile(extra))).toBe(expected);
-  });
-});
-
-describe('comparedLabel', () => {
-  const summary = (compared: number, isOpen: boolean) => ({
-    spent: 100,
-    earned: 100,
-    compared,
-    isOpen,
-  });
-
-  it.each([
-    [0, false, 'sem período para comparar'],
-    [0, true, 'sem período para comparar · parcial até hoje'],
-    [1, false, 'vs. média de 1 período'],
-    [1, true, 'vs. média de 1 período · parcial até hoje'],
-    [5, false, 'vs. média de 5 períodos'],
-    [5, true, 'vs. média de 5 períodos · parcial até hoje'],
-  ])('compared %i, open %s', (compared, isOpen, expected) => {
-    expect(comparedLabel(summary(compared, isOpen))).toBe(expected);
-  });
-
-  it('says the values are unavailable without a summary', () => {
-    expect(comparedLabel(null)).toBe('Valores indisponíveis');
   });
 });
 

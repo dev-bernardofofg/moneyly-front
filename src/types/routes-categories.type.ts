@@ -81,8 +81,6 @@ export interface ICategoryTilesInput {
 export interface ICategoryPeriodSummary {
   spent: number | null;
   earned: number | null;
-  compared: number;
-  isOpen: boolean;
 }
 
 export interface ICategoryBars {
@@ -135,16 +133,32 @@ export interface IPeriodTotal {
   isColored: boolean;
 }
 
-export interface ICategoryPeriodProps {
-  summary: ICategoryPeriodSummary | null;
-  isLoading: boolean;
-}
-
-export interface ICategoryPeriodTotalProps {
+export interface ICategoryStripTotalProps {
   label: string;
   value: number | null;
   flow: DeltaFlow;
   isLoading: boolean;
+  periodId: string | null;
+}
+
+export interface ICategoryStripProps {
+  summary: ICategoryPeriodSummary | null;
+  segments: ICategorySegment[];
+  selectedId: string | null;
+  periodId: string | null;
+  isLoading: boolean;
+  onSelect: (id: string) => void;
+}
+
+export interface ISegmentContent {
+  hasIcon: boolean;
+  text: string;
+}
+
+export interface ICategorySegmentProps {
+  segment: ICategorySegment;
+  isSelected: boolean;
+  onSelect: (id: string) => void;
 }
 
 export interface ICategoryChipProps {
@@ -161,14 +175,48 @@ export interface ICategoryTileProps {
   onSelect: (id: string) => void;
 }
 
-export type ICategoryTileBodyProps = Pick<ICategoryTileProps, 'tile' | 'isLoading' | 'periodId'>;
-
 export interface ICategoryDeltaPillProps {
   tile: ICategoryTile;
 }
 
-export interface ICategoryBarsProps {
+export interface ICategoryChartProps {
   tile: ICategoryTile;
+}
+
+export interface IUndetailedCardProps {
+  undetailed: IUndetailed;
+  isSelected: boolean;
+  onSelect: (id: string) => void;
+}
+
+export type IUndetailedSharesProps = Pick<IUndetailedCardProps, 'undetailed'>;
+
+export interface ICategoryCardsProps {
+  cards: ICategoryTile[];
+  undetailed: IUndetailed | null;
+  selectedId: string | null;
+  periodId: string | null;
+  loading: ICategoryLoading;
+  // Houve entrada no período e ela ainda não tem cartão.
+  hasIncomeSkeleton: boolean;
+  onSelect: (id: string) => void;
+}
+
+export interface ICategoryShelfProps {
+  tiles: ICategoryTile[];
+  selectedId: string | null;
+  periodId: string | null;
+  loading: ICategoryLoading;
+  // Sem valores não se sabe o que se moveu.
+  isUnknown: boolean;
+  onSelect: (id: string) => void;
+  hidden: IHiddenCategoriesProps;
+}
+
+export interface ICategoryLoading {
+  valuesLoading: boolean;
+  // Alguma entrada do histórico ainda não respondeu.
+  incomeLoading: boolean;
 }
 
 export interface ICategoryColumnsProps {
@@ -183,14 +231,14 @@ export interface ICategoryActionsProps {
   onRemove: (tile: ICategoryTile) => void;
 }
 
-export interface ICategoryPlacesProps {
-  tile: ICategoryTile;
+export interface ICategoryPlacesProps extends ICategoryColumnsProps {
   periodId: string | null;
   accounts: ICategoryAccountRow[];
+  // Parcelas da fatura sem as compras que caem nesta categoria.
+  unposted: number;
 }
 
-export interface ICategoryPanelProps
-  extends ICategoryColumnsProps, ICategoryActionsProps, ICategoryPlacesProps {
+export interface ICategoryPanelProps extends ICategoryActionsProps, ICategoryPlacesProps {
   isLoading: boolean;
   valuesError: boolean;
   incomeError: boolean;
@@ -222,23 +270,36 @@ export interface IHiddenSummaryProps {
 export interface IServerOptions {
   names?: string[];
   own?: string[];
+  // Meses com fatura informada sem as compras.
+  unpostedMonths?: number[];
+  places?: ICategoryPlace[];
+}
+
+// O corpo da resposta da API falsa.
+export interface IInsightsBody {
+  data: FinancialInsights;
 }
 
 export interface IPlacesMockOptions {
   query: Record<'enabled', boolean>;
 }
 
-export interface ICategoryView {
-  tiles: ICategoryTile[];
+export interface ICategoryView extends ICategoryLoading {
+  groups: ICategoryGroups;
   hidden: Category[] | null;
   summary: ICategoryPeriodSummary | null;
+  segments: ICategorySegment[];
+  undetailed: IUndetailed | null;
+  period: FinancialInsights['period'] | null;
   periodId: string | null;
+  // Id da categoria escolhida ou 'undetailed'.
+  selectedId: string | null;
+  // null com "Não detalhado" escolhido.
   selected: ICategoryTile | null;
   accounts: ICategoryAccountRow[];
+  unposted: number;
   selectableIds: string[];
-  valuesLoading: boolean;
-  // Alguma entrada do histórico ainda não respondeu.
-  incomeLoading: boolean;
+  hasIncomeSkeleton: boolean;
   hiddenError: boolean;
   spentById: Map<string, number>;
   select: (id: string) => void;
@@ -257,7 +318,6 @@ export interface ICategoryView {
   closeSheet: () => void;
   focusSelected: () => void;
 }
-
 // O que interessa de uma consulta para saber se ela ficou sem resposta.
 export interface IQueryAnswer {
   data?: unknown;
@@ -270,4 +330,34 @@ export interface ICategoryAccountsInput {
   categoryId: string;
   periodId: string;
   flows: IPeriodFlow[];
+}
+
+export interface ICategoryViewProps {
+  view: ICategoryView;
+}
+
+export interface IUndetailedPanelProps {
+  amount: number;
+  period: FinancialInsights['period'];
+  isStale: boolean;
+  onKeep: (id: string) => void;
+}
+
+export interface IChooseInput {
+  keptId: string | null;
+  groups: ICategoryGroups;
+  hasUndetailed: boolean;
+}
+
+export interface IRemovalInput {
+  categories: Category[];
+  tiles: ICategoryTile[];
+  selectedId: string | null;
+  // Solta o que aponta para a categoria removida.
+  onRemoved: (id: string) => void;
+}
+
+export interface IFocusedItem {
+  node: Element;
+  id: string;
 }
