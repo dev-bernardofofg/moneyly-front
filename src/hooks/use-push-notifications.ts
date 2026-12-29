@@ -5,6 +5,7 @@ import {
   getMessagingClient,
   isPushConfigured,
   PUSH_FID_STORAGE_KEY,
+  PUSH_OPT_OUT_STORAGE_KEY,
   VAPID_KEY,
 } from '@/lib/firebase';
 import {
@@ -21,19 +22,25 @@ import {
   unregister,
   type Messaging,
 } from 'firebase/messaging';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
-import type { PushStatus } from '@/types/hooks.type';
+import type { IPushNotifications, PushAction, PushStatus } from '@/types/hooks.type';
 import { NOTIFICATIONS_QUERY_PARAMS } from '@/components/notifications/notification-bell.constant';
-import { registerMessagingSw } from './use-push-notifications.helpers';
+import { registerMessagingSw, watchNotificationPermission } from './use-push-notifications.helpers';
 
-export const usePushNotifications = () => {
+// Uma instância só, no PushProvider: cada chamada registraria o dispositivo de novo.
+export const usePushRegistration = (): IPushNotifications => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<PushStatus>('checking');
   const [fid, setFid] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [pending, setPending] = useState<PushAction | null>(null);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [permissionChanges, setPermissionChanges] = useState(0);
+  const silentSyncRef = useRef<Promise<void> | null>(null);
+  const deviceSyncRef = useRef<Promise<boolean> | null>(null);
+  const enablingRef = useRef(false);
 
   /**
    * register() não devolve o FID — ele chega pelo handler de onRegistered, e o
@@ -44,12 +51,19 @@ export const usePushNotifications = () => {
   const attachRegistrationHandlers = useCallback(
     (messaging: Messaging): Array<() => void> => [
       onRegistered(messaging, (registeredFid) => {
-        void postNotificationsDevices({ fid: registeredFid })
+        // O SDK também entrega o FID por conta própria, com os avisos já desligados.
+        if (localStorage.getItem(PUSH_OPT_OUT_STORAGE_KEY)) return;
+
+        deviceSyncRef.current = postNotificationsDevices({ fid: registeredFid })
           .then(() => {
             localStorage.setItem(PUSH_FID_STORAGE_KEY, registeredFid);
             setFid(registeredFid);
+            return true;
           })
-          .catch((error) => console.error('[push] falha ao registrar device', error));
+          .catch((error) => {
+            console.error('[push] falha ao registrar device', error);
+            return false;
+          });
       }),
       onUnregistered(messaging, (removedFid) => {
         localStorage.removeItem(PUSH_FID_STORAGE_KEY);
@@ -79,26 +93,45 @@ export const usePushNotifications = () => {
 
       const permission = Notification.permission;
       setStatus(permission);
-      setFid(localStorage.getItem(PUSH_FID_STORAGE_KEY));
+      const storedFid = localStorage.getItem(PUSH_FID_STORAGE_KEY);
+      setFid(storedFid);
       unsubscribes = attachRegistrationHandlers(messaging);
 
-      if (permission !== 'granted' || !user) return;
+      const optedOut = localStorage.getItem(PUSH_OPT_OUT_STORAGE_KEY);
+      const shouldRegister = permission === 'granted' && Boolean(user) && !optedOut;
+      // Sem FID guardado a chave diria "Desligadas" até o registro terminar.
+      setIsSyncing(shouldRegister && !storedFid);
+      if (!shouldRegister) return;
 
       try {
         const serviceWorkerRegistration = await registerMessagingSw();
         await register(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration });
+        await deviceSyncRef.current;
       } catch (error) {
         console.error('[push] falha ao sincronizar registro', error);
+      } finally {
+        // Um efeito mais novo já decidiu o estado dele.
+        if (active) setIsSyncing(false);
       }
     };
 
-    void setup();
+    silentSyncRef.current = setup();
 
     return () => {
       active = false;
       unsubscribes.forEach((unsubscribe) => unsubscribe());
     };
-  }, [user, attachRegistrationHandlers]);
+  }, [user, permissionChanges, attachRegistrationHandlers]);
+
+  // Liberar ou bloquear pelo cadeado não recarrega a página. Durante o enable()
+  // quem registra é ele.
+  useEffect(
+    () =>
+      watchNotificationPermission(() => {
+        if (!enablingRef.current) setPermissionChanges((count) => count + 1);
+      }),
+    []
+  );
 
   // Push com o app em foco não passa pelo service worker: o Firebase entrega
   // aqui e nós mostramos um toast, além de atualizar o sino.
@@ -129,7 +162,8 @@ export const usePushNotifications = () => {
   }, [status, queryClient]);
 
   const enable = useCallback(async () => {
-    setIsLoading(true);
+    setPending('enable');
+    enablingRef.current = true;
     try {
       const messaging = await getMessagingClient();
       if (!messaging) {
@@ -149,25 +183,40 @@ export const usePushNotifications = () => {
         return;
       }
 
+      localStorage.removeItem(PUSH_OPT_OUT_STORAGE_KEY);
       attachRegistrationHandlers(messaging);
       const serviceWorkerRegistration = await registerMessagingSw();
       await register(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration });
+
+      // O register resolve antes de o back conhecer o dispositivo.
+      const registered = await deviceSyncRef.current;
+      if (registered === false) {
+        toastError('Não foi possível ativar as notificações');
+        return;
+      }
       toast.success('Notificações ativadas');
     } catch (error) {
       console.error('[push] falha ao ativar notificações', error);
       toastError('Não foi possível ativar as notificações');
     } finally {
-      setIsLoading(false);
+      enablingRef.current = false;
+      setPending(null);
     }
   }, [attachRegistrationHandlers]);
 
   const disable = useCallback(async () => {
-    setIsLoading(true);
+    setPending('disable');
     try {
+      // Um registro em andamento terminaria depois e religaria o dispositivo.
+      await silentSyncRef.current;
+      await deviceSyncRef.current;
+
       const storedFid = localStorage.getItem(PUSH_FID_STORAGE_KEY);
 
       const messaging = await getMessagingClient();
       if (messaging) await unregister(messaging);
+      // Antes do DELETE: se ele falhar, a próxima carga não pode registrar de novo.
+      localStorage.setItem(PUSH_OPT_OUT_STORAGE_KEY, '1');
 
       // Rede de segurança: se o unregister não emitiu onUnregistered (device
       // que já não estava registrado no FCM), removemos do backend na mão.
@@ -182,13 +231,15 @@ export const usePushNotifications = () => {
       console.error('[push] falha ao desativar notificações', error);
       toastError('Não foi possível desativar as notificações');
     } finally {
-      setIsLoading(false);
+      setPending(null);
     }
   }, []);
 
   return {
     status,
-    isLoading,
+    pending,
+    isLoading: pending !== null || isSyncing,
+    isSyncing,
     isEnabled: status === 'granted' && Boolean(fid),
     isConfigured: isPushConfigured,
     enable,

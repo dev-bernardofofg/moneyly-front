@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { BaseSidebar } from './base-sidebar';
@@ -89,5 +89,17 @@ describe('navegação', () => {
       'aria-expanded',
       'true'
     );
+  });
+
+  it('folha Mais tem a escolha de aparência, com o tema atual marcado', () => {
+    render(<BottomNav />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mais' }));
+
+    const group = screen.getByRole('radiogroup', { name: 'Aparência' });
+    for (const name of ['Claro', 'Escuro', 'Auto']) {
+      expect(within(group).getByRole('radio', { name })).toBeInTheDocument();
+    }
+    expect(within(group).getByRole('radio', { name: 'Claro' })).toBeChecked();
   });
 });

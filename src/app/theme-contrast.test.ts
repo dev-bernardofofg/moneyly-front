@@ -86,3 +86,7 @@ it('o lima como texto ou foco reprova sobre o card claro (por isso existe o prim
 
   expect(contrast(hsl(light, 'primary'), hsl(light, 'card'))).toBeLessThan(3);
 });
+
+it('a miniatura clara recebe os tokens claros mesmo com a página escura', () => {
+  expect(css).toMatch(/\.theme-light,\s*:root \{/);
+});

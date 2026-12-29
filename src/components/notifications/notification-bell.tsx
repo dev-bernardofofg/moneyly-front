@@ -9,7 +9,7 @@ import {
   usePatchNotificationsIdRead,
   usePatchNotificationsReadAll,
 } from '@/api/generated/hooks/notifications/notifications';
-import { usePushNotifications } from '@/hooks/use-push-notifications';
+import { usePushNotifications } from '@/contexts/push-provider';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff, BellRing, Check } from 'lucide-react';
 import { useState } from 'react';

@@ -23,3 +23,24 @@ export interface IPeriodContextType {
 export interface IPeriodProviderProps {
   children: React.ReactNode;
 }
+
+export type PwaInstallState = 'checking' | 'installed' | 'available' | 'ios' | 'unavailable';
+
+export interface IInstallChoice {
+  outcome: 'accepted' | 'dismissed';
+}
+
+export interface IBeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<IInstallChoice>;
+}
+
+export interface INavigatorStandalone extends Navigator {
+  standalone?: boolean;
+}
+
+export interface IPwaInstallContext {
+  state: PwaInstallState;
+  isInstalling: boolean;
+  install: () => Promise<void>;
+}

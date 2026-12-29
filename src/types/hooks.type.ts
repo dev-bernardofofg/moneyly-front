@@ -23,6 +23,20 @@ export type PushStatus =
   | 'granted'
   | 'denied';
 
+export type PushAction = 'enable' | 'disable';
+
+export interface IPushNotifications {
+  status: PushStatus;
+  pending: PushAction | null;
+  isLoading: boolean;
+  // Registro silencioso em andamento, num aparelho ainda sem FID guardado.
+  isSyncing: boolean;
+  isEnabled: boolean;
+  isConfigured: boolean;
+  enable: () => Promise<void>;
+  disable: () => Promise<void>;
+}
+
 export interface IUseUpsertDialogOptions<TForm extends FieldValues> {
   schema: ZodType<TForm>;
   defaultValues: DefaultValues<TForm>;
@@ -69,6 +83,10 @@ export interface IElementSize {
 
 export interface IUpsertDialogTestValues {
   date: string;
+}
+
+export interface IPushConsumerTestProps {
+  name: string;
 }
 
 export interface IFileDropOptions {

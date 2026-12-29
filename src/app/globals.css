@@ -115,6 +115,8 @@
 }
 
 @layer base {
+  /* .theme-light leva os tokens claros à miniatura do tema, mesmo com a página escura. */
+  .theme-light,
   :root {
     --background: 60 33% 97%;
     --foreground: 0 0% 4%;

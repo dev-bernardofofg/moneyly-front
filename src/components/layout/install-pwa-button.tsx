@@ -2,29 +2,23 @@
 
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { usePWA } from '@/hooks/use-pwa';
+import { usePwaInstall } from '@/contexts/pwa-install-provider';
 import { Download } from 'lucide-react';
-import { useState } from 'react';
 import type { IInstallPWAButtonProps } from '@/types/components-layout.type';
 
-export function InstallPWAButton({ rail = false, row = false }: IInstallPWAButtonProps) {
-  const { isInstallable, installPWA } = usePWA();
-  const [isInstalling, setIsInstalling] = useState(false);
+export function InstallPWAButton({
+  rail = false,
+  row = false,
+  onInstallEnd,
+}: IInstallPWAButtonProps) {
+  const { state, isInstalling, install } = usePwaInstall();
+
+  if (state !== 'available') return null;
 
   const handleInstall = async () => {
-    if (!isInstallable) return;
-
-    setIsInstalling(true);
-    try {
-      await installPWA();
-    } catch (error) {
-      console.error('Error installing PWA:', error);
-    } finally {
-      setIsInstalling(false);
-    }
+    await install();
+    onInstallEnd?.();
   };
-
-  if (!isInstallable) return null;
 
   if (row) {
     return (

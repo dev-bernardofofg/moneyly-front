@@ -52,6 +52,7 @@ export interface INavItem {
 export interface IInstallPWAButtonProps {
   rail?: boolean;
   row?: boolean;
+  onInstallEnd?: () => void;
 }
 
 export interface INavGroup {

@@ -4,6 +4,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/contexts/auth-provider';
 import { PeriodProvider } from '@/contexts/period-provider';
+import { PwaInstallProvider } from '@/contexts/pwa-install-provider';
 import { QUERY_STALE_TIME_MS } from '@/contexts/query.constant';
 import { ThemeProvider } from '@/contexts/theme-provider';
 import { MotionConfig } from 'motion/react';
@@ -26,7 +27,9 @@ export const Contexts = ({ children }: React.PropsWithChildren) => {
           <AuthProvider>
             <ThemeProvider>
               <PeriodProvider>
-                <MotionConfig reducedMotion="user">{children}</MotionConfig>
+                <PwaInstallProvider>
+                  <MotionConfig reducedMotion="user">{children}</MotionConfig>
+                </PwaInstallProvider>
               </PeriodProvider>
             </ThemeProvider>
           </AuthProvider>
