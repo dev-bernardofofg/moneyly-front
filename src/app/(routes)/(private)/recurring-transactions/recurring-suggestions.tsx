@@ -3,12 +3,13 @@
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { Button } from '@/components/ui/button';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
+import { cn } from '@/lib/utils';
 import type { IRecurringSuggestionsProps } from '@/types/routes-recurring-transactions.type';
 import { Loader2 } from 'lucide-react';
 import { useId } from 'react';
 import { RecurringSuggestionRow } from './recurring-suggestion-row';
 import { registerLabel, suggestionsTitle } from './recurring-suggestions.helpers';
-import { SUGGESTION_WORDS } from './recurring-transaction.constant';
+import { AMOUNT_WORDS, SUGGESTION_WORDS } from './recurring-transaction.constant';
 
 export const RecurringSuggestions = ({
   suggestions,
@@ -51,11 +52,13 @@ export const RecurringSuggestions = ({
         >
           <UpsertTransactionRecurringForm />
         </BaseDialog>
-        {/* aria-disabled no envio: o botão desabilitado perderia o foco. */}
+        {/* aria-disabled, e não disabled: o botão desabilitado perderia o foco. */}
         <Button
-          className="h-11 aria-disabled:cursor-wait aria-disabled:opacity-50 md:h-9"
-          disabled={chosen.length === 0}
-          aria-disabled={isRegistering}
+          className={cn(
+            'h-11 aria-disabled:opacity-50 md:h-9',
+            isRegistering ? 'aria-disabled:cursor-wait' : 'aria-disabled:cursor-default'
+          )}
+          aria-disabled={isRegistering || chosen.length === 0}
           aria-busy={isRegistering}
           onClick={register}
         >
@@ -63,6 +66,7 @@ export const RecurringSuggestions = ({
             <Loader2 aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
           )}
           {registerLabel(chosen.length)}
+          {isRegistering && <span className="sr-only">, {AMOUNT_WORDS.saving}</span>}
         </Button>
       </div>
     </section>

@@ -165,7 +165,24 @@ describe('recurring suggestions', () => {
     fireEvent.click(box('Aula Exemplo'));
 
     expect(registerButton()).toHaveTextContent('Cadastrar marcadas');
-    expect(registerButton()).toBeDisabled();
+    expect(registerButton()).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(registerButton());
+    expect(batches()).toHaveLength(0);
+  });
+
+  it('leaves the button focusable when only unchecked ones are left', async () => {
+    postBatch = async () => {
+      listed = [GYM];
+      return { data: [{}, {}] };
+    };
+    await renderList();
+    registerButton().focus();
+
+    await register(1);
+
+    await waitFor(() => expect(registerButton()).toHaveTextContent('Cadastrar marcadas'));
+    expect(registerButton()).toBeEnabled();
+    expect(registerButton()).toHaveFocus();
   });
 
   it('sends the checked ones at once, with the edited amount and one key each', async () => {
@@ -256,6 +273,7 @@ describe('recurring suggestions', () => {
 
     await waitFor(() => expect(registerButton()).toHaveAttribute('aria-busy', 'true'));
     expect(registerButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(registerButton()).toHaveAccessibleName(/, salvando$/);
     screen.getAllByRole('checkbox').forEach((item) => expect(item).toBeDisabled());
     expect(screen.queryByRole('button', { name: /Editar valor/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cadastrar à mão' })).toBeDisabled();
