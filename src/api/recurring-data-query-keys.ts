@@ -12,8 +12,9 @@ import { getGetTransactionsSubscriptionsQueryKey } from '@/api/generated/hooks/t
 // O que muda quando muda o que ainda vai cair.
 export const recurringDataQueryKeys = () => [
   getGetRecurringTransactionsQueryKey(),
-  // O back tira das sugestões o título de recorrente ativa.
+  // O back tira das sugestões o que já tem recorrência, ativa ou pausada.
   getGetRecurringTransactionsSuggestionsQueryKey(),
+  // Já das assinaturas ele só tira o título de recorrente ativa.
   getGetTransactionsSubscriptionsQueryKey(),
   getGetOverviewInsightsQueryKey(),
   getGetOverviewInsightsPlacesQueryKey(),
