@@ -13,3 +13,7 @@ export const ISO_WEEKDAY_PATTERN = 'i';
 export const BEST_MONTH_CAPTION = 'Seu maior mês até agora';
 // Abaixo do recorde o arredondamento não pode anunciar 0% nem 100%.
 export const CAPTION_PERCENT_RANGE = { min: 1, max: 99 } as const;
+
+export const OVERTIME_PAGE_LIMIT = 100;
+// Sufixo da chave: o prefixo continua sendo o das horas extras, então a invalidação alcança.
+export const OVERTIME_HISTORY_KEY = 'all';

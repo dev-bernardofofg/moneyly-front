@@ -1,0 +1,26 @@
+'use client';
+
+import { getGetOvertimeQueryKey } from '@/api/generated/hooks/overtime/overtime';
+import type { IOvertimeRecordsState } from '@/types/routes-overtime.type';
+import { useQuery } from '@tanstack/react-query';
+import { fetchOvertimeRecords } from './overtime-records';
+import { OVERTIME_HISTORY_KEY } from './overtime.constant';
+
+export const useOvertimeRecords = (): IOvertimeRecordsState => {
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
+    queryKey: [...getGetOvertimeQueryKey(), OVERTIME_HISTORY_KEY],
+    queryFn: () => fetchOvertimeRecords({}),
+  });
+
+  let records: IOvertimeRecordsState['records'] = null;
+  if (data != null) records = data;
+
+  return {
+    records,
+    isLoading,
+    hasError: isLoadingError,
+    retry: () => {
+      refetch();
+    },
+  };
+};

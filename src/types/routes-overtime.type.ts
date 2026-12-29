@@ -22,6 +22,19 @@ export interface IOvertimeTotals {
   amount: number;
 }
 
+export interface IOvertimeRecordsParams {
+  month?: number;
+  year?: number;
+  companyId?: string;
+}
+
+export interface IOvertimeRecordsState {
+  records: OvertimeRecord[] | null;
+  isLoading: boolean;
+  hasError: boolean;
+  retry: () => void;
+}
+
 export interface IExportOvertimePdfParams {
   month: number;
   year: number;
