@@ -3,14 +3,16 @@
 import {
   getGetCompaniesQueryKey,
   useDeleteCompaniesId,
-  useGetCompanies,
 } from '@/api/generated/hooks/companies/companies';
 import type { Company } from '@/api/generated';
 import { BaseButton } from '@/components/clickable/base-button';
 import { BaseDialog } from '@/components/portals/base-dialog';
+import { BlockError } from '@/components/states/block-error';
+import { Skeleton } from '@/components/ui/skeleton';
 import { queryClient } from '@/contexts';
 import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertCompanyForm } from '@/forms/upsert-company.form';
+import { useCompanies } from '@/hooks/use-companies';
 import { getErrorMessage } from '@/lib/errors';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { toastError } from '@/lib/toast';
@@ -19,9 +21,7 @@ import { Building2, PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 export const CompaniesManager = () => {
-  const { data: companiesData, isLoading } = useGetCompanies();
-  let companies: Company[] = [];
-  if (companiesData?.data != null) companies = companiesData.data;
+  const { companies, isLoading, hasError, retry } = useCompanies();
 
   const { mutate: remove } = useDeleteCompaniesId({
     mutation: {
@@ -34,6 +34,19 @@ export const CompaniesManager = () => {
       },
     },
   });
+
+  if (hasError) {
+    return <BlockError message="Não foi possível carregar as empresas." onRetry={retry} />;
+  }
+
+  if (isLoading || companies === null) {
+    return (
+      <div className="flex flex-col gap-2" aria-label="Carregando empresas" role="status">
+        <Skeleton className="h-14 w-full motion-reduce:animate-none" />
+        <Skeleton className="h-14 w-full motion-reduce:animate-none" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -55,9 +68,7 @@ export const CompaniesManager = () => {
         </BaseDialog>
       </div>
 
-      {isLoading ? (
-        <div className="text-sm text-muted-foreground text-center py-4">Carregando...</div>
-      ) : companies.length === 0 ? (
+      {companies.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-6 text-center text-muted-foreground">
           <Building2 className="size-10 opacity-40" />
           <span className="text-sm">Nenhuma empresa cadastrada</span>
@@ -80,7 +91,11 @@ export const CompaniesManager = () => {
                   title="Editar empresa"
                   description="Editar dados da empresa"
                   trigger={
-                    <BaseButton variant="rowAction" size="icon" aria-label="Editar">
+                    <BaseButton
+                      variant="rowAction"
+                      size="icon"
+                      aria-label={`Editar ${company.name}`}
+                    >
                       <PencilIcon className="size-4" />
                     </BaseButton>
                   }
@@ -92,7 +107,11 @@ export const CompaniesManager = () => {
                   title="Remover empresa"
                   description={`Remover a empresa "${company.name}"? Registros existentes serão mantidos.`}
                   trigger={
-                    <BaseButton variant="rowActionDestructive" size="icon" aria-label="Remover">
+                    <BaseButton
+                      variant="rowActionDestructive"
+                      size="icon"
+                      aria-label={`Remover ${company.name}`}
+                    >
                       <Trash2 className="size-4" />
                     </BaseButton>
                   }

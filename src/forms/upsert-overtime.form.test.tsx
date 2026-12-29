@@ -121,9 +121,34 @@ describe('UpsertOvertimeForm when editing', () => {
     );
     expect(screen.getByText('R$ 35,00/h, valor deste registro')).toBeInTheDocument();
   });
+
+  it('keeps the record company and offers a retry when the companies fail', () => {
+    companiesQuery.data = undefined;
+    companiesQuery.isLoadingError = true;
+    renderForm({ overtimeRecord: RECORD });
+
+    const select = screen.getByRole('combobox', { name: 'Empresa' });
+    expect(select).toHaveTextContent('Oficina Marés');
+    expect(select).not.toHaveTextContent('(removida)');
+    expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar as empresas.');
+    expect(screen.getByText('4h15 = R$ 148,75')).toBeInTheDocument();
+  });
 });
 
 describe('UpsertOvertimeForm on a new shift', () => {
+  it('shows a retry in place of the select when the companies fail', async () => {
+    companiesQuery.data = undefined;
+    companiesQuery.isLoadingError = true;
+    renderForm();
+
+    expect(screen.queryByRole('combobox', { name: 'Empresa' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(companiesQuery.refetch).toHaveBeenCalledTimes(1);
+    // O botão fica dentro do form: sem type="button" ele enviaria e acusaria o turno vazio.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.queryByText('Início é obrigatório')).not.toBeInTheDocument();
+  });
+
   it('starts on the given date', () => {
     renderForm({ defaultDate: '2026-12-10' });
 

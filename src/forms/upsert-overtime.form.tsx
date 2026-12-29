@@ -12,7 +12,8 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { Form } from '@/components/ui/form';
-import { useGetCompanies } from '@/api/generated/hooks/companies/companies';
+import { BlockError } from '@/components/states/block-error';
+import { useCompanies } from '@/hooks/use-companies';
 import {
   getGetOvertimeQueryKey,
   getGetOvertimeSummaryQueryKey,
@@ -22,7 +23,6 @@ import {
 import { overtimeRange, UpsertOvertimeSchema } from '@/schemas/overtime.schema';
 import { formatHoursShort } from '@/app/(routes)/(private)/overtime/overtime.helpers';
 import { MINUTES_PER_HOUR } from '@/app/(routes)/(private)/overtime/overtime.constant';
-import type { Company } from '@/api/generated';
 import type { PostOvertimeBody } from '@/api/generated/hooks/moneylyAPI.schemas';
 import type { IUpsertOvertimeFormProps } from '@/types/forms.type';
 import type { UpsertOvertimeFormValues } from '@/types/schemas.type';
@@ -58,15 +58,19 @@ export const UpsertOvertimeForm = ({ overtimeRecord, defaultDate }: IUpsertOvert
   const end = form.watch('end');
   const companyId = form.watch('companyId');
 
-  const { data: companies, isLoading: isLoadingCompanies } = useGetCompanies();
-
-  let companyList: Company[] | null = null;
-  if (companies?.data != null) companyList = companies.data;
-  const options = companyOptions({ companies: companyList, record: overtimeRecord?.company });
+  const {
+    companies,
+    isLoading: isLoadingCompanies,
+    hasError: companiesFailed,
+    retry: retryCompanies,
+  } = useCompanies();
+  const options = companyOptions({ companies, record: overtimeRecord?.company });
+  // Na falha, o seletor só fica se ainda há o que mostrar: a empresa do registro.
+  const showCompanySelect = !companiesFailed || options.length > 0;
   const hours = calcHours(date, start, end);
   const preview = previewRate({
     record: overtimeRecord,
-    company: companyList?.find((company) => company.id === companyId),
+    company: companies?.find((company) => company.id === companyId),
     companyId,
   });
   let rateSource = 'valor atual da empresa';
@@ -110,14 +114,23 @@ export const UpsertOvertimeForm = ({ overtimeRecord, defaultDate }: IUpsertOvert
       <DialogCloseHidden />
       <Form {...form}>
         <BaseForm onSubmit={form.handleSubmit(handleSubmit)}>
-          <BaseSelect
-            control={form.control}
-            name="companyId"
-            label="Empresa"
-            isLoading={isLoadingCompanies}
-            emptyMessage="Nenhuma empresa. Cadastre em Gerenciar empresas."
-            options={options}
-          />
+          {showCompanySelect && (
+            <BaseSelect
+              control={form.control}
+              name="companyId"
+              label="Empresa"
+              isLoading={isLoadingCompanies}
+              emptyMessage="Nenhuma empresa. Cadastre em Gerenciar empresas."
+              options={options}
+            />
+          )}
+          {companiesFailed && (
+            <BlockError
+              message="Não foi possível carregar as empresas."
+              onRetry={retryCompanies}
+              className="py-0"
+            />
+          )}
           <div>
             <BaseShiftPicker
               control={form.control}
