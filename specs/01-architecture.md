@@ -28,7 +28,7 @@
 | `src/schemas/`                | Zod **de formulário** escrito à mão (`*.schema.tsx`). NÃO é tipo de API.                                                                                                                                       |
 | `src/components/ui/`          | Primitivos shadcn (não editar à mão; `pnpm dlx shadcn add`).                                                                                                                                                   |
 | `src/components/<categoria>/` | Componentes compostos: `cards`, `charts`, `forms`, `tables`, `stats`, `layout`, `dialogs`, `motions`, `layouts`...                                                                                             |
-| `src/contexts/`               | Providers: `auth-provider`, `period-provider`, `theme-provider`, `index.tsx` (raiz).                                                                                                                           |
+| `src/contexts/`               | Providers: `auth-provider`, `period-provider`, `theme-provider`, `push-provider` (layout privado), `index.tsx` (raiz).                                                                                         |
 | `src/hooks/`                  | Hooks de app (`use-periods`, `use-accounts`, `use-upsert-dialog`, `use-pagination`...).                                                                                                                        |
 | `src/lib/`                    | `utils.ts` (`cn()`), `number.ts` (BRL), `date.ts`, `string.ts`, `errors.ts`, `axios-instance.ts`, `routes.ts`, `env.ts`, `cookies.ts`, `firebase.ts`.                                                          |
 | `src/types/`                  | Tipos de UI que não vêm da API (`pagination`, `period`, `error`).                                                                                                                                              |
@@ -69,3 +69,4 @@ moneyly-back (código) → openapi.json → [Kubb] tipos+Zod → [Orval] hooks R
 - **Guarda de rota:** `middleware.ts` (Edge) — sem token + rota privada → `/auth`; com token + `/auth` → `/dashboard`.
 - **Período financeiro:** `PeriodProvider` + `use-periods` — seleção de período propagada como `periodId` nos GETs.
 - **PWA:** metadata + ícones (`scripts/generate-pwa-icons.js`), `PwaInstallProvider` (ouve o convite de instalação uma vez, na raiz; consumir por `usePwaInstall`).
+- **Push:** `PushProvider` no `PrivateLayout` (um estado só de `usePushRegistration`; consumir por `usePushNotifications`, de `@/contexts/push-provider`).
