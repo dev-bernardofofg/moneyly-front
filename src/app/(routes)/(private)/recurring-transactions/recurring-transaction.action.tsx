@@ -13,7 +13,7 @@ import type {
 } from '@/types/routes-recurring-transactions.type';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { RECURRING_LIST_LIMIT } from './recurring-transaction.constant';
+import { RECURRING_SUMMARY_LIMIT } from './recurring-transaction.constant';
 
 export const useCommitmentNames = (): ICommitmentNames => {
   const { data: categories } = useGetCategories();
@@ -28,7 +28,7 @@ export const useCommitmentNames = (): ICommitmentNames => {
 
 export const useRecurringTransactionsAction = () => {
   const { paginationParams, setPaginationParams } = usePagination({
-    initialLimit: RECURRING_LIST_LIMIT,
+    initialLimit: RECURRING_SUMMARY_LIMIT,
   });
 
   const {

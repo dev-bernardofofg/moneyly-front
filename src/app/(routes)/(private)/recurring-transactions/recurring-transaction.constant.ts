@@ -1,4 +1,4 @@
-export const RECURRING_LIST_LIMIT = 100;
+export const RECURRING_SUMMARY_LIMIT = 100;
 export const CONFLICT_STATUS = 409;
 // Na célula do calendário, deste valor em diante o total vira "12,3 mil".
 export const CELL_SHORT_FROM_CENTS = 1_000_000;
