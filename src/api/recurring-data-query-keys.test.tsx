@@ -3,7 +3,10 @@ import {
   getGetOverviewInsightsPlacesQueryKey,
   getGetOverviewInsightsQueryKey,
 } from '@/api/generated/hooks/overview/overview';
-import { getGetRecurringTransactionsQueryKey } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
+import {
+  getGetRecurringTransactionsQueryKey,
+  getGetRecurringTransactionsSuggestionsQueryKey,
+} from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { getGetTransactionsSubscriptionsQueryKey } from '@/api/generated/hooks/transactions/transactions';
 import { SubscriptionRow } from '@/app/(routes)/(private)/insights/subscription-row';
 import { RecurringTransactionTable } from '@/app/(routes)/(private)/recurring-transactions/recurring-transaction.table';
@@ -58,6 +61,7 @@ vi.mock('@/hooks/use-accounts', () => ({
 // O que o previsto muda: a tela Gastos, o Saldo Livre, a lista e as sugestões.
 const EVERY_KEY = [
   getGetRecurringTransactionsQueryKey(),
+  getGetRecurringTransactionsSuggestionsQueryKey(),
   getGetTransactionsSubscriptionsQueryKey(),
   getGetOverviewInsightsQueryKey(),
   getGetOverviewInsightsPlacesQueryKey(),
