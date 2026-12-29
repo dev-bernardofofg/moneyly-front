@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { contrast, hsl, themeBlock } from '@/test/color.util';
+import { composite, contrast, hsl, themeBlock } from '@/test/color.util';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(path.resolve(import.meta.dirname, 'globals.css'), 'utf8');
@@ -29,6 +29,15 @@ describe.each([
       expect(contrast(foreground, surface)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(muted, surface)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it('muted text passes on the empty calendar day', () => {
+    const muted = hsl(block, 'muted-foreground');
+    const emptyDay = composite(hsl(block, 'foreground'), 0.05, card);
+
+    expect(contrast(muted, emptyDay)).toBeGreaterThanOrEqual(4.5);
+    // A linha da média do gráfico de ritmo é um traço (WCAG 1.4.11).
+    expect(contrast(muted, card)).toBeGreaterThanOrEqual(3);
   });
 
   it('a marca em texto (primary-strong) passa sobre card, fundo e bloco de destaque', () => {

@@ -3,6 +3,7 @@ import type { Company } from '@/api/generated/types/Company';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
 import type { IDeltaPill } from '@/types/components-cards.type';
 import type { IBaseTableOptions } from '@/types/components-tables.type';
+import type { IElementSize } from '@/types/hooks.type';
 import type { NextPayment } from '@/types/routes-dashboard.type';
 
 export interface IOvertimeCompanyTotals {
@@ -210,4 +211,97 @@ export interface IHeaderMockProps {
 export interface IMenuMockProps {
   children?: ReactNode;
   onSelect?: () => void;
+}
+
+export interface IRhythmData {
+  viewed: IMonthYear;
+  records: OvertimeRecord[];
+  previous: OvertimeRecord[];
+  // Minutos somados dia a dia, 31 posições.
+  average: number[] | null;
+  averageMonths: number;
+  today: string;
+}
+
+export interface IChartDayInput extends IRhythmData {
+  day: number;
+}
+
+export interface IChartScale {
+  top: number;
+  step: number;
+}
+
+export interface ILinePathInput {
+  values: number[];
+  until: number;
+  x: (day: number) => number;
+  y: (minutes: number) => number;
+}
+
+export interface IChartFrameInput {
+  data: IRhythmData;
+  size: IElementSize;
+}
+
+export interface IChartBar {
+  id: string;
+  day: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface IChartFrame {
+  days: number;
+  slot: number;
+  // Até onde vai a linha do mês visto: hoje no mês corrente.
+  lastDay: number;
+  current: number[];
+  previous: number[] | null;
+  ticks: number[];
+  labelDays: number[];
+  bars: IChartBar[];
+  lineBottom: number;
+  barBottom: number;
+  x: (day: number) => number;
+  y: (minutes: number) => number;
+}
+
+export interface IChartCursor {
+  day: number;
+  // Só o teclado anuncia: o ponteiro passando dispararia um anúncio por dia.
+  isSpoken: boolean;
+}
+
+export interface IRhythmDrawingProps {
+  data: IRhythmData;
+  frame: IChartFrame;
+  size: IElementSize;
+  selectedDay: string;
+  cursorDay: number | null;
+}
+
+export interface IRhythmTooltipProps {
+  text: string;
+  at: number;
+  chartWidth: number;
+}
+
+export interface IChartLegendItem {
+  label: string;
+  width: number;
+  dash?: string;
+  stroke: string;
+}
+
+export interface IRhythmChartProps {
+  data: IRhythmData;
+  selectedDay: string;
+  onSelectDay: (day: string) => void;
+}
+
+export interface IRhythmPanelProps extends IRhythmChartProps {
+  swapKey: string;
 }

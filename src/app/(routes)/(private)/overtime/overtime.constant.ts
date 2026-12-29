@@ -27,3 +27,25 @@ export const OVERTIME_PAGE_LIMIT = 100;
 export const OVERTIME_HISTORY_KEY = 'all';
 export const CSV_MIME_TYPE = 'text/csv;charset=utf-8;';
 export const CSV_BOM = '\uFEFF';
+
+export const WEEKDAY_FULL_PATTERN = 'EEEE';
+export const SHIFT_ROUNDING_MINUTES = 5;
+
+export const CHART_LABEL =
+  'Gráfico de horas por dia. Use as setas para escolher o dia e Enter para abrir.';
+// Passos das linhas de fundo, em horas.
+export const CHART_STEP_HOURS = [5, 10, 20, 25, 30, 50] as const;
+export const CHART_MAX_STEPS = 4;
+export const CHART_MIN_TOP_MINUTES = 600;
+// Um dia curto não pode encher a faixa das barras.
+export const BAR_MIN_SCALE_MINUTES = 480;
+// Em px: margens do desenho, espaços entre linhas, barras e números dos dias.
+export const CHART_PADDING = { left: 30, right: 44, top: 8, bottom: 16, between: 14 } as const;
+export const CHART_BAR = { share: 0.27, minWidth: 3, maxWidth: 14, minHeight: 3, gap: 2 } as const;
+export const CHART_TOOLTIP = { width: 192, offset: 12 } as const;
+// Abaixo desta largura por dia os números se atropelam: de 7 em 7, de 4 em 4 ou dia sim, dia não.
+export const CHART_LABEL_SLOTS = { narrow: 14, medium: 22 } as const;
+export const CHART_LABEL_EVERY = { narrow: 7, medium: 4, wide: 2 } as const;
+// A esta distância da borda direita o total vai ao lado do ponto, e não em cima.
+export const CHART_END_LABEL_ROOM = 60;
+export const LINE_DASH = { previous: '6 5', average: '0.1 6' } as const;
