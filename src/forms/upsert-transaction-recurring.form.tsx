@@ -22,7 +22,7 @@ import {
   useGetCategories,
   useGetCategoriesHidden,
 } from '@/api/generated/hooks/categories/categories';
-import { categoryOptions } from '@/lib/category-options';
+import { categoryOptions, withUnnamedCategory } from '@/lib/category-options';
 import type { Option } from '@/types/components-forms.type';
 import { recurringDataQueryKeys } from '@/api/recurring-data-query-keys';
 import {
@@ -121,6 +121,10 @@ export const UpsertTransactionRecurringForm = ({
   }
   let categoryChoices: Option[] = [];
   if (categories) categoryChoices = categoryOptions(categories.data, hiddenCurrent);
+  // Sem as ocultas o nome se perde; sem a opção o Select fica em branco.
+  if (categories && !hidden && recurringTransaction) {
+    categoryChoices = withUnnamedCategory(categoryChoices, recurringTransaction.categoryId);
+  }
   // Só a edição depende das ocultas.
   const isLoadingChoices =
     isLoadingCategories || (Boolean(recurringTransaction) && isLoadingHidden);

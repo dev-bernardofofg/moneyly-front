@@ -16,3 +16,8 @@ export const categoryOptions = (
   options.push({ label: `${current.name} (oculta)`, value: current.id });
   return options;
 };
+
+export const withUnnamedCategory = (options: Option[], id: string) => {
+  if (options.some((option) => option.value === id)) return options;
+  return [...options, { label: 'Categoria oculta', value: id }];
+};

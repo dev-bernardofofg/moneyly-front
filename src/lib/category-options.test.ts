@@ -1,6 +1,6 @@
 import type { Category } from '@/api/generated';
 import { describe, expect, it } from 'vitest';
-import { categoryOptions, findByCategoryName } from './category-options';
+import { categoryOptions, findByCategoryName, withUnnamedCategory } from './category-options';
 
 const categories = [
   { id: 'c1', name: 'Mercado' },
@@ -35,5 +35,20 @@ describe('findByCategoryName', () => {
 
   it('does not find part of a name', () => {
     expect(findByCategoryName(categories, 'Laz')).toBeUndefined();
+  });
+});
+
+describe('withUnnamedCategory', () => {
+  const options = [{ label: 'Mercado', value: 'c1' }];
+
+  it('adds a generic option for an id without a name', () => {
+    expect(withUnnamedCategory(options, 'h1')).toEqual([
+      ...options,
+      { label: 'Categoria oculta', value: 'h1' },
+    ]);
+  });
+
+  it('keeps the options that already have the id', () => {
+    expect(withUnnamedCategory(options, 'c1')).toEqual(options);
   });
 });

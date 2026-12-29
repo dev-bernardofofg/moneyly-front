@@ -73,6 +73,17 @@ describe('UpsertTransactionRecurringForm with a hidden category', () => {
     expect(updateMutate.mock.calls[0]![0].data.categoryId).toBe('h1');
   });
 
+  it('keeps the category when the hidden list is unavailable', async () => {
+    hidden.isLoading = false;
+    render(form(recurring));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Atualizar' }));
+
+    await waitFor(() => expect(updateMutate).toHaveBeenCalledTimes(1));
+    expect(updateMutate.mock.calls[0]![0].data.categoryId).toBe('h1');
+    expect(categorySelect()).toHaveTextContent('Categoria oculta');
+  });
+
   it('does not wait for the hidden list to create a recurrence', () => {
     render(form());
 
