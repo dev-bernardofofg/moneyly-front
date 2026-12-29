@@ -9,6 +9,7 @@ import {
   suggestionToCommitment,
   toCommitment,
 } from './recurring-commitment.helpers';
+import { buildCommitmentCalendar, remainingExpense } from './recurring-calendar.helpers';
 
 const today = '2026-12-28';
 
@@ -143,8 +144,33 @@ describe('suggestionToCommitment', () => {
         dayOfMonth: 13,
         startDay: '2026-12-13',
         nextDay: '2026-12-13',
+        paidDay: '2026-12-13',
+        paidOn: '2026-12-13',
       })
     );
+  });
+
+  it('leaves a charge made today out of what is still to go out', () => {
+    const charged = { ...suggestion, dayOfMonth: 28, lastDate: '2026-12-28T15:00:00.000Z' };
+    const weeks = buildCommitmentCalendar({
+      items: [suggestionToCommitment(charged, names)],
+      from: '2026-12-05',
+      through: '2027-01-04',
+      today,
+    });
+    expect(remainingExpense(weeks)).toBe(0);
+  });
+
+  // O cadastro só liga saída mensal: nas outras a prévia não pode dizer que está paga.
+  it.each([
+    { type: 'income' },
+    { frequency: 'weekly' },
+    { frequency: 'yearly' },
+  ] as Partial<RecurringSuggestion>[])('does not mark %o as paid', (changes) => {
+    expect(suggestionToCommitment({ ...suggestion, ...changes }, names)).toMatchObject({
+      paidDay: null,
+      paidOn: null,
+    });
   });
 });
 

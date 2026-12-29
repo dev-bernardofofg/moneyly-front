@@ -69,6 +69,9 @@ export const suggestionToCommitment = (
   names: ICommitmentNames
 ): ICommitment => {
   const lastDay = FN_UTILS_DATE.businessDay(suggestion.lastDate);
+  // O cadastro liga a última cobrança só em saída mensal: a prévia já a conta como paga.
+  let paidDay: string | null = null;
+  if (suggestion.type === 'expense' && suggestion.frequency === 'monthly') paidDay = lastDay;
   return {
     id: `${suggestion.type}:${suggestion.key}`,
     type: suggestion.type,
@@ -81,8 +84,8 @@ export const suggestionToCommitment = (
     dayOfWeek: suggestion.dayOfWeek,
     startDay: lastDay,
     nextDay: lastDay,
-    paidDay: null,
-    paidOn: null,
+    paidDay,
+    paidOn: paidDay,
     remaining: null,
     isActive: true,
   };
