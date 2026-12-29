@@ -196,6 +196,12 @@ export type PostTransactionsImportMutationRequest = {
    */
   billDueDate?: string;
   /**
+   * @minLength 0
+   * @maxLength 999999999
+   * @type integer | undefined
+   */
+  billTotal?: number;
+  /**
    * @type array | undefined
    */
   billPayments?: {

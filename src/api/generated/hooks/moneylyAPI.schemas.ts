@@ -3804,6 +3804,11 @@ export type PostTransactionsImportBody = {
   from?: string | null;
   through: string;
   billDueDate?: string;
+  /**
+   * @minimum 0
+   * @maximum 999999999
+   */
+  billTotal?: number;
   /** @maxItems 2000 */
   billPayments?: PostTransactionsImportBodyBillPaymentsItem[];
 };
