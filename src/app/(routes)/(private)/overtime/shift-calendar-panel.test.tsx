@@ -54,6 +54,21 @@ describe('ShiftCalendarPanel', () => {
     expect(screen.getByText('seg')).toBeInTheDocument();
   });
 
+  it('keeps the rows low enough for six weeks', () => {
+    render(
+      <ShiftCalendarPanel
+        swapKey="2026-12"
+        month={month}
+        selectedDay="2026-12-29"
+        onSelectDay={vi.fn()}
+      />
+    );
+
+    // jsdom não mede: a classe é o que garante as seis semanas na linha de 262px.
+    const grid = screen.getByText('seg').parentElement;
+    expect(grid).toHaveClass('auto-rows-[minmax(1.5rem,1fr)]');
+  });
+
   it('picks the clicked day, even a future one', () => {
     const onSelectDay = vi.fn();
     render(

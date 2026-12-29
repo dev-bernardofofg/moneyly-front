@@ -21,7 +21,7 @@ export const ShiftCalendarPanel = ({
     </div>
     <p className="text-xs text-muted-foreground">Toque em um dia para ver ou registrar</p>
     <SwapFade swapKey={swapKey} className="mt-2 flex min-h-0 flex-1 flex-col">
-      <div className="grid flex-1 auto-rows-[minmax(1.75rem,1fr)] grid-cols-7 grid-rows-[14px] gap-1">
+      <div className="grid flex-1 auto-rows-[minmax(1.5rem,1fr)] grid-cols-7 grid-rows-[14px] gap-1">
         {OVERTIME_WEEKDAY_LABELS.map((label) => (
           <span
             key={label}
