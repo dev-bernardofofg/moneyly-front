@@ -11,7 +11,11 @@ export interface IConfirmActionFormProps {
   onConfirm: () => void;
   title: string;
   description: string;
-  trigger: React.ReactNode;
+  // Controlado e sem gatilho quando quem abre é um item de menu, que sai da tela ao ser escolhido.
+  trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
   isLoading?: boolean;
 
   variant?: 'default' | 'active';

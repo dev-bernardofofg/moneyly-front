@@ -12,15 +12,25 @@ export const ConfirmActionForm = ({
   variant = 'default',
   isLoading,
   icon,
+  open,
+  onOpenChange,
+  onCloseAutoFocus,
 }: IConfirmActionFormProps) => {
   let confirmIcon = <TrashIcon className="size-4" />;
   if (variant === 'active') confirmIcon = <PowerIcon className="size-4" />;
   if (icon) confirmIcon = <>{icon}</>;
 
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  let isOpen = internalOpen;
+  if (open !== undefined) isOpen = open;
+
+  const setOpen = (next: boolean) => {
+    setInternalOpen(next);
+    onOpenChange?.(next);
+  };
 
   const handleClose = () => {
-    setOpen(!open);
+    setOpen(false);
   };
 
   const handleConfirm = () => {
@@ -33,8 +43,9 @@ export const ConfirmActionForm = ({
       title={title}
       description={description}
       trigger={trigger}
-      open={open}
+      open={isOpen}
       onOpenChange={setOpen}
+      onCloseAutoFocus={onCloseAutoFocus}
     >
       <div className="flex items-center gap-2">
         <BaseButton variant="outline" className="w-full" onClick={handleClose}>
