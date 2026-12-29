@@ -227,6 +227,7 @@ describe('CategoriesPage', () => {
 
     await waitFor(() => expect(tileNames()[0]).toBe('Transporte'));
     expect(await tile('Alimentação')).toHaveAttribute('aria-pressed', 'true');
+    expect(await tile('Alimentação')).toHaveFocus();
     expect(await panelTitle('Alimentação')).toBeInTheDocument();
   });
 
@@ -307,6 +308,19 @@ describe('CategoriesPage', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await waitFor(async () => expect(await tile('Transporte')).toHaveFocus());
+  });
+
+  it('says an own category was removed', async () => {
+    server = createServer({ own: ['Academia'] });
+    mocks.request.mockImplementation(server);
+    renderPage(client);
+    await ready();
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Academia, sua: / }));
+    fireEvent.click(inPanel().getByRole('button', { name: 'Remover Academia' }));
+    fireEvent.click(screen.getByRole('button', { name: /Confirmar/ }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Categoria removida'));
   });
 
   it.each([
