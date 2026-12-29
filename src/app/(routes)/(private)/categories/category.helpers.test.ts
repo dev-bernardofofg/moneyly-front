@@ -363,6 +363,16 @@ describe('buildCategoryTiles', () => {
     expect(leisure.columns.map((column) => column.amount)).toEqual([first, second, 0]);
   });
 
+  it('does not make an expense tile wait for the flows', () => {
+    const [leisure] = buildCategoryTiles({
+      categories: listed('Lazer'),
+      insights: withSpending([{ Lazer: 500 }, {}, {}]),
+      flows: [missing('p10'), missing('p11'), missing('p12')],
+    });
+
+    expect(leisure).toMatchObject({ kind: 'expense', amount: 0 });
+  });
+
   it('ignores card-unposted and hidden ids', () => {
     const tiles = buildCategoryTiles({
       categories: listed('Contas'),
