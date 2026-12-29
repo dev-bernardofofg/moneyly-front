@@ -179,6 +179,19 @@ describe('useOvertimeAction', () => {
     expect(result.current.companyId).toBeNull();
   });
 
+  it('goes back to all when the filtered company is removed', async () => {
+    const { result } = await renderAction();
+    act(() => result.current.toggleCompany('cambui'));
+    act(() => result.current.pickDay('2026-12-12'));
+
+    act(() => result.current.forgetRemovedCompany('farol'));
+    expect(result.current.companyId).toBe('cambui');
+
+    act(() => result.current.forgetRemovedCompany('cambui'));
+    expect(result.current.companyId).toBeNull();
+    expect(result.current.pickedDay).toBeNull();
+  });
+
   it('goes to the page of the picked day', async () => {
     const { result } = await renderAction('?limit=1');
 

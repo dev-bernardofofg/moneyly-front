@@ -18,15 +18,17 @@ import { getErrorMessage } from '@/lib/errors';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { toastError } from '@/lib/toast';
 import type { CustomAxiosError } from '@/types/error.type';
+import type { ICompaniesManagerProps } from '@/types/routes-overtime.type';
 import { Building2, PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
-export const CompaniesManager = () => {
+export const CompaniesManager = ({ onRemoved }: ICompaniesManagerProps) => {
   const { companies, isLoading, hasError, isRetrying, retry } = useCompanies();
 
   const { mutate: remove } = useDeleteCompaniesId({
     mutation: {
-      onSuccess: () => {
+      onSuccess: (_, { id }) => {
+        onRemoved?.(id);
         toast.success('Empresa removida');
         queryClient.invalidateQueries({ queryKey: getGetCompaniesQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetOvertimeQueryKey() });

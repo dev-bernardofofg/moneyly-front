@@ -1,11 +1,14 @@
 import type { Company } from '@/api/generated';
 import type { GetCompanies200 } from '@/api/generated/hooks/moneylyAPI.schemas';
-import type { IMutationOptionsMock } from '@/types/routes-overtime.type';
+import type { IMutationOptionsMock, IMutationSuccessMock } from '@/types/routes-overtime.type';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CompaniesManager } from './companies-manager';
 
-const mocks = vi.hoisted(() => ({ invalidate: vi.fn(), onRemoved: () => {} }));
+const mocks = vi.hoisted(() => ({
+  invalidate: vi.fn(),
+  onRemoved: (() => {}) as IMutationSuccessMock['onSuccess'],
+}));
 
 const query = vi.hoisted(() => ({
   data: undefined as GetCompanies200 | undefined,
@@ -106,10 +109,20 @@ describe('CompaniesManager', () => {
     query.data = { data: [COMPANY] };
     render(<CompaniesManager />);
 
-    act(() => mocks.onRemoved());
+    act(() => mocks.onRemoved(undefined, { id: 'company-1' }));
 
     const keys = mocks.invalidate.mock.calls.map(([filters]) => filters.queryKey[0]);
     expect(keys).toEqual(['/companies', '/overtime/']);
+  });
+
+  it('tells the screen which company was removed', () => {
+    query.data = { data: [COMPANY] };
+    const onRemoved = vi.fn();
+    render(<CompaniesManager onRemoved={onRemoved} />);
+
+    act(() => mocks.onRemoved(undefined, { id: 'company-1' }));
+
+    expect(onRemoved).toHaveBeenCalledWith('company-1');
   });
 
   it('names the company in the edit and remove buttons', () => {

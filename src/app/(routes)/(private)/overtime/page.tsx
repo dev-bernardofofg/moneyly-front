@@ -90,6 +90,7 @@ const OvertimePage = () => {
         isExportingPdf={isExportingPdf}
         onPdf={exportPdf}
         onCsv={exportCsv}
+        onCompanyRemoved={overtime.forgetRemovedCompany}
       />
       {/* pb-28 até 996 px, por causa do FAB; acima, sobrar espaço faria a tela rolar. */}
       <Tabs

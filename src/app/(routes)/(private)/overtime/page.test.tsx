@@ -1,5 +1,6 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import type { IConfirmActionFormProps as IConfirmMockProps } from '@/types/forms.type';
 import type { IHeaderMockProps, IMenuMockProps } from '@/types/routes-overtime.type';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -43,7 +44,11 @@ vi.mock('@/components/ui/dropdown-menu', () => ({
 vi.mock('@/components/portals/base-dialog', () => ({ BaseDialog: () => null }));
 vi.mock('@/forms/upsert-company.form', () => ({ UpsertCompanyForm: () => null }));
 vi.mock('@/forms/upsert-overtime.form', () => ({ UpsertOvertimeForm: () => null }));
-vi.mock('@/forms/confirm-action', () => ({ ConfirmActionForm: () => null }));
+// Só a remoção de empresa responde: as dos plantões repetiriam os nomes das linhas.
+vi.mock('@/forms/confirm-action', () => ({
+  ConfirmActionForm: ({ title, description, onConfirm }: IConfirmMockProps) =>
+    title === 'Remover empresa' ? <button onClick={onConfirm}>{description}</button> : null,
+}));
 vi.mock('@/contexts', () => ({ queryClient: { invalidateQueries: vi.fn() } }));
 vi.mock('@/contexts/auth-provider', () => ({ useAuth: () => ({ user: { name: 'Lia' } }) }));
 vi.mock('./overtime-report.export', () => ({ exportOvertimePdf: mocks.exportPdf }));
@@ -215,6 +220,19 @@ describe('OvertimePage', () => {
     expect(screen.queryByRole('button', { name: /^Remover filtro/ })).not.toBeInTheDocument();
     expect(tab(/^Plantões/)).toHaveFocus();
     expect(within(screen.getByRole('table')).getByText('Estúdio Farol')).toBeInTheDocument();
+  });
+
+  it('drops the filter when the filtered company is removed', async () => {
+    renderPage();
+    await loaded();
+    fireEvent.click(await screen.findByRole('button', { name: /^Ateliê Cambuí:/ }));
+    await waitFor(() => expect(gauge()).toHaveTextContent('R$ 70,00'));
+
+    const fab = within(screen.getByTestId('fab Empresas'));
+    fireEvent.click(fab.getByRole('button', { name: /Remover a empresa "Ateliê Cambuí"/ }));
+
+    await waitFor(() => expect(gauge()).toHaveTextContent('R$ 210,00'));
+    expect(screen.queryByRole('button', { name: /^Remover filtro/ })).not.toBeInTheDocument();
   });
 
   it('goes from the day to the list, marking its rows and focusing the tab', async () => {

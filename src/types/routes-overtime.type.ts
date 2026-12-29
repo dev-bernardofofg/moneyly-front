@@ -382,11 +382,20 @@ export interface IMutationOptionsMock {
 }
 
 export interface IMutationSuccessMock {
-  onSuccess: () => void;
+  onSuccess: (data?: unknown, variables?: IMutationIdMock) => void;
+}
+
+export interface IMutationIdMock {
+  id: string;
 }
 
 export interface IOvertimeHeaderProps extends IOvertimeExportActionsProps {
   monthYear: IMonthYear;
+  onCompanyRemoved: (id: string) => void;
+}
+
+export interface ICompaniesManagerProps {
+  onRemoved?: (id: string) => void;
 }
 
 export interface IOvertimeEmptyMonthProps {

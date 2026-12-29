@@ -90,6 +90,10 @@ export const useOvertimeAction = () => {
     forgetDay();
   };
 
+  const forgetRemovedCompany = (id: string) => {
+    if (id === companyId) clearCompany();
+  };
+
   const pickDay = (day: string) => {
     setPickedDay(day);
     setPaginationParams({ page: pageOfDay({ records, day, limit }) });
@@ -134,6 +138,7 @@ export const useOvertimeAction = () => {
     companyId,
     toggleCompany,
     clearCompany,
+    forgetRemovedCompany,
     pickedDay,
     selectedDay,
     pickDay,

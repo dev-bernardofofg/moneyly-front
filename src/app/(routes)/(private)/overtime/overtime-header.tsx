@@ -20,6 +20,7 @@ export const OvertimeHeader = ({
   isExportingPdf,
   onPdf,
   onCsv,
+  onCompanyRemoved,
 }: IOvertimeHeaderProps) => (
   <Header
     title="Horas extras"
@@ -53,7 +54,7 @@ export const OvertimeHeader = ({
           </BaseButton>
         }
       >
-        <CompaniesManager />
+        <CompaniesManager onRemoved={onCompanyRemoved} />
       </BaseDialog>,
       <BaseDialog
         key="new-overtime"
@@ -79,7 +80,7 @@ export const OvertimeHeader = ({
         label: 'Empresas',
         dialogTitle: 'Gerenciar empresas',
         dialogDescription: 'Cadastre e gerencie as empresas para registro de horas extras',
-        children: <CompaniesManager />,
+        children: <CompaniesManager onRemoved={onCompanyRemoved} />,
       },
       {
         icon: Plus,
