@@ -85,15 +85,16 @@ export const OvertimeShortcut = () => {
       </div>
       <div className="flex items-center justify-between gap-1 whitespace-nowrap text-xs">
         <p className="min-w-0 truncate text-muted-foreground">
-          {monthName(month, 'MMMM')} <span className="max-tablet:sr-only">{SO_FAR_LABEL}</span>
+          {monthName(month, 'MMMM')}{' '}
+          <span className="max-tablet:sr-only lg:max-[1366px]:sr-only">{SO_FAR_LABEL}</span>
         </p>
         {delta && (
           <>
-            {/* No celular só a porcentagem: o mês anterior não cabe no rodapé. */}
-            <span className="shrink-0 tablet:hidden">
+            {/* Em painel estreito só a porcentagem: o mês anterior não cabe no rodapé. */}
+            <span className="shrink-0 tablet:hidden lg:max-[1366px]:inline">
               <DeltaPill pill={delta} />
             </span>
-            <span className="hidden shrink-0 tablet:inline">
+            <span className="hidden shrink-0 tablet:inline lg:max-[1366px]:hidden">
               <DeltaPill
                 pill={{
                   direction: delta.direction,

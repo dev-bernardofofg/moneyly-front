@@ -42,7 +42,7 @@ export const AccountsShortcut = () => {
             <li
               key={row.id}
               className={cn(
-                'flex min-h-0 flex-1 items-center justify-between gap-1 whitespace-nowrap rounded-lg border px-1.5 tablet:px-2',
+                'flex min-h-0 flex-1 items-center justify-between gap-1 whitespace-nowrap rounded-lg border px-1.5 tablet:px-2 lg:max-xl:px-1.5',
                 row.late ? 'border-dashed border-warn bg-warn/15' : 'border-transparent bg-muted'
               )}
             >
@@ -57,7 +57,7 @@ export const AccountsShortcut = () => {
                 {!row.late && row.day && <Check aria-hidden className="size-3" />}
                 {row.day ? (
                   <span>
-                    <span className="max-tablet:sr-only">{UNTIL_PREFIX} </span>
+                    <span className="max-tablet:sr-only lg:max-xl:sr-only">{UNTIL_PREFIX} </span>
                     {row.day}
                   </span>
                 ) : (

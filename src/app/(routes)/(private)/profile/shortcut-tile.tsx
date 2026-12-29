@@ -28,7 +28,7 @@ export const ShortcutTile = ({
 
   return (
     <li className="min-w-0">
-      <div className="glass relative flex h-[148px] flex-col gap-2 rounded-2xl border px-2.5 py-2.5 transition-[translate,border-color] hover:border-primary-strong motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none tablet:h-[160px] tablet:px-3.5 tablet:py-3">
+      <div className="glass relative flex h-[148px] flex-col gap-2 rounded-2xl border px-2.5 py-2.5 transition-[translate,border-color] hover:border-primary-strong motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none tablet:h-[160px] tablet:px-3.5 tablet:py-3 lg:max-xl:px-2.5">
         {/* O ::after cobre o painel: o que é clicável por cima fica em relative z-10. */}
         <Link
           ref={linkRef}
@@ -37,7 +37,10 @@ export const ShortcutTile = ({
         >
           <Icon aria-hidden className="size-[18px] shrink-0" />
           <span className="truncate">{title}</span>
-          <ChevronRight aria-hidden className="ml-auto size-4 shrink-0 text-muted-foreground" />
+          <ChevronRight
+            aria-hidden
+            className="ml-auto size-4 shrink-0 text-muted-foreground max-[360px]:hidden"
+          />
         </Link>
         <SwapFade swapKey={state} className="flex min-h-0 flex-1 flex-col gap-1.5">
           {state === 'loading' && (
