@@ -13,6 +13,7 @@ import {
   CHART_MAX_STEPS,
   CHART_MIN_TOP_MINUTES,
   CHART_STEP_HOURS,
+  LONGEST_MONTH,
   MINUTES_PER_HOUR,
   MONTH_NAME_PATTERN,
   SHIFT_ROUNDING_MINUTES,
@@ -31,8 +32,6 @@ import {
   totalAmount,
   totalMinutes,
 } from './overtime.helpers';
-
-const LONGEST_MONTH = 31;
 
 export const chartDay = (viewed: IMonthYear, day: number): string =>
   FN_UTILS_DATE.addDays(firstDay(viewed), day - 1);

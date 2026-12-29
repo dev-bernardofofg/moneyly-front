@@ -2,9 +2,12 @@ import { cn } from '@/lib/utils';
 import type { IRhythmDrawingProps } from '@/types/routes-overtime.type';
 import { useId } from 'react';
 import {
+  CHART_AREA_OPACITY,
   CHART_BAR,
+  CHART_END_LABEL,
   CHART_END_LABEL_ROOM,
   CHART_PADDING,
+  CHART_POINT_RADIUS,
   LINE_DASH,
   MINUTES_PER_HOUR,
 } from './overtime.constant';
@@ -26,11 +29,11 @@ export const RhythmDrawing = ({
   const isNearEdge = x(lastDay) > size.width - CHART_PADDING.right - CHART_END_LABEL_ROOM;
   // Sem espaço à direita para o total ficar centrado no ponto, ele vai ao lado.
   let endX = x(lastDay);
-  let endY = y(lastMinutes) - 12;
+  let endY = y(lastMinutes) - CHART_END_LABEL.lift;
   let endAnchor: 'middle' | 'start' = 'middle';
   if (isNearEdge) {
-    endX += 8;
-    endY = y(lastMinutes) + 5;
+    endX += CHART_END_LABEL.shift;
+    endY = y(lastMinutes) + CHART_END_LABEL.drop;
     endAnchor = 'start';
   }
 
@@ -42,7 +45,11 @@ export const RhythmDrawing = ({
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="hsl(var(--primary-strong))" stopOpacity={0.34} />
+          <stop
+            offset="0"
+            stopColor="hsl(var(--primary-strong))"
+            stopOpacity={CHART_AREA_OPACITY}
+          />
           <stop offset="1" stopColor="hsl(var(--primary-strong))" stopOpacity={0} />
         </linearGradient>
       </defs>
@@ -138,14 +145,14 @@ export const RhythmDrawing = ({
               x2={x(lastDay)}
               y1={y(lastMinutes) + 8}
               y2={barBottom}
-              strokeDasharray="2 3"
+              strokeDasharray={LINE_DASH.guide}
               className="stroke-input"
             />
           )}
           <circle
             cx={x(lastDay)}
             cy={y(lastMinutes)}
-            r={5}
+            r={CHART_POINT_RADIUS}
             strokeWidth={2}
             className="fill-primary-strong stroke-card"
           />

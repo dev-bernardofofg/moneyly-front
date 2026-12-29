@@ -28,6 +28,8 @@ export const OVERTIME_HISTORY_KEY = 'all';
 export const CSV_MIME_TYPE = 'text/csv;charset=utf-8;';
 export const CSV_BOM = '\uFEFF';
 
+// Posições das séries somadas dia a dia.
+export const LONGEST_MONTH = 31;
 export const WEEKDAY_FULL_PATTERN = 'EEEE';
 export const SHIFT_ROUNDING_MINUTES = 5;
 
@@ -56,4 +58,8 @@ export const CHART_LABEL_SLOTS = { narrow: 14, medium: 22 } as const;
 export const CHART_LABEL_EVERY = { narrow: 7, medium: 4, wide: 2 } as const;
 // A esta distância da borda direita o total vai ao lado do ponto, e não em cima.
 export const CHART_END_LABEL_ROOM = 60;
-export const LINE_DASH = { previous: '6 5', average: '0.1 6' } as const;
+// Deslocamentos do total em relação ao ponto: em cima, ou ao lado perto da borda.
+export const CHART_END_LABEL = { lift: 12, shift: 8, drop: 5 } as const;
+export const LINE_DASH = { previous: '6 5', average: '0.1 6', guide: '2 3' } as const;
+export const CHART_AREA_OPACITY = 0.34;
+export const CHART_POINT_RADIUS = 5;
