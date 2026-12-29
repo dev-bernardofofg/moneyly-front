@@ -12,6 +12,8 @@ import type {
   IAccountShortcut,
   ICategoryCounts,
   IOvertimeBlock,
+  IPushView,
+  IPushViewInput,
   IRecurringNext,
   IRecurringShortcut,
   IRecurringShortcutInput,
@@ -24,9 +26,26 @@ import { accountBadge } from '../accounts/accounts.helpers';
 import { isGlobalCategory } from '../categories/category.utils';
 import { monthlyEquivalent } from '../recurring-transactions/recurring-transaction.utils';
 import {
+  ALWAYS_LABEL,
+  DARK_THEME,
+  DARK_WORD,
   DAY_MONTH_PATTERN,
+  FOLLOWS_SYSTEM_LABEL,
+  LIGHT_WORD,
   OTHER_COMPANIES_KEY,
   OTHER_COMPANIES_LABEL,
+  PUSH_CHECKING_LABEL,
+  PUSH_DENIED_HINT,
+  PUSH_DENIED_LABEL,
+  PUSH_DISABLING_LABEL,
+  PUSH_ENABLING_LABEL,
+  PUSH_HINT,
+  PUSH_IOS_HINT,
+  PUSH_IOS_LABEL,
+  PUSH_OFF_LABEL,
+  PUSH_ON_LABEL,
+  PUSH_UNAVAILABLE_HINT,
+  PUSH_UNAVAILABLE_LABEL,
   VISIBLE_ACCOUNTS,
   VISIBLE_ACCOUNTS_WITH_MORE,
   VISIBLE_COMPANIES,
@@ -138,4 +157,46 @@ export const overtimeDelta = (current: number, previous: number): IDeltaPill | n
 export const categoryCounts = (categories: Category[]): ICategoryCounts => {
   const app = categories.filter(isGlobalCategory).length;
   return { own: categories.length - app, app };
+};
+
+export const describeTheme = (theme: string, resolvedTheme: string): string => {
+  let word = LIGHT_WORD;
+  if (resolvedTheme === DARK_THEME) word = DARK_WORD;
+  if (theme === 'system') return `${FOLLOWS_SYSTEM_LABEL} ${word}`;
+  return `${ALWAYS_LABEL} ${word}`;
+};
+
+export const describePush = ({
+  status,
+  isConfigured,
+  isEnabled,
+  pending,
+  installState,
+}: IPushViewInput): IPushView => {
+  const off: IPushView = {
+    text: PUSH_OFF_LABEL,
+    hint: PUSH_HINT,
+    tone: 'neutral',
+    checked: false,
+    disabled: false,
+    busy: false,
+  };
+  const blocked: IPushView = { ...off, disabled: true };
+
+  if (installState === 'ios') return { ...blocked, text: PUSH_IOS_LABEL, hint: PUSH_IOS_HINT };
+  if (!isConfigured || status === 'unavailable') {
+    return { ...blocked, text: PUSH_UNAVAILABLE_LABEL, hint: PUSH_UNAVAILABLE_HINT };
+  }
+  if (status === 'checking') return { ...blocked, text: PUSH_CHECKING_LABEL };
+  if (pending) {
+    let text = PUSH_ENABLING_LABEL;
+    if (pending === 'disable') text = PUSH_DISABLING_LABEL;
+    // A chave só muda quando a ação termina.
+    return { ...blocked, text, checked: isEnabled, busy: true };
+  }
+  if (status === 'denied') {
+    return { ...blocked, text: PUSH_DENIED_LABEL, hint: PUSH_DENIED_HINT, tone: 'bad' };
+  }
+  if (isEnabled) return { ...off, text: PUSH_ON_LABEL, tone: 'good', checked: true };
+  return off;
 };

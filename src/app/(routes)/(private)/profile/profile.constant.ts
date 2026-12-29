@@ -1,3 +1,5 @@
+import { Check, Share, SquarePlus } from 'lucide-react';
+import type { PwaInstallState } from '@/types/contexts.type';
 import type { ShortcutBlockTone } from '@/types/routes-profile.type';
 
 export const VISIBLE_ACCOUNTS = 3;
@@ -49,3 +51,55 @@ export const thanMonthLabel = (month: string) => ` que ${month}.`;
 export const ADD_CATEGORY_LABEL = '+ Criar a sua';
 export const OWN_CATEGORIES_LABEL = 'suas';
 export const APP_CATEGORIES_LABEL = 'do app';
+
+export const PAGE_TITLE = 'Perfil';
+export const SHORTCUTS_LABEL = 'Configurado em outras telas';
+export const SETTING_ICON_CLASS =
+  'flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted';
+export const SETTING_ROW_CLASS = 'border-t border-border py-2 tablet:py-3.5';
+
+export const GOOGLE_LINKED_LABEL = 'Google vinculado';
+export const MEMBER_PREFIX = 'Membro';
+export const SINCE_LABEL = 'desde';
+export const MEMBER_SINCE_PATTERN = "MMM'.' yyyy";
+
+export const DEVICE_TITLE = 'Neste dispositivo';
+export const APPEARANCE_TITLE = 'Aparência';
+export const DARK_THEME = 'dark';
+export const FOLLOWS_SYSTEM_LABEL = 'Segue o sistema, hoje';
+export const ALWAYS_LABEL = 'Sempre';
+export const LIGHT_WORD = 'claro';
+export const DARK_WORD = 'escuro';
+
+export const PUSH_TITLE = 'Notificações';
+export const PUSH_HINT = 'O aviso vem sem valores na tela bloqueada.';
+export const PUSH_CHECKING_LABEL = 'Verificando…';
+export const PUSH_ON_LABEL = 'Ativas neste dispositivo';
+export const PUSH_OFF_LABEL = 'Desligadas';
+export const PUSH_ENABLING_LABEL = 'Ativando…';
+export const PUSH_DISABLING_LABEL = 'Desativando…';
+export const PUSH_DENIED_LABEL = 'Bloqueadas no navegador';
+export const PUSH_DENIED_HINT = 'Libere no cadeado da barra de endereço.';
+export const PUSH_UNAVAILABLE_LABEL = 'Indisponível neste navegador';
+export const PUSH_UNAVAILABLE_HINT = 'Tente em outro navegador.';
+export const PUSH_IOS_LABEL = 'Disponível depois de instalar o app';
+export const PUSH_IOS_HINT = 'No iPhone, instale o app primeiro.';
+
+export const INSTALL_TITLE = 'Instalar o app';
+export const INSTALL_LABEL = 'Instalar';
+export const INSTALLING_LABEL = 'Instalando…';
+export const HOW_TO_INSTALL_LABEL = 'Como instalar';
+export const INSTALL_STATUS_LABELS: Record<PwaInstallState, string> = {
+  checking: 'Verificando…',
+  available: 'Abre direto pelo ícone',
+  ios: 'No iPhone são três toques',
+  installed: 'Instalado neste dispositivo',
+  unavailable: 'O navegador não ofereceu instalação',
+};
+export const IOS_DIALOG_TITLE = 'Instalar no iPhone';
+export const IOS_DIALOG_CLOSE_LABEL = 'Entendi';
+export const IOS_STEPS = [
+  { id: 'share', Icon: Share, text: '1. Toque em Compartilhar no Safari' },
+  { id: 'add', Icon: SquarePlus, text: '2. Escolha “Adicionar à Tela de Início”' },
+  { id: 'confirm', Icon: Check, text: '3. Confirme em “Adicionar”' },
+] as const;

@@ -1,4 +1,6 @@
 import type { RecurringTransaction } from '@/api/generated/types/RecurringTransaction';
+import type { PwaInstallState } from '@/types/contexts.type';
+import type { PushAction, PushStatus } from '@/types/hooks.type';
 import type { LucideIcon } from 'lucide-react';
 
 export type ShortcutState = 'loading' | 'error' | 'ready';
@@ -74,4 +76,21 @@ export interface IShortcutBlockProps {
   weight?: number;
   className?: string;
   children: React.ReactNode;
+}
+
+export interface IPushViewInput {
+  status: PushStatus;
+  isConfigured: boolean;
+  isEnabled: boolean;
+  pending: PushAction | null;
+  installState: PwaInstallState;
+}
+
+export interface IPushView {
+  text: string;
+  hint: string;
+  tone: 'good' | 'bad' | 'neutral';
+  checked: boolean;
+  disabled: boolean;
+  busy: boolean;
 }

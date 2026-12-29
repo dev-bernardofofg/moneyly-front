@@ -1,68 +1,33 @@
 'use client';
 
-import { Section } from '@/components/cards/section';
 import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
-import { StaggeredFade } from '@/components/motions/staggered-fade';
-import { FN_UTILS_DATE } from '@/lib/date';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { FN_UTILS_STRING } from '@/lib/string';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ptBR } from 'date-fns/locale';
-import { User } from 'lucide-react';
-import { useId } from 'react';
-import { useAuth } from '@/contexts/auth-provider';
+import { AccountsShortcut } from './accounts-shortcut';
+import { CategoriesShortcut } from './categories-shortcut';
+import { DevicePanel } from './device-panel';
+import { IdentityPanel } from './identity-panel';
+import { OvertimeShortcut } from './overtime-shortcut';
+import { PAGE_TITLE, SHORTCUTS_LABEL } from './profile.constant';
+import { RecurringShortcut } from './recurring-shortcut';
 
 export default function ProfilePage() {
-  const { user } = useAuth();
-  const nameId = useId();
-  const emailId = useId();
-
   return (
     <Fade>
-      <Header title="Perfil" />
-
-      <StaggeredFade variant="page" className="grid max-w-[760px] content-start gap-3">
-        <Section Icon={User} title="Informações pessoais">
-          <StaggeredFade className="flex flex-col gap-3">
-            <div className="flex items-center gap-4">
-              <Avatar className="size-14">
-                <AvatarFallback className="bg-highlight text-xl font-semibold text-primary-strong">
-                  {FN_UTILS_STRING.avatarUser(user?.name || '')}
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <p className="text-xl font-semibold leading-tight">{user?.name}</p>
-                {user?.createdAt && (
-                  <p className="text-sm text-muted-foreground">
-                    Membro desde{' '}
-                    {FN_UTILS_DATE.formatInBusinessTZ(
-                      user.createdAt,
-                      "dd 'de' MMMM 'de' yyyy",
-                      ptBR
-                    )}
-                  </p>
-                )}
-              </div>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1">
-                <Label htmlFor={nameId} className="text-[13px] font-medium text-muted-foreground">
-                  Nome completo
-                </Label>
-                <Input id={nameId} placeholder="Nome completo" value={user?.name} readOnly />
-              </div>
-              <div className="flex flex-col gap-1">
-                <Label htmlFor={emailId} className="text-[13px] font-medium text-muted-foreground">
-                  Email
-                </Label>
-                <Input id={emailId} placeholder="Email" value={user?.email} readOnly />
-              </div>
-            </div>
-          </StaggeredFade>
-        </Section>
-      </StaggeredFade>
+      <Header title={PAGE_TITLE} />
+      {/* content-start: o Fade dá 1fr de altura; sem isso as linhas do grid esticam os blocos. */}
+      <div className="grid grid-cols-1 content-start gap-3 overflow-y-auto p-3 pb-28 md:px-5 md:pt-4 tablet:pb-4">
+        {/* Grade à parte: no corpo, de altura fixa, a linha 1fr esticaria a identidade. */}
+        <div className="grid grid-cols-1 gap-3 tablet:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)] lg:grid-rows-[1fr_auto]">
+          <IdentityPanel />
+          <DevicePanel />
+        </div>
+        <ul aria-label={SHORTCUTS_LABEL} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <AccountsShortcut />
+          <RecurringShortcut />
+          <OvertimeShortcut />
+          <CategoriesShortcut />
+        </ul>
+      </div>
     </Fade>
   );
 }
