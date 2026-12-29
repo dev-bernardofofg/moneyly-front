@@ -23,7 +23,7 @@ export const PushSetting = () => {
   const view = describePush({ status, isConfigured, isEnabled, pending, installState: state });
 
   const handleChange = (checked: boolean) => {
-    if (view.busy) return;
+    if (view.disabled) return;
     if (checked) void enable();
     else void disable();
   };
@@ -58,15 +58,17 @@ export const PushSetting = () => {
             {view.text}
           </p>
         </div>
-        {/* Em andamento é aria-disabled: disabled tiraria o foco da chave. */}
+        {/* Sempre aria-disabled: disabled tiraria o foco, também quando a ação termina bloqueada. */}
         <Switch
           checked={view.checked}
-          disabled={view.disabled && !view.busy}
-          aria-disabled={view.busy}
+          aria-disabled={view.disabled}
           aria-busy={view.busy}
           aria-labelledby={titleId}
           aria-describedby={`${statusId} ${hintId}`}
-          className="aria-disabled:cursor-progress aria-disabled:opacity-50"
+          className={cn(
+            'aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+            view.busy && 'aria-disabled:cursor-progress'
+          )}
           onCheckedChange={handleChange}
         />
       </div>

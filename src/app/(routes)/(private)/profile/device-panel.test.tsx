@@ -129,7 +129,9 @@ describe('DevicePanel notifications', () => {
     expect(status(pushStatus)).toHaveTextContent(text);
     expect(screen.getByText(hint)).toBeInTheDocument();
     expect(toggle()).toHaveAttribute('aria-checked', checked);
-    expect(toggle().hasAttribute('disabled')).toBe(disabled);
+    // Sempre aria-disabled: com disabled, quem estava na chave perderia o foco.
+    expect(toggle()).toHaveAttribute('aria-disabled', String(disabled));
+    expect(toggle()).not.toHaveAttribute('disabled');
   });
 
   it.each([
@@ -158,7 +160,7 @@ describe('DevicePanel notifications', () => {
 
     expect(status(pushStatus)).toHaveTextContent('Disponível depois de instalar o app');
     expect(screen.getByText('No iPhone, instale o app primeiro.')).toBeInTheDocument();
-    expect(toggle()).toBeDisabled();
+    expect(toggle()).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('explains the disabled switch', () => {
@@ -169,6 +171,27 @@ describe('DevicePanel notifications', () => {
     expect(toggle()).toHaveAccessibleDescription(
       'Bloqueadas no navegador Libere no cadeado da barra de endereço.'
     );
+  });
+
+  it.each([
+    ['denied', 'Bloqueadas no navegador'],
+    ['unavailable', 'Indisponível neste navegador'],
+  ])('keeps the focus when turning on ends %s', (result, text) => {
+    setPush({ pending: 'enable' });
+    const { rerender } = render(<DevicePanel />);
+    toggle().focus();
+
+    setPush({ status: result });
+    rerender(<DevicePanel />);
+    fireEvent.click(toggle());
+
+    expect(status(pushStatus)).toHaveTextContent(text);
+    expect(toggle()).not.toHaveAttribute('disabled');
+    expect(toggle()).toHaveAttribute('aria-disabled', 'true');
+    expect(toggle()).toHaveAttribute('aria-busy', 'false');
+    expect(toggle()).toHaveFocus();
+    expect(mocks.enable).not.toHaveBeenCalled();
+    expect(mocks.disable).not.toHaveBeenCalled();
   });
 
   it('calls enable and disable', () => {
