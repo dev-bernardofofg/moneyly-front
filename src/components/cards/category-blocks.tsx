@@ -7,7 +7,7 @@ import { buildCategoryBlocks } from './category-blocks.helpers';
 
 export const CategoryBlocks = ({ ranking, label, color, isFluid }: ICategoryBlocksProps) => {
   const [boxRef, boxSize] = useElementSize<HTMLUListElement>();
-  const blocks = buildCategoryBlocks(ranking, boxSize, color);
+  const blocks = buildCategoryBlocks(ranking, boxSize, { color, isFluid });
   const unlabelled = blocks.filter((block) => !block.labelled);
 
   let boxClass = 'relative w-full';

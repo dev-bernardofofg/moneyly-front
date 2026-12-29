@@ -185,6 +185,12 @@ export interface IBlockPaintInput {
   color?: string;
 }
 
+export interface IBlockStyle {
+  color?: string;
+  // Caixa que preenche o pai: o rótulo é decidido só em px.
+  isFluid?: boolean;
+}
+
 // Total do período e o que os blocos somam a mais que ele.
 export interface ISpentSummary {
   total: string;

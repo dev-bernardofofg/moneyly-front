@@ -5,6 +5,7 @@ import type {
   IBlockPaint,
   IBlockPaintInput,
   IBlockRect,
+  IBlockStyle,
   ICategoryBlock,
   ISpentSummary,
   IRankedCategory,
@@ -97,7 +98,7 @@ const paintOf = ({ rank, color }: IBlockPaintInput): IBlockPaint => {
 export const buildCategoryBlocks = (
   rows: IRankedCategory[],
   size: IElementSize = SMALLEST_BOX_SIZE,
-  color?: string
+  { color, isFluid }: IBlockStyle = {}
 ): ICategoryBlock[] => {
   const total = sumAmounts(rows);
   const rects = layoutBlocks(rows, size.width / size.height);
@@ -108,9 +109,11 @@ export const buildCategoryBlocks = (
     const rect = rects[index]!;
     const amount = FN_UTILS_NUMBERS.formatCurrency(row.amount);
     const paint = paintOf({ rank: byAmount.indexOf(row), color });
+    // Na caixa alta, um percentual pequeno ainda são muitos px: vale só a medida.
+    const hasRoom = isFluid || rect.labelled;
     return {
       ...rect,
-      labelled: rect.labelled && fitsText(rect, amount, size),
+      labelled: hasRoom && fitsText(rect, amount, size),
       name: row.name,
       amount,
       label: `${row.name}, ${amount}, ${formatShare(row.amount, total)}`,
