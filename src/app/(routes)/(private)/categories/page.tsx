@@ -92,13 +92,13 @@ const CategoriesPage = () => {
         {view.listError && <BlockError message={LIST_ERROR_MESSAGE} onRetry={retryList} />}
         {view.isLoading && <CategoriesSkeleton />}
         {!view.isLoading && !view.listError && (
-          <div className={cn(CATEGORY_LAYOUT_CLASS, 'min-h-0')}>
+          <div className={cn(CATEGORY_LAYOUT_CLASS, 'tablet:min-h-0')}>
             <ul
               aria-label={GRID_LABEL}
               aria-busy={isStale}
               className={cn(
                 CATEGORY_GRID_CLASS,
-                'min-h-0 transition-opacity duration-200 motion-reduce:transition-none',
+                'tablet:min-h-0 transition-opacity duration-200 motion-reduce:transition-none',
                 // A grade rola sozinha quando não cabe; a folga de 4 px é do contorno de foco.
                 'tablet:-m-1 tablet:overflow-y-auto tablet:p-1',
                 isStale && 'opacity-60'
