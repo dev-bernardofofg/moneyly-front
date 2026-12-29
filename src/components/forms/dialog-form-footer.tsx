@@ -8,6 +8,7 @@ export const DialogFormFooter = ({
   submitLabel,
   isLoading,
   hideCancel,
+  hideSubmit,
 }: IDialogFormFooterProps) => {
   return (
     <div className="flex items-center justify-end gap-2 pt-2">
@@ -18,9 +19,11 @@ export const DialogFormFooter = ({
           </BaseButton>
         </DialogClose>
       )}
-      <BaseButton type="submit" className="min-w-28" isLoading={isLoading}>
-        {submitLabel}
-      </BaseButton>
+      {!hideSubmit && (
+        <BaseButton type="submit" className="min-w-28" isLoading={isLoading}>
+          {submitLabel}
+        </BaseButton>
+      )}
     </div>
   );
 };

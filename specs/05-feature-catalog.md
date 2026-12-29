@@ -79,8 +79,8 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 ## Overtime — `/overtime`
 
-- `page.tsx` + `overtime.table.tsx`; forms `src/forms/upsert-overtime.form.tsx`, `upsert-company.form.tsx`; schema `src/schemas/overtime.schema.tsx`; `src/components/forms/base-shift-picker.tsx`.
-- Hooks `overtime/overtime.ts` (list paginado por `month`/`year` civil, summary, CRUD) + `companies/companies.ts` (CRUD). Filtra por **mês civil** derivado do `startDate` do período selecionado, não por `periodId`. Horas extras não geram transação; as horas do mês M vão com o salário M+1 (`nextPayment.overtime`). Detalhe: `specs/features/06-overtime.md`.
+- `page.tsx` monta a tela em duas visões: **Ritmo** (`overtime-rhythm-view.tsx`: medidor, pagamento, gráfico acumulado, mês a mês, calendário e dia) e **Plantões** (`overtime.table.tsx`, paginada no cliente). Estado em `overtime.action.ts`; forms `src/forms/upsert-overtime.form.tsx`, `upsert-company.form.tsx`; schema `src/schemas/overtime.schema.tsx`.
+- Uma consulta do histórico inteiro (`GET /overtime/`, página a página) alimenta tudo; o pagamento vem de `nextPayment` do forecast. Anda por **mês civil**, não por `periodId`. Horas extras não geram transação; as horas do mês M vão com o salário M+1. Detalhe: `specs/features/06-overtime.md`.
 
 ## Profile — `/profile`
 

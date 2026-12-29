@@ -17,10 +17,16 @@ const clickChip = (group: string, value: string) =>
 afterEach(cleanup);
 
 describe('BaseShiftPicker', () => {
+  it('asks for the day too when nothing is filled', () => {
+    render(<Harness defaults={{ date: '', start: '', end: '' }} />);
+
+    expect(screen.getByRole('button', { name: 'Dia, início e fim' })).toBeInTheDocument();
+  });
+
   it('starts at the first missing step and keeps next disabled until it is filled', () => {
     render(<Harness defaults={{ date: '2026-09-10', start: '', end: '' }} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Dia, início e fim/ }));
+    fireEvent.click(screen.getByRole('button', { name: '10/09/26 · início e fim' }));
 
     expect(screen.getByText('Etapa 2 de 3')).toBeInTheDocument();
     expect(screen.getByText('Começou às')).toBeInTheDocument();
@@ -29,7 +35,7 @@ describe('BaseShiftPicker', () => {
 
   it('walks through start and end and summarizes an overnight shift', () => {
     render(<Harness defaults={{ date: '2026-09-10', start: '', end: '' }} />);
-    fireEvent.click(screen.getByRole('button', { name: /Dia, início e fim/ }));
+    fireEvent.click(screen.getByRole('button', { name: '10/09/26 · início e fim' }));
 
     clickChip('Hora', '22');
     clickChip('Minuto', '00');
@@ -49,7 +55,7 @@ describe('BaseShiftPicker', () => {
 
   it('lets the user go back to a previous step', () => {
     render(<Harness defaults={{ date: '2026-09-10', start: '18:00', end: '' }} />);
-    fireEvent.click(screen.getByRole('button', { name: /Dia, início e fim/ }));
+    fireEvent.click(screen.getByRole('button', { name: '10/09/26 · 18:00 → fim' }));
 
     expect(screen.getByText('Terminou às')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));

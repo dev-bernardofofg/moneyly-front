@@ -10,7 +10,9 @@ export const shiftMonth = ({ month, year }: IMonthYear, delta: number): IMonthYe
   };
 };
 
-export const currentMonthYear = (): IMonthYear => {
-  const [year, month] = FN_UTILS_DATE.today().split('-').map(Number);
+export const monthOfDay = (day: string): IMonthYear => {
+  const [year, month] = day.split('-').map(Number);
   return { month, year };
 };
+
+export const currentMonthYear = (): IMonthYear => monthOfDay(FN_UTILS_DATE.today());
