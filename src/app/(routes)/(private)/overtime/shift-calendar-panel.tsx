@@ -16,7 +16,8 @@ export const ShiftCalendarPanel = ({
     <div className="flex items-baseline justify-between gap-2">
       <h2 className="text-[17px] leading-tight font-semibold">Calendário</h2>
       <p className="text-xs text-muted-foreground">
-        <span aria-hidden="true">● </span>2 no dia
+        <span aria-hidden="true">● 2 no dia</span>
+        <span className="sr-only">Ponto: 2 ou mais plantões no dia</span>
       </p>
     </div>
     <p className="text-xs text-muted-foreground">Toque em um dia para ver ou registrar</p>

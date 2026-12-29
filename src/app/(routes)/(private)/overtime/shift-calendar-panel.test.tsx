@@ -69,6 +69,20 @@ describe('ShiftCalendarPanel', () => {
     expect(grid).toHaveClass('auto-rows-[minmax(1.5rem,1fr)]');
   });
 
+  it('explains the dot to screen readers', () => {
+    render(
+      <ShiftCalendarPanel
+        swapKey="2026-12"
+        month={month}
+        selectedDay="2026-12-29"
+        onSelectDay={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('Ponto: 2 ou mais plantões no dia')).toHaveClass('sr-only');
+    expect(screen.getByText('● 2 no dia')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('picks the clicked day, even a future one', () => {
     const onSelectDay = vi.fn();
     render(
