@@ -118,6 +118,48 @@ describe('useOvertimeAction', () => {
     expect(result.current.companyId).toBeNull();
   });
 
+  // Apagar, editar ou trocar de mês: a escolha que perdeu o efeito não volta sozinha.
+  it('does not bring back a filter whose last shift of the month left', async () => {
+    let records = HISTORY;
+    mocks.request.mockImplementation((config) => answerOvertime(records)(config));
+    const { result } = await renderAction('?page=2&limit=1');
+    act(() => result.current.toggleCompany('cambui'));
+
+    records = HISTORY.filter((record) => record.id !== '2026-12-12-cambui');
+    await act(async () => {
+      await client.invalidateQueries();
+    });
+    await waitFor(() => expect(result.current.monthRecords).toHaveLength(1));
+    records = HISTORY;
+    await act(async () => {
+      await client.invalidateQueries();
+    });
+    await waitFor(() => expect(result.current.monthRecords).toHaveLength(2));
+
+    expect(result.current.companyId).toBeNull();
+  });
+
+  it('goes back to the first page when the last filtered shift is removed', async () => {
+    const extra = shiftRecord({ day: '2026-12-04', hours: 1 });
+    let records = [...HISTORY, extra];
+    mocks.request.mockImplementation((config) => answerOvertime(records)(config));
+    const { result } = await renderAction('?limit=1');
+    act(() => result.current.toggleCompany('cambui'));
+    // A URL fica numa página que o filtro não tem: o corte do render esconde até ele cair.
+    act(() => {
+      result.current.setPaginationParams({ page: 2 });
+    });
+
+    records = records.filter((record) => record.id !== '2026-12-12-cambui');
+    act(() => result.current.removeRecord('2026-12-12-cambui'));
+    await act(async () => {
+      await client.invalidateQueries();
+    });
+
+    await waitFor(() => expect(result.current.companyId).toBeNull());
+    expect(result.current.paginationParams).toMatchObject({ page: 1, totalPages: 2 });
+  });
+
   it('keeps a removed company filterable and clearable', async () => {
     const { result } = await renderAction();
     act(() => result.current.setMonthYear({ month: 10, year: 2026 }));

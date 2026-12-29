@@ -48,6 +48,8 @@ export const useOvertimeAction = () => {
   if (monthRecords.some((record) => record.companyId === chosenCompanyId)) {
     companyId = chosenCompanyId;
   }
+  // Perdeu o efeito (mês trocado, plantão apagado ou movido): esquece, para não voltar sem toque.
+  if (history.records && chosenCompanyId && !companyId) setChosenCompanyId(null);
   let scopedRecords = allRecords;
   if (companyId) scopedRecords = allRecords.filter((record) => record.companyId === companyId);
   const records = recordsOfMonth(scopedRecords, monthYear);
@@ -72,10 +74,6 @@ export const useOvertimeAction = () => {
   };
 
   const setMonthYear = (next: IMonthYear) => {
-    const hasChosen = recordsOfMonth(allRecords, next).some(
-      (record) => record.companyId === chosenCompanyId
-    );
-    if (!hasChosen) setChosenCompanyId(null);
     setMonthYearState(next);
     forgetDay();
   };
@@ -112,6 +110,14 @@ export const useOvertimeAction = () => {
     },
   });
 
+  const removeRecord = (id: string) => {
+    // Sai o último do filtro: a página guardada na URL não vale para a lista inteira.
+    if (companyId && records.length === 1 && records[0].id === id) {
+      setPaginationParams({ page: 1 });
+    }
+    remove({ id });
+  };
+
   return {
     monthYear,
     setMonthYear,
@@ -134,7 +140,7 @@ export const useOvertimeAction = () => {
     paginationParams: { page, limit, total, totalPages },
     setPaginationParams,
     pageRecords,
-    removeRecord: (id: string) => remove({ id }),
+    removeRecord,
     nextPayment,
     isForecastLoading,
     today,
