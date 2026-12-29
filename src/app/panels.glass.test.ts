@@ -10,12 +10,12 @@ const PANELS = [
   'app/(routes)/(private)/dashboard/flow-cards.tsx',
   'app/(routes)/(private)/dashboard/setup-checklist.tsx',
   'app/(routes)/(private)/overtime/page.tsx',
+  'app/(routes)/(private)/recurring-transactions/recurring-summary.tsx',
+  'app/(routes)/(private)/transactions/card-unposted-line.tsx',
   'app/(routes)/(private)/profile/device-panel.tsx',
   'app/(routes)/(private)/profile/identity-panel.tsx',
   'app/(routes)/(private)/profile/session-panel.tsx',
   'app/(routes)/(private)/profile/shortcut-tile.tsx',
-  'app/(routes)/(private)/recurring-transactions/recurring-summary.tsx',
-  'app/(routes)/(private)/transactions/card-unposted-line.tsx',
 ];
 
 describe('loose panels', () => {
