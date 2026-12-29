@@ -23,6 +23,18 @@ export type PushStatus =
   | 'granted'
   | 'denied';
 
+export type PushAction = 'enable' | 'disable';
+
+export interface IPushNotifications {
+  status: PushStatus;
+  pending: PushAction | null;
+  isLoading: boolean;
+  isEnabled: boolean;
+  isConfigured: boolean;
+  enable: () => Promise<void>;
+  disable: () => Promise<void>;
+}
+
 export interface IUseUpsertDialogOptions<TForm extends FieldValues> {
   schema: ZodType<TForm>;
   defaultValues: DefaultValues<TForm>;

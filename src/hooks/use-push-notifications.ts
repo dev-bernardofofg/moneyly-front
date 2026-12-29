@@ -24,16 +24,17 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
-import type { PushStatus } from '@/types/hooks.type';
+import type { IPushNotifications, PushAction, PushStatus } from '@/types/hooks.type';
 import { NOTIFICATIONS_QUERY_PARAMS } from '@/components/notifications/notification-bell.constant';
 import { registerMessagingSw } from './use-push-notifications.helpers';
 
-export const usePushNotifications = () => {
+// Uma instância só, no PushProvider: cada chamada registraria o dispositivo de novo.
+export const usePushRegistration = (): IPushNotifications => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<PushStatus>('checking');
   const [fid, setFid] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [pending, setPending] = useState<PushAction | null>(null);
 
   /**
    * register() não devolve o FID — ele chega pelo handler de onRegistered, e o
@@ -129,7 +130,7 @@ export const usePushNotifications = () => {
   }, [status, queryClient]);
 
   const enable = useCallback(async () => {
-    setIsLoading(true);
+    setPending('enable');
     try {
       const messaging = await getMessagingClient();
       if (!messaging) {
@@ -157,12 +158,12 @@ export const usePushNotifications = () => {
       console.error('[push] falha ao ativar notificações', error);
       toastError('Não foi possível ativar as notificações');
     } finally {
-      setIsLoading(false);
+      setPending(null);
     }
   }, [attachRegistrationHandlers]);
 
   const disable = useCallback(async () => {
-    setIsLoading(true);
+    setPending('disable');
     try {
       const storedFid = localStorage.getItem(PUSH_FID_STORAGE_KEY);
 
@@ -182,13 +183,14 @@ export const usePushNotifications = () => {
       console.error('[push] falha ao desativar notificações', error);
       toastError('Não foi possível desativar as notificações');
     } finally {
-      setIsLoading(false);
+      setPending(null);
     }
   }, []);
 
   return {
     status,
-    isLoading,
+    pending,
+    isLoading: pending !== null,
     isEnabled: status === 'granted' && Boolean(fid),
     isConfigured: isPushConfigured,
     enable,

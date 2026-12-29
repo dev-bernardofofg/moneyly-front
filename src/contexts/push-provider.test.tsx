@@ -1,0 +1,146 @@
+import { PushProvider, usePushNotifications } from '@/contexts/push-provider';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  // O efeito inicial depende de `user`: tem que ser o mesmo objeto em todo render.
+  auth: { user: { id: 'user-1', name: 'Ana' } },
+  onRegistered: vi.fn(),
+  register: vi.fn(),
+  unregister: vi.fn(),
+  postDevice: vi.fn(),
+  deleteDevice: vi.fn(),
+}));
+
+vi.mock('@/contexts/auth-provider', () => ({ useAuth: () => mocks.auth }));
+vi.mock('@/lib/firebase', () => ({
+  getMessagingClient: vi.fn().mockResolvedValue({}),
+  isPushConfigured: true,
+  PUSH_FID_STORAGE_KEY: 'push_fid',
+  PUSH_OPT_OUT_STORAGE_KEY: 'push_opt_out',
+  VAPID_KEY: 'vapid',
+}));
+vi.mock('firebase/messaging', () => ({
+  register: mocks.register,
+  unregister: mocks.unregister,
+  onRegistered: mocks.onRegistered,
+  onUnregistered: () => () => {},
+  onMessage: () => () => {},
+}));
+vi.mock('@/api/generated/hooks/notifications/notifications', () => ({
+  postNotificationsDevices: mocks.postDevice,
+  deleteNotificationsDevicesFid: mocks.deleteDevice,
+  getGetNotificationsQueryKey: () => ['notifications'],
+}));
+vi.mock('@/hooks/use-push-notifications.helpers', () => ({
+  registerMessagingSw: vi.fn().mockResolvedValue({}),
+}));
+vi.mock('@/lib/toast', () => ({ toastError: vi.fn() }));
+vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { success: vi.fn() }) }));
+
+const requestPermission = vi.fn();
+
+const stubPermission = (permission: NotificationPermission) => {
+  requestPermission.mockResolvedValue(permission);
+  vi.stubGlobal('Notification', { permission, requestPermission });
+};
+
+beforeEach(() => {
+  stubPermission('granted');
+  mocks.onRegistered.mockReturnValue(() => {});
+  // Como o SDK: o FID chega pelo handler montado, não pelo retorno.
+  mocks.register.mockImplementation(async () => mocks.onRegistered.mock.lastCall?.[1]('fid-1'));
+  mocks.unregister.mockResolvedValue(undefined);
+  mocks.postDevice.mockResolvedValue({});
+  mocks.deleteDevice.mockResolvedValue({});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
+});
+
+const Consumer = ({ name }: Pick<HTMLInputElement, 'name'>) => {
+  const { status, pending, isLoading, isEnabled, enable, disable } = usePushNotifications();
+  return (
+    <section aria-label={name}>
+      <output data-testid="status">{status}</output>
+      <output data-testid="pending">{String(pending)}</output>
+      <output data-testid="loading">{String(isLoading)}</output>
+      <output data-testid="enabled">{String(isEnabled)}</output>
+      <button type="button" onClick={enable}>
+        enable
+      </button>
+      <button type="button" onClick={disable}>
+        disable
+      </button>
+    </section>
+  );
+};
+
+const mount = async () => {
+  const view = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <PushProvider>
+        <Consumer name="bell" />
+        <Consumer name="profile" />
+      </PushProvider>
+    </QueryClientProvider>
+  );
+  await act(async () => {});
+  return view;
+};
+
+const read = (name: string, field: string) =>
+  within(screen.getByRole('region', { name })).getByTestId(field).textContent;
+
+const click = async (action: 'enable' | 'disable', name = 'bell') => {
+  await act(async () => {
+    fireEvent.click(
+      within(screen.getByRole('region', { name })).getByRole('button', { name: action })
+    );
+  });
+};
+
+describe('PushProvider', () => {
+  it('shares one state between two consumers', async () => {
+    await mount();
+    expect(read('profile', 'enabled')).toBe('true');
+
+    await click('disable');
+
+    expect(read('profile', 'enabled')).toBe('false');
+    expect(mocks.register).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells both consumers which action is running', async () => {
+    await mount();
+    let finish: () => void = () => {};
+    mocks.unregister.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      })
+    );
+
+    await click('disable');
+
+    expect(read('profile', 'pending')).toBe('disable');
+    expect(read('profile', 'loading')).toBe('true');
+
+    await act(async () => finish());
+
+    expect(read('profile', 'pending')).toBe('null');
+    expect(read('profile', 'loading')).toBe('false');
+  });
+
+  it('throws outside the provider', () => {
+    expect(() => render(<Consumer name="bell" />)).toThrow(
+      'usePushNotifications must be used within PushProvider'
+    );
+  });
+});
