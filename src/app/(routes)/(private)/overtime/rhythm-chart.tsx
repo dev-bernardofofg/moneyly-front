@@ -33,6 +33,12 @@ export const RhythmChart = ({ data, selectedDay, onSelectDay }: IRhythmChartProp
   };
 
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
+    // Clique sem ponteiro (leitor de tela): vale o dia anunciado, não o clientX.
+    if (event.detail === 0) {
+      let spoken = startDay();
+      if (cursor) spoken = cursor.day;
+      return onSelectDay(chartDay(data.viewed, spoken));
+    }
     const day = dayAt(event);
     if (!day) return;
     setCursor({ day, isSpoken: false });

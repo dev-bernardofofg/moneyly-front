@@ -130,11 +130,24 @@ describe('RhythmPanel', () => {
     expect(screen.getByTestId('chart-tooltip')).toHaveTextContent('Terça, 01/12');
     expect(announcement()).toHaveTextContent('');
 
-    fireEvent.click(chart(), { clientX: 35 });
+    fireEvent.click(chart(), { clientX: 35, detail: 1 });
     expect(onSelectDay).toHaveBeenCalledWith('2026-12-01');
 
     fireEvent.pointerLeave(chart());
     expect(screen.queryByTestId('chart-tooltip')).toBeNull();
+  });
+
+  it('picks the announced day on a click without pointer position', () => {
+    const { onSelectDay } = renderPanel();
+
+    // Ativação do leitor de tela: detail 0 e clientX 0.
+    fireEvent.click(chart());
+    expect(onSelectDay).toHaveBeenLastCalledWith('2026-12-29');
+
+    fireEvent.focus(chart());
+    fireEvent.keyDown(chart(), { key: 'ArrowLeft' });
+    fireEvent.click(chart());
+    expect(onSelectDay).toHaveBeenLastCalledWith('2026-12-28');
   });
 
   it('keeps the previous months on an empty month', () => {
