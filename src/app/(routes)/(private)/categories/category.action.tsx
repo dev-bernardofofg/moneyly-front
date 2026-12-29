@@ -1,7 +1,7 @@
 import { queryClient } from '@/contexts';
 import { getErrorMessage } from '@/lib/errors';
+import { categoryDataQueryKeys } from '@/api/category-data-query-keys';
 import {
-  getGetCategoriesQueryKey,
   useDeleteCategoriesDeleteId,
   useGetCategories,
 } from '@/api/generated/hooks/categories/categories';
@@ -25,7 +25,7 @@ export const useCategoryAction = () => {
     mutation: {
       onSuccess: () => {
         toast.success('Categoria deletada com sucesso');
-        queryClient.invalidateQueries({ queryKey: getGetCategoriesQueryKey() });
+        categoryDataQueryKeys().forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
       },
       onError: (error: CustomAxiosError) => {
         const errorMessage = getErrorMessage(error);
