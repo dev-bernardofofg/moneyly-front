@@ -349,6 +349,57 @@ describe('CategoriesPage', () => {
     expect(deletes()).toHaveLength(1);
   });
 
+  it('hides another category while the first removal is in flight', async () => {
+    renderPage(client);
+    await ready();
+    answer(({ method }) => (method === 'DELETE' ? (pending() as Promise<unknown>) : undefined));
+    const hide = (name: string) => {
+      fireEvent.click(inPanel().getByRole('button', { name: `Ocultar ${name}` }));
+      fireEvent.click(screen.getByRole('button', { name: /Confirmar/ }));
+    };
+    const deletes = () => mocks.request.mock.calls.filter(([config]) => config.method === 'DELETE');
+
+    hide('Alimentação');
+    fireEvent.click(await tile('Transporte'));
+    hide('Transporte');
+
+    await waitFor(() => expect(deletes()).toHaveLength(2));
+    fireEvent.click(await tile('Alimentação'));
+    hide('Alimentação');
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(deletes()).toHaveLength(2);
+  });
+
+  it('keeps the sheet of another category open when a removal finishes', async () => {
+    isWide = false;
+    renderPage(client);
+    await ready();
+    let finish = () => {};
+    answer((config) =>
+      config.method === 'DELETE'
+        ? new Promise((resolve) => {
+            finish = () => resolve(server(config));
+          })
+        : undefined
+    );
+
+    fireEvent.click(await tile('Alimentação'));
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar Alimentação' }));
+    fireEvent.click(screen.getByRole('button', { name: /Confirmar/ }));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    fireEvent.click(await tile('Transporte'));
+    const sheet = await screen.findByRole('dialog', { name: 'Detalhe da categoria' });
+    await act(async () => finish());
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByText('Alimentação')).not.toBeInTheDocument());
+    expect(sheet).toBeInTheDocument();
+    expect(
+      within(sheet).getByRole('heading', { level: 2, name: 'Transporte' })
+    ).toBeInTheDocument();
+  });
+
   it('closes the sheet for good when the side panel appears', async () => {
     isWide = false;
     renderPage(client);

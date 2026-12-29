@@ -44,7 +44,8 @@ export const useCategoryAction = (): ICategoryView => {
   const { selectedPeriodId, setSelectedPeriodId, periods } = usePeriod();
   const queryClient = useQueryClient();
   const [keptId, setKeptId] = useState<string | null>(null);
-  const [isSheetOpen, setSheetOpen] = useState(false);
+  const [sheetId, setSheetId] = useState<string | null>(null);
+  const deletingIds = useRef(new Set<string>());
   const removedId = useRef<string | null>(null);
   const isWide = useSyncExternalStore(onPanelWidthChange, isPanelWide, notPanelWide);
 
@@ -52,7 +53,7 @@ export const useCategoryAction = (): ICategoryView => {
   useEffect(
     () =>
       onPanelWidthChange(() => {
-        if (isPanelWide()) setSheetOpen(false);
+        if (isPanelWide()) setSheetId(null);
       }),
     []
   );
@@ -107,7 +108,7 @@ export const useCategoryAction = (): ICategoryView => {
   let summary: ICategoryView['summary'] = null;
   if (insights) summary = periodSummary(insights);
 
-  const { mutate, isPending } = useDeleteCategoriesDeleteId({
+  const { mutate } = useDeleteCategoriesDeleteId({
     mutation: {
       onSuccess: (_, { id }) => {
         let message = REMOVED_MESSAGE;
@@ -115,11 +116,19 @@ export const useCategoryAction = (): ICategoryView => {
         if (removed && isGlobalCategory(removed)) message = hiddenMessage(removed.name);
         toast.success(message);
         removedId.current = id;
-        setSheetOpen(false);
-        setKeptId(null);
+        // Só solta o que aponta para a removida: a pessoa pode já estar em outra.
+        setSheetId((current) => {
+          if (current === id) return null;
+          return current;
+        });
+        setKeptId((current) => {
+          if (current === id) return null;
+          return current;
+        });
         categoryDataQueryKeys().forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
       },
       onError: (error: CustomAxiosError) => toastError(getErrorMessage(error)),
+      onSettled: (_, __, { id }) => deletingIds.current.delete(id),
     },
   });
 
@@ -133,7 +142,7 @@ export const useCategoryAction = (): ICategoryView => {
 
   const select = (id: string) => {
     setKeptId(id);
-    if (!isPanelWide()) setSheetOpen(true);
+    if (!isPanelWide()) setSheetId(id);
   };
 
   const selectPeriod = (nextPeriodId: string) => {
@@ -143,7 +152,8 @@ export const useCategoryAction = (): ICategoryView => {
 
   const remove = ({ id }: ICategoryTile) => {
     // Até a lista voltar o bloco removido continua na tela, com o botão ativo.
-    if (isPending || removedId.current === id) return;
+    if (deletingIds.current.has(id) || removedId.current === id) return;
+    deletingIds.current.add(id);
     mutate({ id });
   };
 
@@ -175,8 +185,8 @@ export const useCategoryAction = (): ICategoryView => {
     valuesError,
     incomeError: failedFlows.length > 0,
     isWide,
-    isSheetOpen: isSheetOpen && !isWide && selected !== null,
-    closeSheet: () => setSheetOpen(false),
+    isSheetOpen: sheetId !== null && !isWide && selected !== null,
+    closeSheet: () => setSheetId(null),
     focusSelected: () => {
       if (selected) focusTile(selected.id);
     },
