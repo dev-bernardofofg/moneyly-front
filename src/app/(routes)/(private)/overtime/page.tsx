@@ -73,8 +73,9 @@ const OvertimePage = () => {
     focusTab(view);
   };
 
+  // Só abre a página: o destaque é de quem tocou no dia, nunca do padrão.
   const seeList = () => {
-    overtime.pickDay(selectedDay);
+    overtime.openDayPage();
     setView('list');
     focusTab('list');
   };

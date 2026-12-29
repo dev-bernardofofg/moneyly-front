@@ -235,7 +235,7 @@ describe('OvertimePage', () => {
     expect(screen.queryByRole('button', { name: /^Remover filtro/ })).not.toBeInTheDocument();
   });
 
-  it('goes from the day to the list, marking its rows and focusing the tab', async () => {
+  it('opens the list from the default day without marking it, focusing the tab', async () => {
     renderPage();
     await loaded();
 
@@ -243,9 +243,20 @@ describe('OvertimePage', () => {
 
     expect(tab(/^Plantões/)).toHaveAttribute('aria-selected', 'true');
     expect(tab(/^Plantões/)).toHaveFocus();
+    await screen.findByRole('table');
+    expect(screen.queryByText('dia escolhido')).not.toBeInTheDocument();
+  });
+
+  it('opens the list marking the rows of a day picked in the calendar', async () => {
+    renderPage();
+    await loaded();
+    fireEvent.click(screen.getByRole('button', { name: /^10 de dezembro:/ }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver na lista' }));
+
     const table = await screen.findByRole('table');
     const marked = within(table).getByText('dia escolhido').closest('tr');
-    expect(marked).toHaveTextContent('12/12/2026');
+    expect(marked).toHaveTextContent('10/12/2026');
   });
 
   it('offers to register on an empty month of the list', async () => {

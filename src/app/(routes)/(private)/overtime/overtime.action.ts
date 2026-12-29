@@ -94,9 +94,13 @@ export const useOvertimeAction = () => {
     if (id === companyId) clearCompany();
   };
 
+  const showPageOf = (day: string) => {
+    setPaginationParams({ page: pageOfDay({ records, day, limit }) });
+  };
+
   const pickDay = (day: string) => {
     setPickedDay(day);
-    setPaginationParams({ page: pageOfDay({ records, day, limit }) });
+    showPageOf(day);
   };
 
   const { mutate: remove } = useDeleteOvertimeId({
@@ -142,6 +146,7 @@ export const useOvertimeAction = () => {
     pickedDay,
     selectedDay,
     pickDay,
+    openDayPage: () => showPageOf(selectedDay),
     paginationParams: { page, limit, total, totalPages },
     setPaginationParams,
     pageRecords,

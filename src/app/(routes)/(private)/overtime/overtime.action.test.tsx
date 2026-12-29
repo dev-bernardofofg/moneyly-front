@@ -208,6 +208,15 @@ describe('useOvertimeAction', () => {
     expect(result.current.selectedDay).toBe('2026-11-05');
   });
 
+  it('opens the page of the default day without picking it', async () => {
+    const { result } = await renderAction('?page=2&limit=1');
+
+    act(() => result.current.openDayPage());
+
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(1));
+    expect(result.current.pickedDay).toBeNull();
+  });
+
   it('forgets the picked day when the filter changes', async () => {
     const { result } = await renderAction();
     act(() => result.current.pickDay('2026-12-10'));
