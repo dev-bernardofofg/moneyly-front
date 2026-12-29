@@ -24,7 +24,7 @@ export const RecurringSuggestionRow = ({
       <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3">
         <input
           type="checkbox"
-          className="size-5 shrink-0 accent-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          className="size-5 shrink-0 accent-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           checked={isSelected}
           disabled={disabled}
           aria-labelledby={nameId}
