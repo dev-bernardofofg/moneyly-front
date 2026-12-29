@@ -88,8 +88,18 @@ describe('CategoryPanel', () => {
       'Só dá para remover uma categoria sem lançamentos. A remoção não tem volta.'
     );
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
-    expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ name: 'Pets' }));
-    expect(tile.name).toBe('Pets');
+    expect(onRemove).toHaveBeenCalledWith(tile);
+  });
+
+  it('shows a dash, never zero, when the incomes of an income category did not load', () => {
+    show({
+      tile: categoryTile({ kind: 'income', amount: null, deltaPct: null }),
+      incomeError: true,
+    });
+
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.queryByText(/Sem movimento/)).not.toBeInTheDocument();
+    expect(screen.queryByText(money(0))).not.toBeInTheDocument();
   });
 
   it('changes the period from a column, only for the selectable ones', () => {

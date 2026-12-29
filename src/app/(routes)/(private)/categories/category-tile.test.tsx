@@ -110,6 +110,15 @@ describe('CategoryTile', () => {
     expect(screen.getByText('Sua')).toBeInTheDocument();
   });
 
+  it('shows a dash, never zero, when the incomes of an income tile did not load', () => {
+    show(categoryTile({ kind: 'income', amount: null, deltaPct: null }));
+
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.queryByText('Sem movimento')).not.toBeInTheDocument();
+    expect(screen.queryByText('R$ 0')).not.toBeInTheDocument();
+    expect(screen.queryByText('+', { exact: false })).not.toBeInTheDocument();
+  });
+
   it('does not call the value unavailable while it loads', () => {
     show(categoryTile({ kind: 'unknown', amount: null, columns: [] }), { isLoading: true });
 
