@@ -1,6 +1,6 @@
 import type { RecurringTransactionListItem } from '@/api/generated';
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RecurringRowMenu } from './recurring-row-menu';
 
@@ -36,6 +36,9 @@ const choose = (name: string) => {
   fireEvent.click(screen.getByRole('menuitem', { name }));
 };
 
+// A mutação só chama a API depois de um await: sem esperar, "não chamou" passa sempre.
+const flush = () => act(() => new Promise<void>((resolve) => setTimeout(resolve)));
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
@@ -63,6 +66,7 @@ describe('RecurringRowMenu', () => {
 
     choose('Remover');
     expect(screen.getByRole('dialog', { name: 'Remover recorrente' })).toBeInTheDocument();
+    await flush();
     expect(mocks.request).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));

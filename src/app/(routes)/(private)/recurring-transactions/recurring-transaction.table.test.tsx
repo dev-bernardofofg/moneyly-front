@@ -1,6 +1,6 @@
 import type { RecurringTransactionListItem } from '@/api/generated';
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RecurringTransactionTable } from './recurring-transaction.table';
 
@@ -104,6 +104,9 @@ const type = (value: string, key = 'Enter') => {
   fireEvent.change(field, { target: { value } });
   fireEvent.keyDown(field, { key });
 };
+
+// A mutação só chama a API depois de um await: sem esperar, "não chamou" passa sempre.
+const flush = () => act(() => new Promise<void>((resolve) => setTimeout(resolve)));
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -218,11 +221,12 @@ describe('RecurringTransactionTable amount', () => {
     expect(amountButton()).toHaveTextContent('1.500,00');
   });
 
-  it('sends nothing on Escape or with an empty value', () => {
+  it('sends nothing on Escape or with an empty value', async () => {
     renderTable();
 
     type('1800,00', 'Escape');
     type('');
+    await flush();
 
     expect(mocks.request).not.toHaveBeenCalled();
   });
