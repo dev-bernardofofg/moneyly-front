@@ -456,11 +456,6 @@ export interface ICheckInTrayItem {
   state: 'reading' | 'queued' | 'needsAccount' | 'failed';
 }
 
-export interface IFocusHandOff {
-  choose: (action: () => void) => void;
-  handleCloseFocus: (event: Event) => void;
-}
-
 export interface ICheckInFileActionsProps {
   files: ICheckInFile[];
   busy: boolean;

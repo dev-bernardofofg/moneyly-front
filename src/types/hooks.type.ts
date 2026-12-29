@@ -76,3 +76,8 @@ export interface IFileDropOptions {
   enabled: boolean;
   onFiles: (files: File[]) => void;
 }
+
+export interface IFocusHandOff {
+  choose: (action: () => void) => void;
+  handleCloseFocus: (event: Event) => void;
+}
