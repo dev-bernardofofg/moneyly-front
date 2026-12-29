@@ -8,8 +8,6 @@ import {
   getGetRecurringTransactionsQueryKey,
   getGetRecurringTransactionsSuggestionsQueryKey,
 } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
-import { getGetTransactionsSubscriptionsQueryKey } from '@/api/generated/hooks/transactions/transactions';
-import { SubscriptionRow } from '@/app/(routes)/(private)/insights/subscription-row';
 import { RecurringRowAmount } from '@/app/(routes)/(private)/recurring-transactions/recurring-row-amount';
 import { RecurringRowMenu } from '@/app/(routes)/(private)/recurring-transactions/recurring-row-menu';
 import { RecurringTransactionTable } from '@/app/(routes)/(private)/recurring-transactions/recurring-transaction.table';
@@ -51,7 +49,6 @@ vi.mock(
     usePatchRecurringTransactionsIdDeactivate: capture('deactivate'),
     usePatchRecurringTransactionsIdReactivate: capture('activate'),
     useDeleteRecurringTransactionsId: capture('remove'),
-    usePostRecurringTransactionsFromSubscription: capture('convert'),
   })
 );
 vi.mock('@/api/generated/hooks/categories/categories', () => ({
@@ -65,7 +62,6 @@ vi.mock('@/hooks/use-accounts', () => ({
 const EVERY_KEY = [
   getGetRecurringTransactionsQueryKey(),
   getGetRecurringTransactionsSuggestionsQueryKey(),
-  getGetTransactionsSubscriptionsQueryKey(),
   getGetOverviewInsightsQueryKey(),
   getGetOverviewInsightsPlacesQueryKey(),
   ...freeBalanceQueryKeys(),
@@ -104,27 +100,6 @@ afterEach(() => {
 });
 
 describe('everything that changes the recurring forecast refreshes it', () => {
-  it('turning a subscription into a recurrence', () => {
-    show(
-      <SubscriptionRow
-        candidate={{
-          title: 'Streaming Exemplo',
-          categoryId: 'c1',
-          categoryName: 'Lazer',
-          averageAmount: 1990,
-          occurrences: 3,
-          cadence: 'monthly',
-          firstDate: '2026-08-01T03:00:00.000Z',
-          lastDate: '2026-10-01T03:00:00.000Z',
-          nextEstimatedDate: '2026-11-01T03:00:00.000Z',
-          monthlyCost: 1990,
-        }}
-      />
-    );
-
-    expectRefreshed('convert');
-  });
-
   it.each(['deactivate', 'activate'])('%s on the recurrences table', (name) => {
     show(
       <RecurringTransactionTable

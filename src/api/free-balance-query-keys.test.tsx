@@ -11,7 +11,6 @@ import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import type { CardBills } from '@/api/generated/types/CardBills';
 import AccountsPage from '@/app/(routes)/(private)/accounts/page';
 import { BillPaymentStatus } from '@/components/cards/bill-payment-status';
-import { SubscriptionRow } from '@/app/(routes)/(private)/insights/subscription-row';
 import { RecurringRowMenu } from '@/app/(routes)/(private)/recurring-transactions/recurring-row-menu';
 import { RecurringTransactionTable } from '@/app/(routes)/(private)/recurring-transactions/recurring-transaction.table';
 import { TransactionTable } from '@/app/(routes)/(private)/transactions/transaction.table';
@@ -48,7 +47,6 @@ vi.mock(
     usePatchRecurringTransactionsIdDeactivate: capture('deactivate'),
     usePatchRecurringTransactionsIdReactivate: capture('activate'),
     useDeleteRecurringTransactionsId: capture('removeRecurring'),
-    usePostRecurringTransactionsFromSubscription: capture('convert'),
   })
 );
 vi.mock('@/api/generated/hooks/transactions/transactions', async (importOriginal) => ({
@@ -200,32 +198,5 @@ describe('mutations that move the Saldo Livre', () => {
     // A conta que sai muda o que vale para comparar.
     expect(keys).toContainEqual(getGetOverviewInsightsQueryKey());
     expect(keys).toContainEqual(getGetOverviewInsightsPlacesQueryKey());
-  });
-
-  it('turning a subscription into a recurrence', () => {
-    const client = new QueryClient();
-    renderWith(
-      client,
-      <SubscriptionRow
-        candidate={{
-          title: 'Spotify',
-          categoryId: 'c1',
-          categoryName: 'Streaming',
-          averageAmount: 1990,
-          occurrences: 3,
-          cadence: 'monthly',
-          firstDate: '2026-08-01T03:00:00.000Z',
-          lastDate: '2026-10-01T03:00:00.000Z',
-          nextEstimatedDate: '2026-11-01T03:00:00.000Z',
-          monthlyCost: 1990,
-        }}
-      />
-    );
-
-    expectFreeBalanceRefreshed(client, () =>
-      mutations.convert!.mutation.onSuccess({
-        data: { nextExecution: '2026-11-01T03:00:00.000Z' },
-      } as never)
-    );
   });
 });

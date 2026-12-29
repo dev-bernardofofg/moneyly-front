@@ -10,7 +10,6 @@ import { INSIGHTS_ERROR_MESSAGE, PAGE_TITLE } from './insights.constant';
 import { InsightsSkeleton } from './insights-skeleton';
 import { InsightsTotals } from './insights-totals';
 import { RiverSection } from './river-section';
-import { SubscriptionCandidates } from './subscription-candidates';
 
 const InsightsPage = () => {
   const { view, isLoading, isStale, hasError, retry, ...river } = useInsightsAction();
@@ -35,7 +34,6 @@ const InsightsPage = () => {
             <RiverSection {...view} {...river} />
           </div>
         )}
-        <SubscriptionCandidates />
       </div>
     </Fade>
   );
