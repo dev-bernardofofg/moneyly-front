@@ -11,6 +11,8 @@ import { RhythmTooltip } from './rhythm-tooltip';
 export const RhythmChart = ({ data, selectedDay, onSelectDay }: IRhythmChartProps) => {
   const [boxRef, size] = useElementSize<HTMLDivElement>();
   const [cursor, setCursor] = useState<IChartCursor | null>(null);
+  // Guardado à parte: o ponteiro que passa por cima não pode apagar onde o teclado estava.
+  const [keyboardDay, setKeyboardDay] = useState<number | null>(null);
   const isPressing = useRef(false);
 
   let frame = null;
@@ -33,6 +35,21 @@ export const RhythmChart = ({ data, selectedDay, onSelectDay }: IRhythmChartProp
     if (day) setCursor({ day, isSpoken: false });
   };
 
+  const moveByKeyboard = (day: number) => {
+    setKeyboardDay(day);
+    setCursor({ day, isSpoken: true });
+  };
+
+  const handlePointerLeave = () => {
+    if (!keyboardDay) return setCursor(null);
+    setCursor({ day: keyboardDay, isSpoken: false });
+  };
+
+  const clearCursor = () => {
+    setKeyboardDay(null);
+    setCursor(null);
+  };
+
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
     isPressing.current = false;
     // Clique sem ponteiro (leitor de tela): vale o dia anunciado, não o clientX.
@@ -43,6 +60,7 @@ export const RhythmChart = ({ data, selectedDay, onSelectDay }: IRhythmChartProp
     }
     const day = dayAt(event);
     if (!day) return;
+    setKeyboardDay(null);
     setCursor({ day, isSpoken: false });
     onSelectDay(chartDay(data.viewed, day));
   };
@@ -53,25 +71,24 @@ export const RhythmChart = ({ data, selectedDay, onSelectDay }: IRhythmChartProp
       isPressing.current = false;
       return;
     }
-    if (!cursor) setCursor({ day: startDay(), isSpoken: true });
+    if (!cursor) moveByKeyboard(startDay());
   };
 
   const handleBlur = () => {
     isPressing.current = false;
-    setCursor(null);
+    clearCursor();
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!frame) return;
-    if (event.key === 'Escape') return setCursor(null);
+    if (event.key === 'Escape') return clearCursor();
     let day = startDay();
     if (cursor) day = cursor.day;
 
     if (event.key === 'Enter') onSelectDay(chartDay(data.viewed, day));
-    else if (event.key === 'ArrowLeft') setCursor({ day: Math.max(1, day - 1), isSpoken: true });
-    else if (event.key === 'ArrowRight') {
-      setCursor({ day: Math.min(frame.days, day + 1), isSpoken: true });
-    } else return;
+    else if (event.key === 'ArrowLeft') moveByKeyboard(Math.max(1, day - 1));
+    else if (event.key === 'ArrowRight') moveByKeyboard(Math.min(frame.days, day + 1));
+    else return;
     event.preventDefault();
   };
 
@@ -89,7 +106,7 @@ export const RhythmChart = ({ data, selectedDay, onSelectDay }: IRhythmChartProp
       onPointerMove={handlePointerMove}
       onPointerDown={() => (isPressing.current = true)}
       onPointerCancel={() => (isPressing.current = false)}
-      onPointerLeave={() => setCursor(null)}
+      onPointerLeave={handlePointerLeave}
       onBlur={handleBlur}
       onFocus={handleFocus}
       onClick={handleClick}

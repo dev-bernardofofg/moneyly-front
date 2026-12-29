@@ -176,6 +176,33 @@ describe('RhythmPanel', () => {
     expect(announcement()).toHaveTextContent('Terça, 29/12');
   });
 
+  it('resumes from the keyboard day after the pointer leaves', () => {
+    const { onSelectDay } = renderPanel();
+
+    fireEvent.focus(chart());
+    fireEvent.keyDown(chart(), { key: 'ArrowLeft' });
+    fireEvent.pointerMove(chart(), { clientX: 35 });
+    fireEvent.pointerLeave(chart());
+
+    expect(screen.getByTestId('chart-tooltip')).toHaveTextContent('Segunda, 28/12');
+    expect(announcement()).toHaveTextContent('');
+    fireEvent.keyDown(chart(), { key: 'ArrowLeft' });
+    expect(announcement()).toHaveTextContent('Domingo, 27/12');
+    fireEvent.keyDown(chart(), { key: 'Enter' });
+    expect(onSelectDay).toHaveBeenLastCalledWith('2026-12-27');
+  });
+
+  it('forgets the keyboard day after a click', () => {
+    renderPanel();
+
+    fireEvent.focus(chart());
+    fireEvent.keyDown(chart(), { key: 'ArrowLeft' });
+    fireEvent.click(chart(), { clientX: 35, detail: 1 });
+    fireEvent.pointerLeave(chart());
+
+    expect(screen.queryByTestId('chart-tooltip')).toBeNull();
+  });
+
   it('keeps the previous months on an empty month', () => {
     renderPanel({ records: [] });
 
