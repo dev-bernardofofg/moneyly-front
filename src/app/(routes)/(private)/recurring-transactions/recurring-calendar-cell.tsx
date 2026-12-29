@@ -47,7 +47,9 @@ export const RecurringCalendarCell = ({
         classes,
         'cursor-pointer bg-foreground/10 hover:ring-1 hover:ring-muted-foreground',
         'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
-        isSelected && 'border-2 border-primary-strong bg-primary-strong/14',
+        isSelected && 'bg-primary-strong/14',
+        // A borda de hoje vence a da seleção, que ainda se vê no fundo e no número.
+        isSelected && !isToday && 'border-2 border-primary-strong',
         // Tracejado, e não só cor. Vem depois do outline-hidden do foco para continuar visível.
         isHighlighted &&
           'outline-2 outline-dashed outline-primary-strong focus-visible:outline-dashed'

@@ -162,4 +162,13 @@ describe('RecurringCalendar', () => {
 
     expect(dayButton(/^7 de dezembro/).getAttribute('aria-current')).toBe('date');
   });
+
+  it('keeps the today border on the selected day', () => {
+    renderCalendar([onDay(7)], { selectedDay: '2026-12-07' });
+
+    const button = dayButton(/^7 de dezembro/);
+    expect(button.className).toContain('border-foreground');
+    expect(button.className).not.toContain('border-primary-strong');
+    expect(button.className).toContain('bg-primary-strong/14');
+  });
 });
