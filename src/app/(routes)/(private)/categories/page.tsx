@@ -89,7 +89,9 @@ const CategoriesPage = () => {
         ]}
       />
       <div ref={bodyRef} tabIndex={-1} className={cn(CATEGORY_BODY_CLASS, 'outline-none')}>
-        {view.listError && <BlockError message={LIST_ERROR_MESSAGE} onRetry={retryList} />}
+        {view.listError && (
+          <BlockError message={LIST_ERROR_MESSAGE} onRetry={retryList} className="self-start" />
+        )}
         {view.isLoading && <CategoriesSkeleton />}
         {!view.isLoading && !view.listError && (
           <div className={cn(CATEGORY_LAYOUT_CLASS, 'tablet:min-h-0')}>
