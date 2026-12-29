@@ -36,6 +36,7 @@ const Consumer = () => {
     <>
       <output data-testid="user">{userName}</output>
       <output data-testid="token">{tokenText}</output>
+      <output data-testid="google">{String(user?.googleId)}</output>
       <button
         type="button"
         onClick={() =>
@@ -45,6 +46,9 @@ const Consumer = () => {
         }
       >
         sign in
+      </button>
+      <button type="button" onClick={() => updateUser(ana)}>
+        refresh
       </button>
       <button type="button" onClick={() => updateUser(bia)}>
         rename
@@ -140,6 +144,25 @@ describe('AuthProvider sign in', () => {
 
     expect(screen.getByTestId('user')).toHaveTextContent('Bia');
     expect(storedUser()).toEqual(bia);
+  });
+});
+
+describe('AuthProvider profile refresh', () => {
+  const linked = { id: 'user-1', name: 'Ana', googleId: 'g-1' };
+
+  // O GET /user/me não devolve googleId.
+  it.each([
+    ['keeps the Google link of the same person', 'user-1', 'g-1'],
+    ['does not hand the Google link to someone else', 'user-9', undefined],
+  ])('%s', (_, storedId, googleId) => {
+    localStorage.setItem('auth_user', JSON.stringify({ ...linked, id: storedId }));
+    document.cookie = 'auth_token=access-0';
+    renderProvider();
+
+    fireEvent.click(screen.getByText('refresh'));
+
+    expect(screen.getByTestId('google')).toHaveTextContent(String(googleId));
+    expect(storedUser().googleId).toBe(googleId);
   });
 });
 

@@ -9,6 +9,7 @@ import { releasePushSubscription } from '@/lib/session';
 import { SETUP_CHECKLIST_DISMISS_KEY } from '@/lib/session.constant';
 import { createContext, useContext, useRef, useState } from 'react';
 import { User } from '@/api/generated';
+import { keepGoogleLink } from './auth-provider.helpers';
 import type { AuthSuccessResponse, IAuthContextProps } from '@/types/contexts.type';
 
 const AuthContext = createContext<IAuthContextProps | undefined>(undefined);
@@ -45,8 +46,11 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
   };
 
   const updateUser = (userData: User) => {
-    setUser(userData);
-    localStorage.setItem('auth_user', JSON.stringify(userData));
+    setUser((current) => {
+      const next = keepGoogleLink(userData, current);
+      localStorage.setItem('auth_user', JSON.stringify(next));
+      return next;
+    });
   };
 
   const endSession = async () => {
