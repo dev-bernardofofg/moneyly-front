@@ -4,7 +4,7 @@ import { Fade } from '@/components/motions/fade';
 import { SwapFade } from '@/components/motions/swap-fade';
 import { BlockError } from '@/components/states/block-error';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
-import { useIsMobile, useIsTablet } from '@/hooks/use-mobile';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { IOvertimeListSummary, OvertimeView } from '@/types/routes-overtime.type';
 import { useRef, useState } from 'react';
@@ -35,7 +35,6 @@ const OvertimePage = () => {
   const [view, setView] = useState<OvertimeView>('rhythm');
   const tabsRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
-  const isTablet = useIsTablet();
   const overtime = useOvertimeAction();
   const { monthYear, records, companyId, selectedDay } = overtime;
 
@@ -91,6 +90,7 @@ const OvertimePage = () => {
     <Fade>
       <OvertimeHeader
         monthYear={monthYear}
+        onChangeMonth={overtime.setMonthYear}
         isExportingPdf={isExportingPdf}
         onPdf={exportPdf}
         onCsv={exportCsv}
@@ -105,7 +105,7 @@ const OvertimePage = () => {
         <OvertimeToolbar
           monthYear={monthYear}
           onChangeMonth={overtime.setMonthYear}
-          isStacked={isMobile || isTablet}
+          isMobile={isMobile}
           summary={summary}
           companyName={companyName}
           onClearCompany={clearCompany}

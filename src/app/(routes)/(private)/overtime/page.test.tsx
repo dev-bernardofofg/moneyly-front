@@ -15,22 +15,28 @@ const mocks = vi.hoisted(() => ({ request: vi.fn(), exportPdf: vi.fn(), header: 
 
 // Só o HTTP é falso: carga, erro e nova tentativa são os do TanStack.
 vi.mock('@/lib/axios-instance', () => ({ customInstance: mocks.request }));
-vi.mock('@/components/layout/header', () => ({
-  Header: (props: IHeaderMockProps) => {
-    mocks.header(props);
-    return (
-      <div>
-        <h1>{props.title}</h1>
-        {props.actions}
-        {props.fabActions.map((action) => (
-          <div key={action.label} data-testid={`fab ${action.label}`}>
-            {action.children}
-          </div>
-        ))}
-      </div>
-    );
-  },
-}));
+vi.mock('@/components/layout/header', async () => {
+  const { useIsMobile } = await import('@/hooks/use-mobile');
+  return {
+    Header: (props: IHeaderMockProps) => {
+      const isMobile = useIsMobile();
+      mocks.header(props);
+      return (
+        <header>
+          <h1>{props.title}</h1>
+          {/* Como o Header de verdade: o navegador próprio só a partir de 768 px. */}
+          {!isMobile && props.navigatorSlot}
+          {props.actions}
+          {props.fabActions.map((action) => (
+            <div key={action.label} data-testid={`fab ${action.label}`}>
+              {action.children}
+            </div>
+          ))}
+        </header>
+      );
+    },
+  };
+});
 vi.mock('@/components/ui/dropdown-menu', () => ({
   DropdownMenu: ({ children }: IMenuMockProps) => <div data-testid="menu">{children}</div>,
   DropdownMenuTrigger: () => null,
@@ -111,6 +117,51 @@ describe('OvertimePage', () => {
     expect(mocks.header.mock.calls[0][0].showPeriod).toBeFalsy();
     expect(screen.getByText('Dezembro de 2026')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeInTheDocument();
+  });
+
+  it('puts the only month navigator in the header from 768 px', async () => {
+    window.innerWidth = 1280;
+    renderPage();
+    await loaded();
+
+    const previous = screen.getAllByRole('button', { name: 'Mês anterior' });
+    expect(previous).toHaveLength(1);
+    expect(screen.getByRole('banner')).toContainElement(previous[0]);
+  });
+
+  it('puts the only month navigator in the body, before the tabs, on phones', async () => {
+    window.innerWidth = 390;
+    renderPage();
+    await loaded();
+
+    const previous = screen.getAllByRole('button', { name: 'Mês anterior' });
+    expect(previous).toHaveLength(1);
+    expect(screen.getByRole('banner')).not.toContainElement(previous[0]);
+    expect(previous[0].compareDocumentPosition(screen.getByRole('tablist'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+  });
+
+  it.each([390, 800, 1280])('puts the tabs before the list summary at %ipx', async (width) => {
+    window.innerWidth = width;
+    renderPage();
+    await loaded();
+    await openList();
+
+    expect(
+      screen.getByRole('tablist').compareDocumentPosition(screen.getByTestId('list-summary'))
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('changes the total from the month navigator in the header', async () => {
+    renderPage();
+    await loaded();
+
+    const header = within(screen.getByRole('banner'));
+    fireEvent.click(header.getByRole('button', { name: 'Próximo mês' }));
+
+    expect(header.getByText('Janeiro de 2027')).toBeInTheDocument();
+    await waitFor(() => expect(gauge()).not.toHaveTextContent('R$ 210,00'));
   });
 
   it('shows a skeleton and no count on the first load', () => {
