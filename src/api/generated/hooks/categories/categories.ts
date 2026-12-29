@@ -34,6 +34,11 @@ import type {
   GetCategories401,
   GetCategories429,
   GetCategories500,
+  GetCategoriesHidden200,
+  GetCategoriesHidden400,
+  GetCategoriesHidden401,
+  GetCategoriesHidden429,
+  GetCategoriesHidden500,
   GetCategoriesParams,
   PostCategoriesCreate201,
   PostCategoriesCreate400,
@@ -41,6 +46,12 @@ import type {
   PostCategoriesCreate429,
   PostCategoriesCreate500,
   PostCategoriesCreateBody,
+  PutCategoriesShowId200,
+  PutCategoriesShowId400,
+  PutCategoriesShowId401,
+  PutCategoriesShowId404,
+  PutCategoriesShowId429,
+  PutCategoriesShowId500,
   PutCategoriesUpdateId200,
   PutCategoriesUpdateId400,
   PutCategoriesUpdateId401,
@@ -281,6 +292,248 @@ export function useGetCategories<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+/**
+ * @summary Listar categorias do Moneyly ocultas pelo usuário
+ */
+export const getCategoriesHidden = (signal?: AbortSignal) => {
+  return customInstance<GetCategoriesHidden200>({
+    url: `/categories/hidden`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetCategoriesHiddenQueryKey = () => {
+  const queryKey = [`/categories/hidden`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getCategoriesHidden>>,
+    | GetCategoriesHidden400
+    | GetCategoriesHidden401
+    | GetCategoriesHidden429
+    | GetCategoriesHidden500
+  >;
+};
+
+export const getGetCategoriesHiddenQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCategoriesHidden>>,
+  TError =
+    | GetCategoriesHidden400
+    | GetCategoriesHidden401
+    | GetCategoriesHidden429
+    | GetCategoriesHidden500,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCategoriesHidden>>, TError, TData>>;
+}) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCategoriesHiddenQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCategoriesHidden>>> = ({ signal }) =>
+    getCategoriesHidden(signal);
+
+  return { queryKey, queryFn, staleTime: 10000, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCategoriesHidden>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCategoriesHidden>>, TError> };
+};
+
+export type GetCategoriesHiddenQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCategoriesHidden>>
+>;
+export type GetCategoriesHiddenQueryError =
+  GetCategoriesHidden400 | GetCategoriesHidden401 | GetCategoriesHidden429 | GetCategoriesHidden500;
+
+/** @summary Listar categorias do Moneyly ocultas pelo usuário */
+export function useGetCategoriesHidden<
+  TData = Awaited<ReturnType<typeof getCategoriesHidden>>,
+  TError =
+    | GetCategoriesHidden400
+    | GetCategoriesHidden401
+    | GetCategoriesHidden429
+    | GetCategoriesHidden500,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCategoriesHidden>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCategoriesHidden>>,
+          TError,
+          Awaited<ReturnType<typeof getCategoriesHidden>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCategoriesHidden>>, TError>;
+};
+/** @summary Listar categorias do Moneyly ocultas pelo usuário */
+export function useGetCategoriesHidden<
+  TData = Awaited<ReturnType<typeof getCategoriesHidden>>,
+  TError =
+    | GetCategoriesHidden400
+    | GetCategoriesHidden401
+    | GetCategoriesHidden429
+    | GetCategoriesHidden500,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCategoriesHidden>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCategoriesHidden>>,
+          TError,
+          Awaited<ReturnType<typeof getCategoriesHidden>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCategoriesHidden>>, TError>;
+};
+/** @summary Listar categorias do Moneyly ocultas pelo usuário */
+export function useGetCategoriesHidden<
+  TData = Awaited<ReturnType<typeof getCategoriesHidden>>,
+  TError =
+    | GetCategoriesHidden400
+    | GetCategoriesHidden401
+    | GetCategoriesHidden429
+    | GetCategoriesHidden500,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCategoriesHidden>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCategoriesHidden>>, TError>;
+};
+/** @summary Listar categorias do Moneyly ocultas pelo usuário */
+export function useGetCategoriesHidden<
+  TData = Awaited<ReturnType<typeof getCategoriesHidden>>,
+  TError =
+    | GetCategoriesHidden400
+    | GetCategoriesHidden401
+    | GetCategoriesHidden429
+    | GetCategoriesHidden500,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCategoriesHidden>>, TError, TData>
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCategoriesHidden>>, TError>;
+} {
+  const queryOptions = getGetCategoriesHiddenQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCategoriesHidden>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Mostrar de novo uma categoria oculta
+ */
+export const putCategoriesShowId = (id: string, signal?: AbortSignal) => {
+  return customInstance<PutCategoriesShowId200>({
+    url: `/categories/show/${id}`,
+    method: 'PUT',
+    signal,
+  });
+};
+
+export const getPutCategoriesShowIdMutationKey = () => ['putCategoriesShowId'] as const;
+
+export const getPutCategoriesShowIdMutationOptions = <
+  TError =
+    | PutCategoriesShowId400
+    | PutCategoriesShowId401
+    | PutCategoriesShowId404
+    | PutCategoriesShowId429
+    | PutCategoriesShowId500,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof putCategoriesShowId>>,
+    TError,
+    PutCategoriesShowIdMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof putCategoriesShowId>>,
+  TError,
+  PutCategoriesShowIdMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPutCategoriesShowIdMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof putCategoriesShowId>>,
+    PutCategoriesShowIdMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return putCategoriesShowId(id);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PutCategoriesShowIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof putCategoriesShowId>>
+>;
+
+export type PutCategoriesShowIdMutationError =
+  | PutCategoriesShowId400
+  | PutCategoriesShowId401
+  | PutCategoriesShowId404
+  | PutCategoriesShowId429
+  | PutCategoriesShowId500;
+export type PutCategoriesShowIdMutationVariables = { id: string };
+
+/** @summary Mostrar de novo uma categoria oculta */
+export const usePutCategoriesShowId = <
+  TError =
+    | PutCategoriesShowId400
+    | PutCategoriesShowId401
+    | PutCategoriesShowId404
+    | PutCategoriesShowId429
+    | PutCategoriesShowId500,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof putCategoriesShowId>>,
+      TError,
+      PutCategoriesShowIdMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof putCategoriesShowId>>,
+  TError,
+  PutCategoriesShowIdMutationVariables,
+  TContext
+> => {
+  return useMutation(getPutCategoriesShowIdMutationOptions(options), queryClient);
+};
 /**
  * @summary Atualizar categoria
  */

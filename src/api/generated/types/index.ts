@@ -254,6 +254,19 @@ export type {
   GetCategoriesQueryResponse,
 } from './GetCategories.ts';
 export type {
+  GetCategoriesHidden200,
+  GetCategoriesHidden400,
+  GetCategoriesHidden400SuccessEnumKey,
+  GetCategoriesHidden401,
+  GetCategoriesHidden401SuccessEnumKey,
+  GetCategoriesHidden429,
+  GetCategoriesHidden429SuccessEnumKey,
+  GetCategoriesHidden500,
+  GetCategoriesHidden500SuccessEnumKey,
+  GetCategoriesHiddenQuery,
+  GetCategoriesHiddenQueryResponse,
+} from './GetCategoriesHidden.ts';
+export type {
   GetCompanies200,
   GetCompanies400,
   GetCompanies400SuccessEnumKey,
@@ -1159,6 +1172,22 @@ export type {
   PutBudgetsIdPathParams,
 } from './PutBudgetsId.ts';
 export type {
+  PutCategoriesShowId200,
+  PutCategoriesShowId400,
+  PutCategoriesShowId400SuccessEnumKey,
+  PutCategoriesShowId401,
+  PutCategoriesShowId401SuccessEnumKey,
+  PutCategoriesShowId404,
+  PutCategoriesShowId404SuccessEnumKey,
+  PutCategoriesShowId429,
+  PutCategoriesShowId429SuccessEnumKey,
+  PutCategoriesShowId500,
+  PutCategoriesShowId500SuccessEnumKey,
+  PutCategoriesShowIdMutation,
+  PutCategoriesShowIdMutationResponse,
+  PutCategoriesShowIdPathParams,
+} from './PutCategoriesShowId.ts';
+export type {
   PutCategoriesUpdateId200,
   PutCategoriesUpdateId400,
   PutCategoriesUpdateId400SuccessEnumKey,
@@ -1407,6 +1436,10 @@ export { getCategories400SuccessEnum } from './GetCategories.ts';
 export { getCategories401SuccessEnum } from './GetCategories.ts';
 export { getCategories429SuccessEnum } from './GetCategories.ts';
 export { getCategories500SuccessEnum } from './GetCategories.ts';
+export { getCategoriesHidden400SuccessEnum } from './GetCategoriesHidden.ts';
+export { getCategoriesHidden401SuccessEnum } from './GetCategoriesHidden.ts';
+export { getCategoriesHidden429SuccessEnum } from './GetCategoriesHidden.ts';
+export { getCategoriesHidden500SuccessEnum } from './GetCategoriesHidden.ts';
 export { getCompanies400SuccessEnum } from './GetCompanies.ts';
 export { getCompanies401SuccessEnum } from './GetCompanies.ts';
 export { getCompanies429SuccessEnum } from './GetCompanies.ts';
@@ -1689,6 +1722,11 @@ export { putBudgetsId401SuccessEnum } from './PutBudgetsId.ts';
 export { putBudgetsId404SuccessEnum } from './PutBudgetsId.ts';
 export { putBudgetsId429SuccessEnum } from './PutBudgetsId.ts';
 export { putBudgetsId500SuccessEnum } from './PutBudgetsId.ts';
+export { putCategoriesShowId400SuccessEnum } from './PutCategoriesShowId.ts';
+export { putCategoriesShowId401SuccessEnum } from './PutCategoriesShowId.ts';
+export { putCategoriesShowId404SuccessEnum } from './PutCategoriesShowId.ts';
+export { putCategoriesShowId429SuccessEnum } from './PutCategoriesShowId.ts';
+export { putCategoriesShowId500SuccessEnum } from './PutCategoriesShowId.ts';
 export { putCategoriesUpdateId400SuccessEnum } from './PutCategoriesUpdateId.ts';
 export { putCategoriesUpdateId401SuccessEnum } from './PutCategoriesUpdateId.ts';
 export { putCategoriesUpdateId404SuccessEnum } from './PutCategoriesUpdateId.ts';

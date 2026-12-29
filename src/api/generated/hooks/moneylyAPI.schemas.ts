@@ -2315,6 +2315,70 @@ export type GetCategories500 = {
   details?: unknown;
 };
 
+export type GetCategoriesHidden200 = {
+  data: Category[];
+  message?: string;
+};
+
+export type GetCategoriesHidden400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetCategoriesHidden401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetCategoriesHidden429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetCategoriesHidden500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutCategoriesShowId200 = {
+  data: Category;
+  message?: string;
+};
+
+export type PutCategoriesShowId400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutCategoriesShowId401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutCategoriesShowId404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutCategoriesShowId429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PutCategoriesShowId500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
 export type PutCategoriesUpdateIdBody = {
   /** @minLength 1 */
   name: string;
