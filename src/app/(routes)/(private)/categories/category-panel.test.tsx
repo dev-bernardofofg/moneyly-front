@@ -40,12 +40,16 @@ const show = (extra: Partial<ICategoryPanelProps> = {}) => {
     onRemove: vi.fn(),
     ...extra,
   };
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <CategoryPanel {...props} />
+  const client = new QueryClient();
+  const panel = (next: ICategoryPanelProps) => (
+    <QueryClientProvider client={client}>
+      <CategoryPanel {...next} />
     </QueryClientProvider>
   );
-  return props;
+  const view = render(panel(props));
+  const update = (next: Partial<ICategoryPanelProps>) =>
+    view.rerender(panel({ ...props, ...next }));
+  return { ...props, update };
 };
 
 const column = (month: string) =>
@@ -224,5 +228,16 @@ describe('CategoryPanel', () => {
     expect(places.enabled).toBe(false);
     expect(screen.getByText('Em quais contas entrou')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Conta Exemplo/ })).toBeInTheDocument();
+  });
+
+  it('keeps the focus inside when the clicked column leaves', () => {
+    const { update } = show();
+    const clicked = column('outubro');
+    clicked.focus();
+    fireEvent.click(clicked);
+
+    update({ tile: categoryTile({ kind: 'unused', amount: 0, average: null, deltaPct: null }) });
+
+    expect(screen.getByRole('heading', { name: 'Lazer' }).closest('[aria-busy]')).toHaveFocus();
   });
 });

@@ -3,7 +3,7 @@
 import { cn } from '@/lib/utils';
 import type { ICategoryPanelProps } from '@/types/routes-categories.type';
 import { Lock } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { CategoryActions } from './category-actions';
 import { CategoryChip } from './category-chip';
 import { CategoryPanelBody } from './category-panel-body';
@@ -13,12 +13,26 @@ export const CategoryPanel = ({
   isStale = false,
   onRemove,
   onRetry,
+  onSelectPeriod,
   ...body
 }: ICategoryPanelProps) => {
   const { tile } = body;
   const rootRef = useRef<HTMLDivElement>(null);
+  const columnRef = useRef<Element>(null);
   let origin = GLOBAL_ORIGIN_LABEL;
   if (tile.isOwn) origin = OWN_ORIGIN_LABEL;
+
+  // As colunas podem sair ao trocar o período; só então o foco volta ao painel.
+  useEffect(() => {
+    if (!columnRef.current || columnRef.current.isConnected) return;
+    columnRef.current = null;
+    if (document.activeElement === document.body) rootRef.current?.focus({ preventScroll: true });
+  });
+
+  const selectPeriod = (periodId: string) => {
+    columnRef.current = document.activeElement;
+    onSelectPeriod(periodId);
+  };
 
   const retry = () => {
     // O botão sai da tela ao recarregar: sem isto o foco cairia no body.
@@ -47,7 +61,7 @@ export const CategoryPanel = ({
           </p>
         </div>
       </div>
-      <CategoryPanelBody {...body} onRetry={retry} />
+      <CategoryPanelBody {...body} onSelectPeriod={selectPeriod} onRetry={retry} />
       <CategoryActions key={tile.id} tile={tile} onRemove={onRemove} />
     </div>
   );
