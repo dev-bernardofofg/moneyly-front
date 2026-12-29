@@ -144,8 +144,26 @@ não são editáveis. Botão "Nova categoria" no header.
 
 ## /profile — Perfil
 
-Duas seções: "Informações Pessoais" (nome, e-mail, "Membro desde", somente leitura) e "Configurações Financeiras" (dia de
-início e dia de fim do período, selects, botão "Salvar").
+A conta e este dispositivo. Cabeçalho com o título e o sino, sem período. Sem campo de formulário: nada aqui se edita.
+
+- **Disposição:** a partir de 1024 px, identidade sobre "Sessão" à esquerda, "Neste dispositivo" à direita e os quatro
+  atalhos embaixo, com as colunas terminando juntas. Entre 768 e 1023 px, identidade e "Sessão" lado a lado. Abaixo,
+  uma coluna, atalhos em 2.
+- **Identidade:** iniciais, nome, e-mail, "Google vinculado" (só com conta Google ligada) e "Membro desde mar. 2026".
+- **Neste dispositivo:**
+  - "Aparência": "Claro", "Escuro" e "Automático", cada um com uma miniatura do app; o mesmo grupo de opções da folha
+    "Mais".
+  - "Notificações": chave com o status e uma frase de ajuda que explica quando está desabilitada (bloqueada no
+    navegador, sem suporte, iPhone sem o app instalado). Desligar vale também depois de recarregar.
+  - "Instalar o app": "Instalar" quando o navegador oferece; no iPhone, "Como instalar" abre os três passos.
+- **Sessão:** "Sair" (só este dispositivo) e "Sair de todos os dispositivos", que pede confirmação. Se falhar, a sessão
+  continua e sai "Não foi possível encerrar as sessões".
+- **Atalhos** ("Configurado em outras telas"), o painel inteiro leva à tela:
+  - "Contas": até quando vão os dados de cada conta ou cartão, atrasadas primeiro.
+  - "Recorrentes": quanto entra e sai por mês e a próxima. Com mais de 100 ativas, só a contagem e a próxima.
+  - "Horas extras": valor do mês por empresa; a diferença só quando o mês já passou o anterior.
+  - "Categorias": quantas são suas e quantas são do app.
+  - Cada um tem carregando, "— indisponível" com "Tentar de novo" e um convite quando está vazio.
 
 ## Global
 
