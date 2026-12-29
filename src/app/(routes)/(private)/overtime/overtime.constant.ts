@@ -10,7 +10,14 @@ export const REMOVED_SUFFIX = '(removida)';
 export const MONTH_NAME_PATTERN = 'MMMM';
 export const MONTH_SHORT_PATTERN = 'MMM';
 export const ISO_WEEKDAY_PATTERN = 'i';
+export const MONTH_TITLE_PATTERN = "MMMM 'de' yyyy";
+export const DAY_NAME_PATTERN = "d 'de' MMMM";
+export const DAY_TITLE_PATTERN = "d 'de' MMM";
 export const SHORT_DATE_PATTERN = 'dd/MM';
+export const TIME_PATTERN = 'HH:mm';
+// Altura da coluna, em % do espaço: a maior deixa lugar para o valor e a menor continua visível.
+export const COLUMN_HEIGHT_PERCENT = { min: 4, max: 82 } as const;
+export const NO_SHIFT_MARK = '–';
 export const BEST_MONTH_CAPTION = 'Seu maior mês até agora';
 // Abaixo do recorde o arredondamento não pode anunciar 0% nem 100%.
 export const CAPTION_PERCENT_RANGE = { min: 1, max: 99 } as const;

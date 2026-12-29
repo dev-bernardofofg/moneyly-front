@@ -33,6 +33,9 @@ export const formatDayName = (day: string, pattern: string): string => {
 export const formatMonth = (monthYear: IMonthYear, pattern: string): string =>
   formatDayName(firstDay(monthYear), pattern);
 
+export const capitalizeFirst = (text: string): string =>
+  `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
 export const dayOfMonth = (day: string): number => Number(day.slice(8));
 
 export const recordDay = (record: OvertimeRecord): string =>

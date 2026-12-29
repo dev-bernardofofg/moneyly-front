@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Company } from '@/api/generated/types/Company';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
 import type { IDeltaPill } from '@/types/components-cards.type';
 import type { IBaseTableOptions } from '@/types/components-tables.type';
@@ -169,6 +170,29 @@ export interface IPaymentNoteCardProps {
   amount: number;
   companyName: string | null;
   isLoading: boolean;
+}
+
+export interface IMonthColumnsPanelProps {
+  history: IMonthData[];
+  viewed: IMonthYear;
+  average: IAverage | null;
+  onSelect: (monthYear: IMonthYear) => void;
+}
+
+export interface IShiftCalendarPanelProps {
+  swapKey: string;
+  month: IShiftMonth;
+  selectedDay: string;
+  onSelectDay: (day: string) => void;
+}
+
+export interface IDayPanelProps {
+  swapKey: string;
+  day: IShiftDay;
+  records: OvertimeRecord[];
+  companies: Company[] | null;
+  onRemove: (id: string) => void;
+  onSeeList: () => void;
 }
 
 export interface IOvertimeMonthNavigatorProps {
