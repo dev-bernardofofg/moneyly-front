@@ -246,6 +246,35 @@ describe('recurring suggestions', () => {
     expect(changed!.slice(1)).toEqual(first!.slice(1));
   });
 
+  it('reads again after a 409, so what is already registered leaves the list', async () => {
+    postBatch = () => {
+      listed = [CLASS, GYM];
+      return Promise.reject({ status: 409, data: { error: 'Já existe' } });
+    };
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    await renderList();
+
+    fireEvent.click(registerButton());
+
+    await waitFor(() =>
+      expect(screen.queryByRole('checkbox', { name: 'Aluguel Exemplo' })).not.toBeInTheDocument()
+    );
+    const keys = invalidate.mock.calls.map(([filters]) => filters?.queryKey);
+    for (const key of recurringDataQueryKeys()) expect(keys).toContainEqual(key);
+    invalidate.mockRestore();
+  });
+
+  it('keeps the list as it is after another error', async () => {
+    postBatch = () => Promise.reject({ status: 500, data: { error: 'falhou' } });
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    await renderList();
+
+    await register(1);
+
+    expect(invalidate).not.toHaveBeenCalled();
+    invalidate.mockRestore();
+  });
+
   it('says why the whole batch was refused, not just that the data is invalid', async () => {
     postBatch = () =>
       Promise.reject({

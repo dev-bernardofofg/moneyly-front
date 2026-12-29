@@ -18,6 +18,7 @@ import type {
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { suggestionToCommitment } from './recurring-commitment.helpers';
+import { CONFLICT_STATUS } from './recurring-transaction.constant';
 import {
   batchErrorMessage,
   registeredLabel,
@@ -54,6 +55,11 @@ export const useRecurringSuggestions = ({
       },
       onError: (error: CustomAxiosError) => {
         toastError(batchErrorMessage(error));
+        if (error.status !== CONFLICT_STATUS) return;
+        // Algo do lote já existe: sem reler, ele continuaria marcado e o 409 se repetiria.
+        return Promise.all(
+          recurringDataQueryKeys().map((queryKey) => queryClient.invalidateQueries({ queryKey }))
+        );
       },
     },
   });

@@ -1,4 +1,5 @@
 export const RECURRING_LIST_LIMIT = 100;
+export const CONFLICT_STATUS = 409;
 export const MONTHS_PER_YEAR = 12;
 
 // Na ordem do dayOfWeek da API (0 = domingo).
