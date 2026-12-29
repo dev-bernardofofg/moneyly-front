@@ -1,5 +1,4 @@
-import { getGetCategoriesQueryKey } from '@/api/generated/hooks/categories/categories';
-import { getGetOverviewMoneyFlowQueryKey } from '@/api/generated/hooks/overview/overview';
+import { categoryDataQueryKeys } from '@/api/category-data-query-keys';
 import { Dialog } from '@/components/ui/dialog';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -70,7 +69,7 @@ describe('UpsertCategoryForm', () => {
     expect(createMutate).not.toHaveBeenCalled();
   });
 
-  it('refreshes the name wherever it shows, the money flow included', async () => {
+  it('invalidates the screens that show the name', async () => {
     renderForm({ category });
 
     changeName('Feira');
@@ -78,8 +77,7 @@ describe('UpsertCategoryForm', () => {
 
     await waitFor(() => expect(invalidateQueries).toHaveBeenCalled());
     const keys = invalidateQueries.mock.calls.map(([filters]) => filters.queryKey);
-    expect(keys).toContainEqual(getGetCategoriesQueryKey());
-    expect(keys).toContainEqual(getGetOverviewMoneyFlowQueryKey());
+    for (const key of categoryDataQueryKeys()) expect(keys).toContainEqual(key);
   });
 
   it('does not send an empty name', async () => {

@@ -6,11 +6,10 @@ import { DialogFormFooter } from '@/components/forms/dialog-form-footer';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { Form } from '@/components/ui/form';
 import {
-  getGetCategoriesQueryKey,
   usePostCategoriesCreate,
   usePutCategoriesUpdateId,
 } from '@/api/generated/hooks/categories/categories';
-import { getGetOverviewMoneyFlowQueryKey } from '@/api/generated/hooks/overview/overview';
+import { categoryDataQueryKeys } from '@/api/category-data-query-keys';
 import { CreateCategoryDefaultValues, CreateCategorySchema } from '@/schemas/category.schema';
 import type { IUpsertCategoryFormProps } from '@/types/forms.type';
 import type { CreateCategoryFormValues } from '@/types/schemas.type';
@@ -22,7 +21,7 @@ export const UpsertCategoryForm = ({ category }: IUpsertCategoryFormProps) => {
     useUpsertDialog<CreateCategoryFormValues>({
       schema: CreateCategorySchema,
       defaultValues: category ? { name: category.name } : CreateCategoryDefaultValues,
-      invalidateKeys: [getGetCategoriesQueryKey(), getGetOverviewMoneyFlowQueryKey()],
+      invalidateKeys: categoryDataQueryKeys(),
       errorFields: ['name'],
       successMessage: {
         create: 'Categoria criada com sucesso',
