@@ -50,7 +50,11 @@ describe('SessionPanel', () => {
     renderPanel();
 
     fireEvent.click(leave());
+    fireEvent.click(leaveAll());
 
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(leave()).toHaveAttribute('aria-disabled', 'true');
+    expect(leaveAll()).toHaveAttribute('aria-disabled', 'true');
     expect(mocks.signOut).toHaveBeenCalledTimes(1);
     expect(mocks.request).not.toHaveBeenCalled();
     expect(leave()).toHaveTextContent('Saindo…');
