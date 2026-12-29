@@ -57,6 +57,16 @@ describe('OvertimeTable', () => {
     expect(footer).toHaveTextContent('210,00');
   });
 
+  it('shows the short hours on the phone total', () => {
+    renderTable({ totals: { hours: 49.5, amount: 173250 } });
+
+    const phoneTotal = screen
+      .getAllByText('Total do mês')
+      .find((node) => !node.closest('table'))!.parentElement;
+    expect(phoneTotal).toHaveTextContent('49h30');
+    expect(rows().at(-1)).toHaveTextContent('49h 30min');
+  });
+
   it('says which company was removed and names the row actions', () => {
     renderTable();
 

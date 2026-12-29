@@ -19,6 +19,7 @@ import {
 } from './overtime.helpers';
 import {
   FULL_DATE_PATTERN,
+  MINUTES_PER_HOUR,
   PICKED_ROWS_CLASS,
   SHORT_DATE_PATTERN,
   TIME_PATTERN,
@@ -89,7 +90,7 @@ export const OvertimeTable = ({
           <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-border bg-highlight px-4 py-3 text-sm font-semibold md:hidden">
             <span className="min-w-0">{totalLabel}</span>
             <span className="flex shrink-0 gap-4 tabular-nums">
-              <span>{hours}</span>
+              <span>{formatHoursShort(Math.round(totals.hours * MINUTES_PER_HOUR))}</span>
               <span>{amount}</span>
             </span>
           </div>
