@@ -41,9 +41,9 @@ const recurring = {
   dayOfMonth: 5,
 } as RecurringTransaction;
 
-const form = () => (
+const form = (recurringTransaction?: RecurringTransaction) => (
   <Dialog>
-    <UpsertTransactionRecurringForm recurringTransaction={recurring} />
+    <UpsertTransactionRecurringForm recurringTransaction={recurringTransaction} />
   </Dialog>
 );
 
@@ -59,17 +59,23 @@ afterEach(cleanup);
 
 describe('UpsertTransactionRecurringForm with a hidden category', () => {
   it('keeps the hidden category of the recurrence', async () => {
-    const { rerender } = render(form());
+    const { rerender } = render(form(recurring));
     expect(screen.queryByRole('combobox', { name: 'Categoria' })).not.toBeInTheDocument();
 
     hidden.isLoading = false;
     hidden.data = { data: [{ id: 'h1', name: 'Lazer' } as Category] };
-    rerender(form());
+    rerender(form(recurring));
 
     await waitFor(() => expect(categorySelect()).toHaveTextContent('Lazer (oculta)'));
     fireEvent.click(screen.getByRole('button', { name: 'Atualizar' }));
 
     await waitFor(() => expect(updateMutate).toHaveBeenCalledTimes(1));
     expect(updateMutate.mock.calls[0]![0].data.categoryId).toBe('h1');
+  });
+
+  it('does not wait for the hidden list to create a recurrence', () => {
+    render(form());
+
+    expect(categorySelect()).toBeInTheDocument();
   });
 });

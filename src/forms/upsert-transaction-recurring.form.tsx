@@ -121,6 +121,9 @@ export const UpsertTransactionRecurringForm = ({
   }
   let categoryChoices: Option[] = [];
   if (categories) categoryChoices = categoryOptions(categories.data, hiddenCurrent);
+  // Só a edição depende das ocultas.
+  const isLoadingChoices =
+    isLoadingCategories || (Boolean(recurringTransaction) && isLoadingHidden);
 
   const idempotency = useIdempotencyKey();
   const { mutate: createRecurring, isPending: isCreating } = usePostRecurringTransactions({
@@ -232,7 +235,7 @@ export const UpsertTransactionRecurringForm = ({
               control={form.control}
               name="categoryId"
               label="Categoria"
-              isLoading={isLoadingCategories || isLoadingHidden}
+              isLoading={isLoadingChoices}
               emptyMessage="Nenhuma categoria. Crie em Categorias."
               options={categoryChoices}
             />
