@@ -1,5 +1,6 @@
 import type { Category } from '@/api/generated/hooks/moneylyAPI.schemas';
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
+import type { InsightPlaces } from '@/api/generated/types/InsightPlaces';
 import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
 import type { DeltaFlow } from '@/types/components-cards.type';
 import type { IHistoryItem } from '@/types/routes-insights.type';
@@ -56,6 +57,14 @@ export interface IUndetailed {
   amount: number;
   missingPct: number;
   postedPct: number;
+}
+
+export type ICategoryPlace = InsightPlaces[number];
+
+export interface IPlaceRowsInput {
+  tile: ICategoryTile;
+  places: ICategoryPlace[];
+  unposted: number;
 }
 
 export interface IPeriodFlow {

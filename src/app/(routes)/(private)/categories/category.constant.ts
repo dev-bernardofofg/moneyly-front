@@ -142,3 +142,8 @@ export const CATEGORY_SEGMENT_KIND = {
 export const HIDDEN_SEGMENT_ID = 'hidden';
 // Quanto da cor entra no fundo do segmento. Acima de 44 o verde de entrada reprova em AA no escuro.
 export const SEGMENT_FILL_PCT = 42;
+export const OTHER_PLACES_LABEL = 'Outros lugares';
+// Chaves com prefixo ou próprias: um lugar pode se chamar como uma destas linhas.
+export const PLACE_KEY_PREFIX = 'place:';
+export const UNPOSTED_ROW_KEY = 'unposted-installments';
+export const OTHER_PLACES_KEY = 'other-places';
