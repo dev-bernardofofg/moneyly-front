@@ -2,17 +2,7 @@ import type { Category } from '@/api/generated/hooks/moneylyAPI.schemas';
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
 import type { DeltaFlow } from '@/types/components-cards.type';
-import type { IBaseTableOptions } from '@/types/components-tables.type';
 import type { IHistoryItem } from '@/types/routes-insights.type';
-
-export interface ICategoryTableProps extends IBaseTableOptions {
-  categories: Category[];
-  isLoading: boolean;
-}
-
-export interface ICategoryOriginProps {
-  category: Category;
-}
 
 export type CategoryTileKind = 'expense' | 'income' | 'unused' | 'unknown';
 
@@ -182,4 +172,44 @@ export interface IHiddenSummaryProps {
 
 export interface IPlacesMockOptions {
   query: Record<'enabled', boolean>;
+}
+
+export interface ICategoryView {
+  tiles: ICategoryTile[];
+  hidden: Category[] | null;
+  summary: ICategoryPeriodSummary | null;
+  periodId: string | null;
+  selected: ICategoryTile | null;
+  accounts: ICategoryAccountRow[];
+  selectableIds: string[];
+  valuesLoading: boolean;
+  hiddenError: boolean;
+  spentById: Map<string, number>;
+  select: (id: string) => void;
+  selectPeriod: (periodId: string) => void;
+  remove: (tile: ICategoryTile) => void;
+  retry: () => void;
+  isLoading: boolean;
+  isStale: boolean;
+  listError: boolean;
+  valuesError: boolean;
+  incomeError: boolean;
+  // A folha do celular e do tablet: abaixo de 1200 px não há painel ao lado.
+  isSheetOpen: boolean;
+  closeSheet: () => void;
+  focusSelected: () => void;
+}
+
+// O que interessa de uma consulta para saber se ela ficou sem resposta.
+export interface IQueryAnswer {
+  data?: unknown;
+  isError: boolean;
+  fetchStatus: 'fetching' | 'paused' | 'idle';
+  isPlaceholderData: boolean;
+}
+
+export interface ICategoryAccountsInput {
+  categoryId: string;
+  periodId: string;
+  flows: IPeriodFlow[];
 }

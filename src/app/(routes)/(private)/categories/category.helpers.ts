@@ -6,6 +6,8 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { DeltaFlow } from '@/types/components-cards.type';
 import type {
   CategoryTileKind,
+  ICategoryAccountRow,
+  ICategoryAccountsInput,
   ICategoryBars,
   ICategoryColumn,
   ICategoryMovement,
@@ -16,6 +18,7 @@ import type {
   IMovementsInput,
   IPeriodFlow,
   IPeriodTotal,
+  IQueryAnswer,
   ITileValues,
   ITileValuesInput,
 } from '@/types/routes-categories.type';
@@ -43,6 +46,7 @@ import {
   UNAVAILABLE_AMOUNT,
   UNAVAILABLE_VALUE_WORDS,
   ZERO_BAR_PCT,
+  UNKNOWN_ACCOUNT_NAME,
 } from './category.constant';
 import { isGlobalCategory } from './category.utils';
 
@@ -277,4 +281,42 @@ export const categoryBars = ({ columns, average }: ICategoryTile): ICategoryBars
   let averageLine: number | null = null;
   if (average !== null) averageLine = (average / scale) * 100;
   return { heights, averageLine };
+};
+
+export const periodSummary = (insights: FinancialInsights): ICategoryPeriodSummary => ({
+  spent: insights.spending.expense,
+  earned: insights.spending.income,
+  compared: insights.spending.periodsCompared,
+  isOpen: insights.period.isOpen,
+});
+
+export const categoryAccounts = ({
+  categoryId,
+  periodId,
+  flows,
+}: ICategoryAccountsInput): ICategoryAccountRow[] => {
+  const found = flows.find((entry) => entry.periodId === periodId);
+  if (!found || !found.flow) return [];
+  const { income, accounts } = found.flow;
+  return income
+    .filter((row) => row.categoryId === categoryId)
+    .map(({ accountId, amount }) => {
+      const account = accounts.find((item) => item.accountId === accountId);
+      let name = UNKNOWN_ACCOUNT_NAME;
+      if (account) name = account.name;
+      return { key: accountId, name, amount };
+    });
+};
+
+// Sem rede a consulta fica pausada e nunca vira erro: sem dado do que foi pedido, conta como erro.
+export const hasNoAnswer = ({
+  data,
+  isError,
+  fetchStatus,
+  isPlaceholderData,
+}: IQueryAnswer): boolean => {
+  const isPaused = fetchStatus === 'paused';
+  if (isPaused && isPlaceholderData) return true;
+  if (data !== undefined) return false;
+  return isError || isPaused;
 };

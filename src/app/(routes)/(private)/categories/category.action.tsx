@@ -1,48 +1,164 @@
-import { queryClient } from '@/contexts';
-import { getErrorMessage } from '@/lib/errors';
+'use client';
+
 import { categoryDataQueryKeys } from '@/api/category-data-query-keys';
 import {
   useDeleteCategoriesDeleteId,
   useGetCategories,
+  useGetCategoriesHidden,
 } from '@/api/generated/hooks/categories/categories';
-import { CustomAxiosError } from '@/types/error.type';
-import { usePagination } from '@/hooks/use-pagination';
-import { keepPreviousData } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import {
+  getGetOverviewMoneyFlowQueryOptions,
+  useGetOverviewInsights,
+} from '@/api/generated/hooks/overview/overview';
+import type { Category } from '@/api/generated/hooks/moneylyAPI.schemas';
+import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
+import { usePeriod } from '@/contexts/period-provider';
+import { getErrorMessage } from '@/lib/errors';
 import { toastError } from '@/lib/toast';
+import type { CustomAxiosError } from '@/types/error.type';
+import type {
+  ICategoryAccountRow,
+  ICategoryTile,
+  ICategoryView,
+  IPeriodFlow,
+} from '@/types/routes-categories.type';
+import { keepPreviousData, useQueries, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { CATEGORY_PANEL_QUERY, REMOVED_MESSAGE, hiddenMessage } from './category.constant';
+import {
+  buildCategoryTiles,
+  categoryAccounts,
+  hasNoAnswer,
+  periodSummary,
+} from './category.helpers';
+import { isGlobalCategory } from './category.utils';
 
-export const useCategoryAction = () => {
-  const { paginationParams, setPaginationParams } = usePagination();
-  const { data, isLoading, isFetching } = useGetCategories(
-    {
-      page: paginationParams.page,
-      limit: paginationParams.limit,
-    },
+const focusTile = (id: string) =>
+  document.querySelector<HTMLElement>(`[data-category-tile="${id}"]`)?.focus();
+
+export const useCategoryAction = (): ICategoryView => {
+  const { selectedPeriodId, setSelectedPeriodId, periods } = usePeriod();
+  const queryClient = useQueryClient();
+  const [keptId, setKeptId] = useState<string | null>(null);
+  const [isSheetOpen, setSheetOpen] = useState(false);
+  const removedId = useRef<string | null>(null);
+
+  let askedPeriodId: string | undefined;
+  if (selectedPeriodId) askedPeriodId = selectedPeriodId;
+  const list = useGetCategories();
+  const values = useGetOverviewInsights(
+    { periodId: askedPeriodId },
     { query: { placeholderData: keepPreviousData } }
   );
+  const hiddenList = useGetCategoriesHidden();
 
-  const { mutate: deleteCategory, isPending: isDeletingCategory } = useDeleteCategoriesDeleteId({
+  const listError = hasNoAnswer(list);
+  const valuesError = hasNoAnswer(values);
+  const hiddenError = hasNoAnswer(hiddenList);
+  let categories: Category[] = [];
+  if (list.data) categories = list.data.data;
+  let insights: FinancialInsights | null = null;
+  if (values.data && !valuesError) insights = values.data.data;
+  let history: FinancialInsights['history'] = [];
+  if (insights) history = insights.history;
+
+  const flowQueries = useQueries({
+    queries: history.map(({ periodId }) => getGetOverviewMoneyFlowQueryOptions({ periodId })),
+  });
+  const flows: IPeriodFlow[] = history.map(({ periodId }, index) => {
+    const { data } = flowQueries[index];
+    if (!data) return { periodId, flow: null };
+    return { periodId, flow: data.data };
+  });
+  const failedFlows = flowQueries.filter(hasNoAnswer);
+
+  const tiles = buildCategoryTiles({ categories, insights, flows });
+  let selected: ICategoryTile | null = null;
+  if (tiles.length > 0) selected = tiles[0];
+  const kept = tiles.find((tile) => tile.id === keptId);
+  if (kept) selected = kept;
+
+  let periodId: string | null = null;
+  if (insights) periodId = insights.period.id;
+  let accounts: ICategoryAccountRow[] = [];
+  if (selected && periodId) {
+    accounts = categoryAccounts({ categoryId: selected.id, periodId, flows });
+  }
+  const spentById = new Map<string, number>();
+  if (insights) {
+    insights.categories.forEach((row) => spentById.set(row.categoryId, row.amount));
+  }
+  let hidden: Category[] | null = null;
+  if (hiddenList.data) hidden = hiddenList.data.data;
+  let summary: ICategoryView['summary'] = null;
+  if (insights) summary = periodSummary(insights);
+
+  const { mutate } = useDeleteCategoriesDeleteId({
     mutation: {
-      onSuccess: () => {
-        toast.success('Categoria deletada com sucesso');
+      onSuccess: (_, { id }) => {
+        let message = REMOVED_MESSAGE;
+        const removed = categories.find((category) => category.id === id);
+        if (removed && isGlobalCategory(removed)) message = hiddenMessage(removed.name);
+        toast.success(message);
+        removedId.current = id;
+        setSheetOpen(false);
+        setKeptId(null);
         categoryDataQueryKeys().forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
       },
-      onError: (error: CustomAxiosError) => {
-        const errorMessage = getErrorMessage(error);
-        toastError(errorMessage);
-      },
+      onError: (error: CustomAxiosError) => toastError(getErrorMessage(error)),
     },
   });
 
-  return {
-    data,
-    isLoading: isLoading || isFetching,
-    paginationParams,
-    setPaginationParams,
+  // Só depois que o bloco removido sai da grade: antes disso o foco cairia nele de novo.
+  useEffect(() => {
+    if (!removedId.current) return;
+    if (tiles.some((tile) => tile.id === removedId.current)) return;
+    removedId.current = null;
+    if (selected) focusTile(selected.id);
+  });
 
-    categoryActions: {
-      mutate: deleteCategory,
-      isPending: isDeletingCategory,
+  const select = (id: string) => {
+    setKeptId(id);
+    if (!window.matchMedia(CATEGORY_PANEL_QUERY).matches) setSheetOpen(true);
+  };
+
+  const selectPeriod = (nextPeriodId: string) => {
+    if (selected) setKeptId(selected.id);
+    setSelectedPeriodId(nextPeriodId);
+  };
+
+  const retry = () => {
+    if (listError) list.refetch();
+    if (valuesError) values.refetch();
+    if (hiddenError) hiddenList.refetch();
+    failedFlows.forEach((query) => query.refetch());
+  };
+
+  return {
+    tiles,
+    hidden,
+    summary,
+    periodId,
+    selected,
+    accounts,
+    selectableIds: periods.map((period) => period.id),
+    valuesLoading: !insights && !valuesError,
+    hiddenError,
+    spentById,
+    select,
+    selectPeriod,
+    remove: (tile) => mutate({ id: tile.id }),
+    retry,
+    isLoading: !list.data && !listError,
+    isStale: values.isPlaceholderData && !valuesError,
+    listError,
+    valuesError,
+    incomeError: failedFlows.length > 0,
+    isSheetOpen: isSheetOpen && selected !== null,
+    closeSheet: () => setSheetOpen(false),
+    focusSelected: () => {
+      if (selected) focusTile(selected.id);
     },
   };
 };
