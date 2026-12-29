@@ -226,10 +226,23 @@ describe('comparison with the previous month', () => {
     });
   });
 
-  it('says so when both are equal', () => {
+  it('says so when both are equal so far', () => {
     const records = [shift('2026-11-05', 60), shift('2026-12-05', 60)];
 
-    expect(compare(records)).toEqual({ pill: null, note: 'Igual a novembro' });
+    expect(compare(records)).toEqual({ pill: null, note: 'Igual a novembro até aqui' });
+  });
+
+  it('keeps the window in the text before the first shifts of both months', () => {
+    expect(compare([shift('2026-11-20', 60)], DECEMBER, '2026-12-02')).toEqual({
+      pill: null,
+      note: 'Igual a novembro até aqui',
+    });
+  });
+
+  it('says so when two past months are equal', () => {
+    const records = [shift('2026-10-05', 60), shift('2026-11-30', 60)];
+
+    expect(compare(records, NOVEMBER)).toEqual({ pill: null, note: 'Igual a outubro' });
   });
 
   it('has no pill in a future month', () => {

@@ -89,7 +89,11 @@ export const describeComparison = ({ records, viewed, today }: IMonthViewInput):
     return totalMinutes(list.filter((record) => dayOfMonth(recordDay(record)) <= limit));
   };
   const difference = minutesSoFar(recordsOfMonth(records, viewed)) - minutesSoFar(previousRecords);
-  if (difference === 0) return { pill: null, note: `Igual a ${previousName}` };
+  if (difference === 0) {
+    let note = `Igual a ${previousName}`;
+    if (isCurrent) note = `${note} até aqui`;
+    return { pill: null, note };
+  }
 
   let direction: IDeltaPill['direction'] = 'down';
   let tone: IDeltaPill['tone'] = 'bad';
