@@ -4,9 +4,10 @@ import { WEEKDAY_LABELS } from '@/constants/calendar.constant';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { IRecurringCalendarProps } from '@/types/routes-recurring-transactions.type';
+import { Fragment } from 'react';
 import { RecurringCalendarCell } from './recurring-calendar-cell';
 import { describeRange, remainingExpense } from './recurring-calendar.helpers';
-import { CALENDAR_WORDS } from './recurring-transaction.constant';
+import { CALENDAR_WORDS, PAID_MARK } from './recurring-transaction.constant';
 
 export const RecurringCalendar = ({
   weeks,
@@ -56,7 +57,18 @@ export const RecurringCalendar = ({
         {selected ? (
           <p>
             {FN_UTILS_DATE.formatDay(selected.day, DUE_DATE_PATTERN)}:{' '}
-            {selected.entries.map(({ commitment }) => commitment.title).join(', ')}
+            {selected.entries.map(({ commitment, isPaid }, position) => (
+              <Fragment key={commitment.id}>
+                {position > 0 && ', '}
+                {commitment.title}
+                {isPaid && (
+                  <>
+                    <span aria-hidden> {PAID_MARK}</span>
+                    <span className="sr-only">, {CALENDAR_WORDS.paid}</span>
+                  </>
+                )}
+              </Fragment>
+            ))}
           </p>
         ) : (
           <>

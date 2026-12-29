@@ -144,10 +144,19 @@ describe('RecurringCalendar', () => {
 
   it('lists the names of the selected day in the footer', () => {
     const second = commitment({ id: 'd', title: 'Item D' });
+    const unpaid = commitment({ title: 'Item A' });
+    const { container } = renderCalendar([unpaid, second], { selectedDay: '2026-12-10' });
+
+    expect(text(container)).toContain('10/12: Item A, Item D');
+    expect(text(container)).not.toContain('Ainda sai');
+  });
+
+  it('marks the paid ones among the names of the selected day', () => {
+    const second = commitment({ id: 'd', title: 'Item D' });
     const { container } = renderCalendar([paid, second], { selectedDay: '2026-12-10' });
 
-    expect(screen.getByText('10/12: Item A, Item D')).toBeTruthy();
-    expect(text(container)).not.toContain('Ainda sai');
+    expect(text(container)).toContain('10/12: Item A ✓, paga, Item D');
+    expect(container.querySelector('[aria-live] [aria-hidden]')!.textContent).toBe(' ✓');
   });
 
   it('marks the days of the highlighted item with an outline', () => {
