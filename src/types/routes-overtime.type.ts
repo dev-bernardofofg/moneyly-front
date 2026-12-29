@@ -147,6 +147,30 @@ export type PaymentNote =
     }
   | { kind: 'entry'; hasEntered: boolean; salaryMonth: number };
 
+export interface IOvertimeGaugePanelProps {
+  swapKey: string;
+  amount: number;
+  minutes: number;
+  days: number;
+  summary: IGaugeSummary;
+  comparison: IComparison;
+  children?: ReactNode;
+}
+
+export interface ICompanyBlocksProps {
+  slices: ICompanySlice[];
+  selectedId: string | null;
+  onToggle: (companyId: string) => void;
+}
+
+export interface IPaymentNoteCardProps {
+  note: PaymentNote;
+  monthYear: IMonthYear;
+  amount: number;
+  companyName: string | null;
+  isLoading: boolean;
+}
+
 export interface IOvertimeMonthNavigatorProps {
   monthYear: IMonthYear;
   onChange: (next: IMonthYear) => void;

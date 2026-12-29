@@ -1,3 +1,4 @@
+import { ptBR } from 'date-fns/locale';
 import type { Company } from '@/api/generated/types/Company';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
 import { FN_UTILS_DATE } from '@/lib/date';
@@ -16,12 +17,21 @@ import {
   HISTORY_MONTHS,
   ISO_WEEKDAY_PATTERN,
   MINUTES_PER_HOUR,
+  REMOVED_SUFFIX,
 } from './overtime.constant';
 
 export const monthKey = ({ month, year }: IMonthYear): string =>
   `${year}-${String(month).padStart(2, '0')}`;
 
 export const firstDay = (monthYear: IMonthYear): string => `${monthKey(monthYear)}-01`;
+
+export const formatDayName = (day: string, pattern: string): string => {
+  const start = FN_UTILS_DATE.startOfBusinessDayISO(day);
+  return FN_UTILS_DATE.formatInBusinessTZ(start, pattern, ptBR);
+};
+
+export const formatMonth = (monthYear: IMonthYear, pattern: string): string =>
+  formatDayName(firstDay(monthYear), pattern);
 
 export const dayOfMonth = (day: string): number => Number(day.slice(8));
 
@@ -65,6 +75,11 @@ export const buildHistory = (records: OvertimeRecord[], months: IMonthYear[]): I
 export const isRemovedCompany = (companyId: string, companies: Company[] | null): boolean => {
   if (!companies) return false;
   return !companies.some((company) => company.id === companyId && company.isActive);
+};
+
+export const companyLabel = (name: string, isRemoved: boolean): string => {
+  if (!isRemoved) return name;
+  return `${name} ${REMOVED_SUFFIX}`;
 };
 
 export const companySlices = (

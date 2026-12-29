@@ -10,6 +10,7 @@ export const REMOVED_SUFFIX = '(removida)';
 export const MONTH_NAME_PATTERN = 'MMMM';
 export const MONTH_SHORT_PATTERN = 'MMM';
 export const ISO_WEEKDAY_PATTERN = 'i';
+export const SHORT_DATE_PATTERN = 'dd/MM';
 export const BEST_MONTH_CAPTION = 'Seu maior mês até agora';
 // Abaixo do recorde o arredondamento não pode anunciar 0% nem 100%.
 export const CAPTION_PERCENT_RANGE = { min: 1, max: 99 } as const;

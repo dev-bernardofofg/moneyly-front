@@ -1,6 +1,4 @@
-import { ptBR } from 'date-fns/locale';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
-import { FN_UTILS_DATE } from '@/lib/date';
 import type { IDeltaPill } from '@/types/components-cards.type';
 import type {
   IAverage,
@@ -21,19 +19,14 @@ import {
 } from './overtime.constant';
 import {
   dayOfMonth,
-  firstDay,
   formatHoursShort,
+  formatMonth,
   monthKey,
   recordDay,
   recordMinutes,
   recordsOfMonth,
   totalMinutes,
 } from './overtime.helpers';
-
-const formatMonth = (monthYear: IMonthYear, pattern: string): string => {
-  const start = FN_UTILS_DATE.startOfBusinessDayISO(firstDay(monthYear));
-  return FN_UTILS_DATE.formatInBusinessTZ(start, pattern, ptBR);
-};
 
 const minutesByMonth = (records: OvertimeRecord[]): Map<string, number> => {
   const months = new Map<string, number>();
