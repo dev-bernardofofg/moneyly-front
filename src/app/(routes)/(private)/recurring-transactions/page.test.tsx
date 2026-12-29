@@ -1,7 +1,12 @@
 import type { RecurringSuggestion, RecurringTransactionListItem } from '@/api/generated';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import {
+  getGetRecurringTransactionsQueryKey,
+  getGetRecurringTransactionsSuggestionsQueryKey,
+} from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { queryClient } from '@/contexts';
+import { PERIOD_STORAGE_KEY } from '@/contexts/period.constant';
 import { PeriodProvider } from '@/contexts/period-provider';
 import type { IHeaderTitleMockProps } from '@/types/components-layout.type';
 import type { ICardBillsTestWrapperProps } from '@/types/routes-dashboard.type';
@@ -115,6 +120,16 @@ let suggested: RecurringSuggestion[] = [];
 let periods = PERIODS;
 let failsList = false;
 let failsSuggestions = false;
+let failsPeriods = false;
+let failsListAfterBatch = false;
+let heldList: Promise<void> | null = null;
+let releaseList = () => {};
+
+const holdList = () => {
+  heldList = new Promise((resolve) => {
+    releaseList = resolve;
+  });
+};
 
 const answer = async (config: AxiosRequestConfig) => {
   if (config.url === SUGGESTIONS_URL) {
@@ -124,6 +139,7 @@ const answer = async (config: AxiosRequestConfig) => {
   if (config.url === BATCH_URL) {
     listed = [RENT];
     suggested = [];
+    failsList = failsListAfterBatch;
     return { data: [RENT] };
   }
   if (config.method === 'DELETE') {
@@ -131,12 +147,16 @@ const answer = async (config: AxiosRequestConfig) => {
     return {};
   }
   if (config.url === LIST_URL) {
+    if (heldList) await heldList;
     if (failsList) throw new Error('falhou');
     let count = listed.length;
     if (total !== null) count = total;
     return { data: listed, pagination: { total: count, totalPages: 1, page: 1, limit: 100 } };
   }
-  if (config.url === PERIODS_URL) return { data: periods };
+  if (config.url === PERIODS_URL) {
+    if (failsPeriods) throw new Error('falhou');
+    return { data: periods };
+  }
   return { data: [{ id: 'c1', name: 'Contas' }] };
 };
 
@@ -154,6 +174,41 @@ const wrapper = ({ children }: ICardBillsTestWrapperProps) => (
 
 const renderPage = () => render(<RecurringTransactionsPage />, { wrapper });
 
+const flush = () => act(() => new Promise<void>((resolve) => setTimeout(resolve)));
+
+// Lista já lida antes de ficar offline: só o que vem depois dela fica pausado.
+const goOfflineWithList = (items: RecurringTransactionListItem[]) => {
+  queryClient.setQueryData(
+    getGetRecurringTransactionsQueryKey({ includeInactive: true, page: 1, limit: 100 }),
+    {
+      success: true,
+      data: items,
+      pagination: {
+        total: items.length,
+        totalPages: 1,
+        page: 1,
+        limit: 100,
+        hasNext: false,
+        hasPrev: false,
+      },
+    }
+  );
+  onlineManager.setOnline(false);
+};
+
+const removeRent = async () => {
+  const table = screen.getByRole('table');
+  fireEvent.pointerDown(within(table).getByRole('button', { name: 'Ações de Aluguel Exemplo' }), {
+    button: 0,
+    ctrlKey: false,
+  });
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Remover' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Confirmar' }));
+};
+
+const isBefore = (first: Element, second: Element) =>
+  Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+
 const listRequests = () =>
   mocks.request.mock.calls.filter(([config]) => config.url === LIST_URL && config.method === 'GET');
 
@@ -170,6 +225,11 @@ beforeEach(() => {
   periods = PERIODS;
   failsList = false;
   failsSuggestions = false;
+  failsPeriods = false;
+  failsListAfterBatch = false;
+  heldList = null;
+  window.innerWidth = 1280;
+  localStorage.clear();
   queryClient.setDefaultOptions({ queries: { retry: false } });
   mocks.request.mockReset();
   mocks.request.mockImplementation(answer);
@@ -250,16 +310,71 @@ describe('RecurringTransactionsPage with recurrences', () => {
   it('sends the focus to the table title after a removal', async () => {
     renderPage();
     const heading = await tableHeading();
-    const table = screen.getByRole('table');
 
-    fireEvent.pointerDown(within(table).getByRole('button', { name: 'Ações de Aluguel Exemplo' }), {
-      button: 0,
-      ctrlKey: false,
-    });
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Remover' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Confirmar' }));
+    await removeRent();
 
     await waitFor(() => expect(heading).toHaveFocus());
+  });
+
+  it('keeps the focus on the screen after removing the last one', async () => {
+    listed = [RENT];
+    renderPage();
+    await tableHeading();
+
+    await removeRent();
+
+    await waitFor(() =>
+      expect(screen.getByRole('group', { name: 'Sem recorrentes' })).toHaveFocus()
+    );
+    expect(screen.getByRole('heading', { name: 'Nada se repetiu ainda' })).toBeInTheDocument();
+  });
+
+  it('keeps the current period even when another one is selected', async () => {
+    localStorage.setItem(PERIOD_STORAGE_KEY, 'past');
+    renderPage();
+    await tableHeading();
+
+    expect(await calendarTitle()).toBeInTheDocument();
+  });
+
+  it('shows an error in place of the calendar without the periods and asks again', async () => {
+    failsPeriods = true;
+    renderPage();
+    await tableHeading();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar o calendário.'
+    );
+    expect(screen.queryByRole('status', { name: 'Carregando calendário' })).not.toBeInTheDocument();
+    expect(gauge()).toHaveTextContent('30%');
+
+    failsPeriods = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    expect(await calendarTitle()).toBeInTheDocument();
+  });
+
+  it('counts paused periods without data as an error of the calendar', async () => {
+    goOfflineWithList([SALARY, RENT]);
+    renderPage();
+    await tableHeading();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar o calendário.'
+    );
+  });
+
+  it.each([
+    { width: 390, isSideFirst: true },
+    { width: 1024, isSideFirst: true },
+    { width: 1280, isSideFirst: false },
+  ])('reads in the order it is seen at $width px', async ({ width, isSideFirst }) => {
+    window.innerWidth = width;
+    renderPage();
+    await tableHeading();
+    const side = screen.getByRole('heading', { name: 'Fixo por mês' });
+
+    expect(isBefore(side, screen.getByRole('table'))).toBe(isSideFirst);
   });
 });
 
@@ -314,6 +429,45 @@ describe('RecurringTransactionsPage with recurrences and suggestions', () => {
     expect(screen.queryByRole('button', { name: /sugest/ })).not.toBeInTheDocument();
   });
 
+  it('says one suggestion in the singular', async () => {
+    suggested = [INTERNET];
+    renderPage();
+
+    expect(await screen.findByRole('button', { name: '1 sugestão' })).toBeInTheDocument();
+  });
+
+  it('never says it found nothing while the registered list is on the way', async () => {
+    renderPage();
+    const { dialog } = await openSuggestions();
+
+    holdList();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cadastrar 2 marcadas' }));
+
+    expect(
+      await within(dialog).findByRole('status', { name: 'Carregando recorrentes' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Achei 0/)).not.toBeInTheDocument();
+
+    await act(async () => releaseList());
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('closes a dialog with nothing left and focuses the table title', async () => {
+    renderPage();
+    await openSuggestions();
+
+    suggested = [];
+    await act(() =>
+      queryClient.invalidateQueries({
+        queryKey: getGetRecurringTransactionsSuggestionsQueryKey(),
+      })
+    );
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    const heading = await tableHeading();
+    await waitFor(() => expect(heading).toHaveFocus());
+  });
+
   it('hides only the button when the suggestions fail', async () => {
     failsSuggestions = true;
     renderPage();
@@ -353,6 +507,71 @@ describe('RecurringTransactionsPage with nothing registered', () => {
 
     const heading = await tableHeading();
     await waitFor(() => expect(heading).toHaveFocus());
+  });
+
+  it('never offers the empty state while the registered list is on the way', async () => {
+    renderPage();
+    const register = await screen.findByRole('button', { name: 'Cadastrar 2 marcadas' });
+
+    holdList();
+    fireEvent.click(register);
+    await waitFor(() => expect(listRequests()).toHaveLength(2));
+    await flush();
+
+    expect(
+      screen.queryByRole('heading', { name: 'Nada se repetiu ainda' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Carregando recorrentes' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Carregando medidor' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Carregando calendário' })).toBeInTheDocument();
+
+    await act(async () => releaseList());
+    const heading = await tableHeading();
+    await waitFor(() => expect(heading).toHaveFocus());
+  });
+
+  it('shows the list error, not the empty state, when the reading after registering fails', async () => {
+    failsListAfterBatch = true;
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Cadastrar 2 marcadas' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar as recorrentes.'
+    );
+    expect(
+      screen.queryByRole('heading', { name: 'Nada se repetiu ainda' })
+    ).not.toBeInTheDocument();
+
+    failsList = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    expect(await tableHeading()).toBeInTheDocument();
+  });
+
+  it('shows a skeleton while the suggestions are on the way', async () => {
+    mocks.request.mockImplementation((config: AxiosRequestConfig) => {
+      if (config.url === SUGGESTIONS_URL) return new Promise(() => {});
+      return answer(config);
+    });
+    renderPage();
+    await waitFor(() => expect(listRequests()).toHaveLength(1));
+    await flush();
+
+    expect(screen.getByRole('status', { name: 'Carregando recorrentes' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Carregando medidor' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Nada se repetiu ainda' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('counts paused suggestions without data as an error', async () => {
+    goOfflineWithList([]);
+    renderPage();
+
+    expect(await screen.findByText('Não foi possível carregar as sugestões.')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Nada se repetiu ainda' })
+    ).not.toBeInTheDocument();
   });
 
   it('offers a new one when nothing repeats', async () => {
