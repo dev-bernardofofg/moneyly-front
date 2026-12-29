@@ -29,9 +29,9 @@ export const CATEGORY_PANEL_QUERY = '(min-width: 1200px)';
 
 // A tela e o esqueleto usam as mesmas medidas.
 export const CATEGORY_LAYOUT_CLASS =
-  'grid gap-3 min-[1200px]:grid-cols-[minmax(0,1fr)_296px] min-[1200px]:grid-rows-[minmax(0,1fr)]';
+  'grid gap-3 min-[1200px]:grid-cols-[minmax(0,1fr)_296px] tablet:grid-rows-[minmax(0,1fr)]';
 export const CATEGORY_GRID_CLASS =
-  'grid auto-rows-[minmax(104px,150px)] grid-cols-3 content-start gap-2.5 tablet:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]';
+  'grid auto-rows-[minmax(104px,150px)] grid-cols-3 content-start gap-2.5 max-tablet:auto-rows-[116px] tablet:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]';
 export const CATEGORY_PANEL_CLASS =
   'glass hidden h-full max-h-[720px] flex-col self-start overflow-y-auto rounded-2xl border p-4 min-[1200px]:flex';
 // No celular o selo vai para a linha do nome: ao lado do ícone, a pílula do canto o cobre.
@@ -117,7 +117,7 @@ export const GRID_LABEL = 'Categorias';
 export const REMOVED_MESSAGE = 'Categoria removida';
 export const hiddenMessage = (name: string) => `${name} ocultada. Está em Ocultas.`;
 export const UNKNOWN_ACCOUNT_NAME = 'Conta';
-// No computador o corpo tem altura certa: sem ela as linhas da grade ficariam sempre em 150 px.
+// Do tablet para cima o corpo tem altura certa: sem ela as linhas da grade ficariam sempre em 150 px.
 export const CATEGORY_BODY_CLASS =
-  'grid min-h-0 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto p-3 pb-28 min-[1200px]:grid-rows-[minmax(0,1fr)] md:px-5 md:pt-4 tablet:pb-4';
+  'grid min-h-0 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto p-3 pb-28 tablet:grid-rows-[minmax(0,1fr)] md:px-5 md:pt-4 tablet:pb-4';
 export const CATEGORY_SHEET_CLASS = 'max-h-[85dvh] overflow-y-auto rounded-t-2xl px-4 pt-10 pb-6';

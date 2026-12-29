@@ -83,6 +83,8 @@ const CategoriesPage = () => {
               className={cn(
                 CATEGORY_GRID_CLASS,
                 'min-h-0 transition-opacity duration-200 motion-reduce:transition-none',
+                // A grade rola sozinha quando não cabe; a folga de 4 px é do contorno de foco.
+                'tablet:-m-1 tablet:overflow-y-auto tablet:p-1',
                 isStale && 'opacity-60'
               )}
             >
