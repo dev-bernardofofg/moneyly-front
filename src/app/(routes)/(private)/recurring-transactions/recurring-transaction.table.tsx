@@ -9,7 +9,6 @@ import { StatusSwitch } from '@/components/clickable/status-switch';
 import { DescriptionPopover } from '@/components/elements/description-popover';
 import { BaseTable } from '@/components/tables/base-table';
 import { queryClient } from '@/contexts';
-import { categoryStyle } from '@/lib/category-style';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { getErrorMessage } from '@/lib/errors';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
@@ -23,6 +22,7 @@ import type {
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { occurrenceDays } from './recurring-calendar.helpers';
+import { RecurringCategoryIcon } from './recurring-category-icon';
 import {
   commitmentTotals,
   describeNext,
@@ -86,15 +86,6 @@ export const RecurringTransactionTable = ({
     return HIGHLIGHTED_ROW_CLASS;
   };
 
-  const categoryIcon = (row: IRecurringRow) => {
-    const { Icon, color } = categoryStyle(row.categoryName);
-    return (
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-foreground/10">
-        <Icon className="size-4" style={{ color }} aria-hidden />
-      </span>
-    );
-  };
-
   const statusSwitch = ({ id, title, isActive, source }: IRecurringRow) => (
     <StatusSwitch
       checked={isActive}
@@ -152,7 +143,7 @@ export const RecurringTransactionTable = ({
         return (
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
-              {categoryIcon(row)}
+              <RecurringCategoryIcon categoryName={row.categoryName} />
               <div className="min-w-0 flex-1">
                 <p
                   className={cn(
@@ -191,7 +182,7 @@ export const RecurringTransactionTable = ({
             const installment = describeInstallment(row.source);
             return (
               <div className="flex items-center gap-3">
-                {categoryIcon(row)}
+                <RecurringCategoryIcon categoryName={row.categoryName} />
                 <div className="min-w-0">
                   <div
                     className={cn(

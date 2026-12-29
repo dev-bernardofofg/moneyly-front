@@ -1,10 +1,10 @@
 'use client';
 
-import { categoryStyle } from '@/lib/category-style';
 import { cn } from '@/lib/utils';
 import type { IRecurringSuggestionRowProps } from '@/types/routes-recurring-transactions.type';
 import { useId } from 'react';
 import { RecurringAmountField } from './recurring-amount-field';
+import { RecurringCategoryIcon } from './recurring-category-icon';
 import { describeWhen } from './recurring-commitment.helpers';
 import { describeSeen } from './recurring-suggestions.helpers';
 
@@ -17,7 +17,6 @@ export const RecurringSuggestionRow = ({
 }: IRecurringSuggestionRowProps) => {
   const nameId = useId();
   const seenId = useId();
-  const { Icon, color } = categoryStyle(item.categoryName);
 
   return (
     // O valor fica fora do label: clicar nele edita, não marca.
@@ -32,9 +31,7 @@ export const RecurringSuggestionRow = ({
           aria-describedby={seenId}
           onChange={() => onToggle(item.id)}
         />
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-foreground/10">
-          <Icon className="size-4" style={{ color }} aria-hidden />
-        </span>
+        <RecurringCategoryIcon categoryName={item.categoryName} />
         <span className="min-w-0">
           <span id={nameId} className="block truncate text-sm font-medium">
             {item.title}

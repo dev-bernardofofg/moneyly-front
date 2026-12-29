@@ -25,6 +25,10 @@ export interface IRecurringAmountFieldProps {
   onSave: (cents: number) => void;
 }
 
+export interface IRecurringCategoryIconProps {
+  categoryName: string;
+}
+
 export interface IRecurringRowProps {
   item: RecurringTransactionListItem;
 }
