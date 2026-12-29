@@ -14,6 +14,9 @@ export const VAPID_KEY = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY || '';
 
 export const PUSH_FID_STORAGE_KEY = 'push_fid';
 
+// Sobrevive ao logout: a permissão do navegador continua dada depois de desligar.
+export const PUSH_OPT_OUT_STORAGE_KEY = 'push_opt_out';
+
 /**
  * Push é opcional: sem as envs o app roda igual, só não oferece notificação.
  */

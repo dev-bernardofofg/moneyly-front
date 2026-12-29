@@ -5,6 +5,7 @@ import {
   getMessagingClient,
   isPushConfigured,
   PUSH_FID_STORAGE_KEY,
+  PUSH_OPT_OUT_STORAGE_KEY,
   VAPID_KEY,
 } from '@/lib/firebase';
 import {
@@ -84,6 +85,7 @@ export const usePushRegistration = (): IPushNotifications => {
       unsubscribes = attachRegistrationHandlers(messaging);
 
       if (permission !== 'granted' || !user) return;
+      if (localStorage.getItem(PUSH_OPT_OUT_STORAGE_KEY)) return;
 
       try {
         const serviceWorkerRegistration = await registerMessagingSw();
@@ -150,6 +152,7 @@ export const usePushRegistration = (): IPushNotifications => {
         return;
       }
 
+      localStorage.removeItem(PUSH_OPT_OUT_STORAGE_KEY);
       attachRegistrationHandlers(messaging);
       const serviceWorkerRegistration = await registerMessagingSw();
       await register(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration });
@@ -177,6 +180,7 @@ export const usePushRegistration = (): IPushNotifications => {
         localStorage.removeItem(PUSH_FID_STORAGE_KEY);
       }
 
+      localStorage.setItem(PUSH_OPT_OUT_STORAGE_KEY, '1');
       setFid(null);
       toast.success('Notificações desativadas neste dispositivo');
     } catch (error) {

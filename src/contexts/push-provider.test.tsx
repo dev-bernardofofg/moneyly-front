@@ -1,4 +1,5 @@
 import { PushProvider, usePushNotifications } from '@/contexts/push-provider';
+import { toastError } from '@/lib/toast';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -136,6 +137,56 @@ describe('PushProvider', () => {
 
     expect(read('profile', 'pending')).toBe('null');
     expect(read('profile', 'loading')).toBe('false');
+  });
+
+  it('does not register again after the user turned it off', async () => {
+    const { unmount } = await mount();
+    await click('disable');
+    unmount();
+    mocks.register.mockClear();
+
+    await mount();
+
+    expect(mocks.register).not.toHaveBeenCalled();
+    expect(read('bell', 'status')).toBe('granted');
+    expect(read('bell', 'enabled')).toBe('false');
+  });
+
+  it('registers again after enabling', async () => {
+    localStorage.setItem('push_opt_out', '1');
+    const { unmount } = await mount();
+    expect(mocks.register).not.toHaveBeenCalled();
+
+    await click('enable');
+
+    expect(read('profile', 'enabled')).toBe('true');
+    expect(localStorage.getItem('push_opt_out')).toBeNull();
+
+    unmount();
+    mocks.register.mockClear();
+    await mount();
+
+    expect(mocks.register).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the choice when the permission is refused', async () => {
+    localStorage.setItem('push_opt_out', '1');
+    stubPermission('denied');
+    await mount();
+
+    await click('enable');
+
+    expect(localStorage.getItem('push_opt_out')).toBe('1');
+  });
+
+  it('keeps the choice when disabling fails', async () => {
+    mocks.deleteDevice.mockRejectedValue(new Error('offline'));
+    await mount();
+
+    await click('disable');
+
+    expect(toastError).toHaveBeenCalledWith('Não foi possível desativar as notificações');
+    expect(localStorage.getItem('push_opt_out')).toBeNull();
   });
 
   it('throws outside the provider', () => {
