@@ -11,7 +11,6 @@ import { CHECK_IN_LABEL } from '../insights/insights.constant';
 import { CategoryCards } from './category-cards';
 import { useCategoryFocus } from './category-focus.action';
 import { CategoryShelf } from './category-shelf';
-import { CategoryStrip } from './category-strip';
 import { CATEGORY_COLUMN_CLASS, GRID_LABEL, NOTHING_POSTED_TITLE } from './category.constant';
 
 export const CategoryBoard = ({ view }: ICategoryViewProps) => {
@@ -32,14 +31,6 @@ export const CategoryBoard = ({ view }: ICategoryViewProps) => {
         view.isStale && 'opacity-60'
       )}
     >
-      <CategoryStrip
-        summary={view.summary}
-        segments={view.segments}
-        selectedId={selectedId}
-        periodId={periodId}
-        isLoading={valuesLoading}
-        onSelect={view.select}
-      />
       {hasCards && (
         <CategoryCards
           cards={groups.cards}

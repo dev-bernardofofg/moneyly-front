@@ -61,7 +61,6 @@ const panel = () => screen.getByRole('complementary', { name: 'Detalhe da catego
 const inPanel = () => within(panel());
 const panelTitle = (name: string) => inPanel().findByRole('heading', { level: 2, name });
 const grid = () => screen.getByRole('region', { name: 'Categorias' });
-const strip = () => screen.getByRole('region', { name: 'Resumo do período' });
 const cards = () => screen.getByRole('list', { name: 'Com movimento neste período' });
 const shelf = () =>
   screen.getByRole('list', { name: /Sem movimento neste período|Suas categorias/ });
@@ -119,15 +118,16 @@ describe('CategoriesPage', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Nova categoria' })).toBeInTheDocument();
     expect(await panelTitle('Alimentação')).toBeInTheDocument();
-    expect(within(strip()).getByText('− R$ 1.200')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Resumo do período' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/^(Saiu|Entrou)$/)).not.toBeInTheDocument();
     expect(within(shelf()).getAllByRole('listitem').at(-1)).toHaveTextContent('Ocultas');
   });
 
-  it('chooses by the strip, by a card and by the shelf', async () => {
+  it('chooses by a card and by the shelf', async () => {
     renderPage(client);
     await ready();
 
-    fireEvent.click(within(strip()).getByTitle(/^Transporte/));
+    fireEvent.click(await tile('Transporte'));
     expect(await panelTitle('Transporte')).toBeInTheDocument();
 
     fireEvent.click(await tile('Salário'));
@@ -161,7 +161,6 @@ describe('CategoriesPage', () => {
       'href',
       '/check-in'
     );
-    expect(within(strip()).getByText(/não detalhado 43%$/)).toBeInTheDocument();
   });
 
   it('goes back to the first category when the new period has no open bill', async () => {
@@ -259,7 +258,6 @@ describe('CategoriesPage', () => {
       'href',
       '/check-in'
     );
-    expect(screen.getByText('Nada saiu neste período')).toBeInTheDocument();
     expect(within(shelf()).getAllByRole('listitem')).toHaveLength(NAMES.length + 1);
   });
 
@@ -305,8 +303,6 @@ describe('CategoriesPage', () => {
     expect(screen.getByText('Valores não carregaram')).toBeInTheDocument();
     expect(tileNames()).toEqual(NAMES);
     expect(screen.getByRole('heading', { name: 'Suas categorias' })).toBeInTheDocument();
-    expect(within(strip()).getAllByText('—')).toHaveLength(2);
-    expect(within(strip()).queryByText('Nada saiu neste período')).not.toBeInTheDocument();
     expect(inPanel().getByRole('button', { name: 'Ocultar Alimentação' })).toBeInTheDocument();
 
     mocks.request.mockImplementation(server);

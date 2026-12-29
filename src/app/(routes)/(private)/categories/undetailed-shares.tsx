@@ -5,7 +5,7 @@ import {
   POSTED_WORDS,
   STRIPED_BACKGROUND,
   SHARE_NUMBER_CLASS,
-  SHARE_STRIP_CLASS,
+  SHARE_BAND_CLASS,
 } from './category.constant';
 
 export const UndetailedShares = ({ undetailed }: IUndetailedSharesProps) => {
@@ -14,7 +14,7 @@ export const UndetailedShares = ({ undetailed }: IUndetailedSharesProps) => {
   return (
     <span className="flex min-h-12 flex-1 flex-col gap-1 [container-type:size]">
       <span
-        className={SHARE_STRIP_CLASS}
+        className={SHARE_BAND_CLASS}
         style={{ flex: `${missingPct} 1 0`, backgroundImage: STRIPED_BACKGROUND }}
       >
         <span className="flex items-baseline gap-2 text-[13px] leading-none whitespace-nowrap">
@@ -24,7 +24,7 @@ export const UndetailedShares = ({ undetailed }: IUndetailedSharesProps) => {
       </span>
       {postedPct > 0 && (
         <span
-          className={cn(SHARE_STRIP_CLASS, 'bg-primary/20')}
+          className={cn(SHARE_BAND_CLASS, 'bg-primary/20')}
           style={{ flex: `${postedPct} 1 0` }}
         >
           <span className="flex items-baseline gap-2 text-[13px] leading-none whitespace-nowrap">

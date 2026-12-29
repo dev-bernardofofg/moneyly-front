@@ -14,17 +14,11 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { categoryIn, chosenItem } from '../insights/panel-comparison.helpers';
 import { useCategoryFlows } from './category-flows.action';
 import { useCategoryRemoval } from './category-remove.action';
-import { periodSegments, undetailedOf } from './category-strip.helpers';
 import { chooseTarget } from './category-view.helpers';
 import { CATEGORY_TILE_KIND } from './category.constant';
-import {
-  buildCategoryTiles,
-  categoryAccounts,
-  hasNoAnswer,
-  periodSummary,
-  splitTiles,
-} from './category.helpers';
+import { buildCategoryTiles, categoryAccounts, hasNoAnswer, splitTiles } from './category.helpers';
 import { focusTile, isPanelWide, notPanelWide, onPanelWidthChange } from './category.utils';
+import { undetailedOf } from './undetailed.helpers';
 
 export const useCategoryAction = (): ICategoryView => {
   const { selectedPeriodId, setSelectedPeriodId, periods } = usePeriod();
@@ -63,16 +57,12 @@ export const useCategoryAction = (): ICategoryView => {
 
   const tiles = buildCategoryTiles({ categories, insights, flows });
   const groups = splitTiles(tiles);
-  let summary: ICategoryView['summary'] = null;
-  let segments: ICategoryView['segments'] = [];
   let undetailed: ICategoryView['undetailed'] = null;
   let period: ICategoryView['period'] = null;
   let periodId: string | null = null;
   let hasIncomeSkeleton = false;
   const spentById = new Map<string, number>();
   if (insights) {
-    summary = periodSummary(insights);
-    segments = periodSegments({ insights, categories });
     undetailed = undetailedOf(insights);
     period = insights.period;
     periodId = period.id;
@@ -139,8 +129,6 @@ export const useCategoryAction = (): ICategoryView => {
   return {
     groups,
     hidden,
-    summary,
-    segments,
     undetailed,
     period,
     periodId,

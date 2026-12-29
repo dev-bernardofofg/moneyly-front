@@ -32,7 +32,7 @@ describe('UndetailedCard', () => {
     expect(onSelect).toHaveBeenCalledWith('undetailed');
   });
 
-  it('shows only the missing strip without installments', () => {
+  it('shows only the missing share without installments', () => {
     show({ amount: 90000, missingPct: 100, postedPct: 0 });
 
     expect(screen.getByText('100%')).toBeInTheDocument();

@@ -2,7 +2,6 @@ import type { Category } from '@/api/generated/hooks/moneylyAPI.schemas';
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
 import type { InsightPlaces } from '@/api/generated/types/InsightPlaces';
 import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
-import type { DeltaFlow } from '@/types/components-cards.type';
 import type { IHistoryItem } from '@/types/routes-insights.type';
 
 export type CategoryTileKind = 'expense' | 'income' | 'unused' | 'unknown';
@@ -33,25 +32,6 @@ export interface ICategoryGroups {
   shelf: ICategoryTile[];
 }
 
-export type CategorySegmentKind = 'category' | 'hidden' | 'undetailed';
-
-export interface ICategorySegment {
-  // Id da categoria, 'hidden' ou 'undetailed'.
-  id: string;
-  name: string;
-  amount: number;
-  kind: CategorySegmentKind;
-  // Inteiro, sobre a soma dos segmentos; arredondado, pode não fechar 100.
-  sharePct: number;
-}
-
-export type ICategorySegmentRow = Omit<ICategorySegment, 'sharePct'>;
-
-export interface IPeriodSegmentsInput {
-  insights: FinancialInsights;
-  categories: Category[];
-}
-
 // Fatura informada sem as compras: os dois percentuais são sobre a fatura inteira e somam 100.
 export interface IUndetailed {
   amount: number;
@@ -76,11 +56,6 @@ export interface ICategoryTilesInput {
   categories: Category[];
   insights: FinancialInsights | null;
   flows: IPeriodFlow[];
-}
-
-export interface ICategoryPeriodSummary {
-  spent: number | null;
-  earned: number | null;
 }
 
 export interface ICategoryBars {
@@ -125,40 +100,6 @@ export interface ICategoryAccountRow {
   key: string;
   name: string;
   amount: number;
-}
-
-export interface IPeriodTotal {
-  text: string;
-  // Só valor positivo leva cor.
-  isColored: boolean;
-}
-
-export interface ICategoryStripTotalProps {
-  label: string;
-  value: number | null;
-  flow: DeltaFlow;
-  isLoading: boolean;
-  periodId: string | null;
-}
-
-export interface ICategoryStripProps {
-  summary: ICategoryPeriodSummary | null;
-  segments: ICategorySegment[];
-  selectedId: string | null;
-  periodId: string | null;
-  isLoading: boolean;
-  onSelect: (id: string) => void;
-}
-
-export interface ISegmentContent {
-  hasIcon: boolean;
-  text: string;
-}
-
-export interface ICategorySegmentProps {
-  segment: ICategorySegment;
-  isSelected: boolean;
-  onSelect: (id: string) => void;
 }
 
 export interface ICategoryChipProps {
@@ -291,8 +232,6 @@ export interface IPlacesMockOptions {
 export interface ICategoryView extends ICategoryLoading {
   groups: ICategoryGroups;
   hidden: Category[] | null;
-  summary: ICategoryPeriodSummary | null;
-  segments: ICategorySegment[];
   undetailed: IUndetailed | null;
   period: FinancialInsights['period'] | null;
   periodId: string | null;

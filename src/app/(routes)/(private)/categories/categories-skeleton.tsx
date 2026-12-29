@@ -14,7 +14,6 @@ import {
 export const CategoriesSkeleton = () => (
   <div role="status" aria-label={CATEGORIES_LOADING_LABEL} className={CATEGORY_LAYOUT_CLASS}>
     <div className={CATEGORY_COLUMN_CLASS}>
-      <Skeleton className="h-[82px] shrink-0 rounded-[18px]" />
       <div className={cn(CARD_GRID_CLASS, '[--rows:2]')}>
         {CARD_SKELETON_IDS.map((id) => (
           <Skeleton key={id} className="rounded-[18px]" />

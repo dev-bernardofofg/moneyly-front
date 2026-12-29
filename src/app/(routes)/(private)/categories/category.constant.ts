@@ -57,8 +57,6 @@ export const SHORT_MONTH_LENGTH = 3;
 
 export const UNAVAILABLE_AMOUNT = '—';
 export const LOADING_VALUE_WORDS = 'carregando valor';
-export const SPENT_LABEL = 'Saiu';
-export const EARNED_LABEL = 'Entrou';
 export const OWN_TAG = 'Sua';
 export const STILL_AVERAGE_LABEL = 'média';
 export const seeEntriesOfLabel = (name: string) => `Ver lançamentos de ${name}`;
@@ -111,32 +109,24 @@ export const HIDDEN_ERROR_MESSAGE = 'Não foi possível carregar as ocultas.';
 
 export const LIST_ERROR_MESSAGE = 'Não foi possível carregar as categorias.';
 export const GRID_LABEL = 'Categorias';
-export const SUMMARY_LABEL = 'Resumo do período';
 export const CARDS_LABEL = 'Com movimento neste período';
 export const SHELF_TITLE = 'Sem movimento neste período';
 export const SHELF_UNKNOWN_TITLE = 'Suas categorias';
-export const NOTHING_SPENT_LABEL = 'Nada saiu neste período';
 export const NOTHING_POSTED_TITLE = 'Nada lançado neste período';
 export const UNPOSTED_BILL_WORDS = 'Fatura informada sem as compras';
 export const MISSING_WORDS = 'sem compras';
 export const POSTED_WORDS = 'já nos cards';
-// Faixas da fatura: a altura mínima sempre comporta o texto inteiro.
-export const SHARE_STRIP_CLASS =
+// Partes da fatura: a altura mínima sempre comporta o texto inteiro.
+export const SHARE_BAND_CLASS =
   'flex min-h-[22px] items-end overflow-hidden rounded-[10px] px-3 py-1 [@container(min-height:88px)]:min-h-7';
 export const SHARE_NUMBER_CLASS = 'text-sm leading-none [@container(min-height:88px)]:text-xl';
 export const SEND_BILL_LABEL = 'Enviar a fatura';
 export const UNDETAILED_HINT =
   'As compras desta fatura ainda não entraram. Envie a fatura e cada uma cai no card certo.';
 
-// Larguras medidas do segmento a partir das quais cabe cada coisa.
-export const SEGMENT_ICON_PX = 26;
-export const SEGMENT_SHARE_PX = 64;
-export const SEGMENT_STRIPED_SHARE_PX = 32;
-export const SEGMENT_STRIPED_WORDS_PX = 150;
 // Listras do que não foi detalhado: quanto do texto entra em cada faixa.
 export const STRIPE_PCTS = [10, 3];
 export const STRIPED_BACKGROUND = `repeating-linear-gradient(135deg, color-mix(in srgb, hsl(var(--foreground)) ${STRIPE_PCTS[0]}%, transparent) 0 7px, color-mix(in srgb, hsl(var(--foreground)) ${STRIPE_PCTS[1]}%, transparent) 7px 14px)`;
-export const HIDDEN_SEGMENT_COLOR = 'hsl(var(--muted-foreground))';
 export const REMOVED_MESSAGE = 'Categoria removida';
 export const hiddenMessage = (name: string) => `${name} ocultada. Está em Ocultas.`;
 export const UNKNOWN_ACCOUNT_NAME = 'Conta';
@@ -161,14 +151,6 @@ export const CHART_THIN_CHARS = ' ,.il';
 export const CHART_WIDE_CHARS = 'm';
 export const CHART_LABEL_PADDING_PX = 4;
 
-export const CATEGORY_SEGMENT_KIND = {
-  category: 'category',
-  hidden: 'hidden',
-  undetailed: 'undetailed',
-} as const;
-export const HIDDEN_SEGMENT_ID = 'hidden';
-// Quanto da cor entra no fundo do segmento. Acima de 44 o verde de entrada reprova em AA no escuro.
-export const SEGMENT_FILL_PCT = 42;
 export const OTHER_PLACES_LABEL = 'Outros lugares';
 // Chaves com prefixo ou próprias: um lugar pode se chamar como uma destas linhas.
 export const PLACE_KEY_PREFIX = 'place:';

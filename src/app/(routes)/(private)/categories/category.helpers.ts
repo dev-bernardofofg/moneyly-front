@@ -12,13 +12,11 @@ import type {
   ICategoryGroups,
   ICategoryLoading,
   ICategoryMovement,
-  ICategoryPeriodSummary,
   ICategoryTile,
   ICategoryTilesInput,
   IKindInput,
   IMovementsInput,
   IPeriodFlow,
-  IPeriodTotal,
   IQueryAnswer,
   ITileValues,
   ITileValuesInput,
@@ -279,21 +277,6 @@ export const tileAmountText = ({ kind, amount }: ICategoryTile): string => {
   if (kind === CATEGORY_TILE_KIND.income && amount > 0) return `+ ${wholeMoney(amount)}`;
   return wholeMoney(amount);
 };
-
-export const periodTotal = (value: number | null, flow: DeltaFlow): IPeriodTotal => {
-  if (value === null) return { text: UNAVAILABLE_AMOUNT, isColored: false };
-  if (value === 0) return { text: wholeMoney(0), isColored: false };
-  // Estorno maior que o gasto inverte o sinal de "Saiu".
-  const isIn = (flow === 'income') === value > 0;
-  let sign = '−';
-  if (isIn) sign = '+';
-  return { text: `${sign} ${wholeMoney(Math.abs(value))}`, isColored: value > 0 };
-};
-
-export const periodSummary = (insights: FinancialInsights): ICategoryPeriodSummary => ({
-  spent: insights.spending.expense,
-  earned: insights.spending.income,
-});
 
 // Valor que ainda espera as entradas é carregando, não indisponível.
 export const isTileLoading = (tile: ICategoryTile, loading: ICategoryLoading): boolean =>
