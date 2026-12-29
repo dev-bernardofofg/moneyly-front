@@ -36,3 +36,24 @@ export interface IWebManifest {
   orientation?: string;
   icons: IManifestIcon[];
 }
+
+export type ThemeChoice = 'light' | 'dark' | 'system';
+
+export interface IThemeRadioGroupProps {
+  labelledBy: string;
+  variant: 'segmented' | 'preview';
+}
+
+export interface IThemePreviewProps {
+  theme: ThemeChoice;
+}
+
+export interface IThemePreviewLayer {
+  id: string;
+  className: string;
+}
+
+export interface IThemePreviewBar {
+  id: string;
+  className: string;
+}

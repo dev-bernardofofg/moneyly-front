@@ -3,10 +3,10 @@
 import { useAuth } from '@/contexts/auth-provider';
 import { cn } from '@/lib/utils';
 import { ChevronRight, LogOut, Moon, MoreHorizontal } from 'lucide-react';
-import { useTheme } from 'next-themes';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { ThemeRadioGroup } from '@/components/elements/theme-radio-group';
 import { InstallPWAButton } from '@/components/layout/install-pwa-button';
 import { BOTTOM_NAV_ITEMS, MORE_NAV_ITEMS } from '@/components/layout/navigation';
 import {
@@ -16,12 +16,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { TAB_CLASS, THEME_OPTIONS } from '@/components/layout/bottom-nav.constant';
+import { TAB_CLASS } from '@/components/layout/bottom-nav.constant';
 
 export const BottomNav = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
   const { signOut } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -91,28 +90,7 @@ export const BottomNav = () => {
               <span id="theme-label" className="flex-1 text-base font-medium">
                 Aparência
               </span>
-              <div
-                role="radiogroup"
-                aria-labelledby="theme-label"
-                className="flex rounded-xl border border-border bg-background p-[3px]"
-              >
-                {THEME_OPTIONS.map(({ value, label }) => (
-                  <button
-                    key={value}
-                    role="radio"
-                    aria-checked={theme === value}
-                    onClick={() => setTheme(value)}
-                    className={cn(
-                      'h-8 rounded-[9px] px-3 text-sm transition-colors',
-                      theme === value
-                        ? 'bg-muted font-semibold text-foreground'
-                        : 'font-medium text-muted-foreground hover:text-foreground'
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+              <ThemeRadioGroup labelledBy="theme-label" variant="segmented" />
             </div>
 
             <div className="empty:hidden border-t border-border">
