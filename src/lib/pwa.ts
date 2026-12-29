@@ -15,6 +15,4 @@ export const platformInstallState = (): PwaInstallState => {
   return 'unavailable';
 };
 
-// A plataforma não muda com a página aberta: não há o que assinar.
-export const subscribePlatform = () => () => {};
 export const serverInstallState = (): PwaInstallState => 'checking';

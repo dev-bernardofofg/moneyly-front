@@ -1,18 +1,15 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
-import { platformInstallState, serverInstallState, subscribePlatform } from '@/lib/pwa';
+import { subscribeNothing } from '@/lib/hydration';
+import { platformInstallState, serverInstallState } from '@/lib/pwa';
 import { toastError } from '@/lib/toast';
 import type { IBeforeInstallPromptEvent, IPwaInstallContext } from '@/types/contexts.type';
 
 const PwaInstallContext = createContext<IPwaInstallContext | undefined>(undefined);
 
 export const PwaInstallProvider = ({ children }: React.PropsWithChildren) => {
-  const platform = useSyncExternalStore(
-    subscribePlatform,
-    platformInstallState,
-    serverInstallState
-  );
+  const platform = useSyncExternalStore(subscribeNothing, platformInstallState, serverInstallState);
   const [promptEvent, setPromptEvent] = useState<IBeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isInstalling, setIsInstalling] = useState(false);
