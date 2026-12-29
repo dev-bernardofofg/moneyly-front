@@ -123,6 +123,7 @@ export const POSTED_WORDS = 'já nos cards';
 export const SHARE_BAND_CLASS =
   'flex min-h-[22px] items-end overflow-hidden rounded-[10px] px-3 py-1 [@container(min-height:88px)]:min-h-7';
 export const SHARE_NUMBER_CLASS = 'text-sm leading-none [@container(min-height:88px)]:text-xl';
+export const BILLS_BLOCKS_LABEL = 'Faturas sem as compras';
 export const SEND_BILL_LABEL = 'Enviar a fatura';
 export const UNDETAILED_HINT =
   'As compras desta fatura ainda não entraram. Envie a fatura e cada uma cai no card certo.';

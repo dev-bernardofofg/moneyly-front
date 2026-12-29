@@ -9,8 +9,8 @@ import type { IUndetailedPanelProps } from '@/types/routes-categories.type';
 import { ReceiptText, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { UNDETAILED_NAME } from '../insights/insights.constant';
-import { UndetailedCards } from '../insights/undetailed-cards';
 import { SEND_BILL_LABEL, UNDETAILED_HINT } from './category.constant';
+import { UndetailedBills } from './undetailed-bills';
 
 export const UndetailedPanel = ({ amount, period, isStale, onKeep }: IUndetailedPanelProps) => (
   <div
@@ -30,8 +30,8 @@ export const UndetailedPanel = ({ amount, period, isStale, onKeep }: IUndetailed
     <p className="text-[32px] leading-tight font-semibold tabular-nums">
       {FN_UTILS_NUMBERS.formatCurrency(amount)}
     </p>
-    <UndetailedCards period={period} total={amount} />
     <p className="text-sm text-muted-foreground">{UNDETAILED_HINT}</p>
+    <UndetailedBills period={period} total={amount} />
     <div data-category-actions className="mt-auto">
       <Button asChild className="h-11 w-full md:h-[42px]">
         <Link href={ROUTES.CHECK_IN}>

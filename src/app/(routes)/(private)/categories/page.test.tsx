@@ -165,7 +165,8 @@ describe('CategoriesPage', () => {
 
     expect(await panelTitle('Não detalhado')).toBeInTheDocument();
     expect(await tile('Não detalhado')).toHaveAttribute('aria-pressed', 'true');
-    expect(inPanel().getByText('R$ 900,00')).toBeInTheDocument();
+    expect(inPanel().getByText('R$ 900,00', { selector: 'p' })).toBeInTheDocument();
+    expect(await inPanel().findByRole('img', { name: /^Não detalhado, / })).toBeInTheDocument();
     expect(
       inPanel().getByText(
         'As compras desta fatura ainda não entraram. Envie a fatura e cada uma cai no card certo.'
