@@ -171,4 +171,14 @@ describe('RecurringCalendar', () => {
     expect(button.className).not.toContain('border-primary-strong');
     expect(button.className).toContain('bg-primary-strong/14');
   });
+
+  // jsdom não mede largura: o que dá para garantir é que o valor nunca vira reticências.
+  it('never cuts a money value with an ellipsis', () => {
+    renderCalendar([onDay(15, { type: 'income', amount: 1500000 }), later]);
+
+    for (const day of [/^15 de dezembro/, /^20 de dezembro/]) {
+      expect(dayButton(day).querySelector('.truncate')).toBeNull();
+      expect(dayButton(day).className).not.toContain('sm:px-1');
+    }
+  });
 });

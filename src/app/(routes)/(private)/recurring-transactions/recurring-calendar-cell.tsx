@@ -20,7 +20,7 @@ export const RecurringCalendarCell = ({
   const isAllPaid = entries.every(({ isPaid }) => isPaid);
   const number = FN_UTILS_DATE.formatDay(day, DAY_NUMBER_PATTERN);
   const classes = cn(
-    'flex min-h-[52px] min-w-0 flex-col justify-between rounded-[10px] border border-transparent px-0.5 py-1 text-left text-[10px] leading-tight sm:px-1',
+    'flex min-h-[52px] min-w-0 flex-col justify-between rounded-[10px] border border-transparent px-0.5 py-1 text-left text-[10px] leading-tight',
     inRange && 'bg-foreground/5',
     (isPast || !inRange) && 'text-muted-foreground',
     !inRange && 'opacity-40',
@@ -70,14 +70,14 @@ export const RecurringCalendarCell = ({
         {hidden > 0 && <span>+{hidden}</span>}
       </span>
 
-      <span className="flex w-full min-w-0 flex-col font-semibold tabular-nums">
+      <span className="flex w-full min-w-0 flex-col whitespace-nowrap font-semibold tracking-tight tabular-nums">
         {income > 0 && (
-          <span className="truncate text-income-strong">
+          <span className="text-income-strong">
             +<span className="hidden sm:inline">{whole(income)}</span>
           </span>
         )}
         {expense > 0 && (
-          <span className="truncate">
+          <span>
             −<span className="hidden sm:inline">{whole(expense)}</span>
           </span>
         )}
