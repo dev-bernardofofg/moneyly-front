@@ -1,4 +1,6 @@
 import type {
+  PostRecurringTransactionsFromSuggestionsMutationRequest,
+  RecurringSuggestion,
   RecurringTransaction,
   RecurringTransactionFrequencyEnumKey,
   RecurringTransactionListItem,
@@ -113,4 +115,45 @@ export interface IRecurringCalendarCellProps {
 
 export interface IRecurringRow extends ICommitment {
   source: RecurringTransactionListItem;
+}
+
+export interface ISuggestionItem extends ICommitment {
+  source: RecurringSuggestion;
+}
+
+// Só o que a pessoa mudou: uma nova leitura não apaga a escolha.
+export interface ISuggestionChange {
+  isSelected?: boolean;
+  amount?: number;
+}
+
+export type ISuggestionPayload = Omit<
+  PostRecurringTransactionsFromSuggestionsMutationRequest['items'][number],
+  'idempotencyKey'
+>;
+
+export type ISuggestionPayloadInput = Pick<ISuggestionItem, 'source' | 'amount'>;
+
+export interface IRecurringSuggestionsProps {
+  suggestions: ISuggestionItem[];
+  chosen: ICommitment[];
+  isSelected: (id: string) => boolean;
+  toggle: (id: string) => void;
+  setAmount: (id: string, cents: number) => void;
+  register: () => void;
+  isRegistering: boolean;
+}
+
+export interface IRecurringSuggestionsAction extends IRecurringSuggestionsProps {
+  isLoading: boolean;
+  hasError: boolean;
+  retry: () => void;
+}
+
+export interface IRecurringSuggestionRowProps {
+  item: ISuggestionItem;
+  isSelected: boolean;
+  disabled: boolean;
+  onToggle: (id: string) => void;
+  onAmountChange: (id: string, cents: number) => void;
 }

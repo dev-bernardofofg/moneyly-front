@@ -65,3 +65,33 @@ export const AMOUNT_WORDS = {
 // A barra à esquerda (na primeira célula ou no cartão) marca a linha sem depender só da cor.
 export const HIGHLIGHTED_ROW_CLASS =
   'bg-primary-strong/10 [&>td:first-child]:shadow-[inset_3px_0_0_0_hsl(var(--primary-strong))] [&:is(li)]:border-l-4 [&:is(li)]:border-l-primary-strong';
+
+// Em seenMissing, a palavra que vem depois é o mês ou o ano que faltou.
+export const SEEN_WORDS = {
+  months: 'meses',
+  monthsInARow: 'meses seguidos',
+  from: 'de',
+  to: 'a',
+  weekly: 'vezes, toda semana',
+  missedWeek: 'mas não veio na última',
+  years: 'anos seguidos',
+  missedIn: 'mas não veio em',
+} as const;
+export const MONTH_NAME_PATTERN = 'MMMM';
+export const YEAR_PATTERN = 'yyyy';
+
+export const SUGGESTION_WORDS = {
+  found: 'Achei',
+  repeatsOne: 'que se repete nos seus lançamentos',
+  repeatsMany: 'que se repetem nos seus lançamentos',
+  hint: 'Marque o que é fixo. Nada é cadastrado antes de você confirmar.',
+  byHand: 'Cadastrar à mão',
+  newTitle: 'Nova recorrente',
+  newDescription: 'Adicione uma nova transação recorrente',
+  registerNone: 'Cadastrar marcadas',
+  register: 'Cadastrar',
+  checkedOne: 'marcada',
+  checkedMany: 'marcadas',
+  registeredOne: 'recorrente cadastrada',
+  registeredMany: 'recorrentes cadastradas',
+} as const;

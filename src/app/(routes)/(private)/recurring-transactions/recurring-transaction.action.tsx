@@ -2,8 +2,20 @@ import { useGetCategories } from '@/api/generated/hooks/categories/categories';
 import { useGetRecurringTransactions } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { useAccounts } from '@/hooks/use-accounts';
 import { usePagination } from '@/hooks/use-pagination';
+import type { ICommitmentNames } from '@/types/routes-recurring-transactions.type';
 import { keepPreviousData } from '@tanstack/react-query';
 import { RECURRING_SUMMARY_LIMIT } from './recurring-transaction.constant';
+
+export const useCommitmentNames = (): ICommitmentNames => {
+  const { data: categories } = useGetCategories();
+  const { nameById, defaultAccountId } = useAccounts();
+  const categoryList = categories?.data || [];
+  return {
+    categoryNames: new Map(categoryList.map(({ id, name }) => [id || '', name || ''])),
+    accountNames: nameById,
+    defaultAccountId,
+  };
+};
 
 export const useRecurringTransactionsAction = () => {
   const { paginationParams, setPaginationParams } = usePagination();
@@ -29,14 +41,7 @@ export const useRecurringTransactionsAction = () => {
     limit: RECURRING_SUMMARY_LIMIT,
   });
 
-  const { data: categories } = useGetCategories();
-  const { nameById, defaultAccountId } = useAccounts();
-  const categoryList = categories?.data || [];
-  const names = {
-    categoryNames: new Map(categoryList.map(({ id, name }) => [id || '', name || ''])),
-    accountNames: nameById,
-    defaultAccountId,
-  };
+  const names = useCommitmentNames();
 
   return {
     names,
