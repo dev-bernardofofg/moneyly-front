@@ -11,6 +11,11 @@ describe('dias de calendário', () => {
     expect(FN_UTILS_DATE.lastDayOf('2027-01-01T03:00:00.000Z')).toBe('2026-12-31');
   });
 
+  it('volta para a segunda da semana', () => {
+    expect(FN_UTILS_DATE.mondayOf('2027-01-03')).toBe('2026-12-28');
+    expect(FN_UTILS_DATE.mondayOf('2026-12-28')).toBe('2026-12-28');
+  });
+
   it('soma dias e meses sobre yyyy-MM-dd', () => {
     expect(FN_UTILS_DATE.addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(FN_UTILS_DATE.addMonths('2026-12-15', 1)).toBe('2027-01-15');

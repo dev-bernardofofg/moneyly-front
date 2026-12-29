@@ -1,4 +1,4 @@
-import { addDays, addMonths, format, Locale, parseISO } from 'date-fns';
+import { addDays, addMonths, format, getISODay, Locale, parseISO } from 'date-fns';
 import { formatInTimeZone, fromZonedTime, toZonedTime } from 'date-fns-tz';
 
 export const BUSINESS_TZ = 'America/Sao_Paulo';
@@ -16,6 +16,8 @@ export const FN_UTILS_DATE = {
   businessDay,
 
   addDays: shiftDays,
+
+  mondayOf: (day: string): string => shiftDays(day, 1 - getISODay(parseISO(day))),
 
   addMonths: (day: string, amount: number): string =>
     format(addMonths(parseISO(day), amount), DAY_PATTERN),

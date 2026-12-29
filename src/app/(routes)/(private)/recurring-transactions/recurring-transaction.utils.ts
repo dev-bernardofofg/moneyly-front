@@ -1,4 +1,5 @@
 import type { RecurringTransaction } from '@/api/generated';
+import { MONTHS_PER_YEAR } from './recurring-transaction.constant';
 
 const DAY_OF_WEEK_LABELS: Record<number, string> = {
   0: 'Dom',
@@ -35,7 +36,6 @@ export function formatFrequency(
   return base;
 }
 
-const MONTHS_PER_YEAR = 12;
 const WEEKS_PER_YEAR = 52;
 const DAYS_PER_YEAR = 365;
 

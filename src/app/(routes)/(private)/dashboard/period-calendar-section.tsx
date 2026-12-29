@@ -12,7 +12,8 @@ import { splitBillsBySalary } from './card-bills.helpers';
 import { DayDetailDialog } from './day-detail-dialog';
 import { useCalendarAction } from './period-calendar.action';
 import { PeriodCalendarCell } from './period-calendar-cell';
-import { CELL_WORDS, WEEKDAY_LABELS } from './period-calendar.constant';
+import { WEEKDAY_LABELS } from '@/constants/calendar.constant';
+import { CELL_WORDS } from './period-calendar.constant';
 import { describePeriod, expensesOfDay } from './period-calendar.helpers';
 
 export const PeriodCalendarSection = ({

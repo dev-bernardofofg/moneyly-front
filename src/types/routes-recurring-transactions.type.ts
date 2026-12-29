@@ -1,4 +1,8 @@
-import type { RecurringTransaction } from '@/api/generated';
+import type {
+  RecurringTransaction,
+  RecurringTransactionFrequencyEnumKey,
+  RecurringTransactionTypeEnumKey,
+} from '@/api/generated';
 import type { IBaseTableOptions } from '@/types/components-tables.type';
 
 export interface IRecurringTransactionTableProps extends IBaseTableOptions {
@@ -10,4 +14,60 @@ export interface IRecurringSummaryProps {
   recurringTransactions: RecurringTransaction[];
   loading: boolean;
   unavailable?: boolean;
+}
+
+// Recorrente ou sugestão, com os dias já em yyyy-MM-dd de São Paulo.
+export interface ICommitment {
+  id: string;
+  type: RecurringTransactionTypeEnumKey;
+  title: string;
+  amount: number;
+  categoryName: string;
+  accountName: string;
+  frequency: RecurringTransactionFrequencyEnumKey;
+  dayOfMonth: number | null;
+  dayOfWeek: number | null;
+  startDay: string;
+  nextDay: string;
+  // Ocorrência paga e dia do lançamento: podem diferir em até 7 dias.
+  paidDay: string | null;
+  paidOn: string | null;
+  // Parcelas a partir de nextDay.
+  remaining: number | null;
+  isActive: boolean;
+}
+
+export interface ICommitmentNames {
+  categoryNames: Map<string, string>;
+  accountNames: Map<string, string>;
+  defaultAccountId?: string;
+}
+
+export interface ICommitmentTotals {
+  income: number;
+  expense: number;
+  left: number;
+  pct: number | null;
+}
+
+export interface ICommitmentEntry {
+  commitment: ICommitment;
+  isPaid: boolean;
+}
+
+export interface ICommitmentCell {
+  day: string;
+  inRange: boolean;
+  isPast: boolean;
+  isToday: boolean;
+  entries: ICommitmentEntry[];
+  income: number;
+  expense: number;
+}
+
+export interface ICommitmentCalendarInput {
+  items: ICommitment[];
+  from: string;
+  through: string;
+  today: string;
 }

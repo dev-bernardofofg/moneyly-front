@@ -15,8 +15,9 @@ import type {
   IPaidBill,
   ITransactionList,
 } from '@/types/routes-dashboard.type';
-import { format, getISODay, parseISO } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { DAYS_PER_WEEK } from '@/constants/calendar.constant';
 import { billKey, splitBillsBySalary } from './card-bills.helpers';
 import { DUE_DATE_PATTERN } from '@/components/cards/bill-payment.constant';
 import {
@@ -24,7 +25,6 @@ import {
   CALENDAR_TITLE,
   CELL_WORDS,
   DAY_WORDS_PATTERN,
-  DAYS_PER_WEEK,
   SPENT_LEVELS,
 } from './period-calendar.constant';
 
@@ -35,8 +35,6 @@ export const sumByFlow = (entries: ICalendarEntry[]) => ({
   income: sumAmounts(entries.filter(({ kind }) => kind === 'income')),
   outgoing: sumAmounts(entries.filter(({ kind }) => kind !== 'income')),
 });
-
-const mondayOf = (day: string) => FN_UTILS_DATE.addDays(day, 1 - getISODay(parseISO(day)));
 
 const addToDay = <T>(byDay: Map<string, T[]>, day: string, item: T) => {
   const items = byDay.get(day) || [];
@@ -97,7 +95,7 @@ const calendarRange = (input: ICalendarInput, entryDays: string[]) => {
 
 const gridWeeks = (start: string, end: string, today: string | null) => {
   const mondays: string[] = [];
-  let monday = mondayOf(start);
+  let monday = FN_UTILS_DATE.mondayOf(start);
   while (monday <= end) {
     mondays.push(monday);
     monday = FN_UTILS_DATE.addDays(monday, DAYS_PER_WEEK);
@@ -105,7 +103,7 @@ const gridWeeks = (start: string, end: string, today: string | null) => {
 
   let from = Math.max(mondays.length - CALENDAR_MAX_WEEKS, 0);
   // O corte não passa da semana de hoje, que carrega os pendentes: salário distante estica a grade.
-  if (today) from = Math.min(from, mondays.indexOf(mondayOf(today)));
+  if (today) from = Math.min(from, mondays.indexOf(FN_UTILS_DATE.mondayOf(today)));
 
   return mondays
     .slice(from)
