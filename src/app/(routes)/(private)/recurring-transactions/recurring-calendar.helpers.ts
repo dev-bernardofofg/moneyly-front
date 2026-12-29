@@ -1,4 +1,4 @@
-import { DAYS_PER_WEEK } from '@/constants/calendar.constant';
+import { DAY_WORDS_PATTERN, DAYS_PER_WEEK } from '@/constants/calendar.constant';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type {
@@ -7,11 +7,9 @@ import type {
   ICommitmentCell,
   ICommitmentEntry,
 } from '@/types/routes-recurring-transactions.type';
-import { format, getDate, getDay, getDaysInMonth, parseISO } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { getDate, getDay, getDaysInMonth, parseISO } from 'date-fns';
 import {
   CALENDAR_WORDS,
-  CELL_DAY_NAME_PATTERN,
   MONTHS_PER_YEAR,
   PERIOD_DAY_PATTERN,
 } from './recurring-transaction.constant';
@@ -129,10 +127,8 @@ export const remainingExpense = (weeks: ICommitmentCell[][]): number => {
   return sumOf(unpaid.filter(({ commitment }) => commitment.type === 'expense'));
 };
 
-const dayWords = (day: string, pattern: string) => format(parseISO(day), pattern, { locale: ptBR });
-
 export const describeRange = (from: string, through: string): string =>
-  `${dayWords(from, PERIOD_DAY_PATTERN)} ${CALENDAR_WORDS.to} ${dayWords(through, PERIOD_DAY_PATTERN)}`;
+  `${FN_UTILS_DATE.formatDayWords(from, PERIOD_DAY_PATTERN)} ${CALENDAR_WORDS.to} ${FN_UTILS_DATE.formatDayWords(through, PERIOD_DAY_PATTERN)}`;
 
 const describeEntry = ({ commitment, isPaid }: ICommitmentEntry) => {
   const words = `${commitment.title} ${FN_UTILS_NUMBERS.formatCurrency(commitment.amount)}`;
@@ -141,4 +137,4 @@ const describeEntry = ({ commitment, isPaid }: ICommitmentEntry) => {
 };
 
 export const describeCommitmentCell = ({ day, entries }: ICommitmentCell): string =>
-  `${dayWords(day, CELL_DAY_NAME_PATTERN)}: ${entries.map(describeEntry).join('; ')}`;
+  `${FN_UTILS_DATE.formatDayWords(day, DAY_WORDS_PATTERN)}: ${entries.map(describeEntry).join('; ')}`;

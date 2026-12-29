@@ -1,10 +1,11 @@
+import { DAY_NUMBER_PATTERN } from '@/constants/calendar.constant';
 import { categoryStyle } from '@/lib/category-style';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { IRecurringCalendarCellProps } from '@/types/routes-recurring-transactions.type';
 import { describeCommitmentCell } from './recurring-calendar.helpers';
-import { CELL_DAY_PATTERN, MAX_CELL_ICONS, PAID_MARK } from './recurring-transaction.constant';
+import { MAX_CELL_ICONS, PAID_MARK } from './recurring-transaction.constant';
 
 // No celular só cabem o dia, os ícones e os sinais: o valor aparece a partir de sm.
 export const RecurringCalendarCell = ({
@@ -17,7 +18,7 @@ export const RecurringCalendarCell = ({
   const whole = FN_UTILS_NUMBERS.formatWholeAmount;
   const hidden = entries.length - MAX_CELL_ICONS;
   const isAllPaid = entries.every(({ isPaid }) => isPaid);
-  const number = FN_UTILS_DATE.formatDay(day, CELL_DAY_PATTERN);
+  const number = FN_UTILS_DATE.formatDay(day, DAY_NUMBER_PATTERN);
   const classes = cn(
     'flex min-h-[52px] min-w-0 flex-col justify-between rounded-[10px] border border-transparent px-0.5 py-1 text-left text-[10px] leading-tight sm:px-1',
     inRange && 'bg-foreground/5',

@@ -1,15 +1,11 @@
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
+import { DAY_NUMBER_PATTERN } from '@/constants/calendar.constant';
 import type { IPeriodCalendarCellProps } from '@/types/routes-dashboard.type';
 import { Check, Clock, CreditCard } from 'lucide-react';
 import { PENDING_LABEL } from './card-bills.constant';
-import {
-  CELL_LEVEL_STYLES,
-  CELL_WORDS,
-  DAY_NUMBER_PATTERN,
-  MAX_COLORED_LEVEL,
-} from './period-calendar.constant';
+import { CELL_LEVEL_STYLES, CELL_WORDS, MAX_COLORED_LEVEL } from './period-calendar.constant';
 import { describeCell, hasCellContent, sumByFlow } from './period-calendar.helpers';
 
 // No celular só cabem a cor e as marcas: o valor aparece a partir de sm.

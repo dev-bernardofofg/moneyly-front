@@ -15,16 +15,13 @@ import type {
   IPaidBill,
   ITransactionList,
 } from '@/types/routes-dashboard.type';
-import { format, parseISO } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { DAYS_PER_WEEK } from '@/constants/calendar.constant';
+import { DAY_WORDS_PATTERN, DAYS_PER_WEEK, FLOW_WORDS } from '@/constants/calendar.constant';
 import { billKey, splitBillsBySalary } from './card-bills.helpers';
 import { DUE_DATE_PATTERN } from '@/components/cards/bill-payment.constant';
 import {
   CALENDAR_MAX_WEEKS,
   CALENDAR_TITLE,
   CELL_WORDS,
-  DAY_WORDS_PATTERN,
   SPENT_LEVELS,
 } from './period-calendar.constant';
 
@@ -187,21 +184,18 @@ const describeBill = (name: string, isPaid: boolean) => {
   return `${CELL_WORDS.bill} ${name}`;
 };
 
-export const formatDayWords = (day: string, pattern: string): string =>
-  format(parseISO(day), pattern, { locale: ptBR });
-
 // O valor de cartão já vem em `entries`: a fatura só entra pelo nome, para não somar duas vezes.
 export const describeCell = (cell: ICalendarCell): string => {
   const money = FN_UTILS_NUMBERS.formatCurrency;
-  const words = [formatDayWords(cell.day, DAY_WORDS_PATTERN)];
+  const words = [FN_UTILS_DATE.formatDayWords(cell.day, DAY_WORDS_PATTERN)];
   if (cell.isToday) words.push(CELL_WORDS.today);
   if (cell.isPayday) words.push(CELL_WORDS.payday);
   if (cell.spent > 0) words.push(`${money(cell.spent)} ${CELL_WORDS.spent}`);
   if (cell.isMissing) words.push(CELL_WORDS.missing);
 
   const { income, outgoing } = sumByFlow(cell.entries);
-  if (income > 0) words.push(`${CELL_WORDS.income} ${money(income)}`);
-  if (outgoing > 0) words.push(`${CELL_WORDS.outgoing} ${money(outgoing)}`);
+  if (income > 0) words.push(`${FLOW_WORDS.income} ${money(income)}`);
+  if (outgoing > 0) words.push(`${FLOW_WORDS.outgoing} ${money(outgoing)}`);
   if (cell.entries.some(({ isPending }) => isPending)) words.push(CELL_WORDS.pending);
 
   words.push(...cell.bills.map(({ name, payment }) => describeBill(name, Boolean(payment))));
