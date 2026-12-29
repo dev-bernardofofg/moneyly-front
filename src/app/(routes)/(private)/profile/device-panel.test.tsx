@@ -196,6 +196,17 @@ describe('DevicePanel notifications', () => {
     expect(mocks.disable).not.toHaveBeenCalled();
   });
 
+  it('says it is still checking while the silent registration runs', () => {
+    setPush({ status: 'granted', isSyncing: true });
+    render(<DevicePanel />);
+
+    expect(status(pushStatus)).toHaveTextContent('Verificando…');
+    fireEvent.click(toggle());
+
+    expect(toggle()).toHaveAttribute('aria-disabled', 'true');
+    expect(mocks.enable).not.toHaveBeenCalled();
+  });
+
   it('calls enable and disable', () => {
     render(<DevicePanel />);
     fireEvent.click(toggle());

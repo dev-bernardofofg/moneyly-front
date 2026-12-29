@@ -82,6 +82,7 @@ export interface IPushViewInput {
   status: PushStatus;
   isConfigured: boolean;
   isEnabled: boolean;
+  isSyncing: boolean;
   pending: PushAction | null;
   installState: PwaInstallState;
 }

@@ -97,11 +97,13 @@ afterEach(() => {
 });
 
 const Consumer = ({ name }: IPushConsumerTestProps) => {
-  const { status, pending, isLoading, isEnabled, enable, disable } = usePushNotifications();
+  const { status, pending, isLoading, isSyncing, isEnabled, enable, disable } =
+    usePushNotifications();
   return (
     <section aria-label={name}>
       <output data-testid="status">{status}</output>
       <output data-testid="pending">{String(pending)}</output>
+      <output data-testid="syncing">{String(isSyncing)}</output>
       <output data-testid="loading">{String(isLoading)}</output>
       <output data-testid="enabled">{String(isEnabled)}</output>
       <button type="button" onClick={enable}>
@@ -233,6 +235,52 @@ describe('PushProvider', () => {
     await mount();
 
     expect(mocks.register).not.toHaveBeenCalled();
+  });
+
+  it('is busy while the silent registration has no device yet', async () => {
+    const post = deferred();
+    mocks.postDevice.mockReturnValue(post.promise);
+
+    await mount();
+
+    expect(read('profile', 'syncing')).toBe('true');
+    expect(read('profile', 'loading')).toBe('true');
+
+    await act(async () => post.resolve());
+
+    expect(read('profile', 'syncing')).toBe('false');
+    expect(read('profile', 'loading')).toBe('false');
+    expect(read('profile', 'enabled')).toBe('true');
+  });
+
+  it('stops syncing when the silent registration fails', async () => {
+    const silent = deferred();
+    mocks.register.mockReturnValue(silent.promise);
+    await mount();
+    expect(read('profile', 'syncing')).toBe('true');
+
+    await act(async () => silent.reject(new Error('offline')));
+
+    expect(read('profile', 'syncing')).toBe('false');
+  });
+
+  it('does not sync a device that is already stored', async () => {
+    localStorage.setItem('push_fid', 'fid-1');
+    mocks.register.mockReturnValue(deferred().promise);
+
+    await mount();
+
+    expect(read('profile', 'syncing')).toBe('false');
+    expect(read('profile', 'enabled')).toBe('true');
+  });
+
+  it('stops syncing when the permission is blocked meanwhile', async () => {
+    mocks.register.mockReturnValue(deferred().promise);
+    await mount();
+
+    await changePermission('denied');
+
+    expect(read('profile', 'syncing')).toBe('false');
   });
 
   it('waits for the device registration in flight before disabling', async () => {

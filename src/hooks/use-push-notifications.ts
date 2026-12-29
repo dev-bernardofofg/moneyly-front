@@ -36,6 +36,7 @@ export const usePushRegistration = (): IPushNotifications => {
   const [status, setStatus] = useState<PushStatus>('checking');
   const [fid, setFid] = useState<string | null>(null);
   const [pending, setPending] = useState<PushAction | null>(null);
+  const [isSyncing, setIsSyncing] = useState(false);
   const [permissionChanges, setPermissionChanges] = useState(0);
   const silentSyncRef = useRef<Promise<void> | null>(null);
   const deviceSyncRef = useRef<Promise<boolean> | null>(null);
@@ -92,17 +93,25 @@ export const usePushRegistration = (): IPushNotifications => {
 
       const permission = Notification.permission;
       setStatus(permission);
-      setFid(localStorage.getItem(PUSH_FID_STORAGE_KEY));
+      const storedFid = localStorage.getItem(PUSH_FID_STORAGE_KEY);
+      setFid(storedFid);
       unsubscribes = attachRegistrationHandlers(messaging);
 
-      if (permission !== 'granted' || !user) return;
-      if (localStorage.getItem(PUSH_OPT_OUT_STORAGE_KEY)) return;
+      const optedOut = localStorage.getItem(PUSH_OPT_OUT_STORAGE_KEY);
+      const shouldRegister = permission === 'granted' && Boolean(user) && !optedOut;
+      // Sem FID guardado a chave diria "Desligadas" até o registro terminar.
+      setIsSyncing(shouldRegister && !storedFid);
+      if (!shouldRegister) return;
 
       try {
         const serviceWorkerRegistration = await registerMessagingSw();
         await register(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration });
+        await deviceSyncRef.current;
       } catch (error) {
         console.error('[push] falha ao sincronizar registro', error);
+      } finally {
+        // Um efeito mais novo já decidiu o estado dele.
+        if (active) setIsSyncing(false);
       }
     };
 
@@ -229,7 +238,8 @@ export const usePushRegistration = (): IPushNotifications => {
   return {
     status,
     pending,
-    isLoading: pending !== null,
+    isLoading: pending !== null || isSyncing,
+    isSyncing,
     isEnabled: status === 'granted' && Boolean(fid),
     isConfigured: isPushConfigured,
     enable,

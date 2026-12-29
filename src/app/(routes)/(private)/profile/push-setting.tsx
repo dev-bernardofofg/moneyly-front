@@ -18,9 +18,17 @@ export const PushSetting = () => {
   const titleId = useId();
   const statusId = useId();
   const hintId = useId();
-  const { status, isConfigured, isEnabled, pending, enable, disable } = usePushNotifications();
+  const push = usePushNotifications();
+  const { status, isConfigured, isEnabled, isSyncing, pending, enable, disable } = push;
   const { state } = usePwaInstall();
-  const view = describePush({ status, isConfigured, isEnabled, pending, installState: state });
+  const view = describePush({
+    status,
+    isConfigured,
+    isEnabled,
+    isSyncing,
+    pending,
+    installState: state,
+  });
 
   const handleChange = (checked: boolean) => {
     if (view.disabled) return;

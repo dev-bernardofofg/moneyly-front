@@ -29,6 +29,8 @@ export interface IPushNotifications {
   status: PushStatus;
   pending: PushAction | null;
   isLoading: boolean;
+  // Registro silencioso em andamento, num aparelho ainda sem FID guardado.
+  isSyncing: boolean;
   isEnabled: boolean;
   isConfigured: boolean;
   enable: () => Promise<void>;

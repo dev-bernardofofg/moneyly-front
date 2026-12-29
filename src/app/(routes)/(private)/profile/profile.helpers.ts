@@ -170,6 +170,7 @@ export const describePush = ({
   status,
   isConfigured,
   isEnabled,
+  isSyncing,
   pending,
   installState,
 }: IPushViewInput): IPushView => {
@@ -187,7 +188,7 @@ export const describePush = ({
   if (!isConfigured || status === 'unavailable') {
     return { ...blocked, text: PUSH_UNAVAILABLE_LABEL, hint: PUSH_UNAVAILABLE_HINT };
   }
-  if (status === 'checking') return { ...blocked, text: PUSH_CHECKING_LABEL };
+  if (status === 'checking' || isSyncing) return { ...blocked, text: PUSH_CHECKING_LABEL };
   if (pending) {
     let text = PUSH_ENABLING_LABEL;
     if (pending === 'disable') text = PUSH_DISABLING_LABEL;
