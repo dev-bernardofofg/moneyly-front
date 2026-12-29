@@ -26,6 +26,12 @@ export interface ICategoryTile {
   columns: ICategoryColumn[];
 }
 
+export interface ICategoryGroups {
+  // O que se moveu no período.
+  cards: ICategoryTile[];
+  shelf: ICategoryTile[];
+}
+
 export interface IPeriodFlow {
   periodId: string;
   flow: MoneyFlow | null;

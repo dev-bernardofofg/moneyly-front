@@ -128,3 +128,8 @@ export const CATEGORY_BODY_CLASS =
 export const CATEGORY_SHEET_CLASS =
   'max-h-[85dvh] scroll-pb-40 overflow-y-auto rounded-t-2xl px-4 pt-10 pb-0 [&_[data-category-actions]]:sticky [&_[data-category-actions]]:bottom-0 [&_[data-category-actions]]:bg-card [&_[data-category-actions]]:pt-2 [&_[data-category-actions]]:pb-6';
 export const CATEGORY_SHEET_BODY_CLASS = 'mx-auto w-full max-w-md';
+
+// Gráfico do cartão: os valores saem em 12 px, com respiro sobre a linha da média.
+export const CHART_COLUMN_GAP_PX = 8;
+export const CHART_CHAR_WIDTH_PX = 6.5;
+export const CHART_LABEL_PADDING_PX = 8;

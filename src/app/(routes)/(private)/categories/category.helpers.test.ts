@@ -4,7 +4,15 @@ import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
 import type { ICategoryTile, IPeriodFlow } from '@/types/routes-categories.type';
 import { describe, expect, it } from 'vitest';
 import { historyCategory, historyItem } from '../insights/insights.fixtures';
-import { buildCategoryTiles, categoryBars, comparedLabel, describeTile } from './category.helpers';
+import {
+  buildCategoryTiles,
+  categoryBars,
+  comparedLabel,
+  describeTile,
+  labelsFit,
+  rowsFor,
+  splitTiles,
+} from './category.helpers';
 
 // Dados inventados. Outubro a dezembro, com dezembro escolhido e em andamento.
 const category = (name: string, userId: string | null = null): Category => ({
@@ -483,5 +491,71 @@ describe('comparedLabel', () => {
 
   it('says the values are unavailable without a summary', () => {
     expect(comparedLabel(null)).toBe('Valores indisponíveis');
+  });
+});
+
+describe('splitTiles', () => {
+  const still = { amount: 0, deltaPct: null };
+
+  it('gives a card to what moved and leaves the rest on the shelf, keeping the order', () => {
+    const tiles = [
+      tile({ id: 'spent' }),
+      tile({ id: 'refunded', amount: -5000 }),
+      tile({ id: 'earned', kind: 'income', amount: 700 }),
+      tile({ id: 'coming', kind: 'income', amount: null }),
+      tile({ id: 'still', ...still }),
+      tile({ id: 'still-income', kind: 'income', ...still }),
+      tile({ id: 'unused', kind: 'unused', ...still }),
+      tile({ id: 'unknown', kind: 'unknown', amount: null }),
+    ];
+
+    const { cards, shelf } = splitTiles(tiles);
+
+    expect(cards.map(({ id }) => id)).toEqual(['spent', 'refunded', 'earned', 'coming']);
+    expect(shelf.map(({ id }) => id)).toEqual(['still', 'still-income', 'unused', 'unknown']);
+  });
+
+  it('puts every category on the shelf when the values failed', () => {
+    const tiles = buildCategoryTiles({
+      categories: listed('Saúde', 'Contas'),
+      insights: null,
+      flows: [],
+    });
+
+    expect(splitTiles(tiles)).toEqual({ cards: [], shelf: tiles });
+  });
+});
+
+describe('rowsFor', () => {
+  it.each([
+    [0, 4, 0],
+    [1, 4, 1],
+    [4, 4, 1],
+    [5, 4, 2],
+    [14, 5, 3],
+    [7, 2, 4],
+  ])('puts %i cards in %i columns on %i rows', (count, columns, rows) => {
+    expect(rowsFor(count, columns)).toBe(rows);
+  });
+});
+
+describe('labelsFit', () => {
+  const short = ['1,9 mil', '850', '2 mil'];
+
+  it('shows the values when the longest one fits its column', () => {
+    expect(labelsFit(short, 240)).toBe(true);
+  });
+
+  it('hides them all when a single one does not fit', () => {
+    expect(labelsFit([...short.slice(1), '123,4 mil'], 190)).toBe(false);
+    expect(labelsFit(short.slice(1), 190)).toBe(true);
+  });
+
+  it('hides six five-digit values on a narrow card', () => {
+    expect(labelsFit(Array(6).fill('12,3 mil'), 238)).toBe(false);
+  });
+
+  it('has no room before the box is measured', () => {
+    expect(labelsFit(short, 0)).toBe(false);
   });
 });

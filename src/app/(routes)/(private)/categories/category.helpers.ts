@@ -10,6 +10,7 @@ import type {
   ICategoryAccountsInput,
   ICategoryBars,
   ICategoryColumn,
+  ICategoryGroups,
   ICategoryMovement,
   ICategoryPeriodSummary,
   ICategoryTile,
@@ -28,6 +29,9 @@ import { amountIn } from '../insights/panel-comparison.helpers';
 import {
   AVERAGE_DIRECTION_WORDS,
   CATEGORY_TILE_KIND,
+  CHART_CHAR_WIDTH_PX,
+  CHART_COLUMN_GAP_PX,
+  CHART_LABEL_PADDING_PX,
   COMPARED_PREFIX,
   EXPENSE_WORDS,
   INCOME_WORDS,
@@ -200,6 +204,27 @@ const byScreenOrder = (a: ICategoryTile, b: ICategoryTile): number =>
 
 export const buildCategoryTiles = (input: ICategoryTilesInput): ICategoryTile[] =>
   input.categories.map((category) => tileOf(category, input)).sort(byScreenOrder);
+
+// Entrada ainda sem valor já é cartão: ela se moveu, só falta o número.
+const hasCard = ({ kind, amount }: ICategoryTile): boolean => {
+  if (amount === null) return kind === CATEGORY_TILE_KIND.income;
+  return amount !== 0;
+};
+
+export const splitTiles = (tiles: ICategoryTile[]): ICategoryGroups => ({
+  cards: tiles.filter(hasCard),
+  shelf: tiles.filter((tile) => !hasCard(tile)),
+});
+
+export const rowsFor = (count: number, columns: number): number => Math.ceil(count / columns);
+
+// Ou todos os valores cabem nas colunas, ou nenhum aparece.
+export const labelsFit = (labels: string[], width: number): boolean => {
+  const column = (width - CHART_COLUMN_GAP_PX * (labels.length - 1)) / labels.length;
+  return labels.every(
+    (label) => label.length * CHART_CHAR_WIDTH_PX + CHART_LABEL_PADDING_PX <= column
+  );
+};
 
 export const flowOf = (kind: CategoryTileKind): DeltaFlow => {
   if (kind === CATEGORY_TILE_KIND.income) return 'income';
