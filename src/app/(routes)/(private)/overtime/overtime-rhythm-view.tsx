@@ -45,6 +45,7 @@ export const OvertimeRhythmView = ({
   onPickDay,
   onRemove,
   onSeeList,
+  onHoldDay,
 }: IOvertimeRhythmViewProps) => {
   let companyKey = ALL_COMPANIES;
   if (companyId) companyKey = companyId;
@@ -107,6 +108,7 @@ export const OvertimeRhythmView = ({
         companies={companies}
         onRemove={onRemove}
         onSeeList={onSeeList}
+        onHoldDay={onHoldDay}
       />
     </div>
   );

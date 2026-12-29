@@ -73,20 +73,22 @@ const shiftDay = (changes: Partial<IShiftDay> = {}): IShiftDay => ({
 const renderPanel = (day = shiftDay(), records = [evening, morning, otherDay]) => {
   const onRemove = vi.fn();
   const onSeeList = vi.fn();
-  const panel = (shown: OvertimeRecord[], swapKey: string) => (
+  const onHoldDay = vi.fn();
+  const panel = (shown: OvertimeRecord[], swapKey: string, shownDay: IShiftDay) => (
     <DayPanel
       swapKey={swapKey}
-      day={day}
+      day={shownDay}
       records={shown}
       companies={companies}
       onRemove={onRemove}
       onSeeList={onSeeList}
+      onHoldDay={onHoldDay}
     />
   );
-  const view = render(panel(records, day.day));
-  const rerender = (next: OvertimeRecord[], swapKey = day.day) =>
-    view.rerender(panel(next, swapKey));
-  return { onRemove, onSeeList, rerender };
+  const view = render(panel(records, day.day, day));
+  const rerender = (next: OvertimeRecord[], swapKey = day.day, shownDay = day) =>
+    view.rerender(panel(next, swapKey, shownDay));
+  return { onRemove, onSeeList, onHoldDay, rerender };
 };
 
 describe('DayPanel', () => {
@@ -176,6 +178,53 @@ describe('DayPanel', () => {
     rerender([morning, otherDay]);
 
     expect(link).toHaveFocus();
+  });
+
+  it('asks to hold the day before removing or editing', () => {
+    const { onHoldDay } = renderPanel();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Editar plantão de 29/12, 06:00, Estúdio Farol' })
+    );
+    expect(onHoldDay).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
+    expect(onHoldDay).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remover plantão de 29/12, 18:30, Estúdio Farol' })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+    expect(onHoldDay).toHaveBeenCalledTimes(2);
+  });
+
+  it('moves focus to the day title when the edited shift moves to another day', () => {
+    const { rerender } = renderPanel();
+    const edit = screen.getByRole('button', {
+      name: 'Editar plantão de 29/12, 06:00, Estúdio Farol',
+    });
+    fireEvent.click(edit);
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
+    edit.focus();
+
+    const moved = { ...morning, startTime: otherDay.startTime, endTime: otherDay.endTime };
+    rerender([evening, moved, otherDay]);
+
+    expect(screen.getByRole('heading', { name: 'Ter, 29 de dez' })).toHaveFocus();
+  });
+
+  // Edição cancelada e outro dia escolhido: o plantão "sumiu" do painel, mas ninguém o mexeu.
+  it('forgets the edited shift when the shown day changes', () => {
+    const { rerender } = renderPanel();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Editar plantão de 29/12, 06:00, Estúdio Farol' })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
+    (document.activeElement as HTMLElement).blur();
+
+    const other = shiftDay({ day: '2026-12-28', dayNumber: 28, count: 1, isToday: false });
+    rerender([evening, morning, otherDay], '2026-12-29', other);
+
+    expect(document.body).toHaveFocus();
   });
 
   it('labels a removed company', () => {

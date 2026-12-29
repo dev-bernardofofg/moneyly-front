@@ -5,7 +5,7 @@ import { UpsertOvertimeForm } from '@/forms/upsert-overtime.form';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
-import type { IDayPanelProps } from '@/types/routes-overtime.type';
+import type { IActedShift, IDayPanelProps } from '@/types/routes-overtime.type';
 import { useEffect, useRef } from 'react';
 import {
   capitalizeFirst,
@@ -28,20 +28,26 @@ export const DayPanel = ({
   companies,
   onRemove,
   onSeeList,
+  onHoldDay,
 }: IDayPanelProps) => {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const removedIdRef = useRef<string | null>(null);
+  const actedRef = useRef<IActedShift | null>(null);
 
-  // A linha removida só sai quando a lista recarrega, levando junto o botão que tinha o foco.
+  // A linha removida ou movida só sai quando a lista recarrega, levando o botão que tinha o foco.
   const restoreFocus = () => {
-    const removedId = removedIdRef.current;
+    const acted = actedRef.current;
     const title = titleRef.current;
     // Título inerte está de saída na troca: quem recebe o foco é o que entra.
-    if (!removedId || !title || title.closest('[inert]')) return;
-    if (records.some((record) => record.id === removedId)) return;
+    if (!acted || !title || title.closest('[inert]')) return;
+    // Mudou o dia mostrado: foi a pessoa que saiu, não o plantão.
+    const isSameDay = acted.day === day.day;
+    const isStillThere = records.some(
+      (record) => record.id === acted.id && recordDay(record) === acted.day
+    );
+    if (isSameDay && isStillThere) return;
 
-    removedIdRef.current = null;
-    if (document.activeElement === document.body) title.focus();
+    actedRef.current = null;
+    if (isSameDay && document.activeElement === document.body) title.focus();
   };
 
   useEffect(() => restoreFocus());
@@ -51,8 +57,13 @@ export const DayPanel = ({
     restoreFocus();
   };
 
+  const holdShift = (id: string) => {
+    actedRef.current = { id, day: day.day };
+    onHoldDay();
+  };
+
   const handleRemove = (id: string) => {
-    removedIdRef.current = id;
+    holdShift(id);
     onRemove(id);
   };
 
@@ -145,6 +156,7 @@ export const DayPanel = ({
                     record={record}
                     companyName={name}
                     className="gap-1"
+                    onEdit={holdShift}
                     onRemove={handleRemove}
                   />
                 </li>

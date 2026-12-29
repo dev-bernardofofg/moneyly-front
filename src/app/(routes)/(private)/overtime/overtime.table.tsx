@@ -4,6 +4,7 @@ import { BaseTable } from '@/components/tables/base-table';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { IOvertimeTableProps } from '@/types/routes-overtime.type';
+import { useEffect, useRef } from 'react';
 import { formatHoursLong } from './overtime-report.helpers';
 import {
   companyLabel,
@@ -29,6 +30,7 @@ export const OvertimeTable = ({
   pickedDay,
   emptyState,
   onRemove,
+  onRowRemoved,
   tableOptions,
   onPaginationChange,
 }: IOvertimeTableProps) => {
@@ -36,6 +38,25 @@ export const OvertimeTable = ({
   const shortDate = (iso: string) => FN_UTILS_DATE.formatInBusinessTZ(iso, SHORT_DATE_PATTERN);
   const hours = formatHoursLong(totals.hours);
   const amount = FN_UTILS_NUMBERS.formatCurrency(totals.amount);
+  const removedIdRef = useRef<string | null>(null);
+
+  // A linha só sai quando a lista recarrega, levando o botão que tinha o foco.
+  useEffect(() => {
+    const removedId = removedIdRef.current;
+    if (!removedId || records.some((record) => record.id === removedId)) return;
+
+    removedIdRef.current = null;
+    // A linha da tabela ainda anima a saída: o foco pode estar nela, e não no body.
+    const focused = document.activeElement;
+    if (focused === document.body || focused?.closest(`[data-shift="${removedId}"]`)) {
+      onRowRemoved();
+    }
+  });
+
+  const handleRemove = (id: string) => {
+    removedIdRef.current = id;
+    onRemove(id);
+  };
 
   return (
     <div className={PICKED_ROWS_CLASS}>
@@ -55,7 +76,7 @@ export const OvertimeTable = ({
               isRemovedCompany(item.companyId, companies)
             )}
             className="gap-2"
-            onRemove={onRemove}
+            onRemove={handleRemove}
           />
         )}
         mobileFooter={

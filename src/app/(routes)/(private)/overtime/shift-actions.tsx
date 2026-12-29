@@ -8,16 +8,25 @@ import type { IShiftActionsProps } from '@/types/routes-overtime.type';
 import { PencilIcon, Trash2 } from 'lucide-react';
 import { SHORT_DATE_PATTERN, TIME_PATTERN } from './overtime.constant';
 
-export const ShiftActions = ({ record, companyName, className, onRemove }: IShiftActionsProps) => {
+export const ShiftActions = ({
+  record,
+  companyName,
+  className,
+  onEdit,
+  onRemove,
+}: IShiftActionsProps) => {
   const date = FN_UTILS_DATE.formatInBusinessTZ(record.startTime, SHORT_DATE_PATTERN);
   const time = FN_UTILS_DATE.formatInBusinessTZ(record.startTime, TIME_PATTERN);
   const shiftName = `plantão de ${date}, ${time}, ${companyName}`;
 
   return (
-    <div className={cn('flex items-center', className)}>
+    <div data-shift={record.id} className={cn('flex items-center', className)}>
       <BaseDialog
         title="Editar hora extra"
         description="Editar registro de hora extra"
+        onOpenChange={(open) => {
+          if (open) onEdit?.(record.id);
+        }}
         trigger={
           <RowActionButton
             icon={PencilIcon}

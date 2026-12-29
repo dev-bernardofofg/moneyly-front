@@ -33,6 +33,8 @@ export const useOvertimeAction = () => {
   const [monthYear, setMonthYearState] = useState<IMonthYear>(() => monthOfDay(today));
   const [chosenCompanyId, setChosenCompanyId] = useState<string | null>(null);
   const [pickedDay, setPickedDay] = useState<string | null>(null);
+  // O dia do painel onde se removeu ou editou: fica nele, sem destacar linha como o escolhido.
+  const [heldDay, setHeldDay] = useState<string | null>(null);
   const { paginationParams, setPaginationParams } = usePagination();
   const history = useOvertimeRecords();
   const { companies } = useCompanies();
@@ -54,6 +56,7 @@ export const useOvertimeAction = () => {
   const records = recordsOfMonth(scopedRecords, monthYear);
 
   let selectedDay = defaultDay({ viewed: monthYear, records, today });
+  if (heldDay) selectedDay = heldDay;
   if (pickedDay) selectedDay = pickedDay;
 
   const limit = Math.max(1, paginationParams.limit);
@@ -69,6 +72,7 @@ export const useOvertimeAction = () => {
 
   const forgetDay = () => {
     setPickedDay(null);
+    setHeldDay(null);
     setPaginationParams({ page: 1 });
   };
 
@@ -143,6 +147,7 @@ export const useOvertimeAction = () => {
     pickedDay,
     selectedDay,
     pickDay,
+    holdDay: () => setHeldDay(selectedDay),
     openDayPage: () => showPageOf(selectedDay),
     paginationParams: { page, limit, total, totalPages },
     setPaginationParams,

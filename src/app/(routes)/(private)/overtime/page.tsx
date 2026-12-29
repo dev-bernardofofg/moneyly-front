@@ -143,6 +143,7 @@ const OvertimePage = () => {
                   onPickDay={overtime.pickDay}
                   onRemove={overtime.removeRecord}
                   onSeeList={seeList}
+                  onHoldDay={overtime.holdDay}
                 />
               ) : (
                 <OvertimeTable
@@ -152,6 +153,7 @@ const OvertimePage = () => {
                   companies={overtime.companies}
                   pickedDay={overtime.pickedDay}
                   onRemove={overtime.removeRecord}
+                  onRowRemoved={() => focusTab('list')}
                   tableOptions={{ pagination: overtime.paginationParams }}
                   onPaginationChange={overtime.setPaginationParams}
                   emptyState={<OvertimeEmptyMonth monthYear={monthYear} />}

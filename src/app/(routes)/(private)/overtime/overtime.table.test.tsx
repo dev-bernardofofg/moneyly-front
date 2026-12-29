@@ -1,5 +1,5 @@
 import type { IOvertimeTableProps } from '@/types/routes-overtime.type';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OvertimeEmptyMonth } from './overtime-empty-month';
 import { COMPANIES, shiftRecord } from './overtime.fixtures';
@@ -24,6 +24,7 @@ const renderTable = (changes: Partial<IOvertimeTableProps> = {}) =>
       pickedDay={null}
       emptyState={<button type="button">Registrar hora extra</button>}
       onRemove={vi.fn()}
+      onRowRemoved={vi.fn()}
       tableOptions={{ pagination: { page: 1, limit: 10, total: records.length, totalPages: 1 } }}
       {...changes}
     />
@@ -94,6 +95,36 @@ describe('OvertimeTable', () => {
         name: 'Remover plantão de 12/12, 09:00, Oficina Marés (removida)',
       })
     ).toBeInTheDocument();
+  });
+
+  it('hands the focus over when the removed row leaves the list', () => {
+    const onRowRemoved = vi.fn();
+    const table = (shown: typeof records) => (
+      <OvertimeTable
+        records={shown}
+        totals={{ hours: 6, amount: 21000 }}
+        totalLabel="Total do mês"
+        companies={COMPANIES}
+        pickedDay={null}
+        emptyState={null}
+        onRemove={vi.fn()}
+        onRowRemoved={onRowRemoved}
+        tableOptions={{ pagination: { page: 1, limit: 10, total: 2, totalPages: 1 } }}
+      />
+    );
+    const { rerender } = render(table(records));
+    const trash = within(screen.getByRole('table')).getByRole('button', {
+      name: 'Remover plantão de 10/12, 09:00, Estúdio Farol',
+    });
+    fireEvent.click(trash);
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+    rerender(table([...records]));
+    expect(onRowRemoved).not.toHaveBeenCalled();
+
+    trash.focus();
+    rerender(table([records[0]]));
+
+    expect(onRowRemoved).toHaveBeenCalledTimes(1);
   });
 
   it('offers to register on an empty month', () => {

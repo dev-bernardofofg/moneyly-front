@@ -159,6 +159,26 @@ describe('useOvertimeAction', () => {
     expect(result.current.paginationParams).toMatchObject({ page: 1, totalPages: 2 });
   });
 
+  it('stays on the held day when its only shift leaves, until the month changes', async () => {
+    let records = HISTORY;
+    mocks.request.mockImplementation((config) => answerOvertime(records)(config));
+    const { result } = await renderAction();
+
+    act(() => result.current.holdDay());
+    records = HISTORY.filter((record) => record.id !== '2026-12-12-cambui');
+    await act(async () => {
+      await client.invalidateQueries();
+    });
+    await waitFor(() => expect(result.current.records).toHaveLength(1));
+
+    expect(result.current.selectedDay).toBe('2026-12-12');
+    expect(result.current.pickedDay).toBeNull();
+
+    act(() => result.current.setMonthYear({ month: 11, year: 2026 }));
+    act(() => result.current.setMonthYear({ month: 12, year: 2026 }));
+    expect(result.current.selectedDay).toBe('2026-12-10');
+  });
+
   it('keeps a removed company filterable and clearable', async () => {
     const { result } = await renderAction();
     act(() => result.current.setMonthYear({ month: 10, year: 2026 }));

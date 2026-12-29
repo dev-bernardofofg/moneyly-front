@@ -66,13 +66,20 @@ export interface IOvertimeTableProps extends IBaseTableOptions {
   pickedDay: string | null;
   emptyState: ReactNode;
   onRemove: (id: string) => void;
+  onRowRemoved: () => void;
 }
 
 export interface IShiftActionsProps {
   record: OvertimeRecord;
   companyName: string;
   className?: string;
+  onEdit?: (id: string) => void;
   onRemove: (id: string) => void;
+}
+
+export interface IActedShift {
+  id: string;
+  day: string;
 }
 
 export interface IMonthYear {
@@ -205,6 +212,7 @@ export interface IDayPanelProps {
   companies: Company[] | null;
   onRemove: (id: string) => void;
   onSeeList: () => void;
+  onHoldDay: () => void;
 }
 
 export interface IOvertimeMonthNavigatorProps {
@@ -382,6 +390,7 @@ export interface IOvertimeRhythmViewProps {
   onPickDay: (day: string) => void;
   onRemove: (id: string) => void;
   onSeeList: () => void;
+  onHoldDay: () => void;
 }
 
 export interface IMutationOptionsMock {
