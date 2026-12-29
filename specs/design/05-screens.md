@@ -101,14 +101,15 @@ Empresa, Data, Horário (18:00 → 22:00), Horas, Valor, Ações, com linha "Tot
 Responde quanto da renda fixa já tem destino e em que dia cada coisa cai. Recorrentes são só previsão, não geram
 transação.
 
-- **Tabela** (à esquerda a partir de `lg`), título "Suas recorrentes", em Entradas e Saídas com o total por mês. Colunas
+- **Tabela** (à esquerda a partir de `xl`), título "Suas recorrentes", em Entradas e Saídas com o total por mês. Colunas
   Item, Quando, Valor (edita na linha), Ativa e ⋮ (Editar, Remover). No celular, cartões.
 - **Medidor** ("Fixo por mês", "Entra", "Sobra" ou "Falta") e **calendário** do período atual, na lateral de 356 px;
-  abaixo de `lg` vêm antes da lista. Clicar num dia destaca as linhas; passar numa linha destaca os dias.
+  abaixo de `xl` vêm antes da lista, também na leitura e no Tab. Clicar num dia destaca as linhas; passar numa linha destaca os dias.
 - **Sugestões:** sem nada cadastrado, ocupam o lugar da tabela, e medidor e calendário respondem ao que está marcado.
   Com recorrentes, o botão "N sugestões" abre a lista num diálogo. Depois de cadastrar, o foco vai para o título.
 - **Vazio:** sem sugestão, "Nada se repetiu ainda" com "Nova recorrente".
-- **Estados:** esqueleto por card; erro na lista toma o lugar dos três; erro nas sugestões só aparece sem recorrente.
+- **Estados:** esqueleto por card; erro na lista toma o lugar dos três; erro nos períodos aparece no lugar do
+  calendário; erro nas sugestões só aparece sem recorrente.
 
 ## /accounts — Contas e cartões
 
