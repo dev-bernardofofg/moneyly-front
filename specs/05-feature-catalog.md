@@ -59,8 +59,8 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 ## Categories — `/categories`
 
-- `(routes)/(private)/categories/page.tsx`: grade de blocos (`category-period.tsx`, `category-tile.tsx`, `hidden-categories.tsx`) e painel da escolhida (`category-panel.tsx`), ao lado a partir de 1200 px e em `Sheet` de baixo antes disso. Sem paginação. `categories-skeleton.tsx` na primeira carga.
-- Estado e dados em `category.action.tsx`; ordem, tipo (saída, entrada, nunca usada), médias e nomes acessíveis em `category.helpers.ts`. Categoria escolhida e folha são estado local: nada vai para a URL.
+- `(routes)/(private)/categories/page.tsx`: `category-board.tsx` (faixa `category-strip.tsx`, cards `category-cards.tsx`, prateleira `category-shelf.tsx`) e o detalhe (`category-detail.tsx`: `category-panel.tsx` ou `undetailed-panel.tsx`), ao lado a partir de 1200 px e em `category-sheet.tsx` antes disso. Período no `Header` (`PeriodRow` no celular). Sem paginação. `categories-skeleton.tsx` na primeira carga.
+- Estado em `category.action.tsx` (entradas em `category-flows.action.ts`, ocultar e remover em `category-remove.action.ts`); ordem, tipo, médias e nomes acessíveis em `category.helpers.ts`; segmentos e fatura sem compras em `category-strip.helpers.ts`; blocos de "Onde foi" em `category-panel.helpers.ts`. Categoria escolhida e folha são estado local: nada vai para a URL.
 - Hooks: `categories/categories.ts` (`useGetCategories` sem parâmetros, `useGetCategoriesHidden`, `usePutCategoriesShowId`, `useDeleteCategoriesDeleteId`) e `overview/overview.ts` (`useGetOverviewInsights`, um `GET /overview/money-flow` por período do `history` para as entradas, `useGetOverviewInsightsPlaces`).
 - Valores, entradas e ocultas falham em separado da lista; consulta pausada sem dado conta como erro, e valor que falhou nunca aparece como zero. Só a falha da lista troca a tela pelo erro.
 - Do Moneyly (`userId=null`): nome fixo, só "Ocultar" (volta por "Ocultas"). Próprias: "Renomear" e "Remover". Ocultar e remover usam a mesma rota. Toda escrita invalida `categoryDataQueryKeys()`.
