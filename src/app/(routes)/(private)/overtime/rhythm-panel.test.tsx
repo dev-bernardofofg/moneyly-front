@@ -86,6 +86,15 @@ describe('RhythmPanel', () => {
     ).toBeInTheDocument();
   });
 
+  it('marks the bars of the selected day with an outline, not only opacity', () => {
+    renderPanel();
+    const [first, ...selected] = chart().querySelectorAll('rect');
+
+    expect(first).not.toHaveClass('stroke-foreground');
+    expect(selected).toHaveLength(2);
+    for (const bar of selected) expect(bar).toHaveClass('stroke-foreground');
+  });
+
   it('moves with the arrows and picks with enter', () => {
     const { onSelectDay } = renderPanel();
 

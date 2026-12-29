@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { CHART_BAR } from '@/app/(routes)/(private)/overtime/overtime.constant';
 import { composite, contrast, hsl, themeBlock } from '@/test/color.util';
 import { describe, expect, it } from 'vitest';
 
@@ -38,6 +39,12 @@ describe.each([
     expect(contrast(muted, emptyDay)).toBeGreaterThanOrEqual(4.5);
     // A linha da média do gráfico de ritmo é um traço (WCAG 1.4.11).
     expect(contrast(muted, card)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('an unselected chart bar passes 3:1 on the card (WCAG 1.4.11)', () => {
+    const bar = composite(hsl(block, 'primary-strong'), CHART_BAR.opacity, card);
+
+    expect(contrast(bar, card)).toBeGreaterThanOrEqual(3);
   });
 
   it('a marca em texto (primary-strong) passa sobre card, fundo e bloco de destaque', () => {

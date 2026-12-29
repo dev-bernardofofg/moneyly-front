@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils';
 import type { IRhythmDrawingProps } from '@/types/routes-overtime.type';
 import { useId } from 'react';
 import {
+  CHART_BAR,
   CHART_END_LABEL_ROOM,
   CHART_PADDING,
   LINE_DASH,
@@ -79,7 +80,9 @@ export const RhythmDrawing = ({
           width={bar.width}
           height={bar.height}
           rx={Math.min(4, bar.width / 2)}
-          className={cn('fill-primary-strong', bar.day !== selectedDay && 'opacity-62')}
+          fillOpacity={bar.day === selectedDay ? 1 : CHART_BAR.opacity}
+          strokeWidth={1.5}
+          className={cn('fill-primary-strong', bar.day === selectedDay && 'stroke-foreground')}
         />
       ))}
       {frame.labelDays.map((day) => (

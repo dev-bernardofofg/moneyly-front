@@ -41,7 +41,15 @@ export const CHART_MIN_TOP_MINUTES = 600;
 export const BAR_MIN_SCALE_MINUTES = 480;
 // Em px: margens do desenho, espaços entre linhas, barras e números dos dias.
 export const CHART_PADDING = { left: 30, right: 44, top: 8, bottom: 16, between: 14 } as const;
-export const CHART_BAR = { share: 0.27, minWidth: 3, maxWidth: 14, minHeight: 3, gap: 2 } as const;
+export const CHART_BAR = {
+  share: 0.27,
+  minWidth: 3,
+  maxWidth: 14,
+  minHeight: 3,
+  gap: 2,
+  // Abaixo disto a barra reprova os 3:1 no card claro.
+  opacity: 0.7,
+} as const;
 export const CHART_TOOLTIP = { width: 192, offset: 12 } as const;
 // Abaixo desta largura por dia os números se atropelam: de 7 em 7, de 4 em 4 ou dia sim, dia não.
 export const CHART_LABEL_SLOTS = { narrow: 14, medium: 22 } as const;
