@@ -79,7 +79,7 @@ export const useCategoryAction = (): ICategoryView => {
   }
 
   const hasUndetailed = undetailed !== null;
-  const isAwaiting = hasIncomeSkeleton && groups.cards.length === 0 && !hasUndetailed;
+  const isAwaiting = hasIncomeSkeleton && groups.cards.length === 0;
   const selectedId = chooseTarget({ keptId, groups, hasUndetailed, isAwaiting });
   const found = tiles.find((tile) => tile.id === selectedId);
   let selected: ICategoryView['selected'] = null;

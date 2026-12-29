@@ -243,6 +243,37 @@ describe('CategoriesPage', () => {
     expect(screen.queryByTestId('category-panel-skeleton')).not.toBeInTheDocument();
   });
 
+  it('holds the panel for the incomes when the only card is the open bill', async () => {
+    server = createServer({ unpostedMonths: [11] });
+    const waiting: (() => void)[] = [];
+    answer((config) => {
+      if (config.url === '/overview/money-flow') {
+        return new Promise((resolve) => waiting.push(() => resolve(server(config))));
+      }
+      if (config.url !== '/overview/insights') return undefined;
+      return server(config).then((body) => {
+        const { data } = body as IInsightsBody;
+        const history = data.history.map((item) => ({
+          ...item,
+          categories: item.categories.filter((row) => row.categoryId === 'card-unposted'),
+        }));
+        return { data: { ...data, history, categories: [] } };
+      });
+    });
+    renderPage(client);
+
+    expect(await tile('Não detalhado')).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByTestId('income-card-skeleton')).toBeInTheDocument();
+    expect(inPanel().getByTestId('category-panel-skeleton')).toBeInTheDocument();
+    expect(inPanel().queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+
+    await waitFor(() => expect(waiting).toHaveLength(3));
+    await act(async () => waiting.forEach((finish) => finish()));
+
+    expect(await panelTitle('Salário')).toBeInTheDocument();
+    expect(await tile('Não detalhado')).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('gives a card to the spending of an income category without income', async () => {
     answer((config) => {
       if (config.url === '/overview/money-flow' && config.params.periodId === 'p11') {
