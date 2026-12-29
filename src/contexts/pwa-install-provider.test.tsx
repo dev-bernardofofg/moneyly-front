@@ -87,13 +87,13 @@ describe('PwaInstallProvider', () => {
     expect(event.prompt).toHaveBeenCalledTimes(1);
   });
 
-  it('drops the prompt after it is accepted', async () => {
+  it('reports installed once the invitation is accepted, without waiting appinstalled', async () => {
     renderProbe();
     const event = offerInstall('accepted');
 
     await clickInstall();
 
-    expect(state()).toBe('unavailable');
+    expect(state()).toBe('installed');
     expect(event.prompt).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('installing').textContent).toBe('false');
     expect(toastError).not.toHaveBeenCalled();
@@ -117,7 +117,7 @@ describe('PwaInstallProvider', () => {
     });
 
     expect(screen.getByTestId('installing').textContent).toBe('false');
-    expect(state()).toBe('unavailable');
+    expect(state()).toBe('installed');
   });
 
   it('warns and drops the prompt when the browser refuses to open it', async () => {

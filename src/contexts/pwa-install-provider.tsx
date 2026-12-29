@@ -35,7 +35,9 @@ export const PwaInstallProvider = ({ children }: React.PropsWithChildren) => {
     setIsInstalling(true);
     try {
       await promptEvent.prompt();
-      await promptEvent.userChoice;
+      const { outcome } = await promptEvent.userChoice;
+      // O appinstalled pode demorar ou não vir: sem isto a linha diria que não houve oferta.
+      if (outcome === 'accepted') setIsInstalled(true);
     } catch {
       toastError('Não foi possível instalar o app');
     } finally {
