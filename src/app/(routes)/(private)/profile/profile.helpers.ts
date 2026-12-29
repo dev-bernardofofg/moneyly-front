@@ -191,8 +191,8 @@ export const describePush = ({
   if (pending) {
     let text = PUSH_ENABLING_LABEL;
     if (pending === 'disable') text = PUSH_DISABLING_LABEL;
-    // A chave só muda quando a ação termina.
-    return { ...blocked, text, checked: isEnabled, busy: true };
+    // isEnabled muda antes de a ação terminar: a chave fica onde estava.
+    return { ...blocked, text, checked: pending === 'disable', busy: true };
   }
   if (status === 'denied') {
     return { ...blocked, text: PUSH_DENIED_LABEL, hint: PUSH_DENIED_HINT, tone: 'bad' };

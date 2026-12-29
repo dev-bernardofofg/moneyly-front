@@ -137,6 +137,8 @@ describe('DevicePanel notifications', () => {
   it.each([
     ['enable', false, 'Ativando…', 'false'],
     ['disable', true, 'Desativando…', 'true'],
+    // O hook já esqueceu o FID e ainda espera o back responder.
+    ['disable', false, 'Desativando…', 'true'],
   ])('holds the switch while %s is running', (pending, isEnabled, text, checked) => {
     setPush({ status: 'granted', pending, isEnabled });
 
