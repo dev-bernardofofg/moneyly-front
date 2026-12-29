@@ -1,7 +1,8 @@
 import { SwapFade } from '@/components/motions/swap-fade';
 import { cn } from '@/lib/utils';
 import type { IShiftCalendarPanelProps } from '@/types/routes-overtime.type';
-import { CELL_LEVEL_STYLES, WEEKDAY_LABELS } from '../dashboard/period-calendar.constant';
+import { WEEKDAY_LABELS } from '@/constants/calendar.constant';
+import { CELL_LEVEL_STYLES } from '../dashboard/period-calendar.constant';
 import { formatHoursLong } from './overtime-report.helpers';
 import { formatDayName } from './overtime.helpers';
 import { DAY_NAME_PATTERN, MINUTES_PER_HOUR } from './overtime.constant';

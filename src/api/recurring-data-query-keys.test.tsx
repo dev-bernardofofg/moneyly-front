@@ -1,11 +1,15 @@
+import type { RecurringTransactionListItem } from '@/api/generated';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import {
   getGetOverviewInsightsPlacesQueryKey,
   getGetOverviewInsightsQueryKey,
 } from '@/api/generated/hooks/overview/overview';
-import { getGetRecurringTransactionsQueryKey } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
-import { getGetTransactionsSubscriptionsQueryKey } from '@/api/generated/hooks/transactions/transactions';
-import { SubscriptionRow } from '@/app/(routes)/(private)/insights/subscription-row';
+import {
+  getGetRecurringTransactionsQueryKey,
+  getGetRecurringTransactionsSuggestionsQueryKey,
+} from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
+import { RecurringRowAmount } from '@/app/(routes)/(private)/recurring-transactions/recurring-row-amount';
+import { RecurringRowMenu } from '@/app/(routes)/(private)/recurring-transactions/recurring-row-menu';
 import { RecurringTransactionTable } from '@/app/(routes)/(private)/recurring-transactions/recurring-transaction.table';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
 import { Dialog } from '@/components/ui/dialog';
@@ -45,7 +49,6 @@ vi.mock(
     usePatchRecurringTransactionsIdDeactivate: capture('deactivate'),
     usePatchRecurringTransactionsIdReactivate: capture('activate'),
     useDeleteRecurringTransactionsId: capture('remove'),
-    usePostRecurringTransactionsFromSubscription: capture('convert'),
   })
 );
 vi.mock('@/api/generated/hooks/categories/categories', () => ({
@@ -58,7 +61,7 @@ vi.mock('@/hooks/use-accounts', () => ({
 // O que o previsto muda: a tela Gastos, o Saldo Livre, a lista e as sugestões.
 const EVERY_KEY = [
   getGetRecurringTransactionsQueryKey(),
-  getGetTransactionsSubscriptionsQueryKey(),
+  getGetRecurringTransactionsSuggestionsQueryKey(),
   getGetOverviewInsightsQueryKey(),
   getGetOverviewInsightsPlacesQueryKey(),
   ...freeBalanceQueryKeys(),
@@ -68,6 +71,12 @@ const tableOptions = {
   tableOptions: { pagination: { pageIndex: 0, pageSize: 10 } },
   onPaginationChange: vi.fn(),
 } as unknown as IBaseTableOptions;
+
+const item = {
+  id: 'r1',
+  title: 'Exemplo',
+  totalInstallments: null,
+} as RecurringTransactionListItem;
 
 const show = (ui: ReactNode) =>
   render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
@@ -91,33 +100,29 @@ afterEach(() => {
 });
 
 describe('everything that changes the recurring forecast refreshes it', () => {
-  it('turning a subscription into a recurrence', () => {
+  it.each(['deactivate', 'activate'])('%s on the recurrences table', (name) => {
     show(
-      <SubscriptionRow
-        candidate={{
-          title: 'Streaming Exemplo',
-          categoryId: 'c1',
-          categoryName: 'Lazer',
-          averageAmount: 1990,
-          occurrences: 3,
-          cadence: 'monthly',
-          firstDate: '2026-08-01T03:00:00.000Z',
-          lastDate: '2026-10-01T03:00:00.000Z',
-          nextEstimatedDate: '2026-11-01T03:00:00.000Z',
-          monthlyCost: 1990,
-        }}
+      <RecurringTransactionTable
+        recurringTransactions={[]}
+        names={{ categoryNames: new Map(), accountNames: new Map() }}
+        isLoading={false}
+        {...tableOptions}
       />
     );
 
-    expectRefreshed('convert');
+    expectRefreshed(name);
   });
 
-  it.each(['deactivate', 'activate', 'remove'])('%s on the recurrences table', (name) => {
-    show(
-      <RecurringTransactionTable recurringTransactions={[]} isLoading={false} {...tableOptions} />
-    );
+  it('removing from the row menu', () => {
+    show(<RecurringRowMenu item={item} />);
 
-    expectRefreshed(name);
+    expectRefreshed('remove');
+  });
+
+  it('editing the amount in the row', () => {
+    show(<RecurringRowAmount item={item} />);
+
+    expectRefreshed('update');
   });
 
   it('creating or editing a recurrence', () => {

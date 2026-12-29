@@ -96,6 +96,11 @@ export interface IFileDropOptions {
   onFiles: (files: File[]) => void;
 }
 
+export interface IFocusHandOff {
+  choose: (action: () => void) => void;
+  handleCloseFocus: (event: Event) => void;
+}
+
 export interface IUseCompaniesReturn {
   // null = a lista não respondeu: não é o mesmo que não ter empresa.
   companies: Company[] | null;

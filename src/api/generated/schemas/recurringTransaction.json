@@ -18,6 +18,7 @@
     "isActive": { "type": "boolean" },
     "description": { "type": "string", "nullable": true },
     "idempotencyKey": { "type": "string", "nullable": true },
+    "statementKey": { "type": "string", "nullable": true },
     "createdAt": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
     "updatedAt": { "type": "string", "example": "2026-05-17T00:00:00.000Z" }
   },
@@ -39,6 +40,7 @@
     "isActive",
     "description",
     "idempotencyKey",
+    "statementKey",
     "createdAt",
     "updatedAt"
   ],

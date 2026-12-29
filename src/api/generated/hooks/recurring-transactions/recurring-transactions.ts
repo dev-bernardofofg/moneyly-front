@@ -40,6 +40,11 @@ import type {
   GetRecurringTransactionsIdTransactions429,
   GetRecurringTransactionsIdTransactions500,
   GetRecurringTransactionsParams,
+  GetRecurringTransactionsSuggestions200,
+  GetRecurringTransactionsSuggestions400,
+  GetRecurringTransactionsSuggestions401,
+  GetRecurringTransactionsSuggestions429,
+  GetRecurringTransactionsSuggestions500,
   PatchRecurringTransactionsIdDeactivate200,
   PatchRecurringTransactionsIdDeactivate400,
   PatchRecurringTransactionsIdDeactivate401,
@@ -66,6 +71,14 @@ import type {
   PostRecurringTransactionsFromSubscription429,
   PostRecurringTransactionsFromSubscription500,
   PostRecurringTransactionsFromSubscriptionBody,
+  PostRecurringTransactionsFromSuggestions201,
+  PostRecurringTransactionsFromSuggestions400,
+  PostRecurringTransactionsFromSuggestions401,
+  PostRecurringTransactionsFromSuggestions404,
+  PostRecurringTransactionsFromSuggestions409,
+  PostRecurringTransactionsFromSuggestions429,
+  PostRecurringTransactionsFromSuggestions500,
+  PostRecurringTransactionsFromSuggestionsBody,
   PutRecurringTransactionsId200,
   PutRecurringTransactionsId400,
   PutRecurringTransactionsId401,
@@ -1070,6 +1083,311 @@ export const usePostRecurringTransactionsFromSubscription = <
 > => {
   return useMutation(
     getPostRecurringTransactionsFromSubscriptionMutationOptions(options),
+    queryClient
+  );
+};
+/**
+ * @summary Sugerir recorrentes a partir dos lançamentos
+ */
+export const getRecurringTransactionsSuggestions = (signal?: AbortSignal) => {
+  return customInstance<GetRecurringTransactionsSuggestions200>({
+    url: `/recurring-transactions/suggestions`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetRecurringTransactionsSuggestionsQueryKey = () => {
+  const queryKey = [`/recurring-transactions/suggestions`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+    | GetRecurringTransactionsSuggestions400
+    | GetRecurringTransactionsSuggestions401
+    | GetRecurringTransactionsSuggestions429
+    | GetRecurringTransactionsSuggestions500
+  >;
+};
+
+export const getGetRecurringTransactionsSuggestionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+  TError =
+    | GetRecurringTransactionsSuggestions400
+    | GetRecurringTransactionsSuggestions401
+    | GetRecurringTransactionsSuggestions429
+    | GetRecurringTransactionsSuggestions500,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>, TError, TData>
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetRecurringTransactionsSuggestionsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>> = ({
+    signal,
+  }) => getRecurringTransactionsSuggestions(signal);
+
+  return { queryKey, queryFn, staleTime: 10000, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+      TError
+    >;
+  };
+};
+
+export type GetRecurringTransactionsSuggestionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>
+>;
+export type GetRecurringTransactionsSuggestionsQueryError =
+  | GetRecurringTransactionsSuggestions400
+  | GetRecurringTransactionsSuggestions401
+  | GetRecurringTransactionsSuggestions429
+  | GetRecurringTransactionsSuggestions500;
+
+/** @summary Sugerir recorrentes a partir dos lançamentos */
+export function useGetRecurringTransactionsSuggestions<
+  TData = Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+  TError =
+    | GetRecurringTransactionsSuggestions400
+    | GetRecurringTransactionsSuggestions401
+    | GetRecurringTransactionsSuggestions429
+    | GetRecurringTransactionsSuggestions500,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+          TError,
+          Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+    TError
+  >;
+};
+/** @summary Sugerir recorrentes a partir dos lançamentos */
+export function useGetRecurringTransactionsSuggestions<
+  TData = Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+  TError =
+    | GetRecurringTransactionsSuggestions400
+    | GetRecurringTransactionsSuggestions401
+    | GetRecurringTransactionsSuggestions429
+    | GetRecurringTransactionsSuggestions500,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+          TError,
+          Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+    TError
+  >;
+};
+/** @summary Sugerir recorrentes a partir dos lançamentos */
+export function useGetRecurringTransactionsSuggestions<
+  TData = Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+  TError =
+    | GetRecurringTransactionsSuggestions400
+    | GetRecurringTransactionsSuggestions401
+    | GetRecurringTransactionsSuggestions429
+    | GetRecurringTransactionsSuggestions500,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+    TError
+  >;
+};
+/** @summary Sugerir recorrentes a partir dos lançamentos */
+export function useGetRecurringTransactionsSuggestions<
+  TData = Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+  TError =
+    | GetRecurringTransactionsSuggestions400
+    | GetRecurringTransactionsSuggestions401
+    | GetRecurringTransactionsSuggestions429
+    | GetRecurringTransactionsSuggestions500,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+    TError
+  >;
+} {
+  const queryOptions = getGetRecurringTransactionsSuggestionsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof getRecurringTransactionsSuggestions>>,
+      TError
+    >;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Criar recorrentes em lote a partir das sugestões
+ */
+export const postRecurringTransactionsFromSuggestions = (
+  postRecurringTransactionsFromSuggestionsBody?: PostRecurringTransactionsFromSuggestionsBody,
+  signal?: AbortSignal
+) => {
+  return customInstance<PostRecurringTransactionsFromSuggestions201>({
+    url: `/recurring-transactions/from-suggestions`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: postRecurringTransactionsFromSuggestionsBody,
+    signal,
+  });
+};
+
+export const getPostRecurringTransactionsFromSuggestionsMutationKey = () =>
+  ['postRecurringTransactionsFromSuggestions'] as const;
+
+export const getPostRecurringTransactionsFromSuggestionsMutationOptions = <
+  TError =
+    | PostRecurringTransactionsFromSuggestions400
+    | PostRecurringTransactionsFromSuggestions401
+    | PostRecurringTransactionsFromSuggestions404
+    | PostRecurringTransactionsFromSuggestions409
+    | PostRecurringTransactionsFromSuggestions429
+    | PostRecurringTransactionsFromSuggestions500,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postRecurringTransactionsFromSuggestions>>,
+    TError,
+    PostRecurringTransactionsFromSuggestionsMutationVariables,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postRecurringTransactionsFromSuggestions>>,
+  TError,
+  PostRecurringTransactionsFromSuggestionsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostRecurringTransactionsFromSuggestionsMutationKey();
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postRecurringTransactionsFromSuggestions>>,
+    PostRecurringTransactionsFromSuggestionsMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return postRecurringTransactionsFromSuggestions(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostRecurringTransactionsFromSuggestionsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postRecurringTransactionsFromSuggestions>>
+>;
+export type PostRecurringTransactionsFromSuggestionsMutationBody =
+  PostRecurringTransactionsFromSuggestionsBody | undefined;
+export type PostRecurringTransactionsFromSuggestionsMutationError =
+  | PostRecurringTransactionsFromSuggestions400
+  | PostRecurringTransactionsFromSuggestions401
+  | PostRecurringTransactionsFromSuggestions404
+  | PostRecurringTransactionsFromSuggestions409
+  | PostRecurringTransactionsFromSuggestions429
+  | PostRecurringTransactionsFromSuggestions500;
+export type PostRecurringTransactionsFromSuggestionsMutationVariables = {
+  data?: PostRecurringTransactionsFromSuggestionsBody;
+};
+
+/** @summary Criar recorrentes em lote a partir das sugestões */
+export const usePostRecurringTransactionsFromSuggestions = <
+  TError =
+    | PostRecurringTransactionsFromSuggestions400
+    | PostRecurringTransactionsFromSuggestions401
+    | PostRecurringTransactionsFromSuggestions404
+    | PostRecurringTransactionsFromSuggestions409
+    | PostRecurringTransactionsFromSuggestions429
+    | PostRecurringTransactionsFromSuggestions500,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postRecurringTransactionsFromSuggestions>>,
+      TError,
+      PostRecurringTransactionsFromSuggestionsMutationVariables,
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof postRecurringTransactionsFromSuggestions>>,
+  TError,
+  PostRecurringTransactionsFromSuggestionsMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getPostRecurringTransactionsFromSuggestionsMutationOptions(options),
     queryClient
   );
 };

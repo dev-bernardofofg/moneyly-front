@@ -582,6 +582,9 @@ describe('CheckInPage', () => {
         '/overview/card-bills/history',
         '/overview/money-flow',
         '/transfers/',
+        // Importar liga pagamentos às recorrentes e muda o que se repete.
+        '/recurring-transactions/',
+        '/recurring-transactions/suggestions',
       ])
     );
   });

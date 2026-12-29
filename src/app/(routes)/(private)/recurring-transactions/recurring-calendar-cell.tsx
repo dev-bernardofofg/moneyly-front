@@ -1,0 +1,82 @@
+import { DAY_NUMBER_PATTERN } from '@/constants/calendar.constant';
+import { categoryStyle } from '@/lib/category-style';
+import { FN_UTILS_DATE } from '@/lib/date';
+import { cn } from '@/lib/utils';
+import type { IRecurringCalendarCellProps } from '@/types/routes-recurring-transactions.type';
+import { cellAmount, describeCommitmentCell } from './recurring-calendar.helpers';
+import { MAX_CELL_ICONS, PAID_MARK } from './recurring-transaction.constant';
+
+export const RecurringCalendarCell = ({
+  cell,
+  isSelected,
+  isHighlighted,
+  onSelectDay,
+}: IRecurringCalendarCellProps) => {
+  const { day, inRange, isPast, isToday, entries, income, expense } = cell;
+  const hidden = entries.length - MAX_CELL_ICONS;
+  const isAllPaid = entries.every(({ isPaid }) => isPaid);
+  const number = FN_UTILS_DATE.formatDay(day, DAY_NUMBER_PATTERN);
+  const classes = cn(
+    'flex min-h-[52px] min-w-0 flex-col justify-between rounded-[10px] border border-transparent px-0.5 py-1 text-left text-[10px] leading-tight',
+    inRange && 'bg-foreground/5',
+    (isPast || !inRange) && 'text-muted-foreground',
+    !inRange && 'opacity-40',
+    isToday && 'border-2 border-foreground'
+  );
+
+  // Dia sem item não tem o que abrir nem o que dizer: os botões já dizem a data por extenso.
+  if (entries.length === 0) {
+    return (
+      <div aria-hidden className={classes}>
+        {number}
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      aria-label={describeCommitmentCell(cell)}
+      aria-pressed={isSelected}
+      aria-current={isToday ? 'date' : undefined}
+      onClick={() => onSelectDay(isSelected ? null : day)}
+      className={cn(
+        classes,
+        'cursor-pointer bg-foreground/10 hover:ring-1 hover:ring-muted-foreground',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+        isSelected && 'bg-primary-strong/14',
+        // A borda de hoje vence a da seleção, que ainda se vê no fundo e no número.
+        isSelected && !isToday && 'border-2 border-primary-strong',
+        // Tracejado, e não só cor. Vem depois do outline-hidden do foco para continuar visível.
+        isHighlighted &&
+          'outline-2 outline-dashed outline-primary-strong focus-visible:outline-dashed'
+      )}
+    >
+      <span className="flex w-full items-center justify-between gap-0.5">
+        <span className={cn(isSelected && 'font-bold underline')}>{number}</span>
+        {isAllPaid && <span>{PAID_MARK}</span>}
+      </span>
+
+      <span className="flex w-full items-center gap-px whitespace-nowrap">
+        {entries.slice(0, MAX_CELL_ICONS).map(({ commitment }) => {
+          const { Icon, color } = categoryStyle(commitment.categoryName);
+          return (
+            <Icon
+              key={commitment.id}
+              // Com o "+N" ao lado, os três só cabem numa linha menores.
+              className={cn('shrink-0', hidden > 0 ? 'size-2' : 'size-2.5')}
+              style={{ color }}
+              aria-hidden
+            />
+          );
+        })}
+        {hidden > 0 && <span>+{hidden}</span>}
+      </span>
+
+      <span className="flex w-full min-w-0 flex-col whitespace-nowrap font-semibold tracking-tight tabular-nums">
+        {income > 0 && <span className="text-income-strong">+{cellAmount(income)}</span>}
+        {expense > 0 && <span>−{cellAmount(expense)}</span>}
+      </span>
+    </button>
+  );
+};

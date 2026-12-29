@@ -15,7 +15,7 @@ import { EllipsisVertical } from 'lucide-react';
 import { Fragment, useId } from 'react';
 import { BILL_ROWS_NOTE, MOVE_FILE_NOTE } from './check-in.constant';
 import { fileMenuEntries } from './check-in-row-status.helpers';
-import { useFocusHandOff } from './use-focus-hand-off';
+import { useFocusHandOff } from '@/hooks/use-focus-hand-off';
 
 export const CheckInFileMenu = ({
   files,

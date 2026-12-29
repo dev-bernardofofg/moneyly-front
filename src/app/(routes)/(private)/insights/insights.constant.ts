@@ -130,12 +130,6 @@ export const RIVER_TITLE = 'Categorias por período';
 export const INSIGHTS_ERROR_MESSAGE = 'Não foi possível carregar os gastos.';
 export const INSIGHTS_LOADING_LABEL = 'Carregando os gastos';
 
-export const SUBSCRIPTIONS_TITLE = 'Possíveis assinaturas';
-export const SUBSCRIPTIONS_DESCRIPTION =
-  'Cobranças que se repetem e ainda não são recorrências. Cadastre para elas entrarem previstas no Saldo Livre.';
-export const SUBSCRIPTIONS_ERROR_MESSAGE = 'Não foi possível carregar as possíveis assinaturas.';
-export const CADENCE_LABELS = { weekly: 'Semanal', monthly: 'Mensal', yearly: 'Anual' } as const;
-
 export const SHARE_SUFFIX = 'dos gastos';
 export const AVERAGE_PREFIX = 'média de';
 export const IN_PREFIX = 'em';

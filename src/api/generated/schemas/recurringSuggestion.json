@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "key": { "type": "string" },
+    "type": { "type": "string", "enum": ["income", "expense"] },
+    "title": { "type": "string" },
+    "amount": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+    "minAmount": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+    "maxAmount": { "type": "integer", "description": "Valor em centavos", "example": 123450 },
+    "categoryId": { "type": "string", "format": "uuid" },
+    "accountId": { "type": "string", "format": "uuid" },
+    "frequency": { "type": "string", "enum": ["weekly", "monthly", "yearly"] },
+    "dayOfMonth": { "type": "integer", "nullable": true },
+    "dayOfWeek": { "type": "integer", "nullable": true },
+    "occurrences": { "type": "integer" },
+    "lastDate": { "type": "string", "example": "2026-05-17T00:00:00.000Z" },
+    "isMissing": { "type": "boolean" },
+    "isSuggested": { "type": "boolean" }
+  },
+  "required": [
+    "key",
+    "type",
+    "title",
+    "amount",
+    "minAmount",
+    "maxAmount",
+    "categoryId",
+    "accountId",
+    "frequency",
+    "dayOfMonth",
+    "dayOfWeek",
+    "occurrences",
+    "lastDate",
+    "isMissing",
+    "isSuggested"
+  ],
+  "x-readme-ref-name": "RecurringSuggestion"
+}

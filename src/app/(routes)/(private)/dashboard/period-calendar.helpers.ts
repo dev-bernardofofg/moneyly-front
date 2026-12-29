@@ -15,16 +15,13 @@ import type {
   IPaidBill,
   ITransactionList,
 } from '@/types/routes-dashboard.type';
-import { format, getISODay, parseISO } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { DAY_WORDS_PATTERN, DAYS_PER_WEEK, FLOW_WORDS } from '@/constants/calendar.constant';
 import { billKey, splitBillsBySalary } from './card-bills.helpers';
 import { DUE_DATE_PATTERN } from '@/components/cards/bill-payment.constant';
 import {
   CALENDAR_MAX_WEEKS,
   CALENDAR_TITLE,
   CELL_WORDS,
-  DAY_WORDS_PATTERN,
-  DAYS_PER_WEEK,
   SPENT_LEVELS,
 } from './period-calendar.constant';
 
@@ -35,8 +32,6 @@ export const sumByFlow = (entries: ICalendarEntry[]) => ({
   income: sumAmounts(entries.filter(({ kind }) => kind === 'income')),
   outgoing: sumAmounts(entries.filter(({ kind }) => kind !== 'income')),
 });
-
-const mondayOf = (day: string) => FN_UTILS_DATE.addDays(day, 1 - getISODay(parseISO(day)));
 
 const addToDay = <T>(byDay: Map<string, T[]>, day: string, item: T) => {
   const items = byDay.get(day) || [];
@@ -97,7 +92,7 @@ const calendarRange = (input: ICalendarInput, entryDays: string[]) => {
 
 const gridWeeks = (start: string, end: string, today: string | null) => {
   const mondays: string[] = [];
-  let monday = mondayOf(start);
+  let monday = FN_UTILS_DATE.mondayOf(start);
   while (monday <= end) {
     mondays.push(monday);
     monday = FN_UTILS_DATE.addDays(monday, DAYS_PER_WEEK);
@@ -105,7 +100,7 @@ const gridWeeks = (start: string, end: string, today: string | null) => {
 
   let from = Math.max(mondays.length - CALENDAR_MAX_WEEKS, 0);
   // O corte não passa da semana de hoje, que carrega os pendentes: salário distante estica a grade.
-  if (today) from = Math.min(from, mondays.indexOf(mondayOf(today)));
+  if (today) from = Math.min(from, mondays.indexOf(FN_UTILS_DATE.mondayOf(today)));
 
   return mondays
     .slice(from)
@@ -189,21 +184,18 @@ const describeBill = (name: string, isPaid: boolean) => {
   return `${CELL_WORDS.bill} ${name}`;
 };
 
-export const formatDayWords = (day: string, pattern: string): string =>
-  format(parseISO(day), pattern, { locale: ptBR });
-
 // O valor de cartão já vem em `entries`: a fatura só entra pelo nome, para não somar duas vezes.
 export const describeCell = (cell: ICalendarCell): string => {
   const money = FN_UTILS_NUMBERS.formatCurrency;
-  const words = [formatDayWords(cell.day, DAY_WORDS_PATTERN)];
+  const words = [FN_UTILS_DATE.formatDayWords(cell.day, DAY_WORDS_PATTERN)];
   if (cell.isToday) words.push(CELL_WORDS.today);
   if (cell.isPayday) words.push(CELL_WORDS.payday);
   if (cell.spent > 0) words.push(`${money(cell.spent)} ${CELL_WORDS.spent}`);
   if (cell.isMissing) words.push(CELL_WORDS.missing);
 
   const { income, outgoing } = sumByFlow(cell.entries);
-  if (income > 0) words.push(`${CELL_WORDS.income} ${money(income)}`);
-  if (outgoing > 0) words.push(`${CELL_WORDS.outgoing} ${money(outgoing)}`);
+  if (income > 0) words.push(`${FLOW_WORDS.income} ${money(income)}`);
+  if (outgoing > 0) words.push(`${FLOW_WORDS.outgoing} ${money(outgoing)}`);
   if (cell.entries.some(({ isPending }) => isPending)) words.push(CELL_WORDS.pending);
 
   words.push(...cell.bills.map(({ name, payment }) => describeBill(name, Boolean(payment))));

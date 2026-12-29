@@ -508,6 +508,19 @@ export type {
   GetRecurringTransactionsIdTransactionsQueryResponse,
 } from './types/GetRecurringTransactionsIdTransactions.ts';
 export type {
+  GetRecurringTransactionsSuggestions200,
+  GetRecurringTransactionsSuggestions400,
+  GetRecurringTransactionsSuggestions400SuccessEnumKey,
+  GetRecurringTransactionsSuggestions401,
+  GetRecurringTransactionsSuggestions401SuccessEnumKey,
+  GetRecurringTransactionsSuggestions429,
+  GetRecurringTransactionsSuggestions429SuccessEnumKey,
+  GetRecurringTransactionsSuggestions500,
+  GetRecurringTransactionsSuggestions500SuccessEnumKey,
+  GetRecurringTransactionsSuggestionsQuery,
+  GetRecurringTransactionsSuggestionsQueryResponse,
+} from './types/GetRecurringTransactionsSuggestions.ts';
+export type {
   GetTransactions200,
   GetTransactions200SuccessEnumKey,
   GetTransactions400,
@@ -1000,6 +1013,26 @@ export type {
   PostRecurringTransactionsFromSubscriptionMutationResponse,
 } from './types/PostRecurringTransactionsFromSubscription.ts';
 export type {
+  ItemsFrequencyEnumKey,
+  ItemsTypeEnum3Key,
+  PostRecurringTransactionsFromSuggestions201,
+  PostRecurringTransactionsFromSuggestions400,
+  PostRecurringTransactionsFromSuggestions400SuccessEnumKey,
+  PostRecurringTransactionsFromSuggestions401,
+  PostRecurringTransactionsFromSuggestions401SuccessEnumKey,
+  PostRecurringTransactionsFromSuggestions404,
+  PostRecurringTransactionsFromSuggestions404SuccessEnumKey,
+  PostRecurringTransactionsFromSuggestions409,
+  PostRecurringTransactionsFromSuggestions409SuccessEnumKey,
+  PostRecurringTransactionsFromSuggestions429,
+  PostRecurringTransactionsFromSuggestions429SuccessEnumKey,
+  PostRecurringTransactionsFromSuggestions500,
+  PostRecurringTransactionsFromSuggestions500SuccessEnumKey,
+  PostRecurringTransactionsFromSuggestionsMutation,
+  PostRecurringTransactionsFromSuggestionsMutationRequest,
+  PostRecurringTransactionsFromSuggestionsMutationResponse,
+} from './types/PostRecurringTransactionsFromSuggestions.ts';
+export type {
   PostTransactionsCreate201,
   PostTransactionsCreate400,
   PostTransactionsCreate400SuccessEnumKey,
@@ -1299,10 +1332,16 @@ export type {
   RecentTransactionItemTypeEnumKey,
 } from './types/RecentTransactionItem.ts';
 export type {
+  RecurringSuggestion,
+  RecurringSuggestionFrequencyEnumKey,
+  RecurringSuggestionTypeEnumKey,
+} from './types/RecurringSuggestion.ts';
+export type {
   RecurringTransaction,
   RecurringTransactionFrequencyEnumKey,
   RecurringTransactionTypeEnumKey,
 } from './types/RecurringTransaction.ts';
+export type { RecurringTransactionListItem } from './types/RecurringTransactionListItem.ts';
 export type {
   SubscriptionCandidate,
   SubscriptionCandidateCadenceEnumKey,
@@ -1484,6 +1523,10 @@ export { getRecurringTransactionsIdTransactions401SuccessEnum } from './types/Ge
 export { getRecurringTransactionsIdTransactions404SuccessEnum } from './types/GetRecurringTransactionsIdTransactions.ts';
 export { getRecurringTransactionsIdTransactions429SuccessEnum } from './types/GetRecurringTransactionsIdTransactions.ts';
 export { getRecurringTransactionsIdTransactions500SuccessEnum } from './types/GetRecurringTransactionsIdTransactions.ts';
+export { getRecurringTransactionsSuggestions400SuccessEnum } from './types/GetRecurringTransactionsSuggestions.ts';
+export { getRecurringTransactionsSuggestions401SuccessEnum } from './types/GetRecurringTransactionsSuggestions.ts';
+export { getRecurringTransactionsSuggestions429SuccessEnum } from './types/GetRecurringTransactionsSuggestions.ts';
+export { getRecurringTransactionsSuggestions500SuccessEnum } from './types/GetRecurringTransactionsSuggestions.ts';
 export { getTransactions200SuccessEnum } from './types/GetTransactions.ts';
 export { getTransactions400SuccessEnum } from './types/GetTransactions.ts';
 export { getTransactions401SuccessEnum } from './types/GetTransactions.ts';
@@ -1639,6 +1682,14 @@ export { postRecurringTransactionsFromSubscription409SuccessEnum } from './types
 export { postRecurringTransactionsFromSubscription429SuccessEnum } from './types/PostRecurringTransactionsFromSubscription.ts';
 export { postRecurringTransactionsFromSubscription500SuccessEnum } from './types/PostRecurringTransactionsFromSubscription.ts';
 export { postRecurringTransactionsFromSubscriptionMutationRequestCadenceEnum } from './types/PostRecurringTransactionsFromSubscription.ts';
+export { itemsFrequencyEnum } from './types/PostRecurringTransactionsFromSuggestions.ts';
+export { itemsTypeEnum3 } from './types/PostRecurringTransactionsFromSuggestions.ts';
+export { postRecurringTransactionsFromSuggestions400SuccessEnum } from './types/PostRecurringTransactionsFromSuggestions.ts';
+export { postRecurringTransactionsFromSuggestions401SuccessEnum } from './types/PostRecurringTransactionsFromSuggestions.ts';
+export { postRecurringTransactionsFromSuggestions404SuccessEnum } from './types/PostRecurringTransactionsFromSuggestions.ts';
+export { postRecurringTransactionsFromSuggestions409SuccessEnum } from './types/PostRecurringTransactionsFromSuggestions.ts';
+export { postRecurringTransactionsFromSuggestions429SuccessEnum } from './types/PostRecurringTransactionsFromSuggestions.ts';
+export { postRecurringTransactionsFromSuggestions500SuccessEnum } from './types/PostRecurringTransactionsFromSuggestions.ts';
 export { postTransactionsCreate400SuccessEnum } from './types/PostTransactionsCreate.ts';
 export { postTransactionsCreate401SuccessEnum } from './types/PostTransactionsCreate.ts';
 export { postTransactionsCreate429SuccessEnum } from './types/PostTransactionsCreate.ts';
@@ -1732,6 +1783,8 @@ export { putUserIncomeAndPeriod401SuccessEnum } from './types/PutUserIncomeAndPe
 export { putUserIncomeAndPeriod429SuccessEnum } from './types/PutUserIncomeAndPeriod.ts';
 export { putUserIncomeAndPeriod500SuccessEnum } from './types/PutUserIncomeAndPeriod.ts';
 export { recentTransactionItemTypeEnum } from './types/RecentTransactionItem.ts';
+export { recurringSuggestionFrequencyEnum } from './types/RecurringSuggestion.ts';
+export { recurringSuggestionTypeEnum } from './types/RecurringSuggestion.ts';
 export { recurringTransactionFrequencyEnum } from './types/RecurringTransaction.ts';
 export { recurringTransactionTypeEnum } from './types/RecurringTransaction.ts';
 export { subscriptionCandidateCadenceEnum } from './types/SubscriptionCandidate.ts';

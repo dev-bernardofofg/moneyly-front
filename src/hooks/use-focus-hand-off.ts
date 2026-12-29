@@ -1,4 +1,4 @@
-import type { IFocusHandOff } from '@/types/routes-check-in.type';
+import type { IFocusHandOff } from '@/types/hooks.type';
 import { useRef } from 'react';
 
 // Aberto, o Radix puxa o foco de volta; ao fechar, devolve a quem abriu, que pode já ter saído da

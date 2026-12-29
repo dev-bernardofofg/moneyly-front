@@ -3,7 +3,7 @@
  * Do not edit manually.
  */
 
-import type { RecurringTransaction } from './RecurringTransaction.ts';
+import type { RecurringTransactionListItem } from './RecurringTransactionListItem.ts';
 
 export type GetRecurringTransactionsQueryParams = {
   /**
@@ -38,7 +38,7 @@ export type GetRecurringTransactions200 = {
   /**
    * @type array
    */
-  data: RecurringTransaction[];
+  data: RecurringTransactionListItem[];
   /**
    * @type object
    */

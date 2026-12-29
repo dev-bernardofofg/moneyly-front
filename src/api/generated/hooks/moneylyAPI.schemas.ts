@@ -207,9 +207,26 @@ export interface RecurringTransaction {
   description: string | null;
   /** @nullable */
   idempotencyKey: string | null;
+  /** @nullable */
+  statementKey: string | null;
   createdAt: string;
   updatedAt: string;
 }
+
+/**
+ * @nullable
+ */
+export type RecurringTransactionListItemLastPayment = {
+  occurrenceDate: string;
+  date: string;
+  /** Valor em centavos */
+  amount: number;
+} | null;
+
+export type RecurringTransactionListItem = RecurringTransaction & {
+  /** @nullable */
+  lastPayment: RecurringTransactionListItemLastPayment;
+};
 
 export interface FinancialPeriod {
   id: string;
@@ -505,6 +522,46 @@ export interface SubscriptionCandidate {
   lastDate: string;
   nextEstimatedDate: string;
   monthlyCost: number;
+}
+
+export type RecurringSuggestionType =
+  (typeof RecurringSuggestionType)[keyof typeof RecurringSuggestionType];
+
+export const RecurringSuggestionType = {
+  income: 'income',
+  expense: 'expense',
+} as const;
+
+export type RecurringSuggestionFrequency =
+  (typeof RecurringSuggestionFrequency)[keyof typeof RecurringSuggestionFrequency];
+
+export const RecurringSuggestionFrequency = {
+  weekly: 'weekly',
+  monthly: 'monthly',
+  yearly: 'yearly',
+} as const;
+
+export interface RecurringSuggestion {
+  key: string;
+  type: RecurringSuggestionType;
+  title: string;
+  /** Valor em centavos */
+  amount: number;
+  /** Valor em centavos */
+  minAmount: number;
+  /** Valor em centavos */
+  maxAmount: number;
+  categoryId: string;
+  accountId: string;
+  frequency: RecurringSuggestionFrequency;
+  /** @nullable */
+  dayOfMonth: number | null;
+  /** @nullable */
+  dayOfWeek: number | null;
+  occurrences: number;
+  lastDate: string;
+  isMissing: boolean;
+  isSuggested: boolean;
 }
 
 /**
@@ -3071,7 +3128,7 @@ export type GetRecurringTransactions200Pagination = {
 
 export type GetRecurringTransactions200 = {
   success: true;
-  data: RecurringTransaction[];
+  data: RecurringTransactionListItem[];
   pagination: GetRecurringTransactions200Pagination;
   message?: string;
 };
@@ -3930,6 +3987,136 @@ export type PostRecurringTransactionsFromSubscription429 = {
 };
 
 export type PostRecurringTransactionsFromSubscription500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetRecurringTransactionsSuggestions200 = {
+  data: RecurringSuggestion[];
+  message?: string;
+};
+
+export type GetRecurringTransactionsSuggestions400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetRecurringTransactionsSuggestions401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetRecurringTransactionsSuggestions429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type GetRecurringTransactionsSuggestions500 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostRecurringTransactionsFromSuggestionsBodyItemsItemType =
+  (typeof PostRecurringTransactionsFromSuggestionsBodyItemsItemType)[keyof typeof PostRecurringTransactionsFromSuggestionsBodyItemsItemType];
+
+export const PostRecurringTransactionsFromSuggestionsBodyItemsItemType = {
+  income: 'income',
+  expense: 'expense',
+} as const;
+
+export type PostRecurringTransactionsFromSuggestionsBodyItemsItemFrequency =
+  (typeof PostRecurringTransactionsFromSuggestionsBodyItemsItemFrequency)[keyof typeof PostRecurringTransactionsFromSuggestionsBodyItemsItemFrequency];
+
+export const PostRecurringTransactionsFromSuggestionsBodyItemsItemFrequency = {
+  weekly: 'weekly',
+  monthly: 'monthly',
+  yearly: 'yearly',
+} as const;
+
+export type PostRecurringTransactionsFromSuggestionsBodyItemsItem = {
+  type: PostRecurringTransactionsFromSuggestionsBodyItemsItemType;
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  title: string;
+  amount: string | number;
+  categoryId: string;
+  /**
+   * @minimum 1
+   * @maximum 31
+   */
+  dayOfMonth?: number;
+  /**
+   * @minimum 0
+   * @maximum 6
+   */
+  dayOfWeek?: number;
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  key: string;
+  accountId: string;
+  frequency: PostRecurringTransactionsFromSuggestionsBodyItemsItemFrequency;
+  lastDate: string;
+  /**
+   * Chave gerada pelo cliente (ex.: UUID), uma por item. Reenviar o lote com as mesmas chaves devolve as recorrências já criadas.
+   * @minLength 1
+   * @maxLength 128
+   */
+  idempotencyKey: string;
+};
+
+export type PostRecurringTransactionsFromSuggestionsBody = {
+  /**
+   * @minItems 1
+   * @maxItems 50
+   */
+  items: PostRecurringTransactionsFromSuggestionsBodyItemsItem[];
+};
+
+export type PostRecurringTransactionsFromSuggestions201 = {
+  data: RecurringTransaction[];
+  message?: string;
+};
+
+export type PostRecurringTransactionsFromSuggestions400 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostRecurringTransactionsFromSuggestions401 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostRecurringTransactionsFromSuggestions404 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostRecurringTransactionsFromSuggestions409 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostRecurringTransactionsFromSuggestions429 = {
+  success: false;
+  error: string;
+  details?: unknown;
+};
+
+export type PostRecurringTransactionsFromSuggestions500 = {
   success: false;
   error: string;
   details?: unknown;

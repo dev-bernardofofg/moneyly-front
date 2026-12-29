@@ -1,5 +1,4 @@
 import type { FinancialInsights } from '@/api/generated/types/FinancialInsights';
-import type { SubscriptionCandidate } from '@/api/generated/types/SubscriptionCandidate';
 import type { QueryClient } from '@tanstack/react-query';
 import type { ReactNode, RefCallback, RefObject } from 'react';
 import type { IDeltaPill } from './components-cards.type';
@@ -12,10 +11,6 @@ export interface IInsightsPanelProps {
   onSelect: (categoryId: string | null) => void;
   // Leva o período da tela para Transações; null quando o seletor não o lista.
   onOpenEntries: (() => void) | null;
-}
-
-export interface ISubscriptionRowProps {
-  candidate: SubscriptionCandidate;
 }
 
 export type IHistoryItem = FinancialInsights['history'][number];

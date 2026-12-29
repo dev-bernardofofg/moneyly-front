@@ -14,7 +14,7 @@ const PANELS = [
   'app/(routes)/(private)/overtime/overtime-gauge-panel.tsx',
   'app/(routes)/(private)/overtime/rhythm-panel.tsx',
   'app/(routes)/(private)/overtime/shift-calendar-panel.tsx',
-  'app/(routes)/(private)/recurring-transactions/recurring-summary.tsx',
+  'app/(routes)/(private)/recurring-transactions/recurring-suggestions.tsx',
   'app/(routes)/(private)/transactions/card-unposted-line.tsx',
   'app/(routes)/(private)/profile/device-panel.tsx',
   'app/(routes)/(private)/profile/identity-panel.tsx',

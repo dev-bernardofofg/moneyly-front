@@ -19,7 +19,7 @@ import {
 } from './overtime.helpers';
 import { DAY_TITLE_PATTERN, ISO_WEEKDAY_PATTERN, TIME_PATTERN } from './overtime.constant';
 import { ShiftActions } from './shift-actions';
-import { WEEKDAY_LABELS } from '../dashboard/period-calendar.constant';
+import { WEEKDAY_LABELS } from '@/constants/calendar.constant';
 
 export const DayPanel = ({
   swapKey,

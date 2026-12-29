@@ -15,13 +15,10 @@ import { CardEventRow } from './card-event-row';
 import { PENDING_LABEL } from './card-bills.constant';
 import { billKey } from './card-bills.helpers';
 import { LastPaidBill } from './last-paid-bill';
-import { DAY_WORDS_PATTERN, SALARY_LABELS, WEEKDAY_NAME_PATTERN } from './period-calendar.constant';
-import {
-  dayBills,
-  formatDayWords,
-  predictedCharges,
-  previousCredit,
-} from './period-calendar.helpers';
+import { DAY_WORDS_PATTERN } from '@/constants/calendar.constant';
+import { FN_UTILS_DATE } from '@/lib/date';
+import { SALARY_LABELS, WEEKDAY_NAME_PATTERN } from './period-calendar.constant';
+import { dayBills, predictedCharges, previousCredit } from './period-calendar.helpers';
 
 export const DayDetailDialog = ({
   cell,
@@ -51,8 +48,10 @@ export const DayDetailDialog = ({
     >
       <DialogContent className="max-h-[85dvh] overflow-y-auto" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
-          <DialogTitle>{formatDayWords(cell.day, DAY_WORDS_PATTERN)}</DialogTitle>
-          <DialogDescription>{formatDayWords(cell.day, WEEKDAY_NAME_PATTERN)}</DialogDescription>
+          <DialogTitle>{FN_UTILS_DATE.formatDayWords(cell.day, DAY_WORDS_PATTERN)}</DialogTitle>
+          <DialogDescription>
+            {FN_UTILS_DATE.formatDayWords(cell.day, WEEKDAY_NAME_PATTERN)}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="min-w-0 space-y-4 text-sm">

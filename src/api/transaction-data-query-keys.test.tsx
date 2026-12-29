@@ -7,6 +7,10 @@ import {
   getGetOverviewMoneyFlowQueryKey,
 } from '@/api/generated/hooks/overview/overview';
 import {
+  getGetRecurringTransactionsQueryKey,
+  getGetRecurringTransactionsSuggestionsQueryKey,
+} from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
+import {
   getGetTransactionsQueryKey,
   getGetTransactionsSummaryQueryKey,
 } from '@/api/generated/hooks/transactions/transactions';
@@ -57,9 +61,13 @@ vi.mock('@/api/generated/hooks/accounts/accounts', async (importOriginal) => ({
 vi.mock('@/api/generated/hooks/categories/categories', () => ({
   useGetCategories: () => ({ data: { data: [] }, isLoading: false }),
 }));
-vi.mock('@/api/generated/hooks/recurring-transactions/recurring-transactions', () => ({
-  useGetRecurringTransactions: () => ({ data: { data: [] } }),
-}));
+vi.mock(
+  '@/api/generated/hooks/recurring-transactions/recurring-transactions',
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useGetRecurringTransactions: () => ({ data: { data: [] } }),
+  })
+);
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-query')>()),
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
@@ -74,6 +82,8 @@ const EVERY_KEY = [
   getGetOverviewCardBillsQueryKey(),
   getGetOverviewCardBillsHistoryQueryKey(),
   getGetOverviewMoneyFlowQueryKey(),
+  getGetRecurringTransactionsQueryKey(),
+  getGetRecurringTransactionsSuggestionsQueryKey(),
   ...freeBalanceQueryKeys(),
 ];
 
@@ -89,7 +99,7 @@ afterEach(() => {
 });
 
 describe('transactionDataQueryKeys', () => {
-  it('covers bills, spending, periods, transactions, the money flow and the free balance', () => {
+  it('covers bills, spending, periods, transactions, the money flow, the recurring data and the free balance', () => {
     for (const key of EVERY_KEY) expect(transactionDataQueryKeys()).toContainEqual(key);
   });
 });

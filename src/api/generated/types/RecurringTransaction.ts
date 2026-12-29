@@ -94,6 +94,10 @@ export type RecurringTransaction = {
   /**
    * @type string
    */
+  statementKey: string | null;
+  /**
+   * @type string
+   */
   createdAt: string;
   /**
    * @type string

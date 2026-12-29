@@ -63,19 +63,6 @@ export const insightsFor = (months: number[], periodId?: string): FinancialInsig
   };
 };
 
-export const candidate = {
-  title: 'Streaming Exemplo',
-  categoryId: FOOD,
-  categoryName: 'Lazer',
-  averageAmount: 3000,
-  occurrences: 3,
-  cadence: 'monthly',
-  firstDate: '2026-08-05T03:00:00.000Z',
-  lastDate: '2026-10-05T03:00:00.000Z',
-  nextEstimatedDate: '2026-11-05T03:00:00.000Z',
-  monthlyCost: 3000,
-};
-
 export const answerWith =
   (months: number[] = [9, 10, 11]) =>
   async (config: AxiosRequestConfig) => {

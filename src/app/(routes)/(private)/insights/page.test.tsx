@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubChartSize } from '../accounts/money-flow-section.test-utils';
 import {
   answerWith,
-  candidate,
   createClient,
   EXTRAS,
   FOOD,
@@ -42,7 +41,8 @@ let client: QueryClient;
 let width = 1280;
 
 const INSIGHTS_ERROR = 'Não foi possível carregar os gastos.';
-const SUBSCRIPTIONS_ERROR = 'Não foi possível carregar as possíveis assinaturas.';
+
+const repeated = { title: 'Streaming Exemplo', cadence: 'monthly' };
 
 const chart = () => screen.findByRole('group', { name: 'Gastos por categoria em cada período' });
 const panel = () => screen.getByRole('complementary', { name: 'Detalhes dos gastos' });
@@ -574,50 +574,19 @@ describe('InsightsPage entries link while the period differs', () => {
   });
 });
 
-describe('InsightsPage subscriptions', () => {
-  const answering = (subscriptions: () => unknown) =>
+describe('InsightsPage without the repeated entries', () => {
+  // A lista do que se repete mora em Recorrentes.
+  it('neither asks for them nor shows them', async () => {
     mocks.request.mockImplementation(async (config: AxiosRequestConfig) => {
-      if (config.url === '/transactions/subscriptions') return { data: subscriptions() };
-      if (config.url === '/recurring-transactions/from-subscription') {
-        return { data: { nextExecution: '2026-11-05T03:00:00.000Z' } };
-      }
+      if (config.url === '/transactions/subscriptions') return { data: { data: [repeated] } };
       return answerWith()(config);
     });
-  const title = 'Possíveis assinaturas';
-
-  it('has no block without candidates', async () => {
     await enter();
+    await summary();
 
-    expect(screen.queryByText(title)).not.toBeInTheDocument();
-  });
-
-  it('lists the candidates and converts one', async () => {
-    answering(() => [candidate]);
-    await enter();
-
-    expect(await screen.findByRole('heading', { level: 2, name: title })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Converter em recorrente/ }));
-
-    await waitFor(() =>
-      expect(mocks.request.mock.calls.map(([config]) => config.url)).toContain(
-        '/recurring-transactions/from-subscription'
-      )
+    expect(mocks.request.mock.calls.map(([config]) => config.url)).not.toContain(
+      '/transactions/subscriptions'
     );
-  });
-
-  it('says it failed and tries again', async () => {
-    let isDown = true;
-    answering(() => {
-      if (isDown) throw new Error('down');
-      return [candidate];
-    });
-    await enter();
-
-    expect(await screen.findByText(SUBSCRIPTIONS_ERROR)).toBeInTheDocument();
-    isDown = false;
-    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
-
-    expect(await screen.findByText(candidate.title)).toBeInTheDocument();
-    expect(screen.queryByText(SUBSCRIPTIONS_ERROR)).not.toBeInTheDocument();
+    expect(screen.queryByText('Possíveis assinaturas')).not.toBeInTheDocument();
   });
 });

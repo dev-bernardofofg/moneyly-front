@@ -17,7 +17,7 @@ import { useEffect, useRef } from 'react';
 import { trayFiles } from './check-in-file-tray.helpers';
 import { describeFileHints } from './check-in-row-status.helpers';
 import { MAX_ACCOUNT_BUTTONS } from './check-in.constant';
-import { useFocusHandOff } from './use-focus-hand-off';
+import { useFocusHandOff } from '@/hooks/use-focus-hand-off';
 
 export const CheckInFileTray = ({
   files,
