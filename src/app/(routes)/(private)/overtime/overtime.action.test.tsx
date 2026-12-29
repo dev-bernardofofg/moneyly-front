@@ -1,115 +1,167 @@
+import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import type { IWrapperProps } from '@/types/components-dialogs.type';
+import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useOvertimeAction } from './overtime.action';
+import { answerOvertime } from './overtime.fixtures';
 
-const mocks = vi.hoisted(() => ({
-  listParams: vi.fn(),
-  summaryParams: vi.fn(),
-}));
+const mocks = vi.hoisted(() => ({ request: vi.fn(), invalidate: vi.fn() }));
 
-vi.mock('@/api/generated/hooks/overtime/overtime', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  useGetOvertime: (params: object) => {
-    mocks.listParams(params);
-    return { data: undefined, isLoading: false, isFetching: false };
-  },
-  useGetOvertimeSummary: (params: object) => {
-    mocks.summaryParams(params);
-    return { data: undefined, isLoading: false };
-  },
-}));
+vi.mock('@/lib/axios-instance', () => ({ customInstance: mocks.request }));
+vi.mock('@/contexts', () => ({ queryClient: { invalidateQueries: mocks.invalidate } }));
 
-const wrapper = (searchParams: string) => {
-  const Wrapper = ({ children }: IWrapperProps) => (
-    <NuqsTestingAdapter searchParams={searchParams}>{children}</NuqsTestingAdapter>
-  );
-  return Wrapper;
+let client: QueryClient;
+
+const renderAction = async (searchParams = '') => {
+  const view = renderHook(() => useOvertimeAction(), {
+    wrapper: ({ children }: PropsWithChildren) => (
+      <NuqsTestingAdapter searchParams={searchParams} hasMemory>
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      </NuqsTestingAdapter>
+    ),
+  });
+  await waitFor(() => expect(view.result.current.isLoading).toBe(false));
+  await waitFor(() => expect(view.result.current.companies).not.toBeNull());
+  return view;
 };
+
+const listRequests = () =>
+  mocks.request.mock.calls.filter(([config]) => config.url === '/overtime/');
+
+const ids = (records: OvertimeRecord[]) => records.map((record) => record.id);
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime('2026-12-18T15:00:00Z');
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  mocks.request.mockImplementation(answerOvertime());
 });
 
 afterEach(() => {
   cleanup();
+  client.clear();
   vi.useRealTimers();
-  mocks.listParams.mockClear();
-  mocks.summaryParams.mockClear();
+  vi.resetAllMocks();
 });
 
 describe('useOvertimeAction', () => {
-  it('starts on the current month and sends it to the list and the summary', () => {
-    const { result } = renderHook(() => useOvertimeAction(), { wrapper: wrapper('') });
+  it('starts on the current month', async () => {
+    const { result } = await renderAction();
 
     expect(result.current.monthYear).toEqual({ month: 12, year: 2026 });
-    expect(mocks.listParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ month: 12, year: 2026, companyId: undefined })
-    );
-    expect(mocks.summaryParams).toHaveBeenLastCalledWith({ month: 12, year: 2026 });
+    expect(result.current.today).toBe('2026-12-18');
+    expect(ids(result.current.records)).toEqual(['2026-12-12-cambui', '2026-12-10-farol']);
+    expect(result.current.history).toHaveLength(8);
+    expect(result.current.selectedDay).toBe('2026-12-12');
   });
 
-  it('sends the chosen month to the list and the summary', () => {
-    const { result } = renderHook(() => useOvertimeAction(), { wrapper: wrapper('') });
-
-    act(() => result.current.setMonthYear({ month: 1, year: 2027 }));
-
-    expect(result.current.monthYear).toEqual({ month: 1, year: 2027 });
-    expect(mocks.listParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ month: 1, year: 2027 })
-    );
-    expect(mocks.summaryParams).toHaveBeenLastCalledWith({ month: 1, year: 2027 });
-  });
-
-  it('goes back to page 1 when the month changes', () => {
-    const { result } = renderHook(() => useOvertimeAction(), {
-      wrapper: wrapper('?page=3&limit=10'),
-    });
-    expect(result.current.paginationParams.page).toBe(3);
+  it('changes month without a new request', async () => {
+    const { result } = await renderAction('?page=3&limit=10');
 
     act(() => result.current.setMonthYear({ month: 11, year: 2026 }));
 
+    expect(ids(result.current.records)).toEqual(['2026-11-05-farol']);
     expect(result.current.paginationParams.page).toBe(1);
-    expect(mocks.listParams).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1 }));
+    expect(listRequests()).toHaveLength(1);
   });
 
-  it('sends the chosen company to the list and goes back to page 1', async () => {
-    const { result } = renderHook(() => useOvertimeAction(), {
-      wrapper: wrapper('?page=3&limit=10'),
+  it('resets the filter when the month lacks the company', async () => {
+    const { result } = await renderAction();
+
+    act(() => result.current.toggleCompany('cambui'));
+    expect(result.current.companyId).toBe('cambui');
+    expect(ids(result.current.records)).toEqual(['2026-12-12-cambui']);
+    expect(result.current.monthRecords).toHaveLength(2);
+    expect(result.current.slices.map((slice) => slice.companyId)).toEqual(['farol', 'cambui']);
+
+    act(() => result.current.setMonthYear({ month: 11, year: 2026 }));
+    expect(result.current.companyId).toBeNull();
+    expect(ids(result.current.records)).toEqual(['2026-11-05-farol']);
+
+    act(() => result.current.setMonthYear({ month: 12, year: 2026 }));
+    expect(result.current.companyId).toBeNull();
+  });
+
+  it('keeps a removed company filterable and clearable', async () => {
+    const { result } = await renderAction();
+    act(() => result.current.setMonthYear({ month: 10, year: 2026 }));
+
+    act(() => result.current.toggleCompany('mares'));
+
+    expect(result.current.companyId).toBe('mares');
+    expect(ids(result.current.records)).toEqual(['2026-10-06-mares']);
+    expect(ids(result.current.scopedRecords)).toEqual(['2026-10-06-mares']);
+
+    act(() => result.current.clearCompany());
+    expect(result.current.companyId).toBeNull();
+    expect(result.current.records).toHaveLength(2);
+
+    act(() => result.current.toggleCompany('mares'));
+    act(() => result.current.toggleCompany('mares'));
+    expect(result.current.companyId).toBeNull();
+  });
+
+  it('goes to the page of the picked day', async () => {
+    const { result } = await renderAction('?limit=1');
+
+    act(() => result.current.pickDay('2026-12-10'));
+
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(2));
+    expect(result.current.pickedDay).toBe('2026-12-10');
+    expect(result.current.selectedDay).toBe('2026-12-10');
+    expect(ids(result.current.pageRecords)).toEqual(['2026-12-10-farol']);
+
+    act(() => result.current.setMonthYear({ month: 11, year: 2026 }));
+
+    expect(result.current.pickedDay).toBeNull();
+    expect(result.current.selectedDay).toBe('2026-11-05');
+  });
+
+  it('forgets the picked day when the filter changes', async () => {
+    const { result } = await renderAction();
+    act(() => result.current.pickDay('2026-12-10'));
+
+    act(() => result.current.toggleCompany('cambui'));
+
+    expect(result.current.pickedDay).toBeNull();
+    expect(result.current.selectedDay).toBe('2026-12-12');
+  });
+
+  it('cuts a page above the last one', async () => {
+    const { result } = await renderAction('?page=9&limit=10');
+
+    expect(result.current.paginationParams).toEqual({
+      page: 1,
+      limit: 10,
+      total: 2,
+      totalPages: 1,
     });
-    await waitFor(() => expect(result.current.paginationParams.page).toBe(3));
-
-    act(() => result.current.setCompanyFilter('company-1'));
-
-    await waitFor(() => expect(result.current.paginationParams.page).toBe(1));
-    expect(mocks.listParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ page: 1, companyId: 'company-1' })
-    );
+    expect(result.current.pageRecords).toHaveLength(2);
   });
 
-  it('asks for every company when the filter goes back to all', () => {
-    const { result } = renderHook(() => useOvertimeAction(), { wrapper: wrapper('') });
-    act(() => result.current.setCompanyFilter('company-1'));
-
-    act(() => result.current.setCompanyFilter('all'));
-
-    expect(mocks.listParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ companyId: undefined })
-    );
-  });
-
-  it('keeps the initial month when the real month turns', () => {
-    const { result, rerender } = renderHook(() => useOvertimeAction(), { wrapper: wrapper('') });
-    expect(result.current.monthYear).toEqual({ month: 12, year: 2026 });
+  it('keeps the month when the real month turns', async () => {
+    const { result, rerender } = await renderAction();
 
     vi.setSystemTime('2027-01-01T12:00:00Z');
     rerender();
 
     expect(result.current.monthYear).toEqual({ month: 12, year: 2026 });
-    expect(mocks.listParams).toHaveBeenLastCalledWith(
-      expect.objectContaining({ month: 12, year: 2026 })
+    expect(result.current.today).toBe('2026-12-18');
+  });
+
+  it('removes a shift and refreshes the history, the summary and the free balance', async () => {
+    const { result } = await renderAction();
+
+    act(() => result.current.removeRecord('2026-12-10-farol'));
+
+    await waitFor(() => expect(mocks.invalidate).toHaveBeenCalled());
+    const removal = mocks.request.mock.calls.find(([config]) => config.method === 'DELETE');
+    expect(removal?.[0].url).toBe('/overtime/2026-12-10-farol');
+    const keys = mocks.invalidate.mock.calls.map(([filters]) => filters.queryKey[0]);
+    expect(keys).toEqual(
+      expect.arrayContaining(['/overtime/', '/overtime/summary', '/overview/forecast'])
     );
   });
 });

@@ -63,3 +63,31 @@ export const CHART_END_LABEL = { lift: 12, shift: 8, drop: 5 } as const;
 export const LINE_DASH = { previous: '6 5', average: '0.1 6', guide: '2 3' } as const;
 export const CHART_AREA_OPACITY = 0.34;
 export const CHART_POINT_RADIUS = 5;
+
+export const FULL_DATE_PATTERN = 'dd/MM/yyyy';
+// O BaseTable não sabe de dia escolhido: a célula leva a marca e o contêiner pinta a linha e o cartão.
+export const PICKED_ROWS_CLASS = [
+  '[&_tr:has([data-picked])]:bg-highlight',
+  '[&_li:has([data-picked])]:bg-highlight',
+  '[&_li:has([data-picked])]:border-primary-strong',
+  '[&_tr:has([data-picked])>td:first-child]:shadow-[inset_3px_0_0_hsl(var(--primary-strong))]',
+].join(' ');
+export const HISTORY_ERROR_MESSAGE = 'Não foi possível carregar as horas extras.';
+export const TOTAL_LABEL = 'Total do mês';
+// As mesmas medidas da tela carregada, para nada pular quando o histórico chega.
+export const SKELETON_PANELS = [
+  {
+    id: 'top',
+    className:
+      'grid auto-rows-[300px] gap-3 md:h-[386px] md:auto-rows-auto md:grid-cols-[304px_minmax(0,1fr)]',
+    panels: ['gauge', 'rhythm'],
+  },
+  {
+    id: 'bottom',
+    className:
+      'grid auto-rows-[262px] gap-3 tablet:grid-cols-2 tablet:[&>:first-child]:col-span-2 xl:grid-cols-[1.35fr_1fr_0.95fr] xl:[&>:first-child]:col-span-1',
+    panels: ['months', 'calendar', 'day'],
+  },
+] as const;
+export const VIEW_TAB_CLASS =
+  'h-[38px] flex-1 gap-2 rounded-[9px] px-4 data-[state=active]:bg-muted data-[state=active]:font-semibold data-[state=active]:shadow-none tablet:h-8 tablet:flex-none';

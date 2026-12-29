@@ -73,6 +73,18 @@ describe('useOvertimeRecords', () => {
     expect(result.current.hasError).toBe(false);
   });
 
+  it('keeps the error, busy, while retrying a failed first load', async () => {
+    mocks.request.mockRejectedValueOnce(new Error('down'));
+    const { result } = renderRecords();
+    await waitFor(() => expect(result.current.hasError).toBe(true));
+    mocks.request.mockReturnValue(new Promise(() => {}));
+
+    act(() => result.current.retry());
+
+    await waitFor(() => expect(result.current.isRetrying).toBe(true));
+    expect(result.current.hasError).toBe(true);
+  });
+
   it('refetches after invalidating the overtime key', async () => {
     const { result } = renderRecords();
     await waitFor(() => expect(result.current.records).toEqual([{ id: 'a' }]));

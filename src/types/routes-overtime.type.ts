@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { Company } from '@/api/generated/types/Company';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
 import type { IDeltaPill } from '@/types/components-cards.type';
@@ -39,6 +39,7 @@ export interface IOvertimeRecordsState {
   records: OvertimeRecord[] | null;
   isLoading: boolean;
   hasError: boolean;
+  isRetrying: boolean;
   retry: () => void;
 }
 
@@ -59,9 +60,12 @@ export interface IOvertimeReportProps {
 
 export interface IOvertimeTableProps extends IBaseTableOptions {
   records: OvertimeRecord[];
-  isLoading: boolean;
-  /** Total do mês inteiro (todas as páginas), não só das linhas visíveis. */
-  totals?: IOvertimeTotals | null;
+  totals: IOvertimeTotals;
+  totalLabel: string;
+  companies: Company[] | null;
+  pickedDay: string | null;
+  emptyState: ReactNode;
+  onRemove: (id: string) => void;
 }
 
 export interface IMonthYear {
@@ -201,11 +205,18 @@ export interface IOvertimeMonthNavigatorProps {
   onChange: (next: IMonthYear) => void;
 }
 
+export interface IFabActionMock {
+  label: string;
+  dialogTitle?: string;
+  dialogDescription?: string;
+  children: ReactNode;
+}
+
 export interface IHeaderMockProps {
   title: string;
   showPeriod?: boolean;
   actions: ReactNode[];
-  fabActions: { label: string; children: ReactNode }[];
+  fabActions: IFabActionMock[];
 }
 
 export interface IMenuMockProps {
@@ -305,4 +316,79 @@ export interface IRhythmChartProps {
 
 export interface IRhythmPanelProps extends IRhythmChartProps {
   swapKey: string;
+}
+
+export interface IShiftFixtureInput {
+  day: string;
+  hours: number;
+  companyId?: string;
+}
+
+export type OvertimeView = 'rhythm' | 'list';
+
+export interface IOvertimeToolbarProps {
+  monthYear: IMonthYear;
+  onChangeMonth: (next: IMonthYear) => void;
+  // Abaixo de 997 px as abas vêm antes do resumo, como na tela.
+  isStacked: boolean;
+  summary: IOvertimeListSummary | null;
+  companyName: string | null;
+  onClearCompany: () => void;
+  // null enquanto o histórico não carregou.
+  count: number | null;
+  tabsRef: Ref<HTMLDivElement>;
+}
+
+export interface IOvertimeListSummary {
+  totals: string;
+  salaryMonth: string;
+}
+
+export interface IOvertimeExportActionsProps {
+  isExportingPdf: boolean;
+  onPdf: () => void;
+  onCsv: () => void;
+}
+
+export interface IUseOvertimeExportInput {
+  monthYear: IMonthYear;
+  companyId: string | null;
+  companyName?: string;
+}
+
+export interface IOvertimeRhythmViewProps {
+  monthYear: IMonthYear;
+  today: string;
+  isMobile: boolean;
+  scopedRecords: OvertimeRecord[];
+  records: OvertimeRecord[];
+  history: IMonthData[];
+  slices: ICompanySlice[];
+  companies: Company[] | null;
+  companyId: string | null;
+  companyName: string | null;
+  selectedDay: string;
+  nextPayment: INextPayment | null;
+  isForecastLoading: boolean;
+  onSelectMonth: (next: IMonthYear) => void;
+  onToggleCompany: (companyId: string) => void;
+  onPickDay: (day: string) => void;
+  onRemove: (id: string) => void;
+  onSeeList: () => void;
+}
+
+export interface IMutationOptionsMock {
+  mutation: IMutationSuccessMock;
+}
+
+export interface IMutationSuccessMock {
+  onSuccess: () => void;
+}
+
+export interface IOvertimeHeaderProps extends IOvertimeExportActionsProps {
+  monthYear: IMonthYear;
+}
+
+export interface IOvertimeEmptyMonthProps {
+  monthYear: IMonthYear;
 }
