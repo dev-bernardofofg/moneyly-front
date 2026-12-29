@@ -8,6 +8,8 @@ import {
   activeRecurringLabel,
   ADD_RECURRING_LABEL,
   nextRecurringLabel,
+  PAIRED_AMOUNT_CLASS,
+  PAIRED_BLOCK_CLASS,
   RECURRING_EXPENSE_LABEL,
   RECURRING_INCOME_LABEL,
   RECURRING_SHORTCUT_TITLE,
@@ -38,7 +40,7 @@ export const RecurringShortcut = () => {
       state={shortcutState(toShortcutQuery(recurring))}
       onRetry={() => void recurring.refetch()}
     >
-      <div className="flex min-h-0 flex-1 gap-1">
+      <div className="flex min-h-0 flex-1 flex-wrap gap-1">
         {summary.count === 0 && <ShortcutBlock tone="empty">{ADD_RECURRING_LABEL}</ShortcutBlock>}
         {summary.count > 0 && summary.income === null && (
           <ShortcutBlock tone="muted">
@@ -48,23 +50,19 @@ export const RecurringShortcut = () => {
           </ShortcutBlock>
         )}
         {!!summary.income && (
-          <ShortcutBlock tone="income" weight={summary.income}>
+          <ShortcutBlock tone="income" weight={summary.income} className={PAIRED_BLOCK_CLASS}>
             <span>
               <span aria-hidden>▲</span> {RECURRING_INCOME_LABEL}
             </span>
-            <b className="text-[13px] font-bold tabular-nums tablet:text-base">
-              {compactMoney(summary.income)}
-            </b>
+            <b className={PAIRED_AMOUNT_CLASS}>{compactMoney(summary.income)}</b>
           </ShortcutBlock>
         )}
         {!!summary.expense && (
-          <ShortcutBlock tone="expense" weight={summary.expense}>
+          <ShortcutBlock tone="expense" weight={summary.expense} className={PAIRED_BLOCK_CLASS}>
             <span>
               <span aria-hidden>▼</span> {RECURRING_EXPENSE_LABEL}
             </span>
-            <b className="text-[13px] font-bold tabular-nums tablet:text-base">
-              {compactMoney(summary.expense)}
-            </b>
+            <b className={PAIRED_AMOUNT_CLASS}>{compactMoney(summary.expense)}</b>
           </ShortcutBlock>
         )}
       </div>

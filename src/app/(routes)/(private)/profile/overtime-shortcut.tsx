@@ -10,6 +10,8 @@ import { currentMonthYear, shiftMonth } from '../overtime/overtime-month-navigat
 import {
   ADD_OVERTIME_LABEL,
   OVERTIME_SHORTCUT_TITLE,
+  PAIRED_AMOUNT_CLASS,
+  PAIRED_BLOCK_CLASS,
   SO_FAR_LABEL,
   thanMonthLabel,
   VISIBLE_COMPANIES,
@@ -51,24 +53,31 @@ export const OvertimeShortcut = () => {
         void previous.refetch();
       }}
     >
-      <div className={cn('flex min-h-0 flex-1 gap-1', stacked && 'flex-col')}>
+      <div className={cn('flex min-h-0 flex-1 gap-1', stacked ? 'flex-col' : 'flex-wrap')}>
         {blocks.length === 0 && <ShortcutBlock tone="empty">{ADD_OVERTIME_LABEL}</ShortcutBlock>}
         {blocks.map((block, position) => (
           <ShortcutBlock
             key={block.key}
             tone={position === 0 ? 'highlight' : 'muted'}
-            weight={block.amount}
+            // Em linhas, pesar pelo valor esmagaria as empresas menores até sumirem.
+            weight={stacked ? 1 : block.amount}
             className={
               stacked
-                ? 'min-w-0 flex-row items-center justify-between gap-1 py-0 tablet:py-0'
-                : 'min-w-16'
+                ? 'min-h-min min-w-0 flex-row items-center justify-between gap-1 py-0 tablet:py-0'
+                : PAIRED_BLOCK_CLASS
             }
           >
             {/* w-0 + min-w-full: o nome não alarga o bloco, só o valor. */}
             <span className={cn('truncate', stacked ? 'min-w-0 flex-1' : 'w-0 min-w-full')}>
               {block.name}
             </span>
-            <b className={cn('font-bold tabular-nums', !stacked && 'text-sm tablet:text-base')}>
+            <b
+              className={cn(
+                'font-bold tabular-nums',
+                !stacked && PAIRED_AMOUNT_CLASS,
+                !stacked && 'min-w-[52px] tablet:min-w-12'
+              )}
+            >
               {compactMoney(block.amount)}
             </b>
           </ShortcutBlock>

@@ -201,6 +201,15 @@ describe('RecurringShortcut', () => {
     expect(mocks.request.mock.calls[0]![0].params).toEqual({ includeInactive: false, limit: 100 });
   });
 
+  it('lets the two sides wrap when their amounts do not fit side by side', async () => {
+    show(<RecurringShortcut />);
+
+    await shows('entram');
+    const block = screen.getByText('saem', { exact: false, selector: 'span' }).closest('div')!;
+    expect(block).toHaveClass('min-w-min', 'pb-0.5');
+    expect(block.parentElement).toHaveClass('flex-wrap');
+  });
+
   it('shows a single block when there is only one side', async () => {
     mocks.request.mockImplementation(
       answerWith({
@@ -248,6 +257,32 @@ describe('OvertimeShortcut', () => {
     expect(content()).toContain('Empresa 2R$ 220');
     expect(content()).toContain('dezembro até agora');
     await shows('15% que nov.');
+  });
+
+  const blockOf = (name: string) => screen.getByText(name).parentElement!;
+  const answerCompanies = (amounts: number[]) =>
+    mocks.request.mockImplementation(answerWith({ '/overtime/summary': () => summary(amounts) }));
+
+  it('gives three very unequal companies rows that never go below their text', async () => {
+    answerCompanies([300000, 40000, 2000]);
+    show(<OvertimeShortcut />);
+
+    await shows('Empresa 3R$ 20');
+    ['Empresa 1', 'Empresa 2', 'Empresa 3'].forEach((name) => {
+      expect(blockOf(name)).toHaveClass('min-h-min');
+      expect(blockOf(name)).toHaveStyle({ flexGrow: '1' });
+    });
+  });
+
+  it('never holds a small company narrower than its amount', async () => {
+    answerCompanies([1000000, 120000]);
+    show(<OvertimeShortcut />);
+
+    await shows('Empresa 2R$ 1,2 mil');
+    expect(blockOf('Empresa 2')).toHaveClass('min-w-min');
+    expect(blockOf('Empresa 2')).toHaveStyle({ flexGrow: '120000' });
+    expect(blockOf('Empresa 2').parentElement).toHaveClass('flex-wrap');
+    expect(screen.getByText('R$ 1,2 mil')).toHaveClass('min-w-[52px]', 'tablet:min-w-12');
   });
 
   it('hides the delta when last month fails', async () => {

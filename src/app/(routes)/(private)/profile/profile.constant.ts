@@ -16,6 +16,10 @@ export const SHORTCUT_BLOCK_TONES: Record<ShortcutBlockTone, string> = {
     'items-center justify-center whitespace-normal border border-dashed border-input text-center text-[13px] font-semibold text-primary-strong',
 };
 
+// Lado a lado que não cabe quebra em duas linhas: o respiro e a fonte são o que as deixa caber.
+export const PAIRED_BLOCK_CLASS = 'pt-0 pb-0.5 tablet:pt-0 tablet:pb-1';
+export const PAIRED_AMOUNT_CLASS = 'text-[13px] font-bold tabular-nums xl:text-[16px]';
+
 export const ACCOUNTS_SHORTCUT_TITLE = 'Contas';
 export const RECURRING_SHORTCUT_TITLE = 'Recorrentes';
 export const OVERTIME_SHORTCUT_TITLE = 'Horas extras';
