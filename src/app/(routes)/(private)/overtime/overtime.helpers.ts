@@ -16,7 +16,7 @@ import type {
   IShiftDay,
   IShiftMonth,
 } from '@/types/routes-overtime.type';
-import { shiftMonth } from './overtime-month-navigator.helpers';
+import { monthOfDay, shiftMonth } from './overtime-month-navigator.helpers';
 import {
   AVERAGE_ROUNDING_MINUTES,
   BEST_MONTH_CAPTION,
@@ -31,11 +31,6 @@ import {
 
 export const monthKey = ({ month, year }: IMonthYear): string =>
   `${year}-${String(month).padStart(2, '0')}`;
-
-export const monthOfDay = (day: string): IMonthYear => {
-  const [year, month] = day.split('-').map(Number);
-  return { month, year };
-};
 
 const firstDay = (monthYear: IMonthYear): string => `${monthKey(monthYear)}-01`;
 

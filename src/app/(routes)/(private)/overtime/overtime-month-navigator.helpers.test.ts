@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { currentMonthYear, shiftMonth } from './overtime-month-navigator.helpers';
+import { currentMonthYear, monthOfDay, shiftMonth } from './overtime-month-navigator.helpers';
 
 describe('shiftMonth', () => {
   it('goes from December to January of the next year', () => {
@@ -29,5 +29,11 @@ describe('currentMonthYear', () => {
     vi.useFakeTimers();
     vi.setSystemTime('2027-01-01T01:00:00Z');
     expect(currentMonthYear()).toEqual({ month: 12, year: 2026 });
+  });
+});
+
+describe('monthOfDay', () => {
+  it('reads the month and year of a day', () => {
+    expect(monthOfDay('2027-01-31')).toEqual({ month: 1, year: 2027 });
   });
 });

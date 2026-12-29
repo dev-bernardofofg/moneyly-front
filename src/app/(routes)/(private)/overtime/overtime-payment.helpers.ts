@@ -1,8 +1,8 @@
 import { daysUntilNextPayment } from '@/components/cards/free-balance-section.helpers';
 import { FN_UTILS_DATE } from '@/lib/date';
 import type { IPaymentInput, PaymentNote } from '@/types/routes-overtime.type';
-import { shiftMonth } from './overtime-month-navigator.helpers';
-import { monthKey, monthOfDay } from './overtime.helpers';
+import { monthOfDay, shiftMonth } from './overtime-month-navigator.helpers';
+import { monthKey } from './overtime.helpers';
 
 // As horas do mês M entram no salário do mês M+1.
 export const describePayment = ({ viewed, nextPayment, today }: IPaymentInput): PaymentNote => {
