@@ -9,7 +9,7 @@ import { OVERTIME_HISTORY_KEY } from './overtime.constant';
 export const useOvertimeRecords = (): IOvertimeRecordsState => {
   const { data, isPending, isLoading, isLoadingError, fetchStatus, refetch } = useQuery({
     queryKey: [...getGetOvertimeQueryKey(), OVERTIME_HISTORY_KEY],
-    queryFn: () => fetchOvertimeRecords({}),
+    queryFn: ({ signal }) => fetchOvertimeRecords({}, signal),
   });
 
   let records: IOvertimeRecordsState['records'] = null;

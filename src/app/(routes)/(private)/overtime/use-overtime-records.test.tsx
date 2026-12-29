@@ -109,6 +109,17 @@ describe('useOvertimeRecords', () => {
     await waitFor(() => expect(result.current.records).toEqual([{ id: 'a' }]));
     expect(result.current.hasError).toBe(false);
   });
+
+  it('aborts the running load when the screen unmounts', async () => {
+    mocks.request.mockReturnValue(new Promise(() => {}));
+    const { unmount } = renderRecords();
+    await waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(1));
+    const { signal } = mocks.request.mock.calls[0][0];
+
+    unmount();
+
+    expect(signal?.aborted).toBe(true);
+  });
 });
 
 describe('fetchOvertimeRecords', () => {
@@ -123,5 +134,16 @@ describe('fetchOvertimeRecords', () => {
       { month: 12, year: 2026, companyId: 'company-a', page: 1, limit: 100 },
       { month: 12, year: 2026, companyId: 'company-a', page: 2, limit: 100 },
     ]);
+  });
+
+  it('passes the abort signal to every page', async () => {
+    mocks.request
+      .mockResolvedValueOnce(pageOf(['a'], true))
+      .mockResolvedValueOnce(pageOf(['b'], false));
+    const { signal } = new AbortController();
+
+    await fetchOvertimeRecords({}, signal);
+
+    expect(mocks.request.mock.calls.map(([config]) => config.signal)).toEqual([signal, signal]);
   });
 });
