@@ -1,5 +1,5 @@
 import { getGetOvertimeQueryKey } from '@/api/generated/hooks/overtime/overtime';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -34,6 +34,7 @@ afterEach(() => {
   cleanup();
   client.clear();
   mocks.request.mockReset();
+  onlineManager.setOnline(true);
 });
 
 describe('useOvertimeRecords', () => {
@@ -91,6 +92,21 @@ describe('useOvertimeRecords', () => {
 
     expect(mocks.request).toHaveBeenCalledTimes(2);
     expect(result.current.records).toEqual([{ id: 'a' }]);
+    expect(result.current.hasError).toBe(false);
+  });
+
+  it('reports an error when the first load is paused offline', async () => {
+    onlineManager.setOnline(false);
+    const { result } = renderRecords();
+
+    expect(result.current.hasError).toBe(true);
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.records).toBeNull();
+    expect(mocks.request).not.toHaveBeenCalled();
+
+    act(() => onlineManager.setOnline(true));
+
+    await waitFor(() => expect(result.current.records).toEqual([{ id: 'a' }]));
     expect(result.current.hasError).toBe(false);
   });
 });

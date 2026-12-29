@@ -7,7 +7,7 @@ import { fetchOvertimeRecords } from './overtime-records';
 import { OVERTIME_HISTORY_KEY } from './overtime.constant';
 
 export const useOvertimeRecords = (): IOvertimeRecordsState => {
-  const { data, isLoading, isLoadingError, refetch } = useQuery({
+  const { data, isPending, isLoading, isLoadingError, fetchStatus, refetch } = useQuery({
     queryKey: [...getGetOvertimeQueryKey(), OVERTIME_HISTORY_KEY],
     queryFn: () => fetchOvertimeRecords({}),
   });
@@ -15,10 +15,13 @@ export const useOvertimeRecords = (): IOvertimeRecordsState => {
   let records: IOvertimeRecordsState['records'] = null;
   if (data != null) records = data;
 
+  // Sem rede na primeira carga a consulta pausa: não é carregando nem erro para o TanStack.
+  const unanswered = fetchStatus === 'paused' && isPending;
+
   return {
     records,
     isLoading,
-    hasError: isLoadingError,
+    hasError: isLoadingError || unanswered,
     retry: () => {
       refetch();
     },
