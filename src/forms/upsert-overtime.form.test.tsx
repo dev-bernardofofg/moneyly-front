@@ -122,6 +122,22 @@ describe('UpsertOvertimeForm when editing', () => {
     expect(screen.getByText('R$ 35,00/h, valor deste registro')).toBeInTheDocument();
   });
 
+  it('previews the current rate of another company', () => {
+    companiesQuery.data = {
+      data: [
+        company('company-1', 'Oficina Marés', 3500),
+        company('company-2', 'Ateliê Cambuí', 4200),
+      ],
+    };
+    renderForm({ overtimeRecord: RECORD });
+
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Empresa' }), { key: 'Enter' });
+    fireEvent.click(screen.getByRole('option', { name: 'Ateliê Cambuí' }));
+
+    expect(screen.getByText('R$ 42,00/h, valor atual da empresa')).toBeInTheDocument();
+    expect(screen.getByText('4h15 = R$ 178,50')).toBeInTheDocument();
+  });
+
   it('keeps the record company and offers a retry when the companies fail', () => {
     companiesQuery.data = undefined;
     companiesQuery.isLoadingError = true;
