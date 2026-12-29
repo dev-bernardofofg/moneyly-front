@@ -84,6 +84,16 @@ describe('UpsertAccountForm', () => {
     expect(updateMutate.mock.calls[0]![0].data).toMatchObject({ openingBalanceDate: today() });
   });
 
+  it('refuses a balance with only the minus sign', async () => {
+    renderForm({ account });
+
+    changeBalance('-');
+    submit('Atualizar');
+
+    expect(await screen.findByText('Informe o valor do saldo')).toBeInTheDocument();
+    expect(updateMutate).not.toHaveBeenCalled();
+  });
+
   it('keeps the saved date when the balance does not change', async () => {
     renderForm({ account });
 

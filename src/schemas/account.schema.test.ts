@@ -35,4 +35,27 @@ describe('AccountSchema', () => {
     expect(result.success).toBe(true);
     expect(result.data).toMatchObject({ closingDay: 26, dueDay: 7 });
   });
+
+  it('refuses a balance with only the minus sign', () => {
+    const result = AccountSchema.safeParse({
+      name: 'Conta Nubank',
+      type: 'checking',
+      openingBalance: '-',
+      openingBalanceDate: '2026-12-01',
+    });
+
+    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual(['openingBalance']);
+  });
+
+  it('ignores a minus sign left in the balance of a credit card', () => {
+    const result = AccountSchema.safeParse({
+      name: 'Cartão Inter',
+      type: 'credit_card',
+      closingDay: 25,
+      dueDay: 5,
+      openingBalance: '-',
+    });
+
+    expect(result.success).toBe(true);
+  });
 });
