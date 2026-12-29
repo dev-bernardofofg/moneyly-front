@@ -17,6 +17,7 @@ import {
   RENAME_LABEL,
   SEE_ENTRIES_LABEL,
   actionName,
+  seeEntriesOfLabel,
 } from './category.constant';
 
 export const CategoryActions = ({ tile, onRemove }: ICategoryActionsProps) => {
@@ -25,7 +26,7 @@ export const CategoryActions = ({ tile, onRemove }: ICategoryActionsProps) => {
   return (
     <div className="grid grid-cols-2 gap-2">
       <Button asChild className="col-span-2 h-11 md:h-10">
-        <Link href={transactionsHref({ category: id })}>
+        <Link href={transactionsHref({ category: id })} aria-label={seeEntriesOfLabel(name)}>
           {SEE_ENTRIES_LABEL}
           <ArrowUpRight aria-hidden className="size-4" />
         </Link>

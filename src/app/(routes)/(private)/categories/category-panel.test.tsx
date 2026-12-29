@@ -59,7 +59,7 @@ describe('CategoryPanel', () => {
     expect(screen.getByText('Do Moneyly, nome fixo')).toBeInTheDocument();
     expect(screen.getByText(money(61000))).toBeInTheDocument();
     expect(screen.getByText(`Sua média: ${money(40000)} · linha tracejada`)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver lançamentos' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Ver lançamentos de Lazer' })).toHaveAttribute(
       'href',
       '/transactions?category=fun'
     );
