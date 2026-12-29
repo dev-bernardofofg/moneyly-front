@@ -80,6 +80,9 @@ const OvertimePage = () => {
     focusTab('list');
   };
 
+  let otherView: OvertimeView = 'list';
+  if (view === 'list') otherView = 'rhythm';
+
   // Sem deslocamento na lista: um translate, mesmo de passagem, prende a paginação fixa dentro dela.
   let swapClass: string | undefined;
   if (view === 'list') swapClass = 'translate-none!';
@@ -157,6 +160,8 @@ const OvertimePage = () => {
             </SwapFade>
           )}
         </TabsContent>
+        {/* A outra aba também precisa do painel que o aria-controls dela aponta. */}
+        <TabsContent value={otherView} forceMount hidden />
       </Tabs>
     </Fade>
   );

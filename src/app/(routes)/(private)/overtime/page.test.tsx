@@ -259,6 +259,24 @@ describe('OvertimePage', () => {
     expect(marked).toHaveTextContent('10/12/2026');
   });
 
+  it('gives every tab a panel to control, showing only the current one', async () => {
+    renderPage();
+    await loaded();
+
+    for (const name of [/^Ritmo/, /^Plantões/]) {
+      fireEvent.mouseDown(tab(name));
+      const panels = screen
+        .getAllByRole('tab')
+        .map((item) => document.getElementById(item.getAttribute('aria-controls')!));
+      expect(panels).not.toContain(null);
+      expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
+      expect(screen.getByRole('tabpanel')).toHaveAttribute(
+        'id',
+        tab(name).getAttribute('aria-controls')!
+      );
+    }
+  });
+
   it('offers to register on an empty month of the list', async () => {
     renderPage();
     await loaded();
