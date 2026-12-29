@@ -27,6 +27,17 @@ describe('chooseTarget', () => {
   });
 });
 
+describe('chooseTarget while the incomes load', () => {
+  const still = { cards: [], shelf: groups.shelf };
+
+  it('chooses nothing until there is a target, but keeps what the person chose', () => {
+    const waiting = { groups: still, hasUndetailed: false, isAwaiting: true };
+
+    expect(chooseTarget({ ...waiting, keptId: null })).toBeNull();
+    expect(chooseTarget({ ...waiting, keptId: 'pets' })).toBe('pets');
+  });
+});
+
 describe('shelfNote', () => {
   it.each([
     [{ amount: 0, average: 19200 }, 'média R$ 192'],

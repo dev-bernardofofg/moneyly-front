@@ -1,5 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { CategoryPanelSkeleton } from './category-panel-skeleton';
 import {
   CARD_GRID_CLASS,
   CARD_SKELETON_IDS,
@@ -25,10 +26,8 @@ export const CategoriesSkeleton = () => (
         ))}
       </div>
     </div>
-    <div className={cn(CATEGORY_PANEL_CLASS, 'gap-3')}>
-      <Skeleton className="h-12 w-44 shrink-0" />
-      <Skeleton className="h-10 w-36 shrink-0" />
-      <Skeleton className="min-h-[170px] flex-1" />
+    <div className={CATEGORY_PANEL_CLASS}>
+      <CategoryPanelSkeleton />
     </div>
   </div>
 );

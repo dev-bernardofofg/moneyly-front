@@ -1,10 +1,13 @@
 import type { ICategoryViewProps } from '@/types/routes-categories.type';
 import { CategoryPanel } from './category-panel';
+import { CategoryPanelSkeleton } from './category-panel-skeleton';
 import { isTileLoading } from './category.helpers';
 import { UndetailedPanel } from './undetailed-panel';
 
 export const CategoryDetail = ({ view }: ICategoryViewProps) => {
   const { selected, undetailed, period } = view;
+
+  if (view.isAwaitingTarget) return <CategoryPanelSkeleton />;
 
   if (!selected) {
     if (!undetailed || !period) return null;

@@ -214,6 +214,34 @@ describe('CategoriesPage', () => {
     expect(screen.queryByTestId('income-card-skeleton')).not.toBeInTheDocument();
   });
 
+  it('waits for the incomes before choosing when nothing has a card yet', async () => {
+    const waiting: (() => void)[] = [];
+    answer((config) => {
+      if (config.url === '/overview/money-flow') {
+        return new Promise((resolve) => waiting.push(() => resolve(server(config))));
+      }
+      if (config.url !== '/overview/insights') return undefined;
+      return server(config).then((body) => {
+        const { data } = body as IInsightsBody;
+        const history = data.history.map((item) => ({ ...item, categories: [] }));
+        const spending = { ...data.spending, expense: 0 };
+        return { data: { ...data, history, spending, categories: [] } };
+      });
+    });
+    renderPage(client);
+
+    expect(await screen.findByTestId('income-card-skeleton')).toBeInTheDocument();
+    expect(inPanel().getByTestId('category-panel-skeleton')).toBeInTheDocument();
+    expect(inPanel().queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { pressed: true })).not.toBeInTheDocument();
+
+    await waitFor(() => expect(waiting).toHaveLength(3));
+    await act(async () => waiting.forEach((finish) => finish()));
+
+    expect(await panelTitle('Salário')).toBeInTheDocument();
+    expect(screen.queryByTestId('category-panel-skeleton')).not.toBeInTheDocument();
+  });
+
   it('gives a card to the spending of an income category without income', async () => {
     answer((config) => {
       if (config.url === '/overview/money-flow' && config.params.periodId === 'p11') {

@@ -16,12 +16,18 @@ import {
 import { movedOnlyOtherSide, otherSideLabel, wholeMoney } from './category.helpers';
 
 // A escolhida pela pessoa, se ainda está na tela; senão a primeira da ordem.
-export const chooseTarget = ({ keptId, groups, hasUndetailed }: IChooseInput): string | null => {
+export const chooseTarget = ({
+  keptId,
+  groups,
+  hasUndetailed,
+  isAwaiting,
+}: IChooseInput): string | null => {
   const ids = groups.cards.map((tile) => tile.id);
   if (hasUndetailed) ids.push(UNDETAILED_ID);
   ids.push(...groups.shelf.map((tile) => tile.id));
   if (keptId && ids.includes(keptId)) return keptId;
-  if (ids.length === 0) return null;
+  // O cartão de entrada ainda vem: escolher da prateleira trocaria o painel sozinho depois.
+  if (isAwaiting || ids.length === 0) return null;
   return ids[0]!;
 };
 

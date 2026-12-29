@@ -67,7 +67,7 @@ const CategoriesPage = () => {
         {!view.isLoading && !view.listError && (
           <div className={CATEGORY_LAYOUT_CLASS}>
             <CategoryBoard view={view} />
-            {view.isWide && view.selectedId && (
+            {view.isWide && (view.selectedId || view.isAwaitingTarget) && (
               <aside aria-label={CATEGORY_DETAIL_LABEL} className={CATEGORY_PANEL_CLASS}>
                 <CategoryDetail view={view} />
               </aside>

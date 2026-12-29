@@ -243,6 +243,8 @@ export interface ICategoryView extends ICategoryLoading {
   unposted: number;
   selectableIds: string[];
   hasIncomeSkeleton: boolean;
+  // Ainda não há o que escolher: o painel espera.
+  isAwaitingTarget: boolean;
   hasIncome: boolean;
   // Nem gasto nem entrada no período.
   hasNothingPosted: boolean;
@@ -293,6 +295,8 @@ export interface IChooseInput {
   keptId: string | null;
   groups: ICategoryGroups;
   hasUndetailed: boolean;
+  // Nada tem cartão ainda e as entradas estão carregando.
+  isAwaiting?: boolean;
 }
 
 export interface IRemovalInput {

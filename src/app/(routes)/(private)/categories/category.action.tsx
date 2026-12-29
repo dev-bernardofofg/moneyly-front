@@ -78,7 +78,9 @@ export const useCategoryAction = (): ICategoryView => {
     insights.categories.forEach((row) => spentById.set(row.categoryId, row.amount));
   }
 
-  const selectedId = chooseTarget({ keptId, groups, hasUndetailed: undetailed !== null });
+  const hasUndetailed = undetailed !== null;
+  const isAwaiting = hasIncomeSkeleton && groups.cards.length === 0 && !hasUndetailed;
+  const selectedId = chooseTarget({ keptId, groups, hasUndetailed, isAwaiting });
   const found = tiles.find((tile) => tile.id === selectedId);
   let selected: ICategoryView['selected'] = null;
   if (found) selected = found;
@@ -144,6 +146,7 @@ export const useCategoryAction = (): ICategoryView => {
     valuesLoading,
     incomeLoading,
     hasIncomeSkeleton,
+    isAwaitingTarget: isAwaiting && selectedId === null,
     hasIncome,
     hasNothingPosted,
     hiddenError,
