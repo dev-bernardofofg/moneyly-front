@@ -73,17 +73,18 @@ const shiftDay = (changes: Partial<IShiftDay> = {}): IShiftDay => ({
 const renderPanel = (day = shiftDay(), records = [evening, morning, otherDay]) => {
   const onRemove = vi.fn();
   const onSeeList = vi.fn();
-  render(
+  const panel = (shown: OvertimeRecord[]) => (
     <DayPanel
       swapKey={day.day}
       day={day}
-      records={records}
+      records={shown}
       companies={companies}
       onRemove={onRemove}
       onSeeList={onSeeList}
     />
   );
-  return { onRemove, onSeeList };
+  const view = render(panel(records));
+  return { onRemove, onSeeList, rerender: (next: OvertimeRecord[]) => view.rerender(panel(next)) };
 };
 
 describe('DayPanel', () => {
@@ -128,6 +129,34 @@ describe('DayPanel', () => {
     expect(screen.getByRole('dialog', { name: 'Remover hora extra' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
     expect(onRemove).toHaveBeenCalledWith('noite');
+  });
+
+  it('moves focus to the day title when the removed shift leaves the list', () => {
+    const { rerender } = renderPanel();
+    const trash = screen.getByRole('button', {
+      name: 'Remover plantão de 29/12, 18:30, Estúdio Farol',
+    });
+
+    fireEvent.click(trash);
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+    trash.focus();
+    rerender([morning, otherDay]);
+
+    expect(screen.getByRole('heading', { name: 'Ter, 29 de dez' })).toHaveFocus();
+  });
+
+  it('does not take focus when it already moved elsewhere', () => {
+    const { rerender } = renderPanel();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remover plantão de 29/12, 18:30, Estúdio Farol' })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+    const link = screen.getByRole('button', { name: 'Ver na lista' });
+    link.focus();
+    rerender([morning, otherDay]);
+
+    expect(link).toHaveFocus();
   });
 
   it('labels a removed company', () => {

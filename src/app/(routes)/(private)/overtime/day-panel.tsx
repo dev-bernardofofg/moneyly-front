@@ -9,6 +9,7 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { IDayPanelProps } from '@/types/routes-overtime.type';
 import { PencilIcon, Trash2 } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import {
   capitalizeFirst,
   companyLabel,
@@ -35,6 +36,23 @@ export const DayPanel = ({
   onRemove,
   onSeeList,
 }: IDayPanelProps) => {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const removedIdRef = useRef<string | null>(null);
+
+  // A linha removida só sai quando a lista recarrega, levando junto o botão que tinha o foco.
+  useEffect(() => {
+    const removedId = removedIdRef.current;
+    if (!removedId || records.some((record) => record.id === removedId)) return;
+
+    removedIdRef.current = null;
+    if (document.activeElement === document.body) titleRef.current?.focus();
+  }, [records]);
+
+  const handleRemove = (id: string) => {
+    removedIdRef.current = id;
+    onRemove(id);
+  };
+
   const shifts = records
     .filter((record) => recordDay(record) === day.day)
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
@@ -54,7 +72,13 @@ export const DayPanel = ({
     >
       <SwapFade swapKey={swapKey} className="flex min-h-0 flex-1 flex-col gap-2">
         <div>
-          <h2 className="text-[17px] leading-tight font-semibold">{title}</h2>
+          <h2
+            ref={titleRef}
+            tabIndex={-1}
+            className="rounded-sm text-[17px] leading-tight font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+          >
+            {title}
+          </h2>
           {shifts.length > 0 && (
             <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground tabular-nums">
               {shifts.length > 1 && (
@@ -131,7 +155,7 @@ export const DayPanel = ({
                       <UpsertOvertimeForm overtimeRecord={record} />
                     </BaseDialog>
                     <ConfirmActionForm
-                      onConfirm={() => onRemove(record.id)}
+                      onConfirm={() => handleRemove(record.id)}
                       title="Remover hora extra"
                       description="Tem certeza que deseja remover este registro de hora extra?"
                       trigger={
