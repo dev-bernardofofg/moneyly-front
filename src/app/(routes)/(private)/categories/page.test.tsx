@@ -112,9 +112,12 @@ describe('CategoriesPage', () => {
     expect(screen.queryByRole('list', { name: 'Categorias' })).not.toBeInTheDocument();
 
     mocks.request.mockImplementation(server);
-    fireEvent.click(within(alert).getByRole('button', { name: 'Tentar de novo' }));
+    const retry = within(alert).getByRole('button', { name: 'Tentar de novo' });
+    retry.focus();
+    fireEvent.click(retry);
 
     await ready();
+    expect(document.activeElement).not.toBe(document.body);
   });
 
   it('keeps the categories and the actions when the values fail', async () => {

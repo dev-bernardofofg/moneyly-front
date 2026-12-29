@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { UpsertCategoryForm } from '@/forms/upsert-category.form';
 import { cn } from '@/lib/utils';
 import { Tag } from 'lucide-react';
+import { useRef } from 'react';
 import { CategoriesSkeleton } from './categories-skeleton';
 import { CategoryPanel } from './category-panel';
 import { CategoryPeriod } from './category-period';
@@ -29,6 +30,13 @@ import { HiddenCategories } from './hidden-categories';
 const CategoriesPage = () => {
   const view = useCategoryAction();
   const { tiles, selected, periodId, valuesLoading, isStale } = view;
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  const retryList = () => {
+    // O botão sai da tela ao recarregar: sem isto o foco cairia no body.
+    bodyRef.current?.focus({ preventScroll: true });
+    view.retry();
+  };
 
   let panel: React.ReactNode = null;
   if (selected) {
@@ -73,8 +81,8 @@ const CategoriesPage = () => {
           },
         ]}
       />
-      <div className={CATEGORY_BODY_CLASS}>
-        {view.listError && <BlockError message={LIST_ERROR_MESSAGE} onRetry={view.retry} />}
+      <div ref={bodyRef} tabIndex={-1} className={cn(CATEGORY_BODY_CLASS, 'outline-none')}>
+        {view.listError && <BlockError message={LIST_ERROR_MESSAGE} onRetry={retryList} />}
         {view.isLoading && <CategoriesSkeleton />}
         {!view.isLoading && !view.listError && (
           <div className={cn(CATEGORY_LAYOUT_CLASS, 'min-h-0')}>
