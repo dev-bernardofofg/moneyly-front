@@ -47,11 +47,23 @@ const stubPermission = (permission: NotificationPermission) => {
   vi.stubGlobal('Notification', { permission, requestPermission });
 };
 
+const deferred = () => {
+  let resolve: () => void = () => {};
+  let reject: (error: Error) => void = () => {};
+  const promise = new Promise<void>((done, fail) => {
+    resolve = done;
+    reject = fail;
+  });
+  return { promise, resolve, reject };
+};
+
+const deliverFid = () => mocks.onRegistered.mock.lastCall?.[1]('fid-1');
+
 beforeEach(() => {
   stubPermission('granted');
   mocks.onRegistered.mockReturnValue(() => {});
   // Como o SDK: o FID chega pelo handler montado, não pelo retorno.
-  mocks.register.mockImplementation(async () => mocks.onRegistered.mock.lastCall?.[1]('fid-1'));
+  mocks.register.mockImplementation(async () => deliverFid());
   mocks.unregister.mockResolvedValue(undefined);
   mocks.postDevice.mockResolvedValue({});
   mocks.deleteDevice.mockResolvedValue({});
@@ -187,6 +199,50 @@ describe('PushProvider', () => {
 
     expect(toastError).toHaveBeenCalledWith('Não foi possível desativar as notificações');
     expect(localStorage.getItem('push_opt_out')).toBeNull();
+  });
+
+  it('waits for the device registration in flight before disabling', async () => {
+    const post = deferred();
+    mocks.postDevice.mockReturnValue(post.promise);
+    await mount();
+
+    await click('disable');
+
+    expect(mocks.deleteDevice).not.toHaveBeenCalled();
+
+    await act(async () => post.resolve());
+
+    expect(mocks.deleteDevice).toHaveBeenCalledWith('fid-1');
+    expect(read('profile', 'enabled')).toBe('false');
+    expect(localStorage.getItem('push_fid')).toBeNull();
+  });
+
+  it('waits for the silent registration before disabling', async () => {
+    const silent = deferred();
+    mocks.register.mockImplementation(() => silent.promise.then(deliverFid));
+    await mount();
+
+    await click('disable');
+
+    expect(mocks.unregister).not.toHaveBeenCalled();
+
+    await act(async () => silent.resolve());
+
+    expect(mocks.deleteDevice).toHaveBeenCalledWith('fid-1');
+    expect(read('profile', 'enabled')).toBe('false');
+    expect(localStorage.getItem('push_fid')).toBeNull();
+    expect(localStorage.getItem('push_opt_out')).toBe('1');
+  });
+
+  it('ignores a registration delivered while turned off', async () => {
+    await mount();
+    await click('disable');
+    mocks.postDevice.mockClear();
+
+    await act(async () => deliverFid());
+
+    expect(mocks.postDevice).not.toHaveBeenCalled();
+    expect(read('profile', 'enabled')).toBe('false');
   });
 
   it('throws outside the provider', () => {

@@ -22,7 +22,7 @@ import {
   unregister,
   type Messaging,
 } from 'firebase/messaging';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { toastError } from '@/lib/toast';
 import type { IPushNotifications, PushAction, PushStatus } from '@/types/hooks.type';
@@ -36,6 +36,8 @@ export const usePushRegistration = (): IPushNotifications => {
   const [status, setStatus] = useState<PushStatus>('checking');
   const [fid, setFid] = useState<string | null>(null);
   const [pending, setPending] = useState<PushAction | null>(null);
+  const silentSyncRef = useRef<Promise<void> | null>(null);
+  const deviceSyncRef = useRef<Promise<boolean> | null>(null);
 
   /**
    * register() não devolve o FID — ele chega pelo handler de onRegistered, e o
@@ -46,12 +48,19 @@ export const usePushRegistration = (): IPushNotifications => {
   const attachRegistrationHandlers = useCallback(
     (messaging: Messaging): Array<() => void> => [
       onRegistered(messaging, (registeredFid) => {
-        void postNotificationsDevices({ fid: registeredFid })
+        // O SDK também entrega o FID por conta própria, com os avisos já desligados.
+        if (localStorage.getItem(PUSH_OPT_OUT_STORAGE_KEY)) return;
+
+        deviceSyncRef.current = postNotificationsDevices({ fid: registeredFid })
           .then(() => {
             localStorage.setItem(PUSH_FID_STORAGE_KEY, registeredFid);
             setFid(registeredFid);
+            return true;
           })
-          .catch((error) => console.error('[push] falha ao registrar device', error));
+          .catch((error) => {
+            console.error('[push] falha ao registrar device', error);
+            return false;
+          });
       }),
       onUnregistered(messaging, (removedFid) => {
         localStorage.removeItem(PUSH_FID_STORAGE_KEY);
@@ -95,7 +104,7 @@ export const usePushRegistration = (): IPushNotifications => {
       }
     };
 
-    void setup();
+    silentSyncRef.current = setup();
 
     return () => {
       active = false;
@@ -168,6 +177,10 @@ export const usePushRegistration = (): IPushNotifications => {
   const disable = useCallback(async () => {
     setPending('disable');
     try {
+      // Um registro em andamento terminaria depois e religaria o dispositivo.
+      await silentSyncRef.current;
+      await deviceSyncRef.current;
+
       const storedFid = localStorage.getItem(PUSH_FID_STORAGE_KEY);
 
       const messaging = await getMessagingClient();
