@@ -96,6 +96,19 @@ describe('UpsertOvertimeForm', () => {
     expect(captured.invalidateKeys).toContainEqual(getGetOverviewForecastQueryKey());
   });
 
+  // No mesmo invólucro da animação o space-y do form não separa os dois campos.
+  it('wraps the description apart from the shift and its preview', () => {
+    renderForm();
+
+    const shift = screen.getByRole('button', { name: /início e fim/ });
+    const description = screen.getByLabelText('Descrição (opcional)');
+    const form = shift.closest('form')!;
+    const wrapperOf = (node: Element) =>
+      [...form.firstElementChild!.children].find((child) => child.contains(node));
+
+    expect(wrapperOf(description)).not.toBe(wrapperOf(shift));
+  });
+
   it('does not offer a category the API ignores', () => {
     render(
       <Dialog>

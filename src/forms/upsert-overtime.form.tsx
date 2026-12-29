@@ -134,36 +134,36 @@ export const UpsertOvertimeForm = ({ overtimeRecord, defaultDate }: IUpsertOvert
             />
           )}
           {showCompanySelect && (
-            <>
-              <div>
-                <BaseShiftPicker
-                  control={form.control}
-                  dateName="date"
-                  startName="start"
-                  endName="end"
-                />
-                {/* A região fica sempre montada: criada junto com o texto, o leitor não anuncia. */}
-                <div aria-live="polite" aria-atomic="true">
-                  {hours !== null && preview !== null && (
-                    <div className="mt-3 rounded-xl border border-border bg-highlight px-3 py-2 tabular-nums">
-                      <p className="text-xl font-semibold text-foreground">
-                        {`${formatHoursShort(Math.round(hours * MINUTES_PER_HOUR))} = ${FN_UTILS_NUMBERS.formatCurrency(previewAmount(hours, preview.rate))}`}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {`${FN_UTILS_NUMBERS.formatCurrency(preview.rate)}/h, ${rateSource}`}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-              <BaseInput
+            <div>
+              <BaseShiftPicker
                 control={form.control}
-                name="description"
-                label="Descrição (opcional)"
-                placeholder="Ex: Sprint review extra"
-                maxLength={DESCRIPTION_MAX_LENGTH}
+                dateName="date"
+                startName="start"
+                endName="end"
               />
-            </>
+              {/* A região fica sempre montada: criada junto com o texto, o leitor não anuncia. */}
+              <div aria-live="polite" aria-atomic="true">
+                {hours !== null && preview !== null && (
+                  <div className="mt-3 rounded-xl border border-border bg-highlight px-3 py-2 tabular-nums">
+                    <p className="text-xl font-semibold text-foreground">
+                      {`${formatHoursShort(Math.round(hours * MINUTES_PER_HOUR))} = ${FN_UTILS_NUMBERS.formatCurrency(previewAmount(hours, preview.rate))}`}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {`${FN_UTILS_NUMBERS.formatCurrency(preview.rate)}/h, ${rateSource}`}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          {showCompanySelect && (
+            <BaseInput
+              control={form.control}
+              name="description"
+              label="Descrição (opcional)"
+              placeholder="Ex: Sprint review extra"
+              maxLength={DESCRIPTION_MAX_LENGTH}
+            />
           )}
           <DialogFormFooter
             submitLabel={overtimeRecord ? 'Atualizar' : 'Registrar'}
