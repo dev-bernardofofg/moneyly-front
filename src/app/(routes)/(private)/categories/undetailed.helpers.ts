@@ -3,7 +3,7 @@ import type { IUndetailed } from '@/types/routes-categories.type';
 import { CARD_UNPOSTED_CATEGORY_ID } from '../insights/insights.constant';
 import { categoryIn, chosenItem } from '../insights/panel-comparison.helpers';
 
-export const undetailedOf = (insights: FinancialInsights): IUndetailed | null => {
+export const undetailedShareOf = (insights: FinancialInsights): IUndetailed | null => {
   const item = chosenItem(insights);
   const bill = categoryIn(item, CARD_UNPOSTED_CATEGORY_ID);
   if (!item || !bill || bill.amount <= 0) return null;

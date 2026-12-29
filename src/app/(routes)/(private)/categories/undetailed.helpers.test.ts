@@ -1,7 +1,7 @@
 import type { IHistoryCategory } from '@/types/routes-insights.type';
 import { describe, expect, it } from 'vitest';
 import { historyCategory, historyItem, insightsWith } from '../insights/insights.fixtures';
-import { undetailedOf } from './undetailed.helpers';
+import { undetailedShareOf } from './undetailed.helpers';
 
 // Dados inventados.
 const selected = (rows: IHistoryCategory[]) =>
@@ -12,7 +12,7 @@ const selected = (rows: IHistoryCategory[]) =>
 
 const unposted = (amount: number) => historyCategory('card-unposted', amount, { unposted: amount });
 
-describe('undetailedOf', () => {
+describe('undetailedShareOf', () => {
   it('splits the whole bill between what is missing and what is already in the cards', () => {
     const insights = selected([
       unposted(78000),
@@ -20,13 +20,13 @@ describe('undetailedOf', () => {
       historyCategory('gone', 10000, { unposted: 10000 }),
     ]);
 
-    expect(undetailedOf(insights)).toEqual({ amount: 78000, missingPct: 78, postedPct: 22 });
+    expect(undetailedShareOf(insights)).toEqual({ amount: 78000, missingPct: 78, postedPct: 22 });
   });
 
   it('is all missing without installments', () => {
     const insights = selected([unposted(500), historyCategory('home', 30000)]);
 
-    expect(undetailedOf(insights)).toEqual({ amount: 500, missingPct: 100, postedPct: 0 });
+    expect(undetailedShareOf(insights)).toEqual({ amount: 500, missingPct: 100, postedPct: 0 });
   });
 
   it.each([
@@ -38,11 +38,13 @@ describe('undetailedOf', () => {
       historyCategory('home', posted, { unposted: posted }),
     ]);
 
-    expect(undetailedOf(insights)).toMatchObject({ missingPct: first, postedPct: second });
+    expect(undetailedShareOf(insights)).toMatchObject({ missingPct: first, postedPct: second });
   });
 
   it('is null without a bill missing its purchases', () => {
-    expect(undetailedOf(selected([historyCategory('home', 100, { unposted: 50 })]))).toBeNull();
-    expect(undetailedOf(insightsWith([historyItem(11)]))).toBeNull();
+    expect(
+      undetailedShareOf(selected([historyCategory('home', 100, { unposted: 50 })]))
+    ).toBeNull();
+    expect(undetailedShareOf(insightsWith([historyItem(11)]))).toBeNull();
   });
 });

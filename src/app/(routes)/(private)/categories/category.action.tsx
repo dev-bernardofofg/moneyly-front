@@ -18,7 +18,7 @@ import { chooseTarget } from './category-view.helpers';
 import { CATEGORY_TILE_KIND } from './category.constant';
 import { buildCategoryTiles, categoryAccounts, hasNoAnswer, splitTiles } from './category.helpers';
 import { focusTile, isPanelWide, notPanelWide, onPanelWidthChange } from './category.utils';
-import { undetailedOf } from './undetailed.helpers';
+import { undetailedShareOf } from './undetailed.helpers';
 
 export const useCategoryAction = (): ICategoryView => {
   const { selectedPeriodId, setSelectedPeriodId, periods } = usePeriod();
@@ -65,7 +65,7 @@ export const useCategoryAction = (): ICategoryView => {
   let hasNothingPosted = false;
   const spentById = new Map<string, number>();
   if (insights) {
-    undetailed = undetailedOf(insights);
+    undetailed = undetailedShareOf(insights);
     period = insights.period;
     periodId = period.id;
     hasIncome = Boolean(insights.spending.income);
