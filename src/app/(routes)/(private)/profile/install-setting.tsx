@@ -17,6 +17,7 @@ import {
   IOS_DIALOG_TITLE,
   IOS_STEPS,
   SETTING_ICON_CLASS,
+  SETTING_LINE_CLASS,
   SETTING_ROW_CLASS,
 } from './profile.constant';
 
@@ -36,7 +37,7 @@ export const InstallSetting = () => {
 
   return (
     <div className={SETTING_ROW_CLASS}>
-      <div className="flex min-h-11 items-center gap-3">
+      <div className={SETTING_LINE_CLASS}>
         <span aria-hidden className={SETTING_ICON_CLASS}>
           <Download className="size-5" />
         </span>
@@ -69,7 +70,7 @@ export const InstallSetting = () => {
           <BaseDialog
             title={IOS_DIALOG_TITLE}
             trigger={
-              <Button type="button" variant="input">
+              <Button type="button" variant="input" className="px-3 tablet:px-4">
                 {HOW_TO_INSTALL_LABEL}
               </Button>
             }

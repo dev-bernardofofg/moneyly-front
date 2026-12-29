@@ -6,7 +6,12 @@ import { Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useId, useSyncExternalStore } from 'react';
 import { InstallSetting } from './install-setting';
-import { APPEARANCE_TITLE, DEVICE_TITLE, SETTING_ICON_CLASS } from './profile.constant';
+import {
+  APPEARANCE_TITLE,
+  DEVICE_TITLE,
+  SETTING_ICON_CLASS,
+  SETTING_LINE_CLASS,
+} from './profile.constant';
 import { describeTheme } from './profile.helpers';
 import { PushSetting } from './push-setting';
 
@@ -29,7 +34,7 @@ export const DevicePanel = () => {
         {DEVICE_TITLE}
       </h2>
       <div className="py-2 tablet:py-3.5">
-        <div className="flex min-h-11 items-center gap-3">
+        <div className={SETTING_LINE_CLASS}>
           <span aria-hidden className={SETTING_ICON_CLASS}>
             <Sun className="size-5" />
           </span>

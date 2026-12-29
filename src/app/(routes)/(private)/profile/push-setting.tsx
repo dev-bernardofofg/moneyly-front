@@ -6,7 +6,12 @@ import { usePwaInstall } from '@/contexts/pwa-install-provider';
 import { cn } from '@/lib/utils';
 import { BellOff, BellRing, Loader2 } from 'lucide-react';
 import { useId } from 'react';
-import { PUSH_TITLE, SETTING_ICON_CLASS, SETTING_ROW_CLASS } from './profile.constant';
+import {
+  PUSH_TITLE,
+  SETTING_ICON_CLASS,
+  SETTING_LINE_CLASS,
+  SETTING_ROW_CLASS,
+} from './profile.constant';
 import { describePush } from './profile.helpers';
 
 export const PushSetting = () => {
@@ -25,7 +30,7 @@ export const PushSetting = () => {
 
   return (
     <div className={SETTING_ROW_CLASS}>
-      <div className="flex min-h-11 items-center gap-3">
+      <div className={SETTING_LINE_CLASS}>
         <span aria-hidden className={SETTING_ICON_CLASS}>
           <BellRing className="size-5" />
         </span>
@@ -65,7 +70,10 @@ export const PushSetting = () => {
           onCheckedChange={handleChange}
         />
       </div>
-      <p id={hintId} className="ml-[52px] mt-0.5 text-[12.5px] text-muted-foreground">
+      <p
+        id={hintId}
+        className="mt-0.5 min-[390px]:ml-12 tablet:ml-[52px] text-[12.5px] text-muted-foreground"
+      >
         {view.hint}
       </p>
     </div>

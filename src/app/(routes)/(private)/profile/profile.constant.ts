@@ -54,8 +54,10 @@ export const APP_CATEGORIES_LABEL = 'do app';
 
 export const PAGE_TITLE = 'Perfil';
 export const SHORTCUTS_LABEL = 'Configurado em outras telas';
+// Abaixo de 390 px o ícone decorativo sai: senão o status quebra e a linha cresce.
 export const SETTING_ICON_CLASS =
-  'flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted';
+  'flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted max-[390px]:hidden';
+export const SETTING_LINE_CLASS = 'flex min-h-11 items-center gap-2 tablet:gap-3';
 export const SETTING_ROW_CLASS = 'border-t border-border py-2 tablet:py-3.5';
 
 export const GOOGLE_LINKED_LABEL = 'Google vinculado';
