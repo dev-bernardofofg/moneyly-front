@@ -64,8 +64,8 @@ moneyly-back (código) → openapi.json → [Kubb] tipos+Zod → [Orval] hooks R
 
 ## Infraestrutura
 
-- **Providers (raiz):** `src/contexts/index.tsx` → `QueryClientProvider` > `NuqsAdapter` > `GoogleOAuthProvider` > `AuthProvider` > `ThemeProvider` > `PeriodProvider`.
+- **Providers (raiz):** `src/contexts/index.tsx` → `QueryClientProvider` > `NuqsAdapter` > `GoogleOAuthProvider` > `AuthProvider` > `ThemeProvider` > `PeriodProvider` > `PwaInstallProvider`.
 - **Auth:** token em cookie `auth_token` + `refresh_token`; `auth_user` em `localStorage`. Refresh automático no interceptor 401 (com fila anti-corrida).
 - **Guarda de rota:** `middleware.ts` (Edge) — sem token + rota privada → `/auth`; com token + `/auth` → `/dashboard`.
 - **Período financeiro:** `PeriodProvider` + `use-periods` — seleção de período propagada como `periodId` nos GETs.
-- **PWA:** metadata + ícones (`scripts/generate-pwa-icons.js`), `use-pwa`.
+- **PWA:** metadata + ícones (`scripts/generate-pwa-icons.js`), `PwaInstallProvider` (ouve o convite de instalação uma vez, na raiz; consumir por `usePwaInstall`).
