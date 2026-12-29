@@ -413,6 +413,17 @@ describe('CategoriesPage', () => {
     expect(await panelTitle('Alimentação')).toBeInTheDocument();
   });
 
+  it('opens the sheet without focusing a column', async () => {
+    isWide = false;
+    renderPage(client);
+    await ready();
+
+    fireEvent.click(await tile('Transporte'));
+
+    const sheet = await screen.findByRole('dialog', { name: 'Detalhe da categoria' });
+    await waitFor(() => expect(sheet).toHaveFocus());
+  });
+
   it('closes the sheet for good when the side panel appears', async () => {
     isWide = false;
     renderPage(client);

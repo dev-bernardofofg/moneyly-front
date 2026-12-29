@@ -33,6 +33,7 @@ const CategoriesPage = () => {
   const view = useCategoryAction();
   const { tiles, selected, periodId, valuesLoading, isStale } = view;
   const bodyRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   const retryList = () => {
     // O botão sai da tela ao recarregar: sem isto o foco cairia no body.
@@ -141,7 +142,13 @@ const CategoriesPage = () => {
         <SheetContent
           side="bottom"
           aria-describedby={undefined}
-          className={CATEGORY_SHEET_CLASS}
+          ref={sheetRef}
+          className={cn(CATEGORY_SHEET_CLASS, 'outline-none')}
+          onOpenAutoFocus={(event) => {
+            // O primeiro foco seria uma coluna: um Enter trocaria o período do app.
+            event.preventDefault();
+            sheetRef.current?.focus();
+          }}
           onCloseAutoFocus={(event) => {
             // Sem SheetTrigger o Radix não sabe para onde devolver o foco.
             event.preventDefault();
