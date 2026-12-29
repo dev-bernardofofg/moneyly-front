@@ -151,23 +151,25 @@ Responde quanto há em cada conta, de onde veio o dinheiro do período, por onde
 
 ## /categories — Categorias
 
-O que cada categoria movimentou no período, com a soma fechando com o "Saiu". Header com o seletor de período (no
-celular, primeira linha do corpo) e "Nova categoria" (FAB no celular).
+O que cada categoria movimentou no período. Header com o seletor de período (no celular, primeira linha do corpo) e
+"Nova categoria" (FAB no celular). Sem resumo do período: ele é de Início e Gastos.
 
-- **Faixa do período:** "Saiu", "Entrou" e a barra do que saiu, um segmento por categoria, mais "Ocultas" e "Não
-  detalhado" (listrado). Tocar escolhe; para leitor de tela é uma frase só.
-- **Cards** (só quem se moveu; saídas, entradas e "Não detalhado"): ícone, nome, selo "Sua", seta para os lançamentos,
-  valor inteiro, pílula da média e uma coluna por período. Os valores das colunas aparecem todos ou nenhum. De 2 a 5
-  colunas pela largura; linhas de 196 a 420 px.
+- **Cards** (só quem se moveu, para qualquer lado: quem gastou, depois quem recebeu, depois "Não detalhado"): ícone,
+  nome, selo "Sua", seta para os lançamentos, valor inteiro, pílula da média e uma coluna por período. Quem só se moveu
+  no outro lado mostra "Também saiu" ou "Também entrou" com o valor. Os valores das colunas aparecem todos ou nenhum. De
+  2 a 5 colunas pela largura; linhas de 196 a 420 px.
 - **"Não detalhado":** fatura informada sem as compras, quanto falta e quanto já está nos cards, e "Enviar a fatura".
 - **Prateleira:** o resto, em blocos pequenos com a média ou "nunca usada"; "Ocultas" por último.
 - **Painel** (ao lado a partir de 1200 px; antes disso, folha de baixo): valor com centavos, "Sua média", "Onde foi" ou
   "Em quais contas entrou" na cor da categoria (sem o que dividir, colunas que trocam o período), "Ver lançamentos" e
   "Ocultar" (do Moneyly) ou "Renomear" e "Remover" (próprias). Depois de ocultar ou remover, o foco vai para a que
-  passou a estar escolhida.
+  passou a estar escolhida. Em "Não detalhado": valor, explicação, as faturas em blocos neutros (um só quando as partes
+  não fecham ou a consulta falha) e "Enviar a fatura".
 - **Estados:** esqueleto na primeira carga; lista com falha vira um aviso com "Tentar de novo"; valores com falha deixam
-  "—" na faixa e todas as categorias na prateleira, de A a Z; só as entradas com falha, "—" nas de entrada; nada no
-  período, "Fazer check-in". Troca de período esmaece a coluna, sem spinner.
+  todas as categorias na prateleira, de A a Z, e o aviso no painel (abaixo de 1200 px, no lugar dos cards); só as
+  entradas com falha, "—" nas de entrada e, sem nenhum card, o aviso no lugar deles. Entradas carregando sem nenhum card,
+  o painel espera em esqueleto. Sem gasto nem entrada no período, "Fazer check-in". Troca de período esmaece a coluna,
+  sem spinner.
 
 ## /profile — Perfil
 
