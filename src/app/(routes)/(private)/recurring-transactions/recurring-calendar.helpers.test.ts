@@ -206,6 +206,12 @@ describe('nextIncomeDay', () => {
     expect(nextIncomeDay([salary, second], today)).toBe(today);
   });
 
+  it('skips the occurrence already received', () => {
+    const received = { ...salary, paidDay: '2027-01-04', paidOn: '2026-12-28' };
+
+    expect(nextIncomeDay([received], today)).toBe('2027-02-04');
+  });
+
   it('ignores expenses and paused incomes', () => {
     expect(nextIncomeDay([commitment(), { ...salary, isActive: false }], today)).toBeNull();
   });

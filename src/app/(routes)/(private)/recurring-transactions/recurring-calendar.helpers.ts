@@ -133,7 +133,9 @@ export const remainingExpense = (weeks: ICommitmentCell[][]): number => {
 export const nextIncomeDay = (items: ICommitment[], today: string): string | null => {
   const yearAhead = FN_UTILS_DATE.addMonths(today, MONTHS_PER_YEAR);
   const incomes = items.filter(({ type, isActive }) => isActive && type === 'income');
-  const [first] = incomes.flatMap((item) => occurrenceDays(item, today, yearAhead)).sort();
+  const pendingDays = (item: ICommitment) =>
+    occurrenceDays(item, today, yearAhead).filter((day) => day !== item.paidDay);
+  const [first] = incomes.flatMap(pendingDays).sort();
   if (!first) return null;
   return first;
 };
