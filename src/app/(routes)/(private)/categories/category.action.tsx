@@ -91,7 +91,7 @@ export const useCategoryAction = (): ICategoryView => {
   let summary: ICategoryView['summary'] = null;
   if (insights) summary = periodSummary(insights);
 
-  const { mutate } = useDeleteCategoriesDeleteId({
+  const { mutate, isPending } = useDeleteCategoriesDeleteId({
     mutation: {
       onSuccess: (_, { id }) => {
         let message = REMOVED_MESSAGE;
@@ -125,6 +125,12 @@ export const useCategoryAction = (): ICategoryView => {
     setSelectedPeriodId(nextPeriodId);
   };
 
+  const remove = ({ id }: ICategoryTile) => {
+    // Até a lista voltar o bloco removido continua na tela, com o botão ativo.
+    if (isPending || removedId.current === id) return;
+    mutate({ id });
+  };
+
   const retry = () => {
     if (listError) list.refetch();
     if (valuesError) values.refetch();
@@ -145,7 +151,7 @@ export const useCategoryAction = (): ICategoryView => {
     spentById,
     select,
     selectPeriod,
-    remove: (tile) => mutate({ id: tile.id }),
+    remove,
     retry,
     isLoading: !list.data && !listError,
     isStale: values.isPlaceholderData && !valuesError,

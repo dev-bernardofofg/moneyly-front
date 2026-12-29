@@ -1,7 +1,7 @@
 import { categoryDataQueryKeys } from '@/api/category-data-query-keys';
 import type { IHeaderProps } from '@/types/components-layout.type';
 import { onlineManager, type QueryClient } from '@tanstack/react-query';
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -298,5 +298,31 @@ describe('CategoriesPage', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await waitFor(async () => expect(await tile('Transporte')).toHaveFocus());
+  });
+
+  it.each([
+    ['the delete is in flight', 'DELETE'],
+    ['the list is reloading', 'GET'],
+  ])('removes only once while %s', async (_, stuck) => {
+    renderPage(client);
+    await ready();
+    answer(({ url, method }) => {
+      const isStuck = stuck === 'DELETE' ? method === 'DELETE' : url === '/categories/';
+      if (isStuck) return pending() as Promise<unknown>;
+      return undefined;
+    });
+    const hide = () => {
+      fireEvent.click(inPanel().getByRole('button', { name: 'Ocultar Alimentação' }));
+      fireEvent.click(screen.getByRole('button', { name: /Confirmar/ }));
+    };
+    const deletes = () => mocks.request.mock.calls.filter(([config]) => config.method === 'DELETE');
+
+    hide();
+    await waitFor(() => expect(deletes()).toHaveLength(1));
+    if (stuck === 'GET') await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    hide();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+    expect(deletes()).toHaveLength(1);
   });
 });
