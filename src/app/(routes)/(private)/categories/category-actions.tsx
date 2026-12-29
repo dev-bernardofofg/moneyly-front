@@ -24,7 +24,7 @@ export const CategoryActions = ({ tile, onRemove }: ICategoryActionsProps) => {
   const { id, name, isOwn } = tile;
 
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div data-category-actions className="grid grid-cols-2 gap-2">
       <Button asChild className="col-span-2 h-11 md:h-10">
         <Link href={transactionsHref({ category: id })} aria-label={seeEntriesOfLabel(name)}>
           {SEE_ENTRIES_LABEL}

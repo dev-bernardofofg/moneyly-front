@@ -120,4 +120,7 @@ export const UNKNOWN_ACCOUNT_NAME = 'Conta';
 // Do tablet para cima o corpo tem altura certa: sem ela as linhas da grade ficariam sempre em 150 px.
 export const CATEGORY_BODY_CLASS =
   'grid min-h-0 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto p-3 pb-28 tablet:grid-rows-[minmax(0,1fr)] md:px-5 md:pt-4 tablet:pb-4';
-export const CATEGORY_SHEET_CLASS = 'max-h-[85dvh] overflow-y-auto rounded-t-2xl px-4 pt-10 pb-6';
+// Na folha as ações ficam presas embaixo: o mapa e a legenda não podem empurrá-las para fora.
+export const CATEGORY_SHEET_CLASS =
+  'max-h-[85dvh] scroll-pb-40 overflow-y-auto rounded-t-2xl px-4 pt-10 pb-0 [&_[data-category-actions]]:sticky [&_[data-category-actions]]:bottom-0 [&_[data-category-actions]]:bg-card [&_[data-category-actions]]:pt-2 [&_[data-category-actions]]:pb-6';
+export const CATEGORY_SHEET_BODY_CLASS = 'mx-auto w-full max-w-md';

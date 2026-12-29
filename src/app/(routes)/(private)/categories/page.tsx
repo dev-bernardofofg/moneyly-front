@@ -22,6 +22,7 @@ import {
   CATEGORY_GRID_CLASS,
   CATEGORY_LAYOUT_CLASS,
   CATEGORY_PANEL_CLASS,
+  CATEGORY_SHEET_BODY_CLASS,
   CATEGORY_SHEET_CLASS,
   GRID_LABEL,
   LIST_ERROR_MESSAGE,
@@ -146,7 +147,7 @@ const CategoriesPage = () => {
           }}
         >
           <SheetTitle className="sr-only">{CATEGORY_DETAIL_LABEL}</SheetTitle>
-          {panel}
+          <div className={CATEGORY_SHEET_BODY_CLASS}>{panel}</div>
         </SheetContent>
       </Sheet>
     </Fade>

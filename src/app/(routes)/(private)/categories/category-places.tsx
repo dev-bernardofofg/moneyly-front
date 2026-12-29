@@ -30,7 +30,8 @@ export const CategoryPlaces = ({ tile, periodId, accounts }: ICategoryPlacesProp
   if (!hasMovement || ranking.length === 0) return null;
 
   return (
-    <div className="shrink-0">
+    // Na folha o mapa cresceria com a largura: fica do tamanho do painel.
+    <div className="mx-auto w-full max-w-[264px] shrink-0">
       <h3 className="mb-1.5 text-xs text-muted-foreground">{title}</h3>
       <CategoryBlocks ranking={ranking} label={title} />
     </div>
