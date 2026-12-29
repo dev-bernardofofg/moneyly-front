@@ -1,10 +1,10 @@
 import { SwapFade } from '@/components/motions/swap-fade';
 import { cn } from '@/lib/utils';
 import type { IShiftCalendarPanelProps } from '@/types/routes-overtime.type';
-import { CELL_LEVEL_STYLES } from '../dashboard/period-calendar.constant';
+import { CELL_LEVEL_STYLES, WEEKDAY_LABELS } from '../dashboard/period-calendar.constant';
 import { formatHoursLong } from './overtime-report.helpers';
 import { formatDayName } from './overtime.helpers';
-import { DAY_NAME_PATTERN, MINUTES_PER_HOUR, OVERTIME_WEEKDAY_LABELS } from './overtime.constant';
+import { DAY_NAME_PATTERN, MINUTES_PER_HOUR } from './overtime.constant';
 
 export const ShiftCalendarPanel = ({
   swapKey,
@@ -23,7 +23,7 @@ export const ShiftCalendarPanel = ({
     <p className="text-xs text-muted-foreground">Toque em um dia para ver ou registrar</p>
     <SwapFade swapKey={swapKey} className="mt-2 flex min-h-0 flex-1 flex-col">
       <div className="grid flex-1 auto-rows-[minmax(1.5rem,1fr)] grid-cols-7 grid-rows-[14px] gap-1">
-        {OVERTIME_WEEKDAY_LABELS.map((label) => (
+        {WEEKDAY_LABELS.map((label) => (
           <span
             key={label}
             aria-hidden="true"
@@ -32,7 +32,7 @@ export const ShiftCalendarPanel = ({
             {label}
           </span>
         ))}
-        {OVERTIME_WEEKDAY_LABELS.slice(0, month.leadingBlanks).map((label) => (
+        {WEEKDAY_LABELS.slice(0, month.leadingBlanks).map((label) => (
           <span key={`antes-${label}`} />
         ))}
         {month.days.map((cell) => {

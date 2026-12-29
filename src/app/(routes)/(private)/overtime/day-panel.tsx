@@ -23,10 +23,10 @@ import {
 import {
   DAY_TITLE_PATTERN,
   ISO_WEEKDAY_PATTERN,
-  OVERTIME_WEEKDAY_LABELS,
   SHORT_DATE_PATTERN,
   TIME_PATTERN,
 } from './overtime.constant';
+import { WEEKDAY_LABELS } from '../dashboard/period-calendar.constant';
 
 export const DayPanel = ({
   swapKey,
@@ -72,7 +72,7 @@ export const DayPanel = ({
   if (day.isFuture) emptyText = 'Dia ainda não chegou';
   // O "EEE" do ptBR devolve "terça": a abreviação é a mesma do calendário.
   const isoWeekday = Number(FN_UTILS_DATE.formatDay(day.day, ISO_WEEKDAY_PATTERN));
-  const weekday = OVERTIME_WEEKDAY_LABELS[isoWeekday - 1];
+  const weekday = WEEKDAY_LABELS[isoWeekday - 1];
   const title = capitalizeFirst(`${weekday}, ${formatDayName(day.day, DAY_TITLE_PATTERN)}`);
 
   return (
