@@ -6,16 +6,25 @@ import { usePwaInstall } from '@/contexts/pwa-install-provider';
 import { Download } from 'lucide-react';
 import type { IInstallPWAButtonProps } from '@/types/components-layout.type';
 
-export function InstallPWAButton({ rail = false, row = false }: IInstallPWAButtonProps) {
+export function InstallPWAButton({
+  rail = false,
+  row = false,
+  onInstallEnd,
+}: IInstallPWAButtonProps) {
   const { state, isInstalling, install } = usePwaInstall();
 
   if (state !== 'available') return null;
+
+  const handleInstall = async () => {
+    await install();
+    onInstallEnd?.();
+  };
 
   if (row) {
     return (
       <button
         type="button"
-        onClick={install}
+        onClick={handleInstall}
         disabled={isInstalling}
         className="flex h-14 w-full items-center gap-3 text-left text-base font-medium text-foreground disabled:opacity-40"
       >
@@ -34,7 +43,7 @@ export function InstallPWAButton({ rail = false, row = false }: IInstallPWAButto
           <Button
             variant="outline"
             size="icon"
-            onClick={install}
+            onClick={handleInstall}
             disabled={isInstalling}
             aria-label="Instalar app"
           >
@@ -47,7 +56,12 @@ export function InstallPWAButton({ rail = false, row = false }: IInstallPWAButto
   }
 
   return (
-    <Button variant="outline" onClick={install} disabled={isInstalling} className="w-full gap-2">
+    <Button
+      variant="outline"
+      onClick={handleInstall}
+      disabled={isInstalling}
+      className="w-full gap-2"
+    >
       <Download className="size-[18px]" />
       {isInstalling ? 'Instalando...' : 'Instalar app'}
     </Button>

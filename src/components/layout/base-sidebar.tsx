@@ -17,6 +17,7 @@ import { ChevronUp, LogOut, Moon, Sun, User } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useRef } from 'react';
 import { Logo } from '@/components/elements/logo';
 import { InstallPWAButton } from '@/components/layout/install-pwa-button';
 import { NAV_GROUPS, PROFILE_NAV_ITEM } from '@/components/layout/navigation';
@@ -68,9 +69,18 @@ export const BaseSidebar = () => {
   const pathname = usePathname();
   const isDark = resolvedTheme === 'dark';
   const profileActive = pathname === PROFILE_NAV_ITEM.href;
+  const userCardRef = useRef<HTMLButtonElement>(null);
+
+  const keepFocus = () => {
+    const focused = document.activeElement;
+    // O botão de instalar pode ainda estar na tela, desabilitado, quando isto roda.
+    if (focused && focused !== document.body && !focused.matches(':disabled')) return;
+    userCardRef.current?.focus();
+  };
 
   const userCard = (
     <button
+      ref={userCardRef}
       type="button"
       aria-label={rail ? user?.name : undefined}
       className={cn(
@@ -130,7 +140,7 @@ export const BaseSidebar = () => {
         </nav>
 
         <div className={cn('mt-4 flex flex-col gap-3', rail && 'items-center')}>
-          <InstallPWAButton rail={rail} />
+          <InstallPWAButton rail={rail} onInstallEnd={keepFocus} />
           <DropdownMenu>
             {rail ? (
               <Tooltip>
