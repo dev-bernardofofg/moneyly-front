@@ -16,7 +16,6 @@ import { BlockError } from '@/components/states/block-error';
 import { useCompanies } from '@/hooks/use-companies';
 import {
   getGetOvertimeQueryKey,
-  getGetOvertimeSummaryQueryKey,
   usePostOvertime,
   usePutOvertimeId,
 } from '@/api/generated/hooks/overtime/overtime';
@@ -41,11 +40,7 @@ export const UpsertOvertimeForm = ({ overtimeRecord, defaultDate }: IUpsertOvert
     useUpsertDialog<UpsertOvertimeFormValues>({
       schema: UpsertOvertimeSchema,
       defaultValues: getOvertimeInitialValues({ record: overtimeRecord, defaultDate }),
-      invalidateKeys: [
-        getGetOvertimeQueryKey(),
-        getGetOvertimeSummaryQueryKey(),
-        ...freeBalanceQueryKeys(),
-      ],
+      invalidateKeys: [getGetOvertimeQueryKey(), ...freeBalanceQueryKeys()],
       errorFields: [...FIELDS],
       successMessage: {
         create: 'Hora extra registrada com sucesso',

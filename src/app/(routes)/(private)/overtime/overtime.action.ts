@@ -4,7 +4,6 @@ import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import { useGetOverviewForecast } from '@/api/generated/hooks/overview/overview';
 import {
   getGetOvertimeQueryKey,
-  getGetOvertimeSummaryQueryKey,
   useDeleteOvertimeId,
 } from '@/api/generated/hooks/overtime/overtime';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
@@ -108,7 +107,6 @@ export const useOvertimeAction = () => {
       onSuccess: () => {
         toast.success('Hora extra removida');
         queryClient.invalidateQueries({ queryKey: getGetOvertimeQueryKey() });
-        queryClient.invalidateQueries({ queryKey: getGetOvertimeSummaryQueryKey() });
         // O próximo pagamento do Saldo Livre soma as horas do mês anterior.
         freeBalanceQueryKeys().forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
       },
@@ -135,7 +133,6 @@ export const useOvertimeAction = () => {
     retry: history.retry,
     scopedRecords,
     history: buildHistory(scopedRecords, historyWindow(monthYear, monthOfDay(today))),
-    monthRecords,
     records,
     companies,
     slices: companySlices(monthRecords, companies),

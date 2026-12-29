@@ -107,7 +107,6 @@ describe('useOvertimeAction', () => {
     act(() => result.current.toggleCompany('cambui'));
     expect(result.current.companyId).toBe('cambui');
     expect(ids(result.current.records)).toEqual(['2026-12-12-cambui']);
-    expect(result.current.monthRecords).toHaveLength(2);
     expect(result.current.slices.map((slice) => slice.companyId)).toEqual(['farol', 'cambui']);
 
     act(() => result.current.setMonthYear({ month: 11, year: 2026 }));
@@ -129,12 +128,12 @@ describe('useOvertimeAction', () => {
     await act(async () => {
       await client.invalidateQueries();
     });
-    await waitFor(() => expect(result.current.monthRecords).toHaveLength(1));
+    await waitFor(() => expect(result.current.slices).toHaveLength(1));
     records = HISTORY;
     await act(async () => {
       await client.invalidateQueries();
     });
-    await waitFor(() => expect(result.current.monthRecords).toHaveLength(2));
+    await waitFor(() => expect(result.current.slices).toHaveLength(2));
 
     expect(result.current.companyId).toBeNull();
   });
@@ -249,7 +248,7 @@ describe('useOvertimeAction', () => {
     expect(result.current.today).toBe('2026-12-18');
   });
 
-  it('removes a shift and refreshes the history, the summary and the free balance', async () => {
+  it('removes a shift and refreshes the history and the free balance', async () => {
     const { result } = await renderAction();
 
     act(() => result.current.removeRecord('2026-12-10-farol'));
@@ -258,8 +257,7 @@ describe('useOvertimeAction', () => {
     const removal = mocks.request.mock.calls.find(([config]) => config.method === 'DELETE');
     expect(removal?.[0].url).toBe('/overtime/2026-12-10-farol');
     const keys = mocks.invalidate.mock.calls.map(([filters]) => filters.queryKey[0]);
-    expect(keys).toEqual(
-      expect.arrayContaining(['/overtime/', '/overtime/summary', '/overview/forecast'])
-    );
+    expect(keys).toEqual(expect.arrayContaining(['/overtime/', '/overview/forecast']));
+    expect(keys).not.toContain('/overtime/summary');
   });
 });

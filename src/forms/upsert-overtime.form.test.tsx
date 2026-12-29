@@ -38,7 +38,6 @@ vi.mock('@/api/generated/hooks/categories/categories', () => ({
 }));
 vi.mock('@/api/generated/hooks/overtime/overtime', () => ({
   getGetOvertimeQueryKey: () => ['/overtime'],
-  getGetOvertimeSummaryQueryKey: () => ['/overtime/summary'],
   usePostOvertime: () => ({ isPending: false, mutate: vi.fn() }),
   usePutOvertimeId: () => ({ isPending: false, mutate: vi.fn() }),
 }));
