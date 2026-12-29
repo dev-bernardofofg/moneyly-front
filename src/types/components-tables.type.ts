@@ -40,6 +40,10 @@ export interface IBaseTableProps<T> {
   groupHeader?: (item: T, previous?: T) => React.ReactNode;
   /** Igual ao groupHeader, só na lista de cards. */
   mobileGroupHeader?: (item: T, previous?: T) => React.ReactNode;
+  /** Classe da linha da tabela e do cartão do celular. */
+  rowClassName?: (item: T) => string | undefined;
+  /** Ponteiro ou foco na linha (ou no cartão); null quando sai. */
+  onRowHighlight?: (item: T | null) => void;
 }
 
 export interface IBaseTableOptions {

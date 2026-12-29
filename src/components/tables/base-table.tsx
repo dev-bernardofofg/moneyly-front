@@ -44,12 +44,28 @@ export function BaseTable<T>({
   groupHeader,
   mobileGroupHeader = groupHeader,
   mobileFooter,
+  rowClassName,
+  onRowHighlight,
 }: IBaseTableProps<T>) {
   const hasPagination = Boolean(pagination?.total);
   let emptyContent: React.ReactNode = (
     <EmptyState Icon={Table2Icon} title={emptyMessage} className="m-4" />
   );
   if (emptyState) emptyContent = emptyState;
+  const highlightHandlers = (item: T) => {
+    if (!onRowHighlight) return {};
+    return {
+      onMouseEnter: () => onRowHighlight(item),
+      onMouseLeave: () => onRowHighlight(null),
+      // Menu e diálogo abertos pela linha são portais: o foco neles borbulha até aqui.
+      onFocus: (event: React.FocusEvent) => {
+        if (event.currentTarget.contains(event.target)) onRowHighlight(item);
+      },
+      onBlur: (event: React.FocusEvent) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) onRowHighlight(null);
+      },
+    };
+  };
   return (
     <>
       <div
@@ -102,7 +118,13 @@ export function BaseTable<T>({
                     return (
                       <Fragment key={rowKey}>
                         {header && <li className="px-1 pt-2">{header}</li>}
-                        <li className="flex items-start gap-1 rounded-xl border border-border p-3">
+                        <li
+                          className={cn(
+                            'flex items-start gap-1 rounded-xl border border-border p-3',
+                            rowClassName?.(item)
+                          )}
+                          {...highlightHandlers(item)}
+                        >
                           <div className="min-w-0 flex-1">{mobileCard(item)}</div>
                           {actions && <RowActionsMenu>{actions(item)}</RowActionsMenu>}
                         </li>
@@ -180,8 +202,10 @@ export function BaseTable<T>({
                             onClick={() => onRowClick?.(item)}
                             className={cn(
                               onRowClick && 'cursor-pointer',
-                              'group/row hover:bg-muted/50 transition-colors'
+                              'group/row hover:bg-muted/50 transition-colors',
+                              rowClassName?.(item)
                             )}
+                            {...highlightHandlers(item)}
                           >
                             {columns.map((column) => (
                               <TableCell
