@@ -12,6 +12,7 @@ import { BlockError } from '@/components/states/block-error';
 import { RecurringSummary } from './recurring-summary';
 import { RecurringTransactionTable } from './recurring-transaction.table';
 import { useRecurringTransactionsAction } from './recurring-transaction.action';
+import { NEW_RECURRING_WORDS } from './recurring-transaction.constant';
 
 const RecurringTransactionsPage = () => {
   const {
@@ -46,9 +47,9 @@ const RecurringTransactionsPage = () => {
         actions={[
           <BaseDialog
             key="new-recurring-dialog"
-            title="Nova recorrente"
-            description="Adicione uma nova transação recorrente"
-            trigger={<BaseButton clickAction="create">Nova recorrente</BaseButton>}
+            title={NEW_RECURRING_WORDS.title}
+            description={NEW_RECURRING_WORDS.description}
+            trigger={<BaseButton clickAction="create">{NEW_RECURRING_WORDS.title}</BaseButton>}
           >
             <UpsertTransactionRecurringForm />
           </BaseDialog>,
@@ -56,9 +57,9 @@ const RecurringTransactionsPage = () => {
         fabActions={[
           {
             icon: RefreshCcw,
-            label: 'Nova recorrente',
-            dialogTitle: 'Nova recorrente',
-            dialogDescription: 'Adicione uma nova transação recorrente',
+            label: NEW_RECURRING_WORDS.title,
+            dialogTitle: NEW_RECURRING_WORDS.title,
+            dialogDescription: NEW_RECURRING_WORDS.description,
             children: <UpsertTransactionRecurringForm />,
           },
         ]}

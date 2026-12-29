@@ -66,7 +66,7 @@ export const AMOUNT_WORDS = {
 export const HIGHLIGHTED_ROW_CLASS =
   'bg-primary-strong/10 [&>td:first-child]:shadow-[inset_3px_0_0_0_hsl(var(--primary-strong))] [&:is(li)]:border-l-4 [&:is(li)]:border-l-primary-strong';
 
-// Em seenMissing, a palavra que vem depois é o mês ou o ano que faltou.
+// Em missedIn, a palavra que vem depois é o mês ou o ano que faltou.
 export const SEEN_WORDS = {
   months: 'meses',
   monthsInARow: 'meses seguidos',
@@ -80,6 +80,11 @@ export const SEEN_WORDS = {
 export const MONTH_NAME_PATTERN = 'MMMM';
 export const YEAR_PATTERN = 'yyyy';
 
+export const NEW_RECURRING_WORDS = {
+  title: 'Nova recorrente',
+  description: 'Adicione uma nova transação recorrente',
+} as const;
+
 // Campo que o back aponta quando recusa o lote inteiro.
 export const BATCH_ERROR_FIELD = 'items';
 
@@ -89,8 +94,6 @@ export const SUGGESTION_WORDS = {
   repeatsMany: 'que se repetem nos seus lançamentos',
   hint: 'Marque o que é fixo. Nada é cadastrado antes de você confirmar.',
   byHand: 'Cadastrar à mão',
-  newTitle: 'Nova recorrente',
-  newDescription: 'Adicione uma nova transação recorrente',
   registerNone: 'Cadastrar marcadas',
   register: 'Cadastrar',
   checkedOne: 'marcada',

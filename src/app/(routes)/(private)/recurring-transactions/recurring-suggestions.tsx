@@ -9,7 +9,11 @@ import { Loader2 } from 'lucide-react';
 import { useId } from 'react';
 import { RecurringSuggestionRow } from './recurring-suggestion-row';
 import { registerLabel, suggestionsTitle } from './recurring-suggestions.helpers';
-import { AMOUNT_WORDS, SUGGESTION_WORDS } from './recurring-transaction.constant';
+import {
+  AMOUNT_WORDS,
+  NEW_RECURRING_WORDS,
+  SUGGESTION_WORDS,
+} from './recurring-transaction.constant';
 
 export const RecurringSuggestions = ({
   suggestions,
@@ -42,8 +46,8 @@ export const RecurringSuggestions = ({
       </ul>
       <div className="flex flex-col gap-2 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
         <BaseDialog
-          title={SUGGESTION_WORDS.newTitle}
-          description={SUGGESTION_WORDS.newDescription}
+          title={NEW_RECURRING_WORDS.title}
+          description={NEW_RECURRING_WORDS.description}
           trigger={
             <Button variant="outline" className="h-11 md:h-9" disabled={isRegistering}>
               {SUGGESTION_WORDS.byHand}
