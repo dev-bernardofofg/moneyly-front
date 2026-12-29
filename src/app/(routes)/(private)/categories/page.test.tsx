@@ -330,6 +330,8 @@ describe('CategoriesPage', () => {
     fireEvent.click(retry);
 
     expect(document.activeElement).toBe(grid());
+    await waitFor(async () => expect(cards()).toContainElement(await tile('Salário')));
+    expect(screen.queryByText('Não foi possível carregar as entradas.')).not.toBeInTheDocument();
   });
 
   it('shows the values error in place of the cards without a side panel', async () => {
