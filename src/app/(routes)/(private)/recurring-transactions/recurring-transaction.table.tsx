@@ -194,7 +194,8 @@ export const RecurringTransactionTable = ({
                       row.isActive ? 'text-foreground' : 'text-muted-foreground'
                     )}
                   >
-                    <span className="truncate" title={row.title}>
+                    {/* A célula é nowrap: sem whitespace-normal o nome não quebra. */}
+                    <span className="line-clamp-2 whitespace-normal break-words" title={row.title}>
                       {row.title}
                     </span>
                     {row.source.description && <DescriptionPopover text={row.source.description} />}
@@ -213,6 +214,7 @@ export const RecurringTransactionTable = ({
         {
           header: TABLE_WORDS.when,
           accessorKey: 'nextDay',
+          className: 'px-2',
           cell: (_, row) => (
             <div className="text-[13px]">
               <span className="block">{describeWhen(row)}</span>
@@ -223,18 +225,19 @@ export const RecurringTransactionTable = ({
         {
           header: TABLE_WORDS.amount,
           accessorKey: 'amount',
-          className: 'text-right',
+          className: 'px-2 text-right',
           cell: (_, row) => <RecurringRowAmount item={row.source} />,
         },
         {
           header: TABLE_WORDS.active,
           accessorKey: 'isActive',
+          className: 'px-2',
           cell: (_, row) => statusSwitch(row),
         },
         {
           header: TABLE_WORDS.actions,
           accessorKey: 'id',
-          className: 'w-14',
+          className: 'w-14 pl-2 pr-3 last:pr-3',
           cell: (_, row) => <RecurringRowMenu item={row.source} onRemoved={onRemoved} />,
         },
       ]}
