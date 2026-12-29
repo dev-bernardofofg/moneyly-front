@@ -58,7 +58,7 @@ Ordem abaixo de 768 px: medidor, calendário, dia, gráfico, mês a mês. Acima:
 
 - Dinheiro em centavos. Minutos de um registro: `round(hoursWorked × 60)`. Na tela, "49h30"; a forma "49h 30min" fica em nome acessível, tabela e exportação.
 - O maior mês olha todo o histórico; o gráfico, a média e as colunas olham 8 meses. A média só aparece com 2 ou mais meses com plantão.
-- O filtro de empresa vale para medidor, gráficos, calendário, dia, tabela, total e exportação. Volta para todas quando o mês visto não tem a empresa. Empresa removida aparece como "(removida)" e continua filtrável; o chip sempre limpa.
+- O filtro de empresa vale para medidor, gráficos, calendário, dia, tabela, total e exportação. Volta para todas quando o mês visto não tem a empresa ou quando a empresa filtrada é removida, e não volta sozinho. Empresa removida aparece como "(removida)" e continua filtrável; o chip sempre limpa.
 - Sem salário cadastrado ou com o forecast em erro, a tela não inventa valor: diz só em qual salário as horas entram.
 - A prévia do formulário usa a taxa congelada do registro enquanto a empresa não muda.
 
