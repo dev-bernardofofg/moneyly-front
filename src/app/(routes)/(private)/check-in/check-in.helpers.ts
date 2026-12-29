@@ -609,7 +609,10 @@ export const buildImportPayload = (file: ICheckInFile): PostTransactionsImportBo
       .map(({ externalId, type, amount, date }) => ({ externalId, type, amount, date })),
   };
   if (from) payload.from = from;
-  if (bill) payload.billDueDate = bill.dueDate;
+  if (bill) {
+    payload.billDueDate = bill.dueDate;
+    if (bill.total !== null) payload.billTotal = bill.total;
+  }
   return payload;
 };
 

@@ -438,6 +438,7 @@ describe('buildImportPayload', () => {
       accountKey: '077:123',
       through: '2026-11-01T03:00:00.000Z',
       billDueDate: dueDate,
+      billTotal: 2500,
       billPayments: [
         { externalId: 'acc:5', type: 'income', amount: 382200, date: billPayment.date },
       ],
@@ -447,6 +448,15 @@ describe('buildImportPayload', () => {
     expect(payload.items[1]).toMatchObject({ duplicateOf: DUPLICATE_OF });
     expect(payload.items[1]).not.toHaveProperty('categoryId');
     expect(payload.items[2]).toMatchObject({ transferOf: transferItem.transferOf!.transactionId });
+  });
+
+  it('leaves the bill total out when the file does not show it', () => {
+    const file = previewed('a', [categorizedItem]);
+    const bill = { dueDate: '2026-11-10T03:00:00.000Z', total: null };
+
+    const payload = buildImportPayload({ ...file, preview: { ...file.preview!, bill } });
+
+    expect(payload).not.toHaveProperty('billTotal');
   });
 
   it('sends the period start back with the confirmation', () => {
