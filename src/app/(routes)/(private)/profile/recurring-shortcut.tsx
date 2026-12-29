@@ -7,7 +7,8 @@ import { RECURRING_SUMMARY_LIMIT } from '../recurring-transactions/recurring-tra
 import {
   activeRecurringLabel,
   ADD_RECURRING_LABEL,
-  nextRecurringLabel,
+  nextRecurringDayLabel,
+  NEXT_RECURRING_PREFIX,
   PAIRED_AMOUNT_CLASS,
   PAIRED_BLOCK_CLASS,
   RECURRING_EXPENSE_LABEL,
@@ -66,9 +67,15 @@ export const RecurringShortcut = () => {
           </ShortcutBlock>
         )}
       </div>
+      {/* Só o título corta: a data é o que a linha existe para mostrar. */}
       {summary.next && (
-        <p className="truncate text-xs text-muted-foreground">
-          {nextRecurringLabel(summary.next.title, summary.next.day)}
+        <p className="flex text-xs text-muted-foreground">
+          <span className="min-w-0 truncate">
+            {/* Em celular estreito a palavra fixa tomaria o lugar do nome. */}
+            <span className="max-[390px]:sr-only">{NEXT_RECURRING_PREFIX} </span>
+            {summary.next.title}
+          </span>
+          <span className="shrink-0 whitespace-pre">{nextRecurringDayLabel(summary.next.day)}</span>
         </p>
       )}
     </ShortcutTile>

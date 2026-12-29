@@ -220,6 +220,20 @@ describe('RecurringShortcut', () => {
     expect(mocks.request.mock.calls[0]![0].params).toEqual({ includeInactive: false, limit: 100 });
   });
 
+  it('cuts the title of the next one, never its date', async () => {
+    show(<RecurringShortcut />);
+
+    await shows('Próxima: Aluguel em 05/01');
+    const date = screen.getByText('em 05/01', { exact: false, selector: 'span' });
+    expect(date).toHaveClass('shrink-0');
+    expect(date.closest('.truncate')).toBeNull();
+    const title = date.previousElementSibling!;
+    expect(title).toHaveTextContent('Próxima: Aluguel');
+    expect(title).toHaveClass('min-w-0', 'truncate');
+    // No celular estreito a palavra fixa sai da vista, não do leitor de tela.
+    expect(screen.getByText('Próxima:', { selector: 'span' })).toHaveClass('max-[390px]:sr-only');
+  });
+
   it('lets the two sides wrap when their amounts do not fit side by side', async () => {
     show(<RecurringShortcut />);
 

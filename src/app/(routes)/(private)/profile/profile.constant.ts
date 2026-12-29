@@ -42,7 +42,8 @@ export const ADD_RECURRING_LABEL = '+ Cadastrar a primeira';
 export const RECURRING_INCOME_LABEL = 'entram';
 export const RECURRING_EXPENSE_LABEL = 'saem';
 export const activeRecurringLabel = (count: number) => `${count} ativas`;
-export const nextRecurringLabel = (title: string, day: string) => `Próxima: ${title} em ${day}`;
+export const NEXT_RECURRING_PREFIX = 'Próxima:';
+export const nextRecurringDayLabel = (day: string) => ` em ${day}`;
 
 export const ADD_OVERTIME_LABEL = '+ Registrar hora extra';
 export const SO_FAR_LABEL = 'até agora';
