@@ -9,7 +9,7 @@ import {
   UNAVAILABLE_VALUE_WORDS,
   columnName,
 } from './category.constant';
-import { categoryBars, shortMonth } from './category.helpers';
+import { categoryBars, shortMonth } from './category-chart.helpers';
 
 export const CategoryColumns = ({ tile, selectableIds, onSelectPeriod }: ICategoryColumnsProps) => {
   const { color } = categoryStyle(tile.name);

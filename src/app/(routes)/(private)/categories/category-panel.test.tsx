@@ -7,20 +7,25 @@ import { categoryColumns, categoryTile } from './category.fixtures';
 import { CategoryPanel } from './category-panel';
 
 const { places } = vi.hoisted(() => ({
-  places: { data: undefined as unknown, enabled: false as boolean | undefined },
+  places: {
+    data: undefined as unknown,
+    enabled: false as boolean | undefined,
+    isLoading: false,
+  },
 }));
 
 vi.mock('@/api/generated/hooks/overview/overview', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useGetOverviewInsightsPlaces: (_: unknown, options: IPlacesMockOptions) => {
     places.enabled = options.query.enabled;
-    return { data: places.data };
+    return { data: places.data, isLoading: places.isLoading };
   },
 }));
 
 beforeEach(() => {
   places.data = undefined;
   places.enabled = undefined;
+  places.isLoading = false;
 });
 afterEach(cleanup);
 
@@ -31,6 +36,7 @@ const show = (extra: Partial<ICategoryPanelProps> = {}) => {
     tile: categoryTile(),
     periodId: 'p12',
     accounts: [],
+    unposted: 0,
     selectableIds: ['p10', 'p12'],
     isLoading: false,
     valuesError: false,
@@ -63,7 +69,7 @@ describe('CategoryPanel', () => {
     expect(screen.getByRole('heading', { name: 'Lazer' })).toBeInTheDocument();
     expect(screen.getByText('Do Moneyly, nome fixo')).toBeInTheDocument();
     expect(screen.getByText(money(61000))).toBeInTheDocument();
-    expect(screen.getByText(`Sua média: ${money(40000)} · linha tracejada`)).toBeInTheDocument();
+    expect(screen.getByText(`Sua média: ${money(40000)}`)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver lançamentos de Lazer' })).toHaveAttribute(
       'href',
       '/transactions?category=fun'
@@ -128,12 +134,19 @@ describe('CategoryPanel', () => {
     expect(column('outubro')).toHaveAccessibleName('Ver outubro: valor indisponível');
   });
 
-  it('tells a still category apart and shows the other side', () => {
-    show({ tile: categoryTile({ amount: 0, deltaPct: null, otherAmount: 12000 }) });
+  it('tells a still category apart', () => {
+    show({ tile: categoryTile({ amount: 0, deltaPct: null }) });
 
     expect(
-      screen.getByText(`Sem movimento neste período · Sua média: ${money(40000)} · linha tracejada`)
+      screen.getByText(`Sem movimento neste período · Sua média: ${money(40000)}`)
     ).toBeInTheDocument();
+  });
+
+  it('never calls still a category that moved on the other side', () => {
+    show({ tile: categoryTile({ amount: 0, deltaPct: null, otherAmount: 12000 }) });
+
+    expect(screen.queryByText(/Sem movimento/)).not.toBeInTheDocument();
+    expect(screen.getByText(`Sua média: ${money(40000)}`)).toBeInTheDocument();
     expect(screen.getByText(`Também entrou ${money(12000)}`)).toBeInTheDocument();
   });
 
@@ -197,27 +210,40 @@ describe('CategoryPanel', () => {
     expect(screen.getByRole('button', { name: 'Ocultar Lazer' })).toBeInTheDocument();
   });
 
-  it('shows where the money went', () => {
+  it('shows where the money went in place of the columns', () => {
     places.data = { data: [{ name: 'Cine Exemplo', amount: 4000, count: 2 }] };
-    show();
+    show({ unposted: 2000 });
 
     expect(places.enabled).toBe(true);
     expect(screen.getByText('Onde foi')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: new RegExp('Cine Exemplo') })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Cine Exemplo/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Parcelas previstas/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Outros lugares/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Ver (outubro|dezembro)/ })).toBeNull();
   });
 
-  it('shows nothing about places when there are none', () => {
+  it('shows the columns when there are no places', () => {
     places.data = { data: [] };
     show();
 
     expect(screen.queryByText('Onde foi')).not.toBeInTheDocument();
+    expect(column('dezembro')).toBeInTheDocument();
   });
 
-  it('does not ask for places without movement', () => {
+  it('holds the place of the blocks while the places load', () => {
+    places.isLoading = true;
+    show();
+
+    expect(screen.queryByText('Onde foi')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Ver (outubro|dezembro)/ })).toBeNull();
+  });
+
+  it('does not ask for places without movement and keeps the columns', () => {
     show({ tile: categoryTile({ amount: 0, deltaPct: null }) });
 
     expect(places.enabled).toBe(false);
     expect(screen.queryByText('Onde foi')).not.toBeInTheDocument();
+    expect(column('dezembro')).toBeInTheDocument();
   });
 
   it('shows the accounts an income came into', () => {

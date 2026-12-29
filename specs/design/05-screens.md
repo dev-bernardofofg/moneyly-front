@@ -151,22 +151,25 @@ Responde quanto há em cada conta, de onde veio o dinheiro do período, por onde
 
 ## /categories — Categorias
 
-Mostra todas as categorias de uma vez e o que cada uma movimentou contra a própria média. Header com "Nova categoria"
-(FAB no celular).
+O que cada categoria movimentou no período. Header com o seletor de período (no celular, primeira linha do corpo) e
+"Nova categoria" (FAB no celular). Sem resumo do período: ele é de Início e Gastos.
 
-- **Período** (primeira célula, do tamanho de duas; a largura toda no celular): seletor do período global, "Saiu",
-  "Entrou" e com quantos períodos a média compara.
-- **Blocos:** ícone, nome, valor inteiro do período, selo "Sua", pílula da média, até 6 colunas com a linha da média e
-  seta para os lançamentos (some no celular). Ordem: quem gastou, quem recebeu, paradas pela média e nunca usadas de A a
-  Z. Três colunas no celular; acima, quantas couberem a partir de 160 px.
-- **Ocultas** (última célula): abre o diálogo com "Mostrar de novo".
-- **Painel** (ao lado a partir de 1200 px; antes disso, folha de baixo aberta pelo toque no bloco): valor com centavos,
-  "Sua média", colunas que trocam o período do app, "Onde foi" ou "Em quais contas entrou", "Ver lançamentos" e
-  "Ocultar" (do Moneyly) ou "Renomear" e "Remover" (próprias). Depois de ocultar ou remover, o foco vai para o bloco
-  que passou a estar escolhido.
-- **Estados:** esqueleto na primeira carga; lista com falha vira um aviso com "Tentar de novo"; valores com falha
-  deixam os blocos com "—", de A a Z, e as ações; só as entradas com falha, "—" nas de entrada. Troca de período
-  esmaece a grade, sem spinner.
+- **Cards** (só quem se moveu, para qualquer lado: quem gastou, depois quem recebeu, depois "Não detalhado"): ícone,
+  nome, selo "Sua", seta para os lançamentos, valor inteiro, pílula da média e uma coluna por período. Quem só se moveu
+  no outro lado mostra "Também saiu" ou "Também entrou" com o valor. Os valores das colunas aparecem todos ou nenhum. De
+  2 a 5 colunas pela largura; linhas de 196 a 420 px.
+- **"Não detalhado":** fatura informada sem as compras, quanto falta e quanto já está nos cards, e "Enviar a fatura".
+- **Prateleira:** o resto, em blocos pequenos com a média ou "nunca usada"; "Ocultas" por último.
+- **Painel** (ao lado a partir de 1200 px; antes disso, folha de baixo): valor com centavos, "Sua média", "Onde foi" ou
+  "Em quais contas entrou" na cor da categoria (sem o que dividir, colunas que trocam o período), "Ver lançamentos" e
+  "Ocultar" (do Moneyly) ou "Renomear" e "Remover" (próprias). Depois de ocultar ou remover, o foco vai para a que
+  passou a estar escolhida. Em "Não detalhado": valor, explicação, as faturas em blocos neutros (um só quando as partes
+  não fecham ou a consulta falha) e "Enviar a fatura".
+- **Estados:** esqueleto na primeira carga; lista com falha vira um aviso com "Tentar de novo"; valores com falha deixam
+  todas as categorias na prateleira, de A a Z, e o aviso no painel (abaixo de 1200 px, no lugar dos cards); só as
+  entradas com falha, "—" nas de entrada e, sem nenhum card, o aviso no lugar deles. Entradas carregando sem nenhum card,
+  o painel espera em esqueleto. Sem gasto nem entrada no período, "Fazer check-in". Troca de período esmaece a coluna,
+  sem spinner.
 
 ## /profile — Perfil
 

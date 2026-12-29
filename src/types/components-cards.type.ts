@@ -171,6 +171,24 @@ export interface ICategoryBlock extends IBlockRect {
   amount: string;
   label: string;
   tone: string;
+  // Só com a cor da categoria: a mistura não tem classe.
+  fill?: string;
+}
+
+export interface IBlockPaint {
+  tone: string;
+  fill?: string;
+}
+
+export interface IBlockPaintInput {
+  rank: number;
+  color?: string;
+}
+
+export interface IBlockStyle {
+  color?: string;
+  // Caixa que preenche o pai: o rótulo é decidido só em px.
+  isFluid?: boolean;
 }
 
 // Total do período e o que os blocos somam a mais que ele.
@@ -182,4 +200,8 @@ export interface ISpentSummary {
 export interface ICategoryBlocksProps {
   ranking: IRankedCategory[];
   label: string;
+  // Tons pela cor da categoria, no lugar dos tons da marca.
+  color?: string;
+  // Ocupa a altura do pai, sem proporção fixa.
+  isFluid?: boolean;
 }

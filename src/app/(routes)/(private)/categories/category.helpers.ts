@@ -8,44 +8,38 @@ import type {
   CategoryTileKind,
   ICategoryAccountRow,
   ICategoryAccountsInput,
-  ICategoryBars,
   ICategoryColumn,
+  ICategoryGroups,
+  ICategoryLoading,
   ICategoryMovement,
-  ICategoryPeriodSummary,
   ICategoryTile,
   ICategoryTilesInput,
   IKindInput,
   IMovementsInput,
   IPeriodFlow,
-  IPeriodTotal,
   IQueryAnswer,
   ITileValues,
   ITileValuesInput,
 } from '@/types/routes-categories.type';
 import { ptBR } from 'date-fns/locale';
-import { FACT_SEPARATOR, PERIOD_NAME_PATTERN, periodsLabel } from '../insights/insights.constant';
+import { PERIOD_NAME_PATTERN } from '../insights/insights.constant';
 import { amountIn } from '../insights/panel-comparison.helpers';
 import {
+  ALSO_EARNED_LABEL,
+  ALSO_SPENT_LABEL,
   AVERAGE_DIRECTION_WORDS,
   CATEGORY_TILE_KIND,
-  COMPARED_PREFIX,
   EXPENSE_WORDS,
   INCOME_WORDS,
   LOADING_VALUE_WORDS,
-  MIN_BAR_PCT,
   NEVER_USED_WORDS,
-  NO_VALUES_LABEL,
-  NOTHING_COMPARED_LABEL,
   ON_AVERAGE_WORDS,
-  OPEN_PERIOD_LABEL,
   OWN_SUFFIX,
   SEE_DETAIL_WORDS,
-  SHORT_MONTH_LENGTH,
   STILL_AVERAGE_WORDS,
   STILL_WORDS,
   UNAVAILABLE_AMOUNT,
   UNAVAILABLE_VALUE_WORDS,
-  ZERO_BAR_PCT,
   UNKNOWN_ACCOUNT_NAME,
 } from './category.constant';
 import { isGlobalCategory } from './category.utils';
@@ -180,8 +174,22 @@ const tileOf = (category: Category, { insights, flows }: ICategoryTilesInput): I
   return { id, name, isOwn, kind, ...values, columns: columnsOf(kind, movements) };
 };
 
+// O lado do tipo está em zero e só o outro se moveu: entrada que só gastou, ou o contrário.
+export const movedOnlyOtherSide = ({ amount, otherAmount }: ICategoryTile): boolean =>
+  amount === 0 && otherAmount > 0;
+
+export const otherSideLabel = (kind: CategoryTileKind): string => {
+  if (kind === CATEGORY_TILE_KIND.income) return ALSO_SPENT_LABEL;
+  return ALSO_EARNED_LABEL;
+};
+
 // 0 gastou, 1 entrou, 2 parada, 3 nunca usada ou ainda sem tipo.
-const groupOf = ({ kind, amount }: ICategoryTile): number => {
+const groupOf = (tile: ICategoryTile): number => {
+  const { kind, amount } = tile;
+  if (movedOnlyOtherSide(tile)) {
+    if (kind === CATEGORY_TILE_KIND.income) return 0;
+    return 1;
+  }
   if (kind === CATEGORY_TILE_KIND.expense && amount) return 0;
   if (kind === CATEGORY_TILE_KIND.income && amount) return 1;
   if (kind === CATEGORY_TILE_KIND.expense || kind === CATEGORY_TILE_KIND.income) return 2;
@@ -190,6 +198,7 @@ const groupOf = ({ kind, amount }: ICategoryTile): number => {
 
 const weightOf = (tile: ICategoryTile): number => {
   const group = groupOf(tile);
+  if (movedOnlyOtherSide(tile)) return tile.otherAmount;
   if (group < 2) return tile.amount || 0;
   if (group === 2) return tile.average || 0;
   return 0;
@@ -200,6 +209,20 @@ const byScreenOrder = (a: ICategoryTile, b: ICategoryTile): number =>
 
 export const buildCategoryTiles = (input: ICategoryTilesInput): ICategoryTile[] =>
   input.categories.map((category) => tileOf(category, input)).sort(byScreenOrder);
+
+// Entrada ainda sem valor já é cartão: ela se moveu, só falta o número.
+const hasCard = (tile: ICategoryTile): boolean => {
+  const { kind, amount } = tile;
+  if (amount === null) return kind === CATEGORY_TILE_KIND.income;
+  return amount !== 0 || movedOnlyOtherSide(tile);
+};
+
+export const splitTiles = (tiles: ICategoryTile[]): ICategoryGroups => ({
+  cards: tiles.filter(hasCard),
+  shelf: tiles.filter((tile) => !hasCard(tile)),
+});
+
+export const rowsFor = (count: number, columns: number): number => Math.ceil(count / columns);
 
 export const flowOf = (kind: CategoryTileKind): DeltaFlow => {
   if (kind === CATEGORY_TILE_KIND.income) return 'income';
@@ -217,6 +240,10 @@ const valueWords = (tile: ICategoryTile): string => {
   const { kind, amount, average } = tile;
   if (kind === CATEGORY_TILE_KIND.unknown || amount === null) return UNAVAILABLE_VALUE_WORDS;
   if (kind === CATEGORY_TILE_KIND.unused) return NEVER_USED_WORDS;
+  if (movedOnlyOtherSide(tile)) {
+    const verb = otherSideLabel(kind).toLowerCase();
+    return `${verb} ${FN_UTILS_NUMBERS.formatCurrency(tile.otherAmount)}`;
+  }
   if (amount === 0) {
     if (average === null) return STILL_WORDS;
     return `${STILL_WORDS}, ${STILL_AVERAGE_WORDS} ${FN_UTILS_NUMBERS.formatCurrency(average)}`;
@@ -251,47 +278,9 @@ export const tileAmountText = ({ kind, amount }: ICategoryTile): string => {
   return wholeMoney(amount);
 };
 
-export const periodTotal = (value: number | null, flow: DeltaFlow): IPeriodTotal => {
-  if (value === null) return { text: UNAVAILABLE_AMOUNT, isColored: false };
-  if (value === 0) return { text: wholeMoney(0), isColored: false };
-  // Estorno maior que o gasto inverte o sinal de "Saiu".
-  const isIn = (flow === 'income') === value > 0;
-  let sign = '−';
-  if (isIn) sign = '+';
-  return { text: `${sign} ${wholeMoney(Math.abs(value))}`, isColored: value > 0 };
-};
-
-export const shortMonth = (month: string): string =>
-  `${month.charAt(0).toUpperCase()}${month.slice(1, SHORT_MONTH_LENGTH)}`;
-
-export const comparedLabel = (summary: ICategoryPeriodSummary | null): string => {
-  if (!summary) return NO_VALUES_LABEL;
-  let label = NOTHING_COMPARED_LABEL;
-  if (summary.compared > 0) label = `${COMPARED_PREFIX} ${periodsLabel(summary.compared)}`;
-  if (!summary.isOpen) return label;
-  return `${label}${FACT_SEPARATOR}${OPEN_PERIOD_LABEL}`;
-};
-
-export const categoryBars = ({ columns, average }: ICategoryTile): ICategoryBars => {
-  const amounts = columns.map((column) => column.amount || 0);
-  let scale = Math.max(0, ...amounts);
-  if (average !== null) scale = Math.max(scale, average);
-
-  const heights = amounts.map((amount) => {
-    if (amount <= 0) return ZERO_BAR_PCT;
-    return Math.max((amount / scale) * 100, MIN_BAR_PCT);
-  });
-  let averageLine: number | null = null;
-  if (average !== null) averageLine = (average / scale) * 100;
-  return { heights, averageLine };
-};
-
-export const periodSummary = (insights: FinancialInsights): ICategoryPeriodSummary => ({
-  spent: insights.spending.expense,
-  earned: insights.spending.income,
-  compared: insights.spending.periodsCompared,
-  isOpen: insights.period.isOpen,
-});
+// Valor que ainda espera as entradas é carregando, não indisponível.
+export const isTileLoading = (tile: ICategoryTile, loading: ICategoryLoading): boolean =>
+  loading.valuesLoading || (loading.incomeLoading && tile.amount === null);
 
 export const categoryAccounts = ({
   categoryId,

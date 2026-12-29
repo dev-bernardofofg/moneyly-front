@@ -4,7 +4,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { categoryStyle } from '@/lib/category-style';
 import type { ICategoryPanelBodyProps } from '@/types/routes-categories.type';
 import { CloudOff } from 'lucide-react';
-import { CategoryColumns } from './category-columns';
 import { CategoryPanelValues } from './category-panel-values';
 import { CategoryPlaces } from './category-places';
 import {
@@ -21,6 +20,7 @@ export const CategoryPanelBody = ({
   tile,
   periodId,
   accounts,
+  unposted,
   selectableIds,
   isLoading,
   valuesError,
@@ -73,14 +73,14 @@ export const CategoryPanelBody = ({
       )}
       {!(isUnknown && showsIncomeError) && <CategoryPanelValues tile={tile} periodId={periodId} />}
       {!isUnknown && (
-        <>
-          <CategoryColumns
-            tile={tile}
-            selectableIds={selectableIds}
-            onSelectPeriod={onSelectPeriod}
-          />
-          <CategoryPlaces tile={tile} periodId={periodId} accounts={accounts} />
-        </>
+        <CategoryPlaces
+          tile={tile}
+          periodId={periodId}
+          accounts={accounts}
+          unposted={unposted}
+          selectableIds={selectableIds}
+          onSelectPeriod={onSelectPeriod}
+        />
       )}
     </div>
   );

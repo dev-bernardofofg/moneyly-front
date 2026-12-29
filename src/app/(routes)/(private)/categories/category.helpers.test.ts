@@ -4,7 +4,7 @@ import type { MoneyFlow } from '@/api/generated/types/MoneyFlow';
 import type { ICategoryTile, IPeriodFlow } from '@/types/routes-categories.type';
 import { describe, expect, it } from 'vitest';
 import { historyCategory, historyItem } from '../insights/insights.fixtures';
-import { buildCategoryTiles, categoryBars, comparedLabel, describeTile } from './category.helpers';
+import { buildCategoryTiles, describeTile, rowsFor, splitTiles } from './category.helpers';
 
 // Dados inventados. Outubro a dezembro, com dezembro escolhido e em andamento.
 const category = (name: string, userId: string | null = null): Category => ({
@@ -124,14 +124,6 @@ const tile = (extra: Partial<ICategoryTile> = {}): ICategoryTile => ({
   columns: [],
   ...extra,
 });
-
-const columns = (...amounts: (number | null)[]) =>
-  amounts.map((amount, index) => ({
-    periodId: `p${index}`,
-    month: 'outubro',
-    amount,
-    isSelected: false,
-  }));
 
 describe('buildCategoryTiles', () => {
   it('orders expenses, income, still and never used', () => {
@@ -404,25 +396,6 @@ describe('buildCategoryTiles', () => {
   });
 });
 
-describe('categoryBars', () => {
-  it('scales the bars including the average', () => {
-    const bars = categoryBars(tile({ columns: columns(5000, 100, 0, null), average: 10000 }));
-
-    expect(bars).toEqual({ heights: [50, 8, 4, 4], averageLine: 100 });
-  });
-
-  it('has no average line without an average', () => {
-    expect(categoryBars(tile({ columns: columns(200, 100), average: null }))).toEqual({
-      heights: [100, 50],
-      averageLine: null,
-    });
-    expect(categoryBars(tile({ columns: columns(0, 0), average: null }))).toEqual({
-      heights: [4, 4],
-      averageLine: null,
-    });
-  });
-});
-
 describe('describeTile', () => {
   it.each([
     [{}, 'Alimentação: gasto de R$ 1.840,00, 11% acima da média. Ver detalhe'],
@@ -457,31 +430,86 @@ describe('describeTile', () => {
       { name: 'Salário', kind: 'income' as const, amount: null, deltaPct: null },
       'Salário: valor indisponível. Ver detalhe',
     ],
+    [
+      { name: 'Salário', kind: 'income' as const, amount: 0, otherAmount: 7000, deltaPct: null },
+      'Salário: também saiu R$ 70,00. Ver detalhe',
+    ],
+    [
+      { name: 'Reembolso', amount: 0, otherAmount: 900, deltaPct: null },
+      'Reembolso: também entrou R$ 9,00. Ver detalhe',
+    ],
   ])('says %o', (extra, expected) => {
     expect(spoken(tile(extra))).toBe(expected);
   });
 });
 
-describe('comparedLabel', () => {
-  const summary = (compared: number, isOpen: boolean) => ({
-    spent: 100,
-    earned: 100,
-    compared,
-    isOpen,
+describe('splitTiles', () => {
+  const still = { amount: 0, deltaPct: null };
+
+  it('gives a card to what only moved on the other side', () => {
+    const tiles = [
+      tile({ id: 'only-spent', kind: 'income', otherAmount: 7000, ...still }),
+      tile({ id: 'only-earned', otherAmount: 7000, ...still }),
+    ];
+
+    expect(splitTiles(tiles).cards).toEqual(tiles);
   });
 
+  // Salário que neste período só gastou fica entre quem gastou, não entre quem recebeu.
+  it('orders by what happened in the period, whatever the kind', () => {
+    const tiles = buildCategoryTiles({
+      categories: listed('Lazer', 'Salário', 'Reembolso', 'Saúde'),
+      insights: withSpending([{}, {}, { Lazer: 5000, Salário: 7000 }], {
+        categories: [average('Lazer', 5000, null), average('Salário', 7000, null)],
+      }),
+      flows: [
+        flowOf('p10', [['Salário', 700000]]),
+        flowOf('p11', []),
+        flowOf('p12', [['Reembolso', 900]]),
+      ],
+    });
+
+    expect(splitTiles(tiles).cards.map(({ id }) => id)).toEqual(['Salário', 'Lazer', 'Reembolso']);
+  });
+
+  it('gives a card to what moved and leaves the rest on the shelf, keeping the order', () => {
+    const tiles = [
+      tile({ id: 'spent' }),
+      tile({ id: 'refunded', amount: -5000 }),
+      tile({ id: 'earned', kind: 'income', amount: 700 }),
+      tile({ id: 'coming', kind: 'income', amount: null }),
+      tile({ id: 'still', ...still }),
+      tile({ id: 'still-income', kind: 'income', ...still }),
+      tile({ id: 'unused', kind: 'unused', ...still }),
+      tile({ id: 'unknown', kind: 'unknown', amount: null }),
+    ];
+
+    const { cards, shelf } = splitTiles(tiles);
+
+    expect(cards.map(({ id }) => id)).toEqual(['spent', 'refunded', 'earned', 'coming']);
+    expect(shelf.map(({ id }) => id)).toEqual(['still', 'still-income', 'unused', 'unknown']);
+  });
+
+  it('puts every category on the shelf when the values failed', () => {
+    const tiles = buildCategoryTiles({
+      categories: listed('Saúde', 'Contas'),
+      insights: null,
+      flows: [],
+    });
+
+    expect(splitTiles(tiles)).toEqual({ cards: [], shelf: tiles });
+  });
+});
+
+describe('rowsFor', () => {
   it.each([
-    [0, false, 'sem período para comparar'],
-    [0, true, 'sem período para comparar · parcial até hoje'],
-    [1, false, 'vs. média de 1 período'],
-    [1, true, 'vs. média de 1 período · parcial até hoje'],
-    [5, false, 'vs. média de 5 períodos'],
-    [5, true, 'vs. média de 5 períodos · parcial até hoje'],
-  ])('compared %i, open %s', (compared, isOpen, expected) => {
-    expect(comparedLabel(summary(compared, isOpen))).toBe(expected);
-  });
-
-  it('says the values are unavailable without a summary', () => {
-    expect(comparedLabel(null)).toBe('Valores indisponíveis');
+    [0, 4, 0],
+    [1, 4, 1],
+    [4, 4, 1],
+    [5, 4, 2],
+    [14, 5, 3],
+    [7, 2, 4],
+  ])('puts %i cards in %i columns on %i rows', (count, columns, rows) => {
+    expect(rowsFor(count, columns)).toBe(rows);
   });
 });

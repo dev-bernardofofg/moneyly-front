@@ -1,26 +1,33 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { CategoryPanelSkeleton } from './category-panel-skeleton';
 import {
+  CARD_GRID_CLASS,
+  CARD_SKELETON_IDS,
   CATEGORIES_LOADING_LABEL,
-  CATEGORY_GRID_CLASS,
+  CATEGORY_COLUMN_CLASS,
   CATEGORY_LAYOUT_CLASS,
   CATEGORY_PANEL_CLASS,
-  CATEGORY_PERIOD_CELL_CLASS,
-  CATEGORY_SKELETON_IDS,
+  SHELF_GRID_CLASS,
+  SHELF_SKELETON_IDS,
 } from './category.constant';
 
 export const CategoriesSkeleton = () => (
   <div role="status" aria-label={CATEGORIES_LOADING_LABEL} className={CATEGORY_LAYOUT_CLASS}>
-    <div className={CATEGORY_GRID_CLASS}>
-      <Skeleton className={cn('rounded-2xl', CATEGORY_PERIOD_CELL_CLASS)} />
-      {CATEGORY_SKELETON_IDS.map((id) => (
-        <Skeleton key={id} className="rounded-2xl" />
-      ))}
+    <div className={CATEGORY_COLUMN_CLASS}>
+      <div className={cn(CARD_GRID_CLASS, '[--rows:2]')}>
+        {CARD_SKELETON_IDS.map((id) => (
+          <Skeleton key={id} className="rounded-[18px]" />
+        ))}
+      </div>
+      <div className={cn(SHELF_GRID_CLASS, 'shrink-0')}>
+        {SHELF_SKELETON_IDS.map((id) => (
+          <Skeleton key={id} className="h-24 rounded-[14px]" />
+        ))}
+      </div>
     </div>
-    <div className={cn(CATEGORY_PANEL_CLASS, 'gap-3')}>
-      <Skeleton className="h-10 w-40 shrink-0" />
-      <Skeleton className="h-9 w-32 shrink-0" />
-      <Skeleton className="min-h-[170px] flex-1" />
+    <div className={CATEGORY_PANEL_CLASS}>
+      <CategoryPanelSkeleton />
     </div>
   </div>
 );

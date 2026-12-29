@@ -25,7 +25,7 @@ export const CategoryActions = ({ tile, onRemove }: ICategoryActionsProps) => {
 
   return (
     <div data-category-actions className="grid grid-cols-2 gap-2">
-      <Button asChild className="col-span-2 h-11 md:h-10">
+      <Button asChild className="col-span-2 h-11 md:h-[42px]">
         <Link href={transactionsHref({ category: id })} aria-label={seeEntriesOfLabel(name)}>
           {SEE_ENTRIES_LABEL}
           <ArrowUpRight aria-hidden className="size-4" />
@@ -41,7 +41,7 @@ export const CategoryActions = ({ tile, onRemove }: ICategoryActionsProps) => {
           trigger={
             <Button
               variant="outline"
-              className="col-span-2 h-11 md:h-10"
+              className="col-span-2 h-11 md:h-[42px]"
               aria-label={actionName(HIDE_LABEL, name)}
             >
               <EyeOff aria-hidden className="size-4" />
@@ -58,7 +58,7 @@ export const CategoryActions = ({ tile, onRemove }: ICategoryActionsProps) => {
             trigger={
               <Button
                 variant="outline"
-                className="h-11 md:h-10"
+                className="h-11 md:h-[42px]"
                 aria-label={actionName(RENAME_LABEL, name)}
               >
                 <PencilIcon aria-hidden className="size-4" />
@@ -75,7 +75,7 @@ export const CategoryActions = ({ tile, onRemove }: ICategoryActionsProps) => {
             trigger={
               <Button
                 variant="outline"
-                className="h-11 text-expense-strong md:h-10"
+                className="h-11 text-expense-strong md:h-[42px]"
                 aria-label={actionName(REMOVE_LABEL, name)}
               >
                 <Trash2 aria-hidden className="size-4" />

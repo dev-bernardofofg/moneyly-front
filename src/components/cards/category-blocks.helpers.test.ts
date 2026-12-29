@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORY_BLOCK_TONES } from './category-blocks.constant';
+import { CATEGORY_BLOCK_COLOR_PCTS, CATEGORY_BLOCK_TONES } from './category-blocks.constant';
 import { buildCategoryBlocks, layoutBlocks } from './category-blocks.helpers';
 
 const rows = (...amounts: number[]) =>
@@ -73,6 +73,35 @@ describe('buildCategoryBlocks', () => {
   });
 });
 
+describe('buildCategoryBlocks with a tall box', () => {
+  // O menor tem 10% da caixa: pouco em percentual, mas 100 px de altura.
+  const uneven = rows(90000, 10000);
+
+  it('keeps the percentage floor by default', () => {
+    expect(buildCategoryBlocks(uneven, { width: 280, height: 1000 })[1]!.labelled).toBe(false);
+  });
+
+  it('labels by the measured pixels alone when fluid', () => {
+    const blocks = buildCategoryBlocks(
+      uneven,
+      { width: 280, height: 1000 },
+      { color: 'red', isFluid: true }
+    );
+
+    expect(blocks[1]!.labelled).toBe(true);
+  });
+
+  it('still hides the label of a fluid block too small for it', () => {
+    const blocks = buildCategoryBlocks(
+      uneven,
+      { width: 280, height: 200 },
+      { color: 'red', isFluid: true }
+    );
+
+    expect(blocks[1]!.labelled).toBe(false);
+  });
+});
+
 describe('buildCategoryBlocks with a measured box', () => {
   const review = rows(599000, 437000, 245000, 102000, 99000, 44000);
 
@@ -96,5 +125,27 @@ describe('buildCategoryBlocks with a measured box', () => {
       expect((block.height / 100) * height).toBeGreaterThanOrEqual(47);
       expect((block.width / 100) * width).toBeGreaterThanOrEqual(block.amount.length * 7.5 + 18);
     }
+  });
+});
+
+describe('buildCategoryBlocks with a category colour', () => {
+  it('mixes seven tones with the card, the strongest for the biggest amount', () => {
+    const blocks = buildCategoryBlocks(rows(100, 700, 600, 500, 400, 300, 200), undefined, {
+      color: 'var(--series-1)',
+    });
+
+    expect(blocks.map(({ tone }) => tone)).toEqual(Array(7).fill('text-foreground'));
+    expect(blocks[1]!.fill).toBe(
+      `color-mix(in srgb, var(--series-1) ${CATEGORY_BLOCK_COLOR_PCTS[0]}%, hsl(var(--card)))`
+    );
+    expect(new Set(blocks.map(({ fill }) => fill)).size).toBe(7);
+  });
+
+  it('keeps the weakest tone past the seventh block', () => {
+    const blocks = buildCategoryBlocks(rows(8, 7, 6, 5, 4, 3, 2, 1), undefined, {
+      color: '#000000',
+    });
+
+    expect(blocks[7]!.fill).toBe(blocks[6]!.fill);
   });
 });

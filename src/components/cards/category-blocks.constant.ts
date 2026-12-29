@@ -26,3 +26,6 @@ export const CATEGORY_BLOCK_TONES = [
   'bg-primary-strong/18 text-foreground',
   'bg-primary-strong/12 text-foreground',
 ];
+// Quanto da cor da categoria entra na mistura com o cartão. Acima de 53 o verde de entrada reprova em AA no escuro.
+export const CATEGORY_BLOCK_COLOR_PCTS = [52, 44, 37, 31, 25, 20, 15];
+export const CATEGORY_BLOCK_COLOR_TEXT = 'text-foreground';

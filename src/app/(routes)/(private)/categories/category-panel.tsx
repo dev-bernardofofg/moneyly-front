@@ -54,10 +54,10 @@ export const CategoryPanel = ({
         isStale && 'opacity-60'
       )}
     >
-      <div className="flex items-center gap-2.5">
-        <CategoryChip name={tile.name} className="size-10 rounded-xl" />
+      <div className="flex items-center gap-3">
+        <CategoryChip name={tile.name} className="size-12 rounded-[14px]" />
         <div className="min-w-0">
-          <h2 className="text-lg leading-tight font-semibold break-words">{tile.name}</h2>
+          <h2 className="text-xl leading-tight font-semibold break-words">{tile.name}</h2>
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             {!tile.isOwn && <Lock aria-hidden className="size-3" />}
             {origin}
