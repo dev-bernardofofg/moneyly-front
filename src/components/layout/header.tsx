@@ -17,6 +17,7 @@ export const Header = ({
   fabActions,
   showPeriod = false,
   periodDisabled = false,
+  navigatorSlot,
 }: IHeaderProps) => {
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
@@ -43,6 +44,9 @@ export const Header = ({
                 <div className="min-w-0 max-w-[520px] flex-1">
                   <PeriodNavigatorWrapper disabled={periodDisabled} />
                 </div>
+              )}
+              {navigatorSlot && !isMobile && (
+                <div className="min-w-0 max-w-[520px] flex-1">{navigatorSlot}</div>
               )}
             </div>
             {isMobile && <Logo size={28} fullName href animate={false} />}

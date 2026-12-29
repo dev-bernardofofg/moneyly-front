@@ -33,6 +33,8 @@ export interface IHeaderProps {
   fabActions?: FabAction[];
   showPeriod?: boolean;
   periodDisabled?: boolean;
+  // Navegador próprio da tela, no lugar do de período; no celular é o corpo que o mostra.
+  navigatorSlot?: ReactNode;
 }
 
 export interface IInitialConfigGuardProps {

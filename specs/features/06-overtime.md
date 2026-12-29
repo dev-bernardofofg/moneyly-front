@@ -34,7 +34,7 @@ A tela anda por mês civil (`month`/`year` do registro, no fuso de São Paulo), 
 
 ## Tela
 
-A barra do topo tem "Exportar", "Empresas" e "Nova hora extra" (abaixo de 997 px, no FAB; lá "Exportar" abre um diálogo com PDF e CSV). Abaixo: navegador de mês, resumo da lista (só em Plantões), chip do filtro e as abas **Ritmo** e **Plantões N**.
+A barra do topo tem o navegador de mês, "Exportar", "Empresas" e "Nova hora extra" (abaixo de 997 px as ações vão para o FAB; lá "Exportar" abre um diálogo com PDF e CSV). De 997 a 1279 px "Exportar" e "Empresas" mostram só o ícone. Abaixo: as abas **Ritmo** e **Plantões N**, o resumo da lista (só em Plantões) e o chip do filtro. No celular (abaixo de 768 px) o navegador de mês é a primeira linha do corpo.
 
 ### Ritmo
 

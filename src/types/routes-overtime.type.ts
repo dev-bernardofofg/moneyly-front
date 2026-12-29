@@ -230,6 +230,7 @@ export interface IFabActionMock {
 export interface IHeaderMockProps {
   title: string;
   showPeriod?: boolean;
+  navigatorSlot?: ReactNode;
   actions: ReactNode[];
   fabActions: IFabActionMock[];
 }
@@ -344,8 +345,8 @@ export type OvertimeView = 'rhythm' | 'list';
 export interface IOvertimeToolbarProps {
   monthYear: IMonthYear;
   onChangeMonth: (next: IMonthYear) => void;
-  // Abaixo de 997 px as abas vêm antes do resumo, como na tela.
-  isStacked: boolean;
+  // A partir de 768 px o navegador de mês fica no cabeçalho, não nesta barra.
+  isMobile: boolean;
   summary: IOvertimeListSummary | null;
   companyName: string | null;
   onClearCompany: () => void;
@@ -407,6 +408,7 @@ export interface IMutationIdMock {
 
 export interface IOvertimeHeaderProps extends IOvertimeExportActionsProps {
   monthYear: IMonthYear;
+  onChangeMonth: (next: IMonthYear) => void;
   onCompanyRemoved: (id: string) => void;
 }
 

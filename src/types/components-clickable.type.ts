@@ -1,10 +1,10 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import type { Button } from '@/components/ui/button';
 import type { LucideIcon } from 'lucide-react';
 
 export interface IBaseButtonProps extends ComponentProps<typeof Button> {
   isLoading?: boolean;
-  loadingText?: string;
+  loadingText?: ReactNode;
   clickAction?: 'default' | 'sign-out' | 'create';
 }
 

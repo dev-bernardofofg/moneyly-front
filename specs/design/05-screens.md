@@ -93,7 +93,8 @@ Responde para onde foi o dinheiro e o que mudou de um período para o outro.
 
 ## /overtime — Horas Extras
 
-Header com "Exportar", "Empresas" e "Nova hora extra". Cards `Total Horas` (azul, info) e `Total Valor` (verde). Tabela:
+Header com o navegador de mês (no celular, primeira linha do corpo), "Exportar", "Empresas" e "Nova hora extra"; de
+997 a 1279 px "Exportar" e "Empresas" mostram só o ícone. No corpo, as abas e depois o resumo e o filtro. Cards `Total Horas` (azul, info) e `Total Valor` (verde). Tabela:
 Empresa, Data, Horário (18:00 → 22:00), Horas, Valor, Ações, com linha "Total do mês".
 
 ## /recurring-transactions — Recorrentes

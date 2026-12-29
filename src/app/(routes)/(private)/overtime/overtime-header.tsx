@@ -12,11 +12,13 @@ import type { IOvertimeHeaderProps } from '@/types/routes-overtime.type';
 import { Building2, Download, FileText, Plus, Sheet } from 'lucide-react';
 import { CompaniesManager } from './companies-manager';
 import { OvertimeExportActions } from './overtime-export-actions';
+import { OvertimeMonthNavigator } from './overtime-month-navigator';
 import { MONTH_TITLE_PATTERN } from './overtime.constant';
 import { formatMonth } from './overtime.helpers';
 
 export const OvertimeHeader = ({
   monthYear,
+  onChangeMonth,
   isExportingPdf,
   onPdf,
   onCsv,
@@ -24,12 +26,19 @@ export const OvertimeHeader = ({
 }: IOvertimeHeaderProps) => (
   <Header
     title="Horas extras"
+    navigatorSlot={<OvertimeMonthNavigator monthYear={monthYear} onChange={onChangeMonth} />}
     actions={[
       <DropdownMenu key="export">
         <DropdownMenuTrigger asChild>
-          <BaseButton variant="outline" isLoading={isExportingPdf} loadingText="Gerando PDF">
-            <Download className="mr-1 size-4" />
-            Exportar
+          <BaseButton
+            variant="outline"
+            className="max-xl:px-2.5"
+            isLoading={isExportingPdf}
+            loadingText={<span className="max-xl:sr-only">Gerando PDF</span>}
+          >
+            <Download className="size-4 xl:mr-1" />
+            {/* Até 1279 px só o ícone, para o mês caber no cabeçalho. */}
+            <span className="max-xl:sr-only">Exportar</span>
           </BaseButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
@@ -48,9 +57,9 @@ export const OvertimeHeader = ({
         title="Gerenciar empresas"
         description="Cadastre e gerencie as empresas para registro de horas extras"
         trigger={
-          <BaseButton variant="outline">
-            <Building2 className="mr-1 size-4" />
-            Empresas
+          <BaseButton variant="outline" className="max-xl:px-2.5">
+            <Building2 className="size-4 xl:mr-1" />
+            <span className="max-xl:sr-only">Empresas</span>
           </BaseButton>
         }
       >
