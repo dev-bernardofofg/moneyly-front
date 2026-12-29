@@ -42,9 +42,17 @@ export const CategoryTile = ({
       />
       <div
         aria-hidden
-        className="pointer-events-none relative flex min-h-0 flex-1 flex-col gap-1 overflow-hidden px-2.5 py-2 max-tablet:px-2"
+        className={cn(
+          'pointer-events-none relative flex min-h-0 flex-1 flex-col gap-1 overflow-hidden px-2.5 py-2 max-tablet:px-2',
+          isStill && 'py-1.5 max-tablet:gap-0.5'
+        )}
       >
-        <div className="flex min-w-0 items-center gap-2 pr-6 max-tablet:flex-col max-tablet:items-start max-tablet:gap-1 max-tablet:pr-0">
+        <div
+          className={cn(
+            'flex min-w-0 items-center gap-2 pr-6 max-tablet:flex-col max-tablet:items-start max-tablet:gap-1 max-tablet:pr-0',
+            isStill && 'max-tablet:gap-0.5'
+          )}
+        >
           <CategoryChip name={tile.name} className="max-tablet:size-6" />
           <span
             className={cn(

@@ -69,7 +69,7 @@ export const CategoryTileBody = ({ tile, isLoading, periodId }: ICategoryTileBod
               'text-lg font-semibold whitespace-nowrap tabular-nums max-tablet:text-[15px]',
               flow === 'income' && Boolean(amount) && 'text-income-strong',
               (isStill || amount === null) && 'text-muted-foreground',
-              isStill && 'text-sm font-medium max-tablet:text-[12.5px]'
+              isStill && 'text-sm font-medium max-tablet:text-[12.5px] max-tablet:leading-tight'
             )}
           >
             {value}
@@ -86,7 +86,7 @@ export const CategoryTileBody = ({ tile, isLoading, periodId }: ICategoryTileBod
         )}
       </div>
       {isStill && average !== null && (
-        <p className="truncate text-xs text-muted-foreground">
+        <p className="shrink-0 truncate text-xs text-muted-foreground max-tablet:leading-tight">
           {`${STILL_AVERAGE_LABEL} ${wholeMoney(average)}`}
         </p>
       )}
