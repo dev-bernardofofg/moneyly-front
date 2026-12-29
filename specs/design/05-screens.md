@@ -102,7 +102,7 @@ Responde quanto da renda fixa já tem destino e em que dia cada coisa cai. Recor
 transação.
 
 - **Tabela** (à esquerda a partir de `xl`), título "Suas recorrentes", em Entradas e Saídas com o total por mês. Colunas
-  Item, Quando, Valor (edita na linha), Ativa e ⋮ (Editar, Remover). No celular, cartões.
+  Item, Quando, Valor (edita na linha), Ativa e ⋮ (Editar, Remover). No celular, cartões, com o "Quando" abaixo do nome.
 - **Medidor** ("Fixo por mês", "Entra", "Sobra" ou "Falta") e **calendário** do período atual, na lateral de 356 px;
   abaixo de `xl` vêm antes da lista, também na leitura e no Tab. Clicar num dia destaca as linhas; passar numa linha destaca os dias.
 - **Sugestões:** sem nada cadastrado, ocupam o lugar da tabela, e medidor e calendário respondem ao que está marcado.
