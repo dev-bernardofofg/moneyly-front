@@ -1,5 +1,6 @@
 'use client';
 
+import { SwapFade } from '@/components/motions/swap-fade';
 import { Button } from '@/components/ui/button';
 import { UNDETAILED_ID } from '@/constants/insights.constant';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
@@ -27,9 +28,11 @@ export const UndetailedPanel = ({ amount, period, isStale, onKeep }: IUndetailed
       </span>
       <h2 className="text-xl leading-tight font-semibold">{UNDETAILED_NAME}</h2>
     </div>
-    <p className="text-[32px] leading-tight font-semibold tabular-nums">
-      {FN_UTILS_NUMBERS.formatCurrency(amount)}
-    </p>
+    <SwapFade swapKey={period.id}>
+      <p className="text-[32px] leading-tight font-semibold tabular-nums">
+        {FN_UTILS_NUMBERS.formatCurrency(amount)}
+      </p>
+    </SwapFade>
     <p className="text-sm text-muted-foreground">{UNDETAILED_HINT}</p>
     <UndetailedBills period={period} total={amount} />
     <div data-category-actions className="mt-auto">

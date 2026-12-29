@@ -126,6 +126,7 @@ export interface ICategoryChartProps {
 
 export interface IUndetailedCardProps {
   undetailed: IUndetailed;
+  periodId: string | null;
   isSelected: boolean;
   onSelect: (id: string) => void;
 }

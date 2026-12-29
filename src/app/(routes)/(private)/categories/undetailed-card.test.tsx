@@ -7,12 +7,19 @@ afterEach(cleanup);
 
 const show = (undetailed: IUndetailed) => {
   const onSelect = vi.fn();
-  render(
+  const card = (periodId: string, values: IUndetailed) => (
     <ul>
-      <UndetailedCard undetailed={undetailed} isSelected={false} onSelect={onSelect} />
+      <UndetailedCard
+        undetailed={values}
+        periodId={periodId}
+        isSelected={false}
+        onSelect={onSelect}
+      />
     </ul>
   );
-  return { onSelect };
+  const view = render(card('p10', undetailed));
+  const changePeriod = (values: IUndetailed) => view.rerender(card('p11', values));
+  return { onSelect, changePeriod };
 };
 
 describe('UndetailedCard', () => {
@@ -30,6 +37,19 @@ describe('UndetailedCard', () => {
     expect(button).toHaveAttribute('data-category-tile', 'undetailed');
     fireEvent.click(button);
     expect(onSelect).toHaveBeenCalledWith('undetailed');
+  });
+
+  it('fades the old values out before the new ones on a period change', async () => {
+    const { changePeriod } = show({ amount: 90000, missingPct: 78, postedPct: 22 });
+
+    changePeriod({ amount: 50000, missingPct: 60, postedPct: 40 });
+
+    expect(screen.getByText(/900/)).toBeInTheDocument();
+    expect(screen.getByText('78%')).toBeInTheDocument();
+    expect(await screen.findByText(/500/)).toBeInTheDocument();
+    expect(await screen.findByText('60%')).toBeInTheDocument();
+    expect(screen.queryByText(/900/)).not.toBeInTheDocument();
+    expect(screen.queryByText('78%')).not.toBeInTheDocument();
   });
 
   it('shows only the missing share without installments', () => {

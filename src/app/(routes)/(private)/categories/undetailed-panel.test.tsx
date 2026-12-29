@@ -58,6 +58,23 @@ afterEach(() => {
 });
 
 describe('UndetailedPanel', () => {
+  it('fades the old amount out before the new one on a period change', async () => {
+    const { rerender } = show();
+
+    rerender(
+      <UndetailedPanel
+        amount={50000}
+        period={{ ...period, id: 'next' }}
+        isStale={false}
+        onKeep={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/900,00/, { selector: 'p' })).toBeInTheDocument();
+    expect(await screen.findByText(/500,00/, { selector: 'p' })).toBeInTheDocument();
+    expect(screen.queryByText(/900,00/, { selector: 'p' })).not.toBeInTheDocument();
+  });
+
   it('splits the amount in one block per card, below the hint', () => {
     answered(cardBill('a', 'Cartão Azul', 60000), cardBill('b', 'Cartão Verde', 30000));
     show();

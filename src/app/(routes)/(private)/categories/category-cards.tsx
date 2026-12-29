@@ -50,6 +50,7 @@ export const CategoryCards = ({
       {undetailed && (
         <UndetailedCard
           undetailed={undetailed}
+          periodId={periodId}
           isSelected={selectedId === UNDETAILED_ID}
           onSelect={onSelect}
         />

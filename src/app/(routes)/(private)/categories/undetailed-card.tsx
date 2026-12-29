@@ -1,3 +1,4 @@
+import { SwapFade } from '@/components/motions/swap-fade';
 import { UNDETAILED_ID } from '@/constants/insights.constant';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { ROUTES } from '@/lib/routes';
@@ -17,7 +18,12 @@ import {
 import { describeUndetailed } from './category-view.helpers';
 import { wholeMoney } from './category.helpers';
 
-export const UndetailedCard = ({ undetailed, isSelected, onSelect }: IUndetailedCardProps) => (
+export const UndetailedCard = ({
+  undetailed,
+  periodId,
+  isSelected,
+  onSelect,
+}: IUndetailedCardProps) => (
   <li
     data-category-item={UNDETAILED_ID}
     className={cn(
@@ -51,13 +57,17 @@ export const UndetailedCard = ({ undetailed, isSelected, onSelect }: IUndetailed
           {UNDETAILED_NAME}
         </span>
       </div>
-      <span className="text-[28px] font-semibold tracking-tight whitespace-nowrap tabular-nums max-[1439px]:text-2xl max-tablet:text-xl">
-        {wholeMoney(undetailed.amount)}
-      </span>
+      <SwapFade swapKey={periodId || ''} className="flex shrink-0">
+        <span className="text-[28px] font-semibold tracking-tight whitespace-nowrap tabular-nums max-[1439px]:text-2xl max-tablet:text-xl">
+          {wholeMoney(undetailed.amount)}
+        </span>
+      </SwapFade>
       <span className="line-clamp-2 shrink-0 text-sm leading-snug text-muted-foreground max-[1439px]:line-clamp-1 max-[1439px]:text-xs max-tablet:line-clamp-2 max-tablet:text-[13px]">
         {UNPOSTED_BILL_WORDS}
       </span>
-      <UndetailedShares undetailed={undetailed} />
+      <SwapFade swapKey={periodId || ''} className="flex flex-1 flex-col">
+        <UndetailedShares undetailed={undetailed} />
+      </SwapFade>
     </div>
     <Link
       href={ROUTES.CHECK_IN}
