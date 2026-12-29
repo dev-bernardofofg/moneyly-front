@@ -143,7 +143,7 @@ describe('buildCategoryTiles', () => {
       flowOf('p10', [['Salário', 5000]]),
       flowOf('p11', []),
       flowOf('p12', [
-        ['Salário', 5000],
+        ['Salário', 12000],
         ['Freelance', 9000],
       ]),
     ];
@@ -154,8 +154,8 @@ describe('buildCategoryTiles', () => {
       insights: {
         ...insights,
         zeroedCategories: [
-          { categoryId: 'Saúde', name: 'Saúde', averageAmount: 100 },
-          { categoryId: 'Emergências', name: 'Emergências', averageAmount: 400 },
+          { categoryId: 'Saúde', name: 'Saúde', averageAmount: 400 },
+          { categoryId: 'Emergências', name: 'Emergências', averageAmount: 100 },
         ],
       },
       flows,
@@ -164,10 +164,10 @@ describe('buildCategoryTiles', () => {
     expect(tiles.map((item) => item.id)).toEqual([
       'Lazer',
       'Contas',
-      'Freelance',
       'Salário',
-      'Emergências',
+      'Freelance',
       'Saúde',
+      'Emergências',
       'Presentes',
       'Vestuário',
     ]);
