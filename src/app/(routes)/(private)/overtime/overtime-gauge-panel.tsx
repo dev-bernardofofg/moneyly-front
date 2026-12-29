@@ -34,7 +34,7 @@ export const OvertimeGaugePanel = ({
     >
       <SwapFade swapKey={swapKey} className="flex flex-col items-center gap-1 text-center">
         {/* Com os blocos de empresa o medidor encolhe, para o pagamento caber no painel. */}
-        <div className="flex w-full max-w-[210px] justify-center group-has-[[data-company-blocks]]/gauge:max-w-[172px]">
+        <div className="flex w-full max-w-[210px] justify-center group-has-[[data-company-blocks]]/gauge:max-w-[172px] max-tablet:max-w-[200px] max-tablet:group-has-[[data-company-blocks]]/gauge:max-w-[200px]">
           <FreeBalanceGauge fill={summary.fill} label={label}>
             {/* leading-none depois do tamanho: antes dele o tailwind-merge descarta. */}
             <p

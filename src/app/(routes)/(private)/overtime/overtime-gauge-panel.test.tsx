@@ -36,6 +36,27 @@ describe('OvertimeGaugePanel', () => {
     expect(screen.getByText('pagamento')).toBeInTheDocument();
   });
 
+  it('caps the gauge at 200px below the tablet width and at 172px with company blocks', () => {
+    render(
+      <OvertimeGaugePanel
+        swapKey="2026-12"
+        amount={123450}
+        minutes={2370}
+        days={14}
+        summary={summary}
+        comparison={comparison}
+      >
+        <div data-company-blocks />
+      </OvertimeGaugePanel>
+    );
+
+    expect(screen.getByRole('img').closest('[class*="max-w-[210px]"]')).toHaveClass(
+      'group-has-[[data-company-blocks]]/gauge:max-w-[172px]',
+      'max-tablet:max-w-[200px]',
+      'max-tablet:group-has-[[data-company-blocks]]/gauge:max-w-[200px]'
+    );
+  });
+
   it('says one day in the singular, without caption, and shrinks a long amount', () => {
     render(
       <OvertimeGaugePanel
