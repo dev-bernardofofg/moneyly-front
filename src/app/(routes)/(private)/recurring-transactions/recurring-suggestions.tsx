@@ -30,7 +30,8 @@ export const RecurringSuggestions = ({
   return (
     <section
       aria-labelledby={titleId}
-      className={cn(!isEmbedded && 'glass rounded-2xl border p-4 md:p-5')}
+      // min-w-0: como item do grid do diálogo, um nome longo alargaria a seção.
+      className={cn('min-w-0', !isEmbedded && 'glass rounded-2xl border p-4 md:p-5')}
     >
       <h2 id={titleId} className="text-[15px] font-semibold">
         {suggestionsTitle(suggestions.length)}
