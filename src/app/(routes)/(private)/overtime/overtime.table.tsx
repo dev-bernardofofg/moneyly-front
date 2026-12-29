@@ -1,14 +1,9 @@
 'use client';
 
-import { RowActionButton } from '@/components/clickable/row-action-button';
-import { BaseDialog } from '@/components/portals/base-dialog';
 import { BaseTable } from '@/components/tables/base-table';
-import { ConfirmActionForm } from '@/forms/confirm-action';
-import { UpsertOvertimeForm } from '@/forms/upsert-overtime.form';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import type { IOvertimeTableProps } from '@/types/routes-overtime.type';
-import { PencilIcon, Trash2 } from 'lucide-react';
 import { formatHoursLong } from './overtime-report.helpers';
 import {
   companyLabel,
@@ -24,6 +19,7 @@ import {
   SHORT_DATE_PATTERN,
   TIME_PATTERN,
 } from './overtime.constant';
+import { ShiftActions } from './shift-actions';
 
 export const OvertimeTable = ({
   records,
@@ -51,41 +47,17 @@ export const OvertimeTable = ({
         pagination={tableOptions.pagination}
         onPaginationChange={onPaginationChange}
         keyExtractor={(item) => item.id}
-        actions={(item) => {
-          const name = companyLabel(item.company.name, isRemovedCompany(item.companyId, companies));
-          const shiftName = `plantão de ${shortDate(item.startTime)}, ${time(item.startTime)}, ${name}`;
-
-          return (
-            <div className="flex items-center gap-2">
-              <BaseDialog
-                title="Editar hora extra"
-                description="Editar registro de hora extra"
-                trigger={
-                  <RowActionButton
-                    icon={PencilIcon}
-                    label="Editar"
-                    accessibleName={`Editar ${shiftName}`}
-                  />
-                }
-              >
-                <UpsertOvertimeForm overtimeRecord={item} />
-              </BaseDialog>
-              <ConfirmActionForm
-                onConfirm={() => onRemove(item.id)}
-                title="Remover hora extra"
-                description="Tem certeza que deseja remover este registro de hora extra?"
-                trigger={
-                  <RowActionButton
-                    icon={Trash2}
-                    label="Remover"
-                    accessibleName={`Remover ${shiftName}`}
-                    destructive
-                  />
-                }
-              />
-            </div>
-          );
-        }}
+        actions={(item) => (
+          <ShiftActions
+            record={item}
+            companyName={companyLabel(
+              item.company.name,
+              isRemovedCompany(item.companyId, companies)
+            )}
+            className="gap-2"
+            onRemove={onRemove}
+          />
+        )}
         mobileFooter={
           <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-border bg-highlight px-4 py-3 text-sm font-semibold md:hidden">
             <span className="min-w-0">{totalLabel}</span>

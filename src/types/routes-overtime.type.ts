@@ -68,6 +68,13 @@ export interface IOvertimeTableProps extends IBaseTableOptions {
   onRemove: (id: string) => void;
 }
 
+export interface IShiftActionsProps {
+  record: OvertimeRecord;
+  companyName: string;
+  className?: string;
+  onRemove: (id: string) => void;
+}
+
 export interface IMonthYear {
   month: number;
   year: number;

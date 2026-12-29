@@ -1,14 +1,11 @@
 import { BaseButton } from '@/components/clickable/base-button';
-import { RowActionButton } from '@/components/clickable/row-action-button';
 import { SwapFade } from '@/components/motions/swap-fade';
 import { BaseDialog } from '@/components/portals/base-dialog';
-import { ConfirmActionForm } from '@/forms/confirm-action';
 import { UpsertOvertimeForm } from '@/forms/upsert-overtime.form';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { IDayPanelProps } from '@/types/routes-overtime.type';
-import { PencilIcon, Trash2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import {
   capitalizeFirst,
@@ -20,12 +17,8 @@ import {
   recordMinutes,
   totalAmount,
 } from './overtime.helpers';
-import {
-  DAY_TITLE_PATTERN,
-  ISO_WEEKDAY_PATTERN,
-  SHORT_DATE_PATTERN,
-  TIME_PATTERN,
-} from './overtime.constant';
+import { DAY_TITLE_PATTERN, ISO_WEEKDAY_PATTERN, TIME_PATTERN } from './overtime.constant';
+import { ShiftActions } from './shift-actions';
 import { WEEKDAY_LABELS } from '../dashboard/period-calendar.constant';
 
 export const DayPanel = ({
@@ -120,8 +113,6 @@ export const DayPanel = ({
               );
               let detail = name;
               if (record.description) detail = record.description;
-              const date = FN_UTILS_DATE.formatDay(day.day, SHORT_DATE_PATTERN);
-              const shiftName = `plantão de ${date}, ${time(record.startTime)}, ${name}`;
 
               return (
                 // A mesma árvore com um ou vários: mudar de formato não fecha o diálogo aberto.
@@ -150,34 +141,12 @@ export const DayPanel = ({
                       {`${formatHoursShort(recordMinutes(record))} · ${detail}`}
                     </p>
                   </div>
-                  <div className="flex gap-1">
-                    <BaseDialog
-                      title="Editar hora extra"
-                      description="Editar registro de hora extra"
-                      trigger={
-                        <RowActionButton
-                          icon={PencilIcon}
-                          label="Editar"
-                          accessibleName={`Editar ${shiftName}`}
-                        />
-                      }
-                    >
-                      <UpsertOvertimeForm overtimeRecord={record} />
-                    </BaseDialog>
-                    <ConfirmActionForm
-                      onConfirm={() => handleRemove(record.id)}
-                      title="Remover hora extra"
-                      description="Tem certeza que deseja remover este registro de hora extra?"
-                      trigger={
-                        <RowActionButton
-                          icon={Trash2}
-                          label="Remover"
-                          accessibleName={`Remover ${shiftName}`}
-                          destructive
-                        />
-                      }
-                    />
-                  </div>
+                  <ShiftActions
+                    record={record}
+                    companyName={name}
+                    className="gap-1"
+                    onRemove={handleRemove}
+                  />
                 </li>
               );
             })}
