@@ -131,7 +131,6 @@ export const useRecurringFocus = (): IRecurringFocus => {
 
   return {
     setHeading,
-    focusHeading,
     setStartRegion,
     focusAfterRemoval,
     // Sem tocar em ref: a página chama durante o render.

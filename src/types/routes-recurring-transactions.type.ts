@@ -201,7 +201,6 @@ export interface IRecurringStartProps {
 
 export interface IRecurringFocus {
   setHeading: (node: HTMLHeadingElement | null) => void;
-  focusHeading: () => void;
   buttonRef: React.RefObject<HTMLButtonElement | null>;
   isDialogOpen: boolean;
   setDialogOpen: (open: boolean) => void;
