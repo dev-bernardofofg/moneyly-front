@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 export const useShowCategory = (onShown?: () => void) => {
   const queryClient = useQueryClient();
 
-  const { mutate, isPending } = usePutCategoriesShowId({
+  const { mutate, isPending, variables } = usePutCategoriesShowId({
     mutation: {
       // Nome vem da resposta: callback do mutate() se perde em cliques seguidos.
       onSuccess: ({ data }) => {
@@ -24,5 +24,8 @@ export const useShowCategory = (onShown?: () => void) => {
 
   const show = (category: Pick<Category, 'id' | 'name'>) => mutate({ id: category.id });
 
-  return { show, isShowing: isPending };
+  let showingId: string | undefined;
+  if (isPending) showingId = variables?.id;
+
+  return { show, isShowing: isPending, showingId };
 };

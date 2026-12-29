@@ -5,15 +5,18 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HiddenCategories } from './hidden-categories';
 
-const { show, saving } = vi.hoisted(() => ({ show: vi.fn(), saving: { current: false } }));
+const { show, saving } = vi.hoisted(() => ({
+  show: vi.fn(),
+  saving: { current: undefined as string | undefined },
+}));
 vi.mock('@/hooks/use-show-category', () => ({
-  useShowCategory: () => ({ show, isShowing: saving.current }),
+  useShowCategory: () => ({ show, showingId: saving.current }),
 }));
 
 afterEach(() => {
   cleanup();
   show.mockClear();
-  saving.current = false;
+  saving.current = undefined;
 });
 
 const hidden = (name: string): Category => ({
@@ -59,7 +62,7 @@ describe('HiddenCategories', () => {
   });
 
   it('ignores another click while it is saving, without dropping focus', () => {
-    saving.current = true;
+    saving.current = 'Lazer';
     const { dialog } = open();
     const button = within(dialog).getByRole('button', { name: 'Mostrar Lazer de novo' });
 
@@ -68,6 +71,17 @@ describe('HiddenCategories', () => {
     expect(show).not.toHaveBeenCalled();
     expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(button).toBeEnabled();
+  });
+
+  it('still shows another category while one is saving', () => {
+    saving.current = 'Lazer';
+    const { dialog } = open({ hidden: [hidden('Lazer'), hidden('Saúde')] });
+    const button = within(dialog).getByRole('button', { name: 'Mostrar Saúde de novo' });
+
+    fireEvent.click(button);
+
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ id: 'Saúde' }));
+    expect(button).toHaveAttribute('aria-disabled', 'false');
   });
 
   it('invites to show again when there was no spending', () => {

@@ -26,7 +26,7 @@ export const HiddenCategories = ({
   spentById,
   onRetry,
 }: IHiddenCategoriesProps) => {
-  const { show, isShowing } = useShowCategory();
+  const { show, showingId } = useShowCategory();
   const isLoading = !hidden && !hasError;
   let rows = hidden;
   if (!rows) rows = [];
@@ -78,10 +78,10 @@ export const HiddenCategories = ({
                     size="sm"
                     className="h-11 shrink-0 md:h-9"
                     aria-label={showAgainName(category.name)}
-                    aria-disabled={isShowing}
+                    aria-disabled={showingId === category.id}
                     onClick={() => {
                       // Sem `disabled`: o botão perderia o foco enquanto salva.
-                      if (isShowing) return;
+                      if (showingId === category.id) return;
                       show(category);
                     }}
                   >
