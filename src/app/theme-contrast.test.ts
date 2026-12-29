@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { CELL_LEVEL_STYLES } from '@/app/(routes)/(private)/dashboard/period-calendar.constant';
 import { CHART_BAR } from '@/app/(routes)/(private)/overtime/overtime.constant';
 import { composite, contrast, hsl, themeBlock } from '@/test/color.util';
 import { describe, expect, it } from 'vitest';
@@ -39,6 +40,25 @@ describe.each([
     expect(contrast(muted, emptyDay)).toBeGreaterThanOrEqual(4.5);
     // A linha da média do gráfico de ritmo é um traço (WCAG 1.4.11).
     expect(contrast(muted, card)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('the calendar day levels keep the day number legible', () => {
+    // Trava a rampa: mudou a classe, os pares medidos aqui mudam junto.
+    expect(CELL_LEVEL_STYLES.slice(1)).toEqual([
+      'bg-primary-strong/14 text-muted-foreground',
+      'bg-primary-strong/34 text-foreground',
+      'bg-primary-strong text-background',
+    ]);
+    const strong = hsl(block, 'primary-strong');
+    const pairs = [
+      [hsl(block, 'muted-foreground'), composite(strong, 0.14, card)],
+      [hsl(block, 'foreground'), composite(strong, 0.34, card)],
+      [background, strong],
+    ] as const;
+
+    for (const [text, surface] of pairs) {
+      expect(contrast(text, surface)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('an unselected chart bar passes 3:1 on the card (WCAG 1.4.11)', () => {
