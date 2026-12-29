@@ -78,6 +78,19 @@ export const DayPanel = ({
   const isoWeekday = Number(FN_UTILS_DATE.formatDay(day.day, ISO_WEEKDAY_PATTERN));
   const weekday = WEEKDAY_LABELS[isoWeekday - 1];
   const title = capitalizeFirst(`${weekday}, ${formatDayName(day.day, DAY_TITLE_PATTERN)}`);
+  const listLink = (
+    <button
+      type="button"
+      onClick={onSeeList}
+      className={cn(
+        'cursor-pointer rounded-sm py-1 text-xs font-medium text-primary-strong underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+        // Ao lado do título a altura do toque não pode empurrar o cartão para fora do painel.
+        isSolo && '-my-1 ml-auto'
+      )}
+    >
+      Ver na lista
+    </button>
+  );
 
   return (
     <section
@@ -86,29 +99,25 @@ export const DayPanel = ({
     >
       <SwapFade swapKey={swapKey} className="flex min-h-0 flex-1 flex-col gap-2">
         <div>
-          <h2
-            ref={attachTitle}
-            tabIndex={-1}
-            className="rounded-sm text-[17px] leading-tight font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
-          >
-            {title}
-          </h2>
-          {shifts.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground tabular-nums">
-              {shifts.length > 1 && (
-                <span>
-                  {`${formatHoursShort(day.minutes)} · ${FN_UTILS_NUMBERS.formatCurrency(totalAmount(shifts))}`}
-                </span>
+          {/* Um só contêiner: o link não remonta (e não perde o foco) quando sobra um plantão. */}
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <h2
+              ref={attachTitle}
+              tabIndex={-1}
+              className={cn(
+                'rounded-sm text-[17px] leading-tight font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+                !isSolo && 'w-full'
               )}
-              <button
-                type="button"
-                onClick={onSeeList}
-                className="cursor-pointer rounded-sm py-1 font-medium text-primary-strong underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
-              >
-                Ver na lista
-              </button>
-            </div>
-          )}
+            >
+              {title}
+            </h2>
+            {shifts.length > 1 && (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {`${formatHoursShort(day.minutes)} · ${FN_UTILS_NUMBERS.formatCurrency(totalAmount(shifts))}`}
+              </span>
+            )}
+            {shifts.length > 0 && listLink}
+          </div>
         </div>
 
         {shifts.length === 0 ? (
@@ -130,8 +139,9 @@ export const DayPanel = ({
                 <li
                   key={record.id}
                   className={cn(
-                    'flex shrink-0 grow items-center gap-1 rounded-xl border border-border p-2 pl-3',
-                    isSolo && 'flex-col justify-center text-center'
+                    'flex shrink-0 grow items-center rounded-xl border border-border',
+                    // Com vários, o vão é do texto: a 1280 px a descrição saía cortada.
+                    isSolo ? 'flex-col justify-center gap-1 p-2 text-center' : 'py-2 pr-1 pl-2'
                   )}
                 >
                   <div className={cn('min-w-0', isSolo ? 'max-w-full' : 'flex-1')}>
@@ -155,7 +165,7 @@ export const DayPanel = ({
                   <ShiftActions
                     record={record}
                     companyName={name}
-                    className="gap-1"
+                    className={cn(isSolo && 'gap-1')}
                     onEdit={holdShift}
                     onRemove={handleRemove}
                   />

@@ -227,6 +227,15 @@ describe('DayPanel', () => {
     expect(document.body).toHaveFocus();
   });
 
+  it('puts the list link beside the title of a single shift', () => {
+    renderPanel(shiftDay({ count: 1, minutes: 135 }), [evening]);
+
+    const title = screen.getByRole('heading', { name: 'Ter, 29 de dez' });
+    expect(title.parentElement).toContainElement(
+      screen.getByRole('button', { name: 'Ver na lista' })
+    );
+  });
+
   it('labels a removed company', () => {
     renderPanel(shiftDay({ count: 1 }), [
       record('velho', evening.startTime, evening.endTime, {
