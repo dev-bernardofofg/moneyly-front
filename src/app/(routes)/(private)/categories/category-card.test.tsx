@@ -43,6 +43,13 @@ const show = (tile: ICategoryTile, extra: Partial<ICategoryTileProps> = {}) => {
 };
 
 describe('CategoryCard', () => {
+  it('lets the own tag drop below the name instead of cutting it', () => {
+    stubChartSize();
+    show(categoryTile({ name: 'Academia', isOwn: true }));
+
+    expect(screen.getByText('Academia').parentElement).toHaveClass('flex-wrap');
+  });
+
   it('has a choose button and a link to the transactions of the category', () => {
     stubChartSize();
     const tile = categoryTile();

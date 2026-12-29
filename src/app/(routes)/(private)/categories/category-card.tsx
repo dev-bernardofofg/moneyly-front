@@ -67,7 +67,7 @@ export const CategoryCard = ({
       >
         <div className="flex min-w-0 items-center gap-3 pr-7 max-[1439px]:gap-2.5 max-tablet:flex-col max-tablet:items-start max-tablet:gap-1.5 max-tablet:pr-0">
           <CategoryChip name={name} className={CARD_CHIP_CLASS} />
-          <span className="flex max-w-full min-w-0 items-center gap-2">
+          <span className="flex max-w-full min-w-0 flex-wrap items-center gap-x-2 leading-tight">
             <span className="truncate text-[17px] font-semibold max-[1439px]:text-base max-tablet:text-[15px]">
               {name}
             </span>
