@@ -17,7 +17,7 @@ describe('BaseShiftPicker on mobile', () => {
   it('describes the sheet to assistive technology', () => {
     render(<Harness defaults={{ date: '2026-09-10', start: '', end: '' }} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Dia, início e fim/ }));
+    fireEvent.click(screen.getByRole('button', { name: /início e fim/ }));
 
     expect(screen.getByRole('dialog')).toHaveAccessibleDescription(/turno/);
   });

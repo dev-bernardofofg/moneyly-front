@@ -111,9 +111,11 @@ export function BaseShiftPicker<T extends FieldValues>({
   if (error == null) error = start.fieldState.error;
   if (error == null) error = end.fieldState.error;
 
+  let dayText = '';
+  if (dateValue) dayText = format(parseISO(dateValue), 'dd/MM/yy', { locale: ptBR });
   const summary =
     dateValue && startValue && endValue
-      ? `${format(parseISO(dateValue), 'dd/MM/yy', { locale: ptBR })} · ${startValue} → ${endValue}${overnight ? ' (+1 dia)' : ''}`
+      ? `${dayText} · ${startValue} → ${endValue}${overnight ? ' (+1 dia)' : ''}`
       : null;
 
   const canAdvance = [Boolean(dateValue), Boolean(startValue), Boolean(endValue)][step];
@@ -125,7 +127,11 @@ export function BaseShiftPicker<T extends FieldValues>({
     setOpen(next);
   };
 
-  const triggerLabel = summary == null ? <span>Dia, início e fim</span> : summary;
+  // Sem as horas, o dia já preenchido precisa aparecer: é o que "Registrar neste dia" promete.
+  let pending = 'Dia, início e fim';
+  if (dayText) pending = `${dayText} · início e fim`;
+  if (dayText && startValue) pending = `${dayText} · ${startValue} → fim`;
+  const triggerLabel = summary == null ? <span>{pending}</span> : summary;
 
   const trigger = (
     <BaseButton

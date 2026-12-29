@@ -196,7 +196,7 @@ describe('UpsertOvertimeForm on a new shift', () => {
     renderForm({ defaultDate: '2026-12-10' });
 
     expect(screen.queryByRole('button', { name: 'Registrar' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Dia, início e fim' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /início e fim/ })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Descrição (opcional)')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
   });
@@ -204,7 +204,7 @@ describe('UpsertOvertimeForm on a new shift', () => {
   it('starts on the given date', () => {
     renderForm({ defaultDate: '2026-12-10' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dia, início e fim' }));
+    fireEvent.click(screen.getByRole('button', { name: '10/12/26 · início e fim' }));
     fireEvent.click(screen.getByRole('button', { name: '18' }));
     fireEvent.click(screen.getByRole('button', { name: 'Próximo' }));
     fireEvent.click(screen.getByRole('button', { name: '21' }));
