@@ -26,6 +26,12 @@ vi.mock('@/components/layout/header', () => ({
 let client: QueryClient;
 let server: ReturnType<typeof createServer>;
 let isWide = true;
+const mediaListeners = new Set<() => void>();
+const resize = (wide: boolean) =>
+  act(() => {
+    isWide = wide;
+    mediaListeners.forEach((listener) => listener());
+  });
 
 const answer = (override: (config: AxiosRequestConfig) => Promise<unknown> | undefined) =>
   mocks.request.mockImplementation((config: AxiosRequestConfig) => {
@@ -67,13 +73,16 @@ beforeEach(() => {
   localStorage.clear();
   stubChartSize();
   window.history.replaceState(null, '', '/categories');
+  mediaListeners.clear();
   window.matchMedia = vi.fn(
     (query: string) =>
       ({
-        matches: query === CATEGORY_PANEL_QUERY && isWide,
+        get matches() {
+          return query === CATEGORY_PANEL_QUERY && isWide;
+        },
         media: query,
-        addEventListener: () => {},
-        removeEventListener: () => {},
+        addEventListener: (_: string, listener: () => void) => mediaListeners.add(listener),
+        removeEventListener: (_: string, listener: () => void) => mediaListeners.delete(listener),
       }) as unknown as MediaQueryList
   );
 });
@@ -324,5 +333,42 @@ describe('CategoriesPage', () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
     expect(deletes()).toHaveLength(1);
+  });
+
+  it('closes the sheet for good when the side panel appears', async () => {
+    isWide = false;
+    renderPage(client);
+    await ready();
+    fireEvent.click(await tile('Transporte'));
+    await screen.findByRole('dialog', { name: 'Detalhe da categoria' });
+
+    resize(true);
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await panelTitle('Transporte')).toBeInTheDocument();
+
+    resize(false);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('mounts no hidden panel on a narrow screen', async () => {
+    isWide = false;
+    renderPage(client);
+    await ready();
+    await waitFor(() => expect(grid()).toHaveAttribute('aria-busy', 'false'));
+
+    expect(screen.queryByRole('complementary', { hidden: true })).not.toBeInTheDocument();
+    expect(requested('/overview/insights/places')).toHaveLength(0);
+  });
+
+  it('shows no empty panel when there is no category', async () => {
+    server = createServer({ names: [] });
+    mocks.request.mockImplementation(server);
+    renderPage(client);
+
+    await screen.findByRole('list', { name: 'Categorias' });
+
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
   });
 });

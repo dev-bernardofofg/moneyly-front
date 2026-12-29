@@ -115,9 +115,11 @@ const CategoriesPage = () => {
                 onRetry={view.retry}
               />
             </ul>
-            <aside aria-label={CATEGORY_DETAIL_LABEL} className={CATEGORY_PANEL_CLASS}>
-              {panel}
-            </aside>
+            {view.isWide && selected && (
+              <aside aria-label={CATEGORY_DETAIL_LABEL} className={CATEGORY_PANEL_CLASS}>
+                {panel}
+              </aside>
+            )}
           </div>
         )}
       </div>

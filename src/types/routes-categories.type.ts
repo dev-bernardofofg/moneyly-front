@@ -172,6 +172,12 @@ export interface IHiddenSummaryProps {
   spent: number;
 }
 
+// O que a API falsa da página devolve na lista.
+export interface IServerOptions {
+  names?: string[];
+  own?: string[];
+}
+
 export interface IPlacesMockOptions {
   query: Record<'enabled', boolean>;
 }
@@ -198,6 +204,7 @@ export interface ICategoryView {
   incomeError: boolean;
   // A folha do celular e do tablet: abaixo de 1200 px não há painel ao lado.
   isSheetOpen: boolean;
+  isWide: boolean;
   closeSheet: () => void;
   focusSelected: () => void;
 }

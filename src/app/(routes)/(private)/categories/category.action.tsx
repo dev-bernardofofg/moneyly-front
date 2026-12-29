@@ -23,16 +23,22 @@ import type {
   IPeriodFlow,
 } from '@/types/routes-categories.type';
 import { keepPreviousData, useQueries, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
-import { CATEGORY_PANEL_QUERY, REMOVED_MESSAGE, hiddenMessage } from './category.constant';
+import { REMOVED_MESSAGE, hiddenMessage } from './category.constant';
 import {
   buildCategoryTiles,
   categoryAccounts,
   hasNoAnswer,
   periodSummary,
 } from './category.helpers';
-import { focusTile, isGlobalCategory } from './category.utils';
+import {
+  focusTile,
+  isGlobalCategory,
+  isPanelWide,
+  notPanelWide,
+  onPanelWidthChange,
+} from './category.utils';
 
 export const useCategoryAction = (): ICategoryView => {
   const { selectedPeriodId, setSelectedPeriodId, periods } = usePeriod();
@@ -40,6 +46,16 @@ export const useCategoryAction = (): ICategoryView => {
   const [keptId, setKeptId] = useState<string | null>(null);
   const [isSheetOpen, setSheetOpen] = useState(false);
   const removedId = useRef<string | null>(null);
+  const isWide = useSyncExternalStore(onPanelWidthChange, isPanelWide, notPanelWide);
+
+  // Fecha de vez: sem isto a folha reabriria ao voltar para a tela estreita.
+  useEffect(
+    () =>
+      onPanelWidthChange(() => {
+        if (isPanelWide()) setSheetOpen(false);
+      }),
+    []
+  );
 
   let askedPeriodId: string | undefined;
   if (selectedPeriodId) askedPeriodId = selectedPeriodId;
@@ -117,7 +133,7 @@ export const useCategoryAction = (): ICategoryView => {
 
   const select = (id: string) => {
     setKeptId(id);
-    if (!window.matchMedia(CATEGORY_PANEL_QUERY).matches) setSheetOpen(true);
+    if (!isPanelWide()) setSheetOpen(true);
   };
 
   const selectPeriod = (nextPeriodId: string) => {
@@ -158,7 +174,8 @@ export const useCategoryAction = (): ICategoryView => {
     listError,
     valuesError,
     incomeError: failedFlows.length > 0,
-    isSheetOpen: isSheetOpen && selected !== null,
+    isWide,
+    isSheetOpen: isSheetOpen && !isWide && selected !== null,
     closeSheet: () => setSheetOpen(false),
     focusSelected: () => {
       if (selected) focusTile(selected.id);

@@ -6,6 +6,7 @@ import { PeriodProvider } from '@/contexts/period-provider';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { AxiosRequestConfig } from 'axios';
+import type { IServerOptions } from '@/types/routes-categories.type';
 import { NuqsAdapter } from 'nuqs/adapters/react';
 import { historyCategory, historyItem, insightsWith } from '../insights/insights.fixtures';
 import CategoriesPage from './page';
@@ -85,8 +86,15 @@ const periods = [9, 10, 11].map((month) => ({
   isCurrent: month === 11,
 }));
 
-export const createServer = () => {
+const ownCategory = (name: string): Category => ({
+  ...category(name),
+  userId: 'user',
+  isGlobal: false,
+});
+
+export const createServer = ({ names = NAMES, own = [] }: IServerOptions = {}) => {
   const hidden: string[] = [];
+  const visible = (name: string) => !hidden.includes(name);
 
   return async ({ url = '', method, params }: AxiosRequestConfig) => {
     let periodId = 'p11';
@@ -96,9 +104,12 @@ export const createServer = () => {
       return { success: true, data: null };
     }
     if (url === '/categories/') {
-      return { data: NAMES.filter((name) => !hidden.includes(name)).map(category) };
+      const global = names.filter(visible).map(category);
+      return { data: global.concat(own.filter(visible).map(ownCategory)) };
     }
-    if (url === '/categories/hidden') return { data: hidden.map(category) };
+    if (url === '/categories/hidden') {
+      return { data: hidden.filter((name) => !own.includes(name)).map(category) };
+    }
     if (url === '/overview/insights') return { data: insightsFor(periodId) };
     if (url === '/overview/money-flow') return { data: flowFor(periodId) };
     if (url === '/user/financial-periods') return { data: periods };
