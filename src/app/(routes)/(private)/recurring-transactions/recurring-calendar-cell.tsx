@@ -1,13 +1,11 @@
 import { DAY_NUMBER_PATTERN } from '@/constants/calendar.constant';
 import { categoryStyle } from '@/lib/category-style';
 import { FN_UTILS_DATE } from '@/lib/date';
-import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { IRecurringCalendarCellProps } from '@/types/routes-recurring-transactions.type';
-import { describeCommitmentCell } from './recurring-calendar.helpers';
+import { cellAmount, describeCommitmentCell } from './recurring-calendar.helpers';
 import { MAX_CELL_ICONS, PAID_MARK } from './recurring-transaction.constant';
 
-// No celular só cabem o dia, os ícones e os sinais: o valor aparece a partir de sm.
 export const RecurringCalendarCell = ({
   cell,
   isSelected,
@@ -15,7 +13,6 @@ export const RecurringCalendarCell = ({
   onSelectDay,
 }: IRecurringCalendarCellProps) => {
   const { day, inRange, isPast, isToday, entries, income, expense } = cell;
-  const whole = FN_UTILS_NUMBERS.formatWholeAmount;
   const hidden = entries.length - MAX_CELL_ICONS;
   const isAllPaid = entries.every(({ isPaid }) => isPaid);
   const number = FN_UTILS_DATE.formatDay(day, DAY_NUMBER_PATTERN);
@@ -71,16 +68,8 @@ export const RecurringCalendarCell = ({
       </span>
 
       <span className="flex w-full min-w-0 flex-col whitespace-nowrap font-semibold tracking-tight tabular-nums">
-        {income > 0 && (
-          <span className="text-income-strong">
-            +<span className="hidden sm:inline">{whole(income)}</span>
-          </span>
-        )}
-        {expense > 0 && (
-          <span>
-            −<span className="hidden sm:inline">{whole(expense)}</span>
-          </span>
-        )}
+        {income > 0 && <span className="text-income-strong">+{cellAmount(income)}</span>}
+        {expense > 0 && <span>−{cellAmount(expense)}</span>}
       </span>
     </button>
   );

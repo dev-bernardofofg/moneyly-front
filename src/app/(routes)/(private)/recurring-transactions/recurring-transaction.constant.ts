@@ -1,5 +1,10 @@
 export const RECURRING_LIST_LIMIT = 100;
 export const CONFLICT_STATUS = 409;
+// Na célula do calendário, deste valor em diante o total vira "12,3 mil".
+export const CELL_SHORT_FROM_CENTS = 1_000_000;
+// De cem mil em diante a casa decimal não cabe: arredonda para o milhar.
+export const CELL_ROUND_FROM_CENTS = 10_000_000;
+export const CELL_ROUND_STEP_CENTS = 100_000;
 export const MONTHS_PER_YEAR = 12;
 
 // Na ordem do dayOfWeek da API (0 = domingo).

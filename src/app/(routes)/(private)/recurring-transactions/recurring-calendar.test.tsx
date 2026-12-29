@@ -159,6 +159,24 @@ describe('RecurringCalendar', () => {
     expect(container.querySelector('[aria-live] [aria-hidden]')!.textContent).toBe(' ✓');
   });
 
+  it('shows the value on every width, abbreviated from ten thousand up', () => {
+    renderCalendar([
+      onDay(15, { type: 'income', amount: 15000000 }),
+      onDay(20, { amount: 999900 }),
+      onDay(22, { id: 'item-d', amount: 1234500 }),
+      onDay(25, { id: 'item-e', amount: 98765432 }),
+    ]);
+
+    expect(text(dayButton(/^15 de dezembro/))).toContain('+150 mil');
+    expect(text(dayButton(/^20 de dezembro/))).toContain('−9.999');
+    expect(text(dayButton(/^22 de dezembro/))).toContain('−12,3 mil');
+    // Acima de cem mil a casa decimal não cabe na célula.
+    expect(text(dayButton(/^25 de dezembro/))).toContain('−988 mil');
+    for (const button of screen.getAllByRole('button')) {
+      expect(button.querySelector('.hidden')).toBeNull();
+    }
+  });
+
   it('marks the days of the highlighted item with an outline', () => {
     renderCalendar(undefined, { highlightedId: 'item-c' });
 

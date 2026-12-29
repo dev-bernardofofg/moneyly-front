@@ -10,6 +10,9 @@ import type {
 import { getDate, getDay, getDaysInMonth, parseISO } from 'date-fns';
 import {
   CALENDAR_WORDS,
+  CELL_ROUND_FROM_CENTS,
+  CELL_ROUND_STEP_CENTS,
+  CELL_SHORT_FROM_CENTS,
   MONTHS_PER_YEAR,
   PERIOD_DAY_PATTERN,
 } from './recurring-transaction.constant';
@@ -125,6 +128,16 @@ export const remainingExpense = (weeks: ICommitmentCell[][]): number => {
   const ahead = weeks.flat().filter((cell) => !cell.isPast);
   const unpaid = ahead.flatMap((cell) => cell.entries).filter(({ isPaid }) => !isPaid);
   return sumOf(unpaid.filter(({ commitment }) => commitment.type === 'expense'));
+};
+
+// A célula tem cerca de 40 px: o valor exato fica na tabela e no nome do botão.
+export const cellAmount = (cents: number): string => {
+  if (cents >= CELL_ROUND_FROM_CENTS) {
+    const rounded = Math.round(cents / CELL_ROUND_STEP_CENTS) * CELL_ROUND_STEP_CENTS;
+    return FN_UTILS_NUMBERS.shortAmount(rounded);
+  }
+  if (cents >= CELL_SHORT_FROM_CENTS) return FN_UTILS_NUMBERS.shortAmount(cents);
+  return FN_UTILS_NUMBERS.formatWholeAmount(cents);
 };
 
 export const describeRange = (from: string, through: string): string =>
