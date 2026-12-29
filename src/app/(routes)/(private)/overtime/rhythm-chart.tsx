@@ -1,6 +1,6 @@
 import { useElementSize } from '@/hooks/use-element-size';
 import type { IChartCursor, IRhythmChartProps } from '@/types/routes-overtime.type';
-import { useState, type KeyboardEvent, type PointerEvent, type MouseEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent, type MouseEvent } from 'react';
 import { CHART_LABEL, CHART_PADDING } from './overtime.constant';
 import { dayOfMonth, monthKey } from './overtime.helpers';
 import { chartDay, describeChartDay } from './rhythm-chart.helpers';
@@ -11,6 +11,7 @@ import { RhythmTooltip } from './rhythm-tooltip';
 export const RhythmChart = ({ data, selectedDay, onSelectDay }: IRhythmChartProps) => {
   const [boxRef, size] = useElementSize<HTMLDivElement>();
   const [cursor, setCursor] = useState<IChartCursor | null>(null);
+  const isPressing = useRef(false);
 
   let frame = null;
   if (size) frame = chartFrame({ data, size });
@@ -33,6 +34,7 @@ export const RhythmChart = ({ data, selectedDay, onSelectDay }: IRhythmChartProp
   };
 
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
+    isPressing.current = false;
     // Clique sem ponteiro (leitor de tela): vale o dia anunciado, não o clientX.
     if (event.detail === 0) {
       let spoken = startDay();
@@ -45,9 +47,18 @@ export const RhythmChart = ({ data, selectedDay, onSelectDay }: IRhythmChartProp
     onSelectDay(chartDay(data.viewed, day));
   };
 
-  // Com o ponteiro em cima, o foco do clique não troca o dia mostrado.
+  // No toque o pointerleave vem antes do foco: sem o isPressing, anunciaria um dia não tocado.
   const handleFocus = () => {
+    if (isPressing.current) {
+      isPressing.current = false;
+      return;
+    }
     if (!cursor) setCursor({ day: startDay(), isSpoken: true });
+  };
+
+  const handleBlur = () => {
+    isPressing.current = false;
+    setCursor(null);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -76,8 +87,10 @@ export const RhythmChart = ({ data, selectedDay, onSelectDay }: IRhythmChartProp
       tabIndex={0}
       aria-label={CHART_LABEL}
       onPointerMove={handlePointerMove}
+      onPointerDown={() => (isPressing.current = true)}
+      onPointerCancel={() => (isPressing.current = false)}
       onPointerLeave={() => setCursor(null)}
-      onBlur={() => setCursor(null)}
+      onBlur={handleBlur}
       onFocus={handleFocus}
       onClick={handleClick}
       onKeyDown={handleKeyDown}

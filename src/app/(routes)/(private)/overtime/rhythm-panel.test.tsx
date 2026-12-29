@@ -150,6 +150,32 @@ describe('RhythmPanel', () => {
     expect(onSelectDay).toHaveBeenLastCalledWith('2026-12-28');
   });
 
+  it('does not announce the selected day when a tap focuses the chart', () => {
+    renderPanel();
+
+    // Ordem do toque: pointerdown, pointerleave, foco e só então o clique.
+    fireEvent.pointerDown(chart(), { clientX: 35 });
+    fireEvent.pointerLeave(chart());
+    fireEvent.focus(chart());
+    expect(announcement()).toHaveTextContent('');
+    fireEvent.click(chart(), { clientX: 35, detail: 1 });
+    expect(announcement()).toHaveTextContent('');
+
+    fireEvent.blur(chart());
+    fireEvent.focus(chart());
+    expect(announcement()).toHaveTextContent('Terça, 29/12');
+  });
+
+  it('announces the keyboard focus after a pointer gesture that never focused', () => {
+    renderPanel();
+
+    fireEvent.pointerDown(chart(), { clientX: 35 });
+    fireEvent.pointerCancel(chart());
+    fireEvent.focus(chart());
+
+    expect(announcement()).toHaveTextContent('Terça, 29/12');
+  });
+
   it('keeps the previous months on an empty month', () => {
     renderPanel({ records: [] });
 
