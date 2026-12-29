@@ -3,6 +3,7 @@ import type { FinancialInsights } from '@/api/generated/types/FinancialInsights'
 import { describeFlowDelta } from '@/components/cards/delta-pill.helpers';
 import { FN_UTILS_DATE } from '@/lib/date';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
+import type { DeltaFlow } from '@/types/components-cards.type';
 import type {
   CategoryTileKind,
   ICategoryBars,
@@ -194,7 +195,7 @@ export const buildCategoryTiles = (input: ICategoryTilesInput): ICategoryTile[] 
 
 const deltaWords = ({ kind, deltaPct }: ICategoryTile): string => {
   if (deltaPct === null) return '';
-  let flow: 'income' | 'expense' = 'expense';
+  let flow: DeltaFlow = 'expense';
   if (kind === CATEGORY_TILE_KIND.income) flow = 'income';
   const pill = describeFlowDelta(deltaPct, flow);
   if (!pill) return `, ${ON_AVERAGE_WORDS}`;
