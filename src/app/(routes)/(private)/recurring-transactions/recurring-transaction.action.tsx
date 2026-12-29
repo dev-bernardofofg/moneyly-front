@@ -1,11 +1,13 @@
 import { useGetCategories } from '@/api/generated/hooks/categories/categories';
 import { useGetRecurringTransactions } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
+import { useGetUserFinancialPeriods } from '@/api/generated/hooks/user/user';
 import { useAccounts } from '@/hooks/use-accounts';
 import { usePagination } from '@/hooks/use-pagination';
 import { usePeriods } from '@/hooks/use-periods';
 import { FN_UTILS_DATE } from '@/lib/date';
 import type {
   ICommitmentNames,
+  IRecurringCurrentPeriod,
   IRecurringFocus,
   IRecurringPeriod,
 } from '@/types/routes-recurring-transactions.type';
@@ -57,14 +59,25 @@ export const useRecurringTransactionsAction = () => {
   };
 };
 
-export const useCurrentPeriod = (): IRecurringPeriod | null => {
+export const useCurrentPeriod = (): IRecurringCurrentPeriod => {
   // A barra do topo desta tela não tem período: sem isto ninguém carregaria a lista.
   const { periods } = usePeriods();
+  // Mesma consulta de usePeriods, que não expõe o erro.
+  const { data, isError, fetchStatus, refetch } = useGetUserFinancialPeriods();
   const current = periods.find(({ isCurrent }) => isCurrent);
-  if (!current) return null;
+  let period: IRecurringPeriod | null = null;
+  if (current) {
+    period = {
+      from: FN_UTILS_DATE.businessDay(current.startDate),
+      through: FN_UTILS_DATE.lastDayOf(current.endDate),
+    };
+  }
   return {
-    from: FN_UTILS_DATE.businessDay(current.startDate),
-    through: FN_UTILS_DATE.lastDayOf(current.endDate),
+    period,
+    hasError: !data && (isError || fetchStatus === 'paused'),
+    retry: () => {
+      refetch();
+    },
   };
 };
 

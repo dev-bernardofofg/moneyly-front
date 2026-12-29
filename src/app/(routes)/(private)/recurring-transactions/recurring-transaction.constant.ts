@@ -113,6 +113,7 @@ export const SCREEN_WORDS = {
   emptyDescription: 'Cadastre o salário e as contas fixas para o Saldo Livre contar com eles.',
   listError: 'Não foi possível carregar as recorrentes.',
   suggestionsError: 'Não foi possível carregar as sugestões.',
+  calendarError: 'Não foi possível carregar o calendário.',
   loadingList: 'Carregando recorrentes',
   loadingGauge: 'Carregando medidor',
   loadingCalendar: 'Carregando calendário',

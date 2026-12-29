@@ -1,5 +1,6 @@
 'use client';
 
+import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FN_UTILS_DATE } from '@/lib/date';
 import type { IRecurringOverviewProps } from '@/types/routes-recurring-transactions.type';
@@ -12,7 +13,7 @@ import { SCREEN_WORDS } from './recurring-transaction.constant';
 
 export const RecurringOverview = ({
   commitments,
-  period,
+  currentPeriod,
   isLoading,
   isPartial,
   selectedDay,
@@ -20,6 +21,28 @@ export const RecurringOverview = ({
   onSelectDay,
 }: IRecurringOverviewProps) => {
   const [today] = useState(() => FN_UTILS_DATE.today());
+  const { period, hasError, retry } = currentPeriod;
+
+  let calendar = (
+    <div role="status" aria-label={SCREEN_WORDS.loadingCalendar}>
+      <Skeleton className="h-80 w-full rounded-2xl" />
+    </div>
+  );
+  if (!isLoading && hasError && !period) {
+    calendar = <BlockError message={SCREEN_WORDS.calendarError} onRetry={retry} />;
+  }
+  if (!isLoading && period) {
+    calendar = (
+      <RecurringCalendar
+        weeks={buildCommitmentCalendar({ items: commitments, today, ...period })}
+        from={period.from}
+        through={period.through}
+        selectedDay={selectedDay}
+        highlightedId={highlightedId}
+        onSelectDay={onSelectDay}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -32,22 +55,7 @@ export const RecurringOverview = ({
           <RecurringGauge totals={commitmentTotals(commitments)} isPartial={isPartial} />
         )}
       </div>
-      <div>
-        {isLoading || !period ? (
-          <div role="status" aria-label={SCREEN_WORDS.loadingCalendar}>
-            <Skeleton className="h-80 w-full rounded-2xl" />
-          </div>
-        ) : (
-          <RecurringCalendar
-            weeks={buildCommitmentCalendar({ items: commitments, today, ...period })}
-            from={period.from}
-            through={period.through}
-            selectedDay={selectedDay}
-            highlightedId={highlightedId}
-            onSelectDay={onSelectDay}
-          />
-        )}
-      </div>
+      <div>{calendar}</div>
     </div>
   );
 };

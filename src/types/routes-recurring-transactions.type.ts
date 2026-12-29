@@ -173,9 +173,15 @@ export interface IRecurringPeriod {
   through: string;
 }
 
+export interface IRecurringCurrentPeriod {
+  period: IRecurringPeriod | null;
+  hasError: boolean;
+  retry: () => void;
+}
+
 export interface IRecurringOverviewProps {
   commitments: ICommitment[];
-  period: IRecurringPeriod | null;
+  currentPeriod: IRecurringCurrentPeriod;
   isLoading: boolean;
   isPartial: boolean;
   selectedDay: string | null;

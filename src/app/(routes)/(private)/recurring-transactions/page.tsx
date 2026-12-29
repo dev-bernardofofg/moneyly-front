@@ -28,7 +28,7 @@ import { NEW_RECURRING_WORDS, SCREEN_WORDS } from './recurring-transaction.const
 const RecurringTransactionsPage = () => {
   const { data, isLoading, hasError, retry, names, paginationParams, setPaginationParams } =
     useRecurringTransactionsAction();
-  const period = useCurrentPeriod();
+  const currentPeriod = useCurrentPeriod();
   const focus = useRecurringFocus();
   const suggestions = useRecurringSuggestions({ onRegistered: focus.closeAfterRegister });
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -112,7 +112,7 @@ const RecurringTransactionsPage = () => {
             <div className="order-first min-w-0 lg:order-none">
               <RecurringOverview
                 commitments={commitments}
-                period={period}
+                currentPeriod={currentPeriod}
                 isLoading={!data || (isEmpty && suggestions.isLoading)}
                 isPartial={total > items.length}
                 selectedDay={selectedDay}
