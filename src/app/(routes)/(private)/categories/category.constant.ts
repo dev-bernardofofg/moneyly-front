@@ -146,8 +146,16 @@ export const CATEGORY_SHEET_BODY_CLASS = 'mx-auto w-full max-w-md';
 
 // Gráfico do cartão: os valores saem em 12 px, com respiro sobre a linha da média.
 export const CHART_COLUMN_GAP_PX = 8;
-export const CHART_CHAR_WIDTH_PX = 6.5;
-export const CHART_LABEL_PADDING_PX = 8;
+// Com muitas colunas o vão encolhe, para os valores e os meses caberem.
+export const CHART_DENSE_GAP_PX = 4;
+export const CHART_DENSE_COLUMNS = 5;
+// Separador e letra fina ocupam menos que um algarismo; o "m" ocupa mais.
+export const CHART_CHAR_WIDTH_PX = 6.8;
+export const CHART_THIN_CHAR_WIDTH_PX = 3.2;
+export const CHART_WIDE_CHAR_WIDTH_PX = 10;
+export const CHART_THIN_CHARS = ' ,.il';
+export const CHART_WIDE_CHARS = 'm';
+export const CHART_LABEL_PADDING_PX = 4;
 
 export const CATEGORY_SEGMENT_KIND = {
   category: 'category',

@@ -522,12 +522,18 @@ describe('labelsFit', () => {
   });
 
   it('hides them all when a single one does not fit', () => {
-    expect(labelsFit([...short.slice(1), '123,4 mil'], 190)).toBe(false);
-    expect(labelsFit(short.slice(1), 190)).toBe(true);
+    expect(labelsFit([...short.slice(1), '123,4 mil'], 170)).toBe(false);
+    expect(labelsFit(short.slice(1), 170)).toBe(true);
   });
 
   it('hides six five-digit values on a narrow card', () => {
     expect(labelsFit(Array(6).fill('12,3 mil'), 238)).toBe(false);
+  });
+
+  it('estimates separators and spaces as narrower than digits', () => {
+    expect(labelsFit(Array(6).fill('1,9 mil'), 285)).toBe(true);
+    expect(labelsFit(Array(6).fill('888'), 201)).toBe(true);
+    expect(labelsFit(Array(6).fill('10,6 mil'), 285)).toBe(false);
   });
 
   it('has no room before the box is measured', () => {

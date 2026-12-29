@@ -6,7 +6,7 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { ICategoryChartProps } from '@/types/routes-categories.type';
 import { BAR_SOFT_PCT } from './category.constant';
-import { categoryBars, labelsFit, shortMonth } from './category.helpers';
+import { categoryBars, labelsFit, shortMonth, chartGap } from './category.helpers';
 
 export const CategoryChart = ({ tile }: ICategoryChartProps) => {
   const [plotRef, plotSize] = useElementSize<HTMLDivElement>();
@@ -17,6 +17,7 @@ export const CategoryChart = ({ tile }: ICategoryChartProps) => {
     if (!amount) return '';
     return FN_UTILS_NUMBERS.shortAmount(amount);
   });
+  const gap = chartGap(tile.columns.length);
   let showsValues = false;
   if (plotSize) showsValues = labelsFit(labels, plotSize.width);
 
@@ -24,7 +25,7 @@ export const CategoryChart = ({ tile }: ICategoryChartProps) => {
     <div className="flex min-h-[70px] flex-1 flex-col gap-1.5">
       <div ref={plotRef} className="relative min-h-8 flex-1 border-b border-border">
         <div className={cn('absolute inset-0', showsValues && 'top-[18px]')}>
-          <div className="flex h-full gap-2">
+          <div className="flex h-full" style={{ gap }}>
             {tile.columns.map((column, position) => {
               let height = `${heights[position]}%`;
               // Coluna que não carregou fica vazia: um toco pareceria zero.
@@ -39,7 +40,7 @@ export const CategoryChart = ({ tile }: ICategoryChartProps) => {
                   {showsValues && labels[position] && (
                     <span
                       className={cn(
-                        'relative z-[1] mb-[3px] rounded bg-card px-1 text-xs leading-[15px] whitespace-nowrap text-muted-foreground',
+                        'relative z-[1] mb-[3px] rounded bg-card px-0.5 text-xs leading-[15px] whitespace-nowrap text-muted-foreground',
                         column.isSelected && 'font-semibold text-foreground'
                       )}
                     >
@@ -62,7 +63,7 @@ export const CategoryChart = ({ tile }: ICategoryChartProps) => {
           )}
         </div>
       </div>
-      <div className="flex gap-2 text-xs text-muted-foreground">
+      <div className="flex text-xs text-muted-foreground" style={{ gap }}>
         {tile.columns.map((column) => (
           <span
             key={column.periodId}
