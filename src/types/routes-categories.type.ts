@@ -32,6 +32,32 @@ export interface ICategoryGroups {
   shelf: ICategoryTile[];
 }
 
+export type CategorySegmentKind = 'category' | 'hidden' | 'undetailed';
+
+export interface ICategorySegment {
+  // Id da categoria, 'hidden' ou 'undetailed'.
+  id: string;
+  name: string;
+  amount: number;
+  kind: CategorySegmentKind;
+  // Inteiro, sobre a soma dos segmentos; arredondado, pode não fechar 100.
+  sharePct: number;
+}
+
+export type ICategorySegmentRow = Omit<ICategorySegment, 'sharePct'>;
+
+export interface IPeriodSegmentsInput {
+  insights: FinancialInsights;
+  categories: Category[];
+}
+
+// Fatura informada sem as compras: os dois percentuais são sobre a fatura inteira e somam 100.
+export interface IUndetailed {
+  amount: number;
+  missingPct: number;
+  postedPct: number;
+}
+
 export interface IPeriodFlow {
   periodId: string;
   flow: MoneyFlow | null;

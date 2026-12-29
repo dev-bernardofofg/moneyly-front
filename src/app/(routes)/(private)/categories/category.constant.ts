@@ -133,3 +133,12 @@ export const CATEGORY_SHEET_BODY_CLASS = 'mx-auto w-full max-w-md';
 export const CHART_COLUMN_GAP_PX = 8;
 export const CHART_CHAR_WIDTH_PX = 6.5;
 export const CHART_LABEL_PADDING_PX = 8;
+
+export const CATEGORY_SEGMENT_KIND = {
+  category: 'category',
+  hidden: 'hidden',
+  undetailed: 'undetailed',
+} as const;
+export const HIDDEN_SEGMENT_ID = 'hidden';
+// Quanto da cor entra no fundo do segmento. Acima de 44 o verde de entrada reprova em AA no escuro.
+export const SEGMENT_FILL_PCT = 42;
