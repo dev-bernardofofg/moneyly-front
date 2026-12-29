@@ -586,6 +586,57 @@ describe('RecurringTransactionsPage with nothing registered', () => {
     expect(await screen.findByText('formulário de recorrente')).toBeInTheDocument();
   });
 
+  const createByHand = async (trigger: string) => {
+    const button = await screen.findByRole('button', { name: trigger });
+    button.focus();
+    fireEvent.click(button);
+    const dialog = await screen.findByRole('dialog', { name: 'Nova recorrente' });
+    // O formulário de verdade fecha o diálogo e só então a lista é relida.
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    await waitFor(() => expect(button).toHaveFocus());
+    return button;
+  };
+
+  const readListAgain = (items: RecurringTransactionListItem[]) => {
+    listed = items;
+    return act(() =>
+      queryClient.invalidateQueries({
+        queryKey: getGetRecurringTransactionsQueryKey({
+          includeInactive: true,
+          page: 1,
+          limit: 100,
+        }),
+      })
+    );
+  };
+
+  it.each([
+    { trigger: 'Cadastrar à mão', offered: [INTERNET] },
+    { trigger: 'Nova recorrente', offered: [] },
+  ])('focuses the table title after creating with $trigger', async ({ trigger, offered }) => {
+    suggested = offered;
+    renderPage();
+    await createByHand(trigger);
+
+    await readListAgain([RENT]);
+
+    const heading = await tableHeading();
+    await waitFor(() => expect(heading).toHaveFocus());
+  });
+
+  it('does not steal the focus that left the start screen before the table came', async () => {
+    renderPage();
+    await createByHand('Cadastrar à mão');
+    const outside = document.body.appendChild(document.createElement('button'));
+    outside.focus();
+
+    await readListAgain([RENT]);
+
+    await tableHeading();
+    expect(outside).toHaveFocus();
+    outside.remove();
+  });
+
   it('shows the error of the suggestions in place of the list and retries', async () => {
     failsSuggestions = true;
     renderPage();

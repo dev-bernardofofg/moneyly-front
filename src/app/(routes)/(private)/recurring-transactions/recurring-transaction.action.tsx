@@ -98,11 +98,17 @@ export const useRecurringFocus = (): IRecurringFocus => {
   const hasRegistered = useRef(false);
   const startRef = useRef<HTMLDivElement | null>(null);
   const isFollowingRemoval = useRef(false);
+  const hasLeftStart = useRef(false);
 
   // Vindo das sugestões, a tabela só monta depois: o foco espera o título aparecer.
   const setHeading = (node: HTMLHeadingElement | null) => {
     headingRef.current = node;
-    if (!node || !isWaitingHeading.current) return;
+    if (!node) return;
+    // Cadastrada à mão a primeira, o botão que abriu o diálogo sai junto com a tela inicial.
+    const { activeElement } = document;
+    const isFocusLost = hasLeftStart.current && (!activeElement || activeElement === document.body);
+    hasLeftStart.current = false;
+    if (!isWaitingHeading.current && !isFocusLost) return;
     isWaitingHeading.current = false;
     node.focus();
   };
@@ -113,6 +119,8 @@ export const useRecurringFocus = (): IRecurringFocus => {
   };
 
   const setStartRegion = (node: HTMLDivElement | null) => {
+    // O React solta e prende de novo a cada render: só vale o que sobrar quando o título chegar.
+    hasLeftStart.current = !node;
     startRef.current = node;
     if (!node || !isFollowingRemoval.current) return;
     isFollowingRemoval.current = false;
