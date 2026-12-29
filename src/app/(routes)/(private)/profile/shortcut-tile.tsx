@@ -44,9 +44,12 @@ export const ShortcutTile = ({
               <Skeleton
                 role="status"
                 aria-label={loadingShortcutLabel(title)}
-                className="flex-1 rounded-[10px] motion-reduce:animate-none"
+                className="pointer-events-none flex-1 rounded-[10px] motion-reduce:animate-none"
               />
-              <Skeleton aria-hidden className="h-3.5 w-[70%] motion-reduce:animate-none" />
+              <Skeleton
+                aria-hidden
+                className="pointer-events-none h-3.5 w-[70%] motion-reduce:animate-none"
+              />
             </>
           )}
           {state === 'error' && (

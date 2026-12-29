@@ -139,6 +139,14 @@ describe.each(TILES)('$title shortcut', ({ title, href, url, Tile }) => {
     await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
   });
 
+  it('lets the tap on the loading blocks reach the link', () => {
+    const { container } = show(<Tile />);
+
+    const skeletons = container.querySelectorAll('.animate-pulse');
+    expect(skeletons).toHaveLength(2);
+    skeletons.forEach((skeleton) => expect(skeleton).toHaveClass('pointer-events-none'));
+  });
+
   it('is unavailable, not loading forever, when offline', async () => {
     onlineManager.setOnline(false);
     show(<Tile />);
