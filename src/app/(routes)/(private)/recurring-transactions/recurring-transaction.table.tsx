@@ -95,7 +95,7 @@ export const RecurringTransactionTable = ({
     />
   );
 
-  // Pausada e concluída precisam de palavra no cartão, que não tem a coluna "Quando".
+  // No cartão não há a coluna "Quando": o que ela diz vai para baixo do nome.
   const cardLine = (row: IRecurringRow) => {
     const words = [];
     if (row.accountName) words.push(row.accountName);
@@ -154,6 +154,10 @@ export const RecurringTransactionTable = ({
                   {row.title}
                 </p>
                 <p className="text-xs text-muted-foreground">{cardLine(row)}</p>
+                {/* Pausada e concluída já estão escritas na linha de cima. */}
+                {row.isActive && !isCompletedInstallment(row.source) && (
+                  <p className="text-xs text-muted-foreground">{describeNext(row, today)}</p>
+                )}
               </div>
               {/* Valor em cima dos controles: lado a lado, o nome some em 390 px. */}
               <div className="flex shrink-0 flex-col items-end">

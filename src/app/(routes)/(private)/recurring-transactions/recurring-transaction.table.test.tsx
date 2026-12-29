@@ -165,6 +165,26 @@ describe('RecurringTransactionTable layout', () => {
     expect(card().getByRole('button', { name: 'Ações de Aluguel' })).toBeInTheDocument();
   });
 
+  it('gives the phone card the next date under the schedule', () => {
+    renderTable();
+
+    expect(card().getByText('05/12, em 4 dias')).toBeInTheDocument();
+  });
+
+  it('says on the phone card that the occurrence was already paid', () => {
+    renderTable([
+      recurring({
+        lastPayment: {
+          occurrenceDate: '2026-12-05T03:00:00.000Z',
+          date: '2026-11-28T03:00:00.000Z',
+          amount: 150000,
+        },
+      }),
+    ]);
+
+    expect(card().getByText('paga em 28/11')).toBeInTheDocument();
+  });
+
   it('says in words on the phone card that it is paused', () => {
     renderTable([paused]);
 
