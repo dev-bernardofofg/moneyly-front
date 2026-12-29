@@ -1,6 +1,5 @@
-import { FN_UTILS_DATE } from '@/lib/date';
 import type { IChartBar, IChartFrame, IChartFrameInput } from '@/types/routes-overtime.type';
-import { monthOfDay, shiftMonth } from './overtime-month-navigator.helpers';
+import { monthOfDay } from './overtime-month-navigator.helpers';
 import {
   BAR_MIN_SCALE_MINUTES,
   CHART_BAR,
@@ -8,8 +7,8 @@ import {
   CHART_LABEL_SLOTS,
   CHART_PADDING,
 } from './overtime.constant';
-import { dayOfMonth, firstDay, monthKey, recordDay, recordMinutes } from './overtime.helpers';
-import { chartScale, cumulativeByDay } from './rhythm-chart.helpers';
+import { dayOfMonth, monthKey, recordDay, recordMinutes } from './overtime.helpers';
+import { chartScale, cumulativeByDay, monthLength } from './rhythm-chart.helpers';
 
 const labelEvery = (slot: number): number => {
   if (slot < CHART_LABEL_SLOTS.narrow) return CHART_LABEL_EVERY.narrow;
@@ -18,14 +17,22 @@ const labelEvery = (slot: number): number => {
 };
 
 export const chartFrame = ({ data, size }: IChartFrameInput): IChartFrame => {
-  const { viewed, records, average, today } = data;
-  const days = dayOfMonth(FN_UTILS_DATE.addDays(firstDay(shiftMonth(viewed, 1)), -1));
+  const { viewed, records, today } = data;
+  const days = monthLength(viewed);
   let lastDay = days;
   if (monthKey(viewed) === monthKey(monthOfDay(today))) lastDay = dayOfMonth(today);
 
   const current = cumulativeByDay(records);
+  // O último ponto leva o total: o outro mês pode ser mais longo que o visto.
+  const endOnTotal = (values: number[]) => {
+    const series = [...values];
+    series[days - 1] = values[values.length - 1];
+    return series;
+  };
   let previous: number[] | null = null;
-  if (data.previous.length > 0) previous = cumulativeByDay(data.previous);
+  if (data.previous.length > 0) previous = endOnTotal(cumulativeByDay(data.previous));
+  let average: number[] | null = null;
+  if (data.average) average = endOnTotal(data.average);
 
   let biggest = current[days - 1];
   if (previous) biggest = Math.max(biggest, previous[days - 1]);
@@ -80,6 +87,7 @@ export const chartFrame = ({ data, size }: IChartFrameInput): IChartFrame => {
     lastDay,
     current,
     previous,
+    average,
     ticks: Array.from({ length: top / step + 1 }, (_, index) => index * step),
     labelDays: Array.from({ length: Math.ceil(days / every) }, (_, index) => 1 + index * every),
     bars,

@@ -96,10 +96,10 @@ export const RhythmDrawing = ({
           {day}
         </text>
       ))}
-      {data.average && (
+      {frame.average && (
         <path
           data-line="average"
-          d={linePath({ values: data.average, until: days, x, y })}
+          d={linePath({ values: frame.average, until: days, x, y })}
           fill="none"
           strokeWidth={3}
           strokeDasharray={LINE_DASH.average}

@@ -87,6 +87,22 @@ describe('chartFrame', () => {
     expect(frame.lastDay).toBe(days);
   });
 
+  it('ends the other lines on the whole total of a longer month', () => {
+    // Janeiro tem 31 dias e fevereiro, 28: o plantão do dia 30 não pode sumir.
+    const previous = fiftyHours('2027-01-30');
+    const frame = frameOf({
+      viewed: { month: 2, year: 2027 },
+      records: [],
+      previous,
+      average: cumulativeByDay(previous),
+    });
+
+    expect(frame.previous?.[27]).toBe(3000);
+    expect(frame.previous?.[26]).toBe(0);
+    expect(frame.average?.[27]).toBe(3000);
+    expect(frame.ticks.at(-1)).toBe(3600);
+  });
+
   it('stops the line today on the current month', () => {
     expect(frameOf().lastDay).toBe(29);
   });

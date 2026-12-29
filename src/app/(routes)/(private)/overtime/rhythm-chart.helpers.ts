@@ -37,6 +37,9 @@ const LONGEST_MONTH = 31;
 export const chartDay = (viewed: IMonthYear, day: number): string =>
   FN_UTILS_DATE.addDays(firstDay(viewed), day - 1);
 
+export const monthLength = (month: IMonthYear): number =>
+  dayOfMonth(FN_UTILS_DATE.addDays(firstDay(shiftMonth(month, 1)), -1));
+
 export const cumulativeByDay = (records: OvertimeRecord[]): number[] => {
   const byDay = new Array<number>(LONGEST_MONTH).fill(0);
   for (const record of records) byDay[dayOfMonth(recordDay(record)) - 1] += recordMinutes(record);
@@ -97,9 +100,11 @@ export const describeChartDay = ({
     lines.push(`Somado: ${formatHoursShort(cumulativeByDay(records)[day - 1])}`);
   }
   if (previous.length > 0) {
-    const name = capitalizeFirst(formatMonth(shiftMonth(viewed, -1), MONTH_NAME_PATTERN));
-    const minutes = cumulativeByDay(previous)[day - 1];
-    lines.push(`${name} no dia ${day}: ${formatHoursShort(minutes)}`);
+    const month = shiftMonth(viewed, -1);
+    const name = capitalizeFirst(formatMonth(month, MONTH_NAME_PATTERN));
+    const sameDay = Math.min(day, monthLength(month));
+    const minutes = cumulativeByDay(previous)[sameDay - 1];
+    lines.push(`${name} no dia ${sameDay}: ${formatHoursShort(minutes)}`);
   }
   return lines.join('\n');
 };

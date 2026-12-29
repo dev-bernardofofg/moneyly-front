@@ -260,6 +260,7 @@ export interface IChartFrame {
   lastDay: number;
   current: number[];
   previous: number[] | null;
+  average: number[] | null;
   ticks: number[];
   labelDays: number[];
   bars: IChartBar[];

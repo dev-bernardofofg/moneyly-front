@@ -100,6 +100,8 @@ describe('describeChartDay', () => {
     expect(describeChartDay({ ...data, previous: [], day: 5 })).toBe(
       'Sábado, 05/12\nSem plantão\nSomado: 2h'
     );
+    // Novembro não tem dia 31.
+    expect(describeChartDay({ ...data, day: 31 })).toContain('Novembro no dia 30: 1h30');
     // Dia futuro não tem soma.
     expect(describeChartDay({ ...data, previous: [], day: 30 })).toBe('Quarta, 30/12\nSem plantão');
   });
