@@ -4,6 +4,7 @@ import type {
   ICommitment,
   ICommitmentNames,
   ICommitmentTotals,
+  IRecurringRow,
 } from '@/types/routes-recurring-transactions.type';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -139,8 +140,14 @@ const groupRank = ({ type, isActive }: ICommitment) => {
   return rank;
 };
 
-export const sortCommitments = (items: ICommitment[]): ICommitment[] =>
+export const sortCommitments = <T extends ICommitment>(items: T[]): T[] =>
   [...items].sort(
     (first, second) =>
       groupRank(first) - groupRank(second) || first.nextDay.localeCompare(second.nextDay)
   );
+
+export const toRecurringRows = (
+  items: RecurringTransactionListItem[],
+  names: ICommitmentNames
+): IRecurringRow[] =>
+  sortCommitments(items.map((source) => ({ ...toCommitment(source, names), source })));

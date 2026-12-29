@@ -1,14 +1,33 @@
 import type {
   RecurringTransaction,
   RecurringTransactionFrequencyEnumKey,
+  RecurringTransactionListItem,
   RecurringTransactionTypeEnumKey,
 } from '@/api/generated';
 import type { IBaseTableOptions } from '@/types/components-tables.type';
 
 export interface IRecurringTransactionTableProps extends IBaseTableOptions {
-  recurringTransactions: RecurringTransaction[];
+  recurringTransactions: RecurringTransactionListItem[];
+  names: ICommitmentNames;
   isLoading: boolean;
+  selectedDay?: string | null;
+  onHighlight?: (id: string | null) => void;
 }
+
+export interface IRecurringAmountFieldProps {
+  title: string;
+  amount: number;
+  type: RecurringTransactionTypeEnumKey;
+  disabled?: boolean;
+  isSaving?: boolean;
+  onSave: (cents: number) => void;
+}
+
+export interface IRecurringRowProps {
+  item: RecurringTransactionListItem;
+}
+
+export type IRecurringRowDialog = 'edit' | 'remove' | null;
 
 export interface IRecurringSummaryProps {
   recurringTransactions: RecurringTransaction[];
@@ -90,4 +109,8 @@ export interface IRecurringCalendarCellProps {
   isSelected: boolean;
   isHighlighted: boolean;
   onSelectDay: (day: string | null) => void;
+}
+
+export interface IRecurringRow extends ICommitment {
+  source: RecurringTransactionListItem;
 }

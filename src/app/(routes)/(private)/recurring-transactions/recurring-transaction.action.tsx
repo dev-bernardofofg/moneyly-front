@@ -1,4 +1,6 @@
+import { useGetCategories } from '@/api/generated/hooks/categories/categories';
 import { useGetRecurringTransactions } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
+import { useAccounts } from '@/hooks/use-accounts';
 import { usePagination } from '@/hooks/use-pagination';
 import { keepPreviousData } from '@tanstack/react-query';
 import { RECURRING_SUMMARY_LIMIT } from './recurring-transaction.constant';
@@ -6,14 +8,15 @@ import { RECURRING_SUMMARY_LIMIT } from './recurring-transaction.constant';
 export const useRecurringTransactionsAction = () => {
   const { paginationParams, setPaginationParams } = usePagination();
 
-  const { data, isLoading, isFetching, isLoadingError, refetch } = useGetRecurringTransactions(
-    {
-      includeInactive: true,
-      page: paginationParams.page,
-      limit: paginationParams.limit,
-    },
-    { query: { placeholderData: keepPreviousData } }
-  );
+  const { data, isLoading, isPlaceholderData, isLoadingError, refetch } =
+    useGetRecurringTransactions(
+      {
+        includeInactive: true,
+        page: paginationParams.page,
+        limit: paginationParams.limit,
+      },
+      { query: { placeholderData: keepPreviousData } }
+    );
 
   // Os totais mensais precisam de todas as ativas, não só da página atual (máx. 100 no back).
   const {
@@ -26,11 +29,22 @@ export const useRecurringTransactionsAction = () => {
     limit: RECURRING_SUMMARY_LIMIT,
   });
 
+  const { data: categories } = useGetCategories();
+  const { nameById, defaultAccountId } = useAccounts();
+  const categoryList = categories?.data || [];
+  const names = {
+    categoryNames: new Map(categoryList.map(({ id, name }) => [id || '', name || ''])),
+    accountNames: nameById,
+    defaultAccountId,
+  };
+
   return {
+    names,
     data,
     activeData,
     activeLoading,
-    isLoading: isLoading || isFetching,
+    // Releitura da mesma página não troca a tabela pelo carregando: o foco e a edição se perderiam.
+    isLoading: isLoading || isPlaceholderData,
     hasError: isLoadingError,
     activeError,
     retry: () => {

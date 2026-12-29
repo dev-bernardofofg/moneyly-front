@@ -1,36 +1,49 @@
 'use client';
 
-import { RowActionButton } from '@/components/clickable/row-action-button';
-import { StatusSwitch } from '@/components/clickable/status-switch';
-import { BaseDialog } from '@/components/portals/base-dialog';
-import { BaseTable } from '@/components/tables/base-table';
-import { queryClient } from '@/contexts';
-import { FN_UTILS_DATE } from '@/lib/date';
-import { cn } from '@/lib/utils';
-import { getErrorMessage } from '@/lib/errors';
-import { FN_UTILS_NUMBERS } from '@/lib/number';
-import { CustomAxiosError } from '@/types/error.type';
-import { DescriptionPopover } from '@/components/elements/description-popover';
-import { PencilIcon, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
-import { toastError } from '@/lib/toast';
-import { ConfirmActionForm } from '@/forms/confirm-action';
-import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
-import type { IRecurringTransactionTableProps } from '@/types/routes-recurring-transactions.type';
 import {
-  useDeleteRecurringTransactionsId,
   usePatchRecurringTransactionsIdDeactivate,
   usePatchRecurringTransactionsIdReactivate,
 } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { recurringDataQueryKeys } from '@/api/recurring-data-query-keys';
-import { formatFrequency, isCompletedInstallment, sortByType } from './recurring-transaction.utils';
+import { StatusSwitch } from '@/components/clickable/status-switch';
+import { DescriptionPopover } from '@/components/elements/description-popover';
+import { BaseTable } from '@/components/tables/base-table';
+import { queryClient } from '@/contexts';
+import { categoryStyle } from '@/lib/category-style';
+import { FN_UTILS_DATE } from '@/lib/date';
+import { getErrorMessage } from '@/lib/errors';
+import { FN_UTILS_NUMBERS } from '@/lib/number';
+import { toastError } from '@/lib/toast';
+import { cn } from '@/lib/utils';
+import { CustomAxiosError } from '@/types/error.type';
+import type {
+  IRecurringRow,
+  IRecurringTransactionTableProps,
+} from '@/types/routes-recurring-transactions.type';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { occurrenceDays } from './recurring-calendar.helpers';
+import {
+  commitmentTotals,
+  describeNext,
+  describeWhen,
+  toRecurringRows,
+} from './recurring-commitment.helpers';
+import { RecurringRowAmount } from './recurring-row-amount';
+import { RecurringRowMenu } from './recurring-row-menu';
+import { HIGHLIGHTED_ROW_CLASS, NEXT_WORDS, TABLE_WORDS } from './recurring-transaction.constant';
+import { describeInstallment, isCompletedInstallment } from './recurring-transaction.utils';
 
 export const RecurringTransactionTable = ({
   recurringTransactions,
+  names,
   isLoading,
+  selectedDay,
+  onHighlight,
   tableOptions,
   onPaginationChange,
 }: IRecurringTransactionTableProps) => {
+  const [today] = useState(() => FN_UTILS_DATE.today());
   const invalidate = () =>
     recurringDataQueryKeys().forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
 
@@ -58,34 +71,73 @@ export const RecurringTransactionTable = ({
     },
   });
 
-  const { mutate: remove } = useDeleteRecurringTransactionsId({
-    mutation: {
-      onSuccess: () => {
-        toast.success('Transação recorrente removida');
-        invalidate();
-      },
-      onError: (error: CustomAxiosError) => {
-        toastError(getErrorMessage(error));
-      },
-    },
-  });
+  const rows = toRecurringRows(recurringTransactions, names);
+  const totals = commitmentTotals(rows);
 
-  const sortedTransactions = sortByType(recurringTransactions);
+  const nextOf = (row: IRecurringRow) => {
+    if (isCompletedInstallment(row.source)) return TABLE_WORDS.finished;
+    return describeNext(row, today);
+  };
+
+  const highlightClass = (row: IRecurringRow) => {
+    if (!selectedDay || !row.isActive) return undefined;
+    if (occurrenceDays(row, selectedDay, selectedDay).length === 0) return undefined;
+    return HIGHLIGHTED_ROW_CLASS;
+  };
+
+  const categoryIcon = (row: IRecurringRow) => {
+    const { Icon, color } = categoryStyle(row.categoryName);
+    return (
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-foreground/10">
+        <Icon className="size-4" style={{ color }} aria-hidden />
+      </span>
+    );
+  };
+
+  const statusSwitch = ({ id, title, isActive, source }: IRecurringRow) => (
+    <StatusSwitch
+      checked={isActive}
+      label={`${isActive ? 'Desativar' : 'Ativar'} ${title}`}
+      disabled={isCompletedInstallment(source)}
+      onToggle={() => (isActive ? deactivate({ id }) : activate({ id }))}
+    />
+  );
+
+  // Pausada e concluída precisam de palavra no cartão, que não tem a coluna "Quando".
+  const cardLine = (row: IRecurringRow) => {
+    const words = [];
+    if (row.accountName) words.push(row.accountName);
+    words.push(describeWhen(row).toLowerCase());
+    const installment = describeInstallment(row.source);
+    if (installment) words.push(installment);
+    if (isCompletedInstallment(row.source)) words.push(TABLE_WORDS.finished);
+    else if (!row.isActive) words.push(NEXT_WORDS.paused);
+    return words.join(' · ');
+  };
 
   return (
-    <BaseTable
-      data={sortedTransactions}
-      groupHeader={(item, previous) => {
-        if (previous && previous.type === item.type) return null;
-        const isIncome = item.type === 'income';
+    <BaseTable<IRecurringRow>
+      data={rows}
+      keyExtractor={(row) => row.id}
+      rowClassName={highlightClass}
+      onRowHighlight={(row) => onHighlight?.(row ? row.id : null)}
+      groupHeader={(row, previous) => {
+        if (previous && previous.type === row.type) return null;
+        const isIncome = row.type === 'income';
         return (
-          <span
-            className={cn(
-              'text-[13px] font-semibold',
-              isIncome ? 'text-income-strong' : 'text-expense-strong'
-            )}
-          >
-            {isIncome ? 'Entradas' : 'Saídas'}
+          <span className="flex items-center justify-between gap-3 text-[13px]">
+            <span
+              className={cn(
+                'font-semibold',
+                isIncome ? 'text-income-strong' : 'text-expense-strong'
+              )}
+            >
+              {isIncome ? TABLE_WORDS.income : TABLE_WORDS.expense}
+            </span>
+            <span className="tabular-nums text-muted-foreground">
+              {FN_UTILS_NUMBERS.formatCurrency(isIncome ? totals.income : totals.expense)}{' '}
+              {TABLE_WORDS.perMonth}
+            </span>
           </span>
         );
       }}
@@ -94,64 +146,35 @@ export const RecurringTransactionTable = ({
       loading={isLoading}
       pagination={tableOptions.pagination}
       onPaginationChange={onPaginationChange}
-      actions={(item) => {
+      mobileCard={(row) => {
+        const { description } = row.source;
         return (
-          <div className="flex items-center gap-2">
-            {!isCompletedInstallment(item) && (
-              <BaseDialog
-                title="Editar recorrente"
-                description="Editar transação recorrente"
-                trigger={<RowActionButton icon={PencilIcon} label="Editar" />}
-              >
-                <UpsertTransactionRecurringForm recurringTransaction={item} />
-              </BaseDialog>
-            )}
-            <ConfirmActionForm
-              onConfirm={() => remove({ id: item.id })}
-              title="Remover recorrente"
-              description="Tem certeza que deseja remover esta transação recorrente?"
-              trigger={<RowActionButton icon={Trash2} label="Remover" destructive />}
-            />
-          </div>
-        );
-      }}
-      mobileCard={(item) => {
-        const isIncome = item.type === 'income';
-        return (
-          <div className="flex flex-col gap-2">
-            <div className="flex items-start gap-3">
-              <p className="line-clamp-2 min-w-0 flex-1 break-words font-medium leading-snug">
-                {item.title}
-              </p>
-              <span
-                className={cn(
-                  'shrink-0 text-[15px] font-semibold tabular-nums',
-                  isIncome ? 'text-income-strong' : 'text-expense-strong'
-                )}
-              >
-                <span className="sr-only">{isIncome ? 'Entrada de ' : 'Saída de '}</span>
-                {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
-              </span>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              {categoryIcon(row)}
+              <div className="min-w-0 flex-1">
+                <p
+                  className={cn(
+                    'line-clamp-2 break-words font-medium leading-snug',
+                    !row.isActive && 'text-muted-foreground'
+                  )}
+                >
+                  {row.title}
+                </p>
+                <p className="text-xs text-muted-foreground">{cardLine(row)}</p>
+              </div>
+              {/* Valor em cima dos controles: lado a lado, o nome some em 390 px. */}
+              <div className="flex shrink-0 flex-col items-end">
+                <RecurringRowAmount item={row.source} />
+                <div className="flex items-center gap-1">
+                  {statusSwitch(row)}
+                  <RecurringRowMenu item={row.source} />
+                </div>
+              </div>
             </div>
-            <div className="flex items-center justify-between gap-3">
-              <p className="min-w-0 text-xs text-muted-foreground">
-                {formatFrequency(item.frequency, item.dayOfWeek, item.dayOfMonth)} · próxima{' '}
-                {item.nextExecution
-                  ? FN_UTILS_DATE.formatInBusinessTZ(item.nextExecution, 'dd/MM')
-                  : '—'}
-              </p>
-              <StatusSwitch
-                checked={item.isActive}
-                label={`${item.isActive ? 'Desativar' : 'Ativar'} ${item.title}`}
-                disabled={isCompletedInstallment(item)}
-                onToggle={() =>
-                  item.isActive ? deactivate({ id: item.id }) : activate({ id: item.id })
-                }
-              />
-            </div>
-            {item.description && (
+            {description && (
               <p className="line-clamp-2 break-words text-xs text-muted-foreground">
-                {item.description}
+                {description}
               </p>
             )}
           </div>
@@ -159,74 +182,58 @@ export const RecurringTransactionTable = ({
       }}
       columns={[
         {
-          header: 'Título',
+          header: TABLE_WORDS.item,
           accessorKey: 'title',
-          cell: (_, item) => (
-            <div className="flex items-center gap-1 text-[15px] font-medium text-foreground">
-              <span>{item.title}</span>
-              {item.description && <DescriptionPopover text={item.description} />}
-            </div>
-          ),
-        },
-        {
-          header: 'Frequência',
-          accessorKey: 'frequency',
-          cell: (_, item) => (
-            <div className="text-[15px] text-muted-foreground">
-              <span>{formatFrequency(item.frequency, item.dayOfWeek, item.dayOfMonth)}</span>
-              {item.totalInstallments != null && (
-                <span className="block text-xs">
-                  {FN_UTILS_NUMBERS.formatInstallments(
-                    item.executedInstallments,
-                    item.totalInstallments
-                  )}
-                </span>
-              )}
-            </div>
-          ),
-        },
-        {
-          header: 'Próxima execução',
-          accessorKey: 'nextExecution',
-          cell: (_, item) => (
-            <span className="text-[15px] text-muted-foreground">
-              {item.nextExecution
-                ? FN_UTILS_DATE.formatInBusinessTZ(item.nextExecution, 'dd/MM/yyyy')
-                : '—'}
-            </span>
-          ),
-        },
-        {
-          header: 'Valor',
-          accessorKey: 'amount',
-          className: 'text-right',
-          cell: (_, item) => {
-            const isIncome = item.type === 'income';
+          cell: (_, row) => {
+            const installment = describeInstallment(row.source);
             return (
-              <span
-                className={cn(
-                  'text-[15px] font-semibold tabular-nums',
-                  isIncome ? 'text-income-strong' : 'text-expense-strong'
-                )}
-              >
-                {isIncome ? '+' : '−'} {FN_UTILS_NUMBERS.formatCurrency(item.amount)}
-              </span>
+              <div className="flex items-center gap-3">
+                {categoryIcon(row)}
+                <div className="min-w-0">
+                  <div
+                    className={cn(
+                      'flex items-center gap-1 text-[15px] font-medium',
+                      row.isActive ? 'text-foreground' : 'text-muted-foreground'
+                    )}
+                  >
+                    <span>{row.title}</span>
+                    {row.source.description && <DescriptionPopover text={row.source.description} />}
+                  </div>
+                  <span className="block text-xs text-muted-foreground">{row.accountName}</span>
+                  {installment && (
+                    <span className="block text-xs text-muted-foreground">{installment}</span>
+                  )}
+                </div>
+              </div>
             );
           },
         },
         {
-          header: 'Ativo',
-          accessorKey: 'isActive',
-          cell: (_, item) => (
-            <StatusSwitch
-              checked={item.isActive}
-              label={`${item.isActive ? 'Desativar' : 'Ativar'} ${item.title}`}
-              disabled={isCompletedInstallment(item)}
-              onToggle={() =>
-                item.isActive ? deactivate({ id: item.id }) : activate({ id: item.id })
-              }
-            />
+          header: TABLE_WORDS.when,
+          accessorKey: 'nextDay',
+          cell: (_, row) => (
+            <div className="text-[13px]">
+              <span className="block">{describeWhen(row)}</span>
+              <span className="block text-xs text-muted-foreground">{nextOf(row)}</span>
+            </div>
           ),
+        },
+        {
+          header: TABLE_WORDS.amount,
+          accessorKey: 'amount',
+          className: 'text-right',
+          cell: (_, row) => <RecurringRowAmount item={row.source} />,
+        },
+        {
+          header: TABLE_WORDS.active,
+          accessorKey: 'isActive',
+          cell: (_, row) => statusSwitch(row),
+        },
+        {
+          header: TABLE_WORDS.actions,
+          accessorKey: 'id',
+          className: 'w-14',
+          cell: (_, row) => <RecurringRowMenu item={row.source} />,
         },
       ]}
     />

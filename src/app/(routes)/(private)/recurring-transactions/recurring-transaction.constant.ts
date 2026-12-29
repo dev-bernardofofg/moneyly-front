@@ -39,3 +39,29 @@ export const PERIOD_DAY_PATTERN = 'd MMM';
 export const MAX_CELL_ICONS = 3;
 export const PAID_MARK = '✓';
 export const CALENDAR_WORDS = { paid: 'paga', remaining: 'Ainda sai até', to: 'a' } as const;
+
+export const TABLE_WORDS = {
+  item: 'Item',
+  when: 'Quando',
+  amount: 'Valor',
+  active: 'Ativa',
+  actions: 'Ações',
+  income: 'Entradas',
+  expense: 'Saídas',
+  perMonth: 'por mês',
+  installment: 'parcela',
+  of: 'de',
+  finished: 'concluída',
+} as const;
+
+export const AMOUNT_WORDS = {
+  edit: 'Editar valor de',
+  field: 'Valor de',
+  income: 'Entrada de',
+  expense: 'Saída de',
+  saving: 'salvando',
+} as const;
+
+// A barra à esquerda (na primeira célula ou no cartão) marca a linha sem depender só da cor.
+export const HIGHLIGHTED_ROW_CLASS =
+  'bg-primary-strong/14 [&>td:first-child]:shadow-[inset_3px_0_0_0_hsl(var(--primary-strong))] [&:is(li)]:border-l-4 [&:is(li)]:border-l-primary-strong';

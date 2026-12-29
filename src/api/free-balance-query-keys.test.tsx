@@ -6,11 +6,13 @@ import {
   getGetOverviewInsightsQueryKey,
   getGetOverviewInsightsPlacesQueryKey,
 } from '@/api/generated/hooks/overview/overview';
+import type { RecurringTransactionListItem } from '@/api/generated';
 import { freeBalanceQueryKeys } from '@/api/free-balance-query-keys';
 import type { CardBills } from '@/api/generated/types/CardBills';
 import AccountsPage from '@/app/(routes)/(private)/accounts/page';
 import { BillPaymentStatus } from '@/components/cards/bill-payment-status';
 import { SubscriptionRow } from '@/app/(routes)/(private)/insights/subscription-row';
+import { RecurringRowMenu } from '@/app/(routes)/(private)/recurring-transactions/recurring-row-menu';
 import { RecurringTransactionTable } from '@/app/(routes)/(private)/recurring-transactions/recurring-transaction.table';
 import { TransactionTable } from '@/app/(routes)/(private)/transactions/transaction.table';
 import { SidebarProvider } from '@/components/ui/sidebar';
@@ -137,7 +139,17 @@ describe('mutations that move the Saldo Livre', () => {
   it('changing a recurrence', () => {
     render(
       <QueryClientProvider client={sharedClient}>
-        <RecurringTransactionTable recurringTransactions={[]} isLoading={false} {...tableOptions} />
+        <RecurringTransactionTable
+          recurringTransactions={[]}
+          names={{ categoryNames: new Map(), accountNames: new Map() }}
+          isLoading={false}
+          {...tableOptions}
+        />
+        <RecurringRowMenu
+          item={
+            { id: 'r1', title: 'Exemplo', totalInstallments: null } as RecurringTransactionListItem
+          }
+        />
       </QueryClientProvider>
     );
 

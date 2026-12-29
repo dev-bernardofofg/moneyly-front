@@ -6,7 +6,7 @@ import { Header } from '@/components/layout/header';
 import { Fade } from '@/components/motions/fade';
 import { StaggeredFade } from '@/components/motions/staggered-fade';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
-import type { RecurringTransaction } from '@/api/generated';
+import type { RecurringTransaction, RecurringTransactionListItem } from '@/api/generated';
 import { RefreshCcw } from 'lucide-react';
 import { BlockError } from '@/components/states/block-error';
 import { RecurringSummary } from './recurring-summary';
@@ -22,10 +22,11 @@ const RecurringTransactionsPage = () => {
     hasError,
     activeError,
     retry,
+    names,
     paginationParams,
     setPaginationParams,
   } = useRecurringTransactionsAction();
-  let items: RecurringTransaction[] = [];
+  let items: RecurringTransactionListItem[] = [];
   if (recurringTransactions?.data != null) items = recurringTransactions.data;
   let activeItems: RecurringTransaction[] = [];
   if (activeData?.data != null) activeItems = activeData.data;
@@ -78,6 +79,7 @@ const RecurringTransactionsPage = () => {
           <RecurringTransactionTable
             isLoading={isLoading}
             recurringTransactions={items}
+            names={names}
             tableOptions={{
               pagination: {
                 ...paginationParams,
