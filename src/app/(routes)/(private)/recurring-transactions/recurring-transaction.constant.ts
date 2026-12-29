@@ -12,6 +12,8 @@ export const EVERY_WEEKDAY = [
   'Todo sábado',
 ] as const;
 export const EVERY_DAY = 'Todo dia';
+export const MONTHLY_WORDS = { every: 'Todo dia' } as const;
+export const YEARLY_WORDS = { every: 'Todo', of: 'de' } as const;
 export const YEARLY_MONTH_PATTERN = 'MMMM';
 
 export const NEXT_DAY_PATTERN = 'dd/MM';
@@ -20,4 +22,6 @@ export const NEXT_WORDS = {
   today: 'hoje',
   tomorrow: 'amanhã',
   paidOn: 'paga em',
+  in: 'em',
+  days: 'dias',
 } as const;

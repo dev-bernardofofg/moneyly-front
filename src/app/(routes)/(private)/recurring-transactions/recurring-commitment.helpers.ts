@@ -11,9 +11,11 @@ import { monthDayOf, weekDayOf } from './recurring-calendar.helpers';
 import {
   EVERY_DAY,
   EVERY_WEEKDAY,
+  MONTHLY_WORDS,
   NEXT_DAY_PATTERN,
   NEXT_WORDS,
   YEARLY_MONTH_PATTERN,
+  YEARLY_WORDS,
 } from './recurring-transaction.constant';
 import { monthlyEquivalent } from './recurring-transaction.utils';
 
@@ -109,9 +111,9 @@ export const commitmentTotals = (items: ICommitment[]): ICommitmentTotals => {
 export const describeWhen = (item: ICommitment): string => {
   if (item.frequency === 'daily') return EVERY_DAY;
   if (item.frequency === 'weekly') return EVERY_WEEKDAY[weekDayOf(item)]!;
-  if (item.frequency === 'monthly') return `${EVERY_DAY} ${monthDayOf(item)}`;
+  if (item.frequency === 'monthly') return `${MONTHLY_WORDS.every} ${monthDayOf(item)}`;
   const month = format(parseISO(item.nextDay), YEARLY_MONTH_PATTERN, { locale: ptBR });
-  return `Todo ${monthDayOf(item)} de ${month}`;
+  return `${YEARLY_WORDS.every} ${monthDayOf(item)} ${YEARLY_WORDS.of} ${month}`;
 };
 
 export const describeNext = (item: ICommitment, today: string): string => {
@@ -127,7 +129,7 @@ export const describeNext = (item: ICommitment, today: string): string => {
   const day = FN_UTILS_DATE.formatDay(item.nextDay, NEXT_DAY_PATTERN);
   // nextDay vencido (o cron ainda não andou): contar dias daria número negativo.
   if (wait < 0) return day;
-  return `${day}, em ${wait} dias`;
+  return `${day}, ${NEXT_WORDS.in} ${wait} ${NEXT_WORDS.days}`;
 };
 
 const groupRank = ({ type, isActive }: ICommitment) => {
