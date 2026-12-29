@@ -11,5 +11,6 @@ export interface IEmptyStateProps {
 export interface IBlockErrorProps {
   message: string;
   onRetry?: () => void;
+  isRetrying?: boolean;
   className?: string;
 }

@@ -10,6 +10,7 @@ const query = vi.hoisted(() => ({
   isPending: false,
   isLoadingError: false,
   fetchStatus: 'idle',
+  errorUpdateCount: 0,
   refetch: vi.fn(),
 }));
 
@@ -38,6 +39,7 @@ afterEach(() => {
   query.isPending = false;
   query.isLoadingError = false;
   query.fetchStatus = 'idle';
+  query.errorUpdateCount = 0;
   query.refetch.mockReset();
 });
 
@@ -51,6 +53,20 @@ describe('CompaniesManager', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(query.refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the alert busy while retrying a failed load', () => {
+    query.isLoading = true;
+    query.isPending = true;
+    query.fetchStatus = 'fetching';
+    query.errorUpdateCount = 1;
+    render(<CompaniesManager />);
+
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toHaveAttribute(
+      'aria-busy',
+      'true'
+    );
+    expect(screen.queryByLabelText('Carregando empresas')).not.toBeInTheDocument();
   });
 
   it('shows the error when the first load pauses without network', () => {

@@ -21,7 +21,7 @@ import { Building2, PencilIcon, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 export const CompaniesManager = () => {
-  const { companies, isLoading, hasError, retry } = useCompanies();
+  const { companies, isLoading, hasError, isRetrying, retry } = useCompanies();
 
   const { mutate: remove } = useDeleteCompaniesId({
     mutation: {
@@ -36,7 +36,13 @@ export const CompaniesManager = () => {
   });
 
   if (hasError) {
-    return <BlockError message="Não foi possível carregar as empresas." onRetry={retry} />;
+    return (
+      <BlockError
+        message="Não foi possível carregar as empresas."
+        onRetry={retry}
+        isRetrying={isRetrying}
+      />
+    );
   }
 
   if (isLoading || companies === null) {

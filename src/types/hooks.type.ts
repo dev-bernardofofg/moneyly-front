@@ -83,5 +83,6 @@ export interface IUseCompaniesReturn {
   companies: Company[] | null;
   isLoading: boolean;
   hasError: boolean;
+  isRetrying: boolean;
   retry: () => void;
 }

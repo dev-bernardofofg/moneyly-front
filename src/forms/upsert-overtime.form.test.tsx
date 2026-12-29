@@ -26,6 +26,7 @@ const companiesQuery = vi.hoisted(() => ({
   isPending: false,
   isLoadingError: false,
   fetchStatus: 'idle',
+  errorUpdateCount: 0,
   refetch: vi.fn(),
 }));
 
@@ -78,6 +79,10 @@ afterEach(() => {
   cleanup();
   companiesQuery.data = { data: [] };
   companiesQuery.isLoadingError = false;
+  companiesQuery.isLoading = false;
+  companiesQuery.isPending = false;
+  companiesQuery.fetchStatus = 'idle';
+  companiesQuery.errorUpdateCount = 0;
 });
 
 describe('UpsertOvertimeForm', () => {
@@ -149,6 +154,23 @@ describe('UpsertOvertimeForm when editing', () => {
     expect(select).not.toHaveTextContent('(removida)');
     expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar as empresas.');
     expect(screen.getByText('4h15 = R$ 148,75')).toBeInTheDocument();
+  });
+});
+
+describe('UpsertOvertimeForm while retrying the companies', () => {
+  it('keeps the alert busy and the record company in the select', () => {
+    companiesQuery.data = undefined;
+    companiesQuery.isLoading = true;
+    companiesQuery.isPending = true;
+    companiesQuery.fetchStatus = 'fetching';
+    companiesQuery.errorUpdateCount = 1;
+    renderForm({ overtimeRecord: RECORD });
+
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toHaveAttribute(
+      'aria-busy',
+      'true'
+    );
+    expect(screen.getByRole('combobox', { name: 'Empresa' })).toHaveTextContent('Oficina Marés');
   });
 });
 

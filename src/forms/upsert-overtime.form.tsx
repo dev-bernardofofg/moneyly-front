@@ -62,6 +62,7 @@ export const UpsertOvertimeForm = ({ overtimeRecord, defaultDate }: IUpsertOvert
     companies,
     isLoading: isLoadingCompanies,
     hasError: companiesFailed,
+    isRetrying: isRetryingCompanies,
     retry: retryCompanies,
   } = useCompanies();
   const options = companyOptions({ companies, record: overtimeRecord?.company });
@@ -119,7 +120,7 @@ export const UpsertOvertimeForm = ({ overtimeRecord, defaultDate }: IUpsertOvert
               control={form.control}
               name="companyId"
               label="Empresa"
-              isLoading={isLoadingCompanies}
+              isLoading={isLoadingCompanies && !companiesFailed}
               emptyMessage="Nenhuma empresa. Cadastre em Gerenciar empresas."
               options={options}
             />
@@ -128,6 +129,7 @@ export const UpsertOvertimeForm = ({ overtimeRecord, defaultDate }: IUpsertOvert
             <BlockError
               message="Não foi possível carregar as empresas."
               onRetry={retryCompanies}
+              isRetrying={isRetryingCompanies}
               className="py-0"
             />
           )}
