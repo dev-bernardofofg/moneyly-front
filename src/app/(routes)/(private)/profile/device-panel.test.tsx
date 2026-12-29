@@ -40,7 +40,7 @@ const setPwa = (overrides: Record<string, unknown> = {}) => {
 
 const toggle = () => screen.getByRole('switch', { name: 'Notificações' });
 
-const [pushStatus, installStatus] = [0, 1];
+const [pushStatus, installStatus, installAnnouncer] = [0, 1, 2];
 const status = (position: number) => screen.getAllByRole('status')[position];
 
 beforeEach(() => {
@@ -249,6 +249,18 @@ describe('DevicePanel install', () => {
 
     expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(mocks.install).not.toHaveBeenCalled();
+  });
+
+  it('announces that it is installing', () => {
+    setPwa({ state: 'available' });
+    const { rerender } = render(<DevicePanel />);
+    const announcer = status(installAnnouncer);
+    expect(announcer).toBeEmptyDOMElement();
+
+    setPwa({ state: 'available', isInstalling: true });
+    rerender(<DevicePanel />);
+
+    expect(announcer).toHaveTextContent('Instalando…');
   });
 
   it('opens the iOS steps', () => {

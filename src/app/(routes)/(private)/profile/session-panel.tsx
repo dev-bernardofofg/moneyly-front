@@ -44,6 +44,9 @@ export const SessionPanel = () => {
     },
   });
   const busy = action !== null;
+  let progress = '';
+  if (action === 'current') progress = SIGNING_OUT_LABEL;
+  if (action === 'all') progress = SIGNING_OUT_ALL_LABEL;
 
   const leave = () => {
     if (busy) return;
@@ -65,6 +68,10 @@ export const SessionPanel = () => {
       <h2 id={headingId} className="px-1 text-[17px] font-semibold">
         {SESSION_TITLE}
       </h2>
+      {/* Trocar o nome do botão focado não é anunciado; a região precisa existir antes. */}
+      <span role="status" className="sr-only">
+        {progress}
+      </span>
       <div className="grid grid-cols-2 gap-2 tablet:grid-cols-1">
         {/* aria-disabled em vez de disabled: o foco fica no botão enquanto a ação corre. */}
         <button

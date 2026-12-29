@@ -115,6 +115,29 @@ describe('SessionPanel', () => {
     expect(mocks.signOut).not.toHaveBeenCalled();
   });
 
+  it('announces leaving this device', () => {
+    renderPanel();
+    const announcer = screen.getByRole('status');
+    expect(announcer).toBeEmptyDOMElement();
+
+    fireEvent.click(leave());
+
+    expect(announcer).toHaveTextContent('Saindo…');
+  });
+
+  it('announces ending every session and clears it on failure', async () => {
+    let fail = (_error: Error) => {};
+    mocks.request.mockReturnValue(new Promise((_resolve, reject) => (fail = reject)));
+    renderPanel();
+    const announcer = screen.getByRole('status');
+
+    confirmLeaveAll();
+
+    await waitFor(() => expect(announcer).toHaveTextContent('Encerrando…'));
+    fail(new Error('429'));
+    await waitFor(() => expect(announcer).toBeEmptyDOMElement());
+  });
+
   it('disables both while one is pending', async () => {
     mocks.request.mockReturnValue(new Promise(() => {}));
     renderPanel();

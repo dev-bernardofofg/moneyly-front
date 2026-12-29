@@ -26,7 +26,11 @@ export const InstallSetting = () => {
   const statusRef = useRef<HTMLParagraphElement>(null);
 
   let buttonLabel = INSTALL_LABEL;
-  if (isInstalling) buttonLabel = INSTALLING_LABEL;
+  let progress = '';
+  if (isInstalling) {
+    buttonLabel = INSTALLING_LABEL;
+    progress = INSTALLING_LABEL;
+  }
 
   const handleInstall = async () => {
     if (isInstalling) return;
@@ -93,6 +97,9 @@ export const InstallSetting = () => {
             </DialogClose>
           </BaseDialog>
         )}
+        <span role="status" className="sr-only">
+          {progress}
+        </span>
       </div>
     </div>
   );
