@@ -32,10 +32,7 @@ import {
   hasNoAnswer,
   periodSummary,
 } from './category.helpers';
-import { isGlobalCategory } from './category.utils';
-
-const focusTile = (id: string) =>
-  document.querySelector<HTMLElement>(`[data-category-tile="${id}"]`)?.focus();
+import { focusTile, isGlobalCategory } from './category.utils';
 
 export const useCategoryAction = (): ICategoryView => {
   const { selectedPeriodId, setSelectedPeriodId, periods } = usePeriod();
