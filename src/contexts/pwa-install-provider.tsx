@@ -1,22 +1,18 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
-import { platformInstallState } from '@/lib/pwa';
+import { platformInstallState, serverInstallState, subscribePlatform } from '@/lib/pwa';
 import { toastError } from '@/lib/toast';
-import type {
-  IBeforeInstallPromptEvent,
-  IPwaInstallContext,
-  PwaInstallState,
-} from '@/types/contexts.type';
+import type { IBeforeInstallPromptEvent, IPwaInstallContext } from '@/types/contexts.type';
 
 const PwaInstallContext = createContext<IPwaInstallContext | undefined>(undefined);
 
-// A plataforma não muda com a página aberta: não há o que assinar.
-const subscribePlatform = () => () => {};
-const serverState = (): PwaInstallState => 'checking';
-
 export const PwaInstallProvider = ({ children }: React.PropsWithChildren) => {
-  const platform = useSyncExternalStore(subscribePlatform, platformInstallState, serverState);
+  const platform = useSyncExternalStore(
+    subscribePlatform,
+    platformInstallState,
+    serverInstallState
+  );
   const [promptEvent, setPromptEvent] = useState<IBeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isInstalling, setIsInstalling] = useState(false);

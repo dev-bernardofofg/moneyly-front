@@ -14,3 +14,7 @@ export const platformInstallState = (): PwaInstallState => {
   if (isIos()) return 'ios';
   return 'unavailable';
 };
+
+// A plataforma não muda com a página aberta: não há o que assinar.
+export const subscribePlatform = () => () => {};
+export const serverInstallState = (): PwaInstallState => 'checking';
