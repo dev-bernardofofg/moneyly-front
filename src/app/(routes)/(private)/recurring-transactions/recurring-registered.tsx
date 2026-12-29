@@ -2,6 +2,7 @@
 
 import { BaseDialog } from '@/components/portals/base-dialog';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import type { IRecurringRegisteredProps } from '@/types/routes-recurring-transactions.type';
 import { RecurringSuggestions } from './recurring-suggestions';
 import { keepsDialogOpen, suggestionsButtonLabel } from './recurring-suggestions.helpers';
@@ -14,9 +15,11 @@ export const RecurringRegistered = ({
   ...table
 }: IRecurringRegisteredProps) => {
   // Desestruturado: lido como `focus.x`, o lint do Compiler trata o objeto inteiro como ref.
-  const { setHeading, focusHeading, buttonRef, isDialogOpen, setDialogOpen, handleCloseFocus } =
-    focus;
+  const { setHeading, buttonRef, isDialogOpen, setDialogOpen, handleCloseFocus } = focus;
+  const { focusAfterRemoval } = focus;
   const count = suggestions.suggestions.length;
+  // As sugestões podem voltar vazias antes de a lista chegar: não há o que anunciar ainda.
+  const isAwaitingList = suggestions.isRegistering && count === 0;
 
   return (
     <div className="flex flex-col gap-2">
@@ -40,7 +43,7 @@ export const RecurringRegistered = ({
           </Button>
         )}
       </div>
-      <RecurringTransactionTable {...table} onRemoved={focusHeading} />
+      <RecurringTransactionTable {...table} onRemoved={focusAfterRemoval} />
       {/* Fora da condição do botão: cadastrar tudo tira o botão, e o foco ainda precisa de destino. */}
       <BaseDialog
         title={SUGGESTION_WORDS.dialogTitle}
@@ -50,7 +53,13 @@ export const RecurringRegistered = ({
         onCloseAutoFocus={handleCloseFocus}
         onEscapeKeyDown={keepsDialogOpen}
       >
-        <RecurringSuggestions {...suggestions} isEmbedded />
+        {isAwaitingList ? (
+          <div role="status" aria-label={SCREEN_WORDS.loadingList}>
+            <Skeleton className="h-40 w-full rounded-2xl" />
+          </div>
+        ) : (
+          <RecurringSuggestions {...suggestions} isEmbedded />
+        )}
       </BaseDialog>
     </div>
   );

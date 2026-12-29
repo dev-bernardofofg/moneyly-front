@@ -16,7 +16,10 @@ export const RecurringStart = ({ suggestions }: IRecurringStartProps) => {
     return <BlockError message={SCREEN_WORDS.suggestionsError} onRetry={suggestions.retry} />;
   }
 
-  if (suggestions.isLoading) {
+  // Cadastrado o lote, as sugestões podem voltar vazias antes de a lista chegar.
+  const isAwaitingList = suggestions.isRegistering && suggestions.suggestions.length === 0;
+
+  if (suggestions.isLoading || isAwaitingList) {
     return (
       <div role="status" aria-label={SCREEN_WORDS.loadingList}>
         <Skeleton className="h-80 w-full rounded-2xl" />

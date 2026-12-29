@@ -114,6 +114,7 @@ export const SCREEN_WORDS = {
   listError: 'Não foi possível carregar as recorrentes.',
   suggestionsError: 'Não foi possível carregar as sugestões.',
   calendarError: 'Não foi possível carregar o calendário.',
+  startRegion: 'Sem recorrentes',
   loadingList: 'Carregando recorrentes',
   loadingGauge: 'Carregando medidor',
   loadingCalendar: 'Carregando calendário',

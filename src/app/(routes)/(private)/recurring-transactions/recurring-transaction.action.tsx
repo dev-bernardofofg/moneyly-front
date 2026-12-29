@@ -31,15 +31,23 @@ export const useRecurringTransactionsAction = () => {
     initialLimit: RECURRING_LIST_LIMIT,
   });
 
-  const { data, isPending, isLoading, isPlaceholderData, isLoadingError, fetchStatus, refetch } =
-    useGetRecurringTransactions(
-      {
-        includeInactive: true,
-        page: paginationParams.page,
-        limit: paginationParams.limit,
-      },
-      { query: { placeholderData: keepPreviousData } }
-    );
+  const {
+    data,
+    isPending,
+    isLoading,
+    isPlaceholderData,
+    isLoadingError,
+    isRefetchError,
+    fetchStatus,
+    refetch,
+  } = useGetRecurringTransactions(
+    {
+      includeInactive: true,
+      page: paginationParams.page,
+      limit: paginationParams.limit,
+    },
+    { query: { placeholderData: keepPreviousData } }
+  );
 
   const names = useCommitmentNames();
   // Pausada offline não tem resposta a caminho: sem isto a tela esperaria para sempre.
@@ -51,6 +59,7 @@ export const useRecurringTransactionsAction = () => {
     // Releitura da mesma página não troca a tabela pelo carregando: o foco e a edição se perderiam.
     isLoading: isLoading || isPlaceholderData,
     hasError: isLoadingError || isUnanswered,
+    isRefetchError,
     retry: () => {
       refetch();
     },
@@ -87,6 +96,8 @@ export const useRecurringFocus = (): IRecurringFocus => {
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const isWaitingHeading = useRef(false);
   const hasRegistered = useRef(false);
+  const startRef = useRef<HTMLDivElement | null>(null);
+  const isFollowingRemoval = useRef(false);
 
   // Vindo das sugestões, a tabela só monta depois: o foco espera o título aparecer.
   const setHeading = (node: HTMLHeadingElement | null) => {
@@ -101,9 +112,30 @@ export const useRecurringFocus = (): IRecurringFocus => {
     else isWaitingHeading.current = true;
   };
 
+  const setStartRegion = (node: HTMLDivElement | null) => {
+    startRef.current = node;
+    if (!node || !isFollowingRemoval.current) return;
+    isFollowingRemoval.current = false;
+    node.focus();
+  };
+
+  // Removida a última, a tabela dá lugar às sugestões: o foco segue para lá, antes ou depois da troca.
+  const focusAfterRemoval = () => {
+    if (startRef.current) {
+      startRef.current.focus();
+      return;
+    }
+    isFollowingRemoval.current = true;
+    focusHeading();
+  };
+
   return {
     setHeading,
     focusHeading,
+    setStartRegion,
+    focusAfterRemoval,
+    // Sem tocar em ref: a página chama durante o render.
+    closeEmptiedDialog: () => setDialogOpen(false),
     buttonRef,
     isDialogOpen,
     setDialogOpen: (open) => {
@@ -118,8 +150,9 @@ export const useRecurringFocus = (): IRecurringFocus => {
     // Aberto, o diálogo prende o foco: o título só o recebe depois de fechar.
     handleCloseFocus: (event) => {
       event.preventDefault();
-      if (hasRegistered.current) focusHeading();
-      else buttonRef.current?.focus();
+      // Sem sugestão o botão sai da tela.
+      if (!hasRegistered.current && buttonRef.current) buttonRef.current.focus();
+      else focusHeading();
     },
   };
 };

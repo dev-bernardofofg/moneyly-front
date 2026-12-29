@@ -201,6 +201,9 @@ export interface IRecurringFocus {
   setDialogOpen: (open: boolean) => void;
   closeAfterRegister: () => void;
   handleCloseFocus: (event: Event) => void;
+  setStartRegion: (node: HTMLDivElement | null) => void;
+  focusAfterRemoval: () => void;
+  closeEmptiedDialog: () => void;
 }
 
 export interface IRecurringRegisteredProps extends IRecurringTransactionTableProps {

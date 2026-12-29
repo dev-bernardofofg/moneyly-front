@@ -26,10 +26,19 @@ import {
 import { NEW_RECURRING_WORDS, SCREEN_WORDS } from './recurring-transaction.constant';
 
 const RecurringTransactionsPage = () => {
-  const { data, isLoading, hasError, retry, names, paginationParams, setPaginationParams } =
-    useRecurringTransactionsAction();
+  const {
+    data,
+    isLoading,
+    hasError,
+    isRefetchError,
+    retry,
+    names,
+    paginationParams,
+    setPaginationParams,
+  } = useRecurringTransactionsAction();
   const currentPeriod = useCurrentPeriod();
   const focus = useRecurringFocus();
+  const { isDialogOpen, closeEmptiedDialog, setStartRegion } = focus;
   const suggestions = useRecurringSuggestions({ onRegistered: focus.closeAfterRegister });
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
@@ -51,6 +60,15 @@ const RecurringTransactionsPage = () => {
   let stage = 'table';
   if (!data) stage = 'loading';
   else if (isEmpty) stage = 'start';
+
+  const hasNoSuggestion = suggestions.suggestions.length === 0;
+  // Cadastrado o lote, as sugestões podem voltar vazias antes de a lista chegar.
+  const isAwaitingList = suggestions.isRegistering && hasNoSuggestion;
+  // Lista vazia que não pôde ser relida, sem sugestão, não prova que não há recorrente.
+  const isStaleEmpty = isEmpty && isRefetchError && hasNoSuggestion && !suggestions.isRegistering;
+
+  // Cadastrada à mão a última sugestão, o diálogo ficaria aberto e vazio.
+  if (isDialogOpen && data && hasNoSuggestion && !suggestions.isRegistering) closeEmptiedDialog();
 
   // A barra de páginas só aparece quando a lista não cabe inteira (ou para voltar de uma página vazia).
   let paginationTotal = 0;
@@ -81,7 +99,7 @@ const RecurringTransactionsPage = () => {
         ]}
       />
       <StaggeredFade variant="page" className="content-start" itemClassNames={['h-auto']}>
-        {hasError ? (
+        {hasError || isStaleEmpty ? (
           <BlockError message={SCREEN_WORDS.listError} onRetry={retry} />
         ) : (
           <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_356px]">
@@ -91,7 +109,17 @@ const RecurringTransactionsPage = () => {
                   <Skeleton className="h-80 w-full rounded-2xl" />
                 </div>
               )}
-              {stage === 'start' && <RecurringStart suggestions={suggestions} />}
+              {stage === 'start' && (
+                <div
+                  ref={setStartRegion}
+                  role="group"
+                  aria-label={SCREEN_WORDS.startRegion}
+                  tabIndex={-1}
+                  className="rounded-2xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <RecurringStart suggestions={suggestions} />
+                </div>
+              )}
               {stage === 'table' && (
                 <RecurringRegistered
                   suggestions={suggestions}
@@ -113,7 +141,7 @@ const RecurringTransactionsPage = () => {
               <RecurringOverview
                 commitments={commitments}
                 currentPeriod={currentPeriod}
-                isLoading={!data || (isEmpty && suggestions.isLoading)}
+                isLoading={!data || (isEmpty && (suggestions.isLoading || isAwaitingList))}
                 isPartial={total > items.length}
                 selectedDay={selectedDay}
                 highlightedId={highlightedId}
