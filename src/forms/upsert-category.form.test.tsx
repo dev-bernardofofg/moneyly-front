@@ -116,12 +116,27 @@ describe('UpsertCategoryForm', () => {
     });
     expect(createMutate).not.toHaveBeenCalled();
 
-    submit('Mostrar de novo');
+    submit('Mostrar Lazer de novo');
 
     expect(showMutate).toHaveBeenCalledWith({ id: 'h1' });
     expect(toastSuccess).toHaveBeenCalledWith('Lazer voltou para a lista');
     const keys = invalidateQueries.mock.calls.map(([filters]) => filters.queryKey);
     for (const key of categoryDataQueryKeys()) expect(keys).toContainEqual(key);
+  });
+
+  it('ties the hidden name warning to the name field', () => {
+    renderForm();
+    const input = screen.getByLabelText('Nome');
+
+    changeName('Lazer');
+
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription('Já existe Lazer nas ocultas.');
+
+    changeName('Lazer 2');
+
+    expect(input).toHaveAttribute('aria-invalid', 'false');
+    expect(input).not.toHaveAccessibleDescription();
   });
 
   it('does not rename to the name of a hidden category', async () => {
@@ -147,7 +162,7 @@ describe('UpsertCategoryForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Abrir' }));
     changeName('Lazer');
 
-    submit('Mostrar de novo');
+    submit('Mostrar Lazer de novo');
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(confirmDiscard).not.toHaveBeenCalled();

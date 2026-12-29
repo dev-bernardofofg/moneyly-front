@@ -14,7 +14,7 @@ import { categoryDataQueryKeys } from '@/api/category-data-query-keys';
 import { BaseButton } from '@/components/clickable/base-button';
 import { useShowCategory } from '@/hooks/use-show-category';
 import { findByCategoryName } from '@/lib/category-options';
-import { useId } from 'react';
+import { useId, type AriaAttributes } from 'react';
 import { useWatch } from 'react-hook-form';
 import type { Category } from '@/api/generated';
 import { CreateCategoryDefaultValues, CreateCategorySchema } from '@/schemas/category.schema';
@@ -52,6 +52,13 @@ export const UpsertCategoryForm = ({ category }: IUpsertCategoryFormProps) => {
   // Fecha por close(): o nome digitado deixa o form sujo e o DialogClose pediria confirmação.
   const { show, isShowing } = useShowCategory(close);
 
+  // Só quando há aviso: undefined apagaria o aria-invalid e o aria-describedby do FormControl.
+  const nameFieldProps: AriaAttributes = {};
+  if (hiddenMatch) {
+    nameFieldProps['aria-invalid'] = true;
+    nameFieldProps['aria-describedby'] = hiddenMatchId;
+  }
+
   const handleForm = (data: CreateCategoryFormValues) => {
     if (hidden && findByCategoryName(hidden.data, data.name)) return;
     if (isUpdate) {
@@ -72,6 +79,7 @@ export const UpsertCategoryForm = ({ category }: IUpsertCategoryFormProps) => {
             control={form.control}
             placeholder="Ex: Alimentação"
             autoFocus
+            {...nameFieldProps}
           />
           {hiddenMatch && (
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -82,6 +90,7 @@ export const UpsertCategoryForm = ({ category }: IUpsertCategoryFormProps) => {
                 type="button"
                 variant="outline"
                 size="sm"
+                aria-label={`Mostrar ${hiddenMatch.name} de novo`}
                 aria-describedby={hiddenMatchId}
                 isLoading={isShowing}
                 onClick={() => show(hiddenMatch)}
