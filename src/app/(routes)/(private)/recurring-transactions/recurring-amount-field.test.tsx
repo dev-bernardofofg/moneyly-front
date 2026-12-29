@@ -4,6 +4,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RecurringAmountField } from './recurring-amount-field';
 
 const onSave = vi.fn();
+const commit = vi.hoisted(() => ({ isHeld: false }));
+
+// Segurado, o input continua na tela depois da tecla: o React não ouve blur de nó já solto.
+vi.mock('react-dom', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-dom')>();
+  return {
+    ...actual,
+    flushSync: (callback: () => void) => (commit.isHeld ? callback() : actual.flushSync(callback)),
+  };
+});
 
 const renderField = (props: Partial<IRecurringAmountFieldProps> = {}) =>
   render(
@@ -25,10 +35,20 @@ const open = () => {
   fireEvent.click(trigger());
   return input() as HTMLInputElement;
 };
+const pressThenBlur = (field: HTMLInputElement, key: string) => {
+  commit.isHeld = true;
+  act(() => {
+    fireEvent.keyDown(field, { key });
+    expect(field).toBeInTheDocument();
+    fireEvent.blur(field);
+  });
+  commit.isHeld = false;
+};
 
 afterEach(() => {
   cleanup();
   onSave.mockClear();
+  commit.isHeld = false;
 });
 
 describe('RecurringAmountField', () => {
@@ -68,10 +88,19 @@ describe('RecurringAmountField', () => {
 
     const field = open();
     fireEvent.change(field, { target: { value: '1800,00' } });
-    fireEvent.keyDown(field, { key: 'Enter' });
-    fireEvent.blur(field);
+    pressThenBlur(field, 'Enter');
 
-    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave).toHaveBeenCalledExactlyOnceWith(180000);
+  });
+
+  it('saves nothing when a blur follows Escape', () => {
+    renderField();
+
+    const field = open();
+    fireEvent.change(field, { target: { value: '1800,00' } });
+    pressThenBlur(field, 'Escape');
+
+    expect(onSave).not.toHaveBeenCalled();
   });
 
   it('saves when the person leaves, without pulling the focus back', () => {
