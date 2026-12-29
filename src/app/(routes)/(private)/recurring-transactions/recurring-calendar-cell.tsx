@@ -57,11 +57,17 @@ export const RecurringCalendarCell = ({
         {isAllPaid && <span>{PAID_MARK}</span>}
       </span>
 
-      <span className="flex w-full flex-wrap items-center gap-0.5">
+      <span className="flex w-full items-center gap-px whitespace-nowrap">
         {entries.slice(0, MAX_CELL_ICONS).map(({ commitment }) => {
           const { Icon, color } = categoryStyle(commitment.categoryName);
           return (
-            <Icon key={commitment.id} className="size-2.5 shrink-0" style={{ color }} aria-hidden />
+            <Icon
+              key={commitment.id}
+              // Com o "+N" ao lado, os três só cabem numa linha menores.
+              className={cn('shrink-0', hidden > 0 ? 'size-2' : 'size-2.5')}
+              style={{ color }}
+              aria-hidden
+            />
           );
         })}
         {hidden > 0 && <span>+{hidden}</span>}
