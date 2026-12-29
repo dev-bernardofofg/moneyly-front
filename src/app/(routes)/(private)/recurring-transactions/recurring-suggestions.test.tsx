@@ -229,6 +229,21 @@ describe('recurring suggestions', () => {
     expect(changed!.slice(1)).toEqual(first!.slice(1));
   });
 
+  it('says why the whole batch was refused, not just that the data is invalid', async () => {
+    postBatch = () =>
+      Promise.reject({
+        data: {
+          error: 'Dados de validação inválidos',
+          details: [{ field: 'items', message: 'Envie no máximo 50 itens.', code: 'too_big' }],
+        },
+      });
+    await renderList();
+
+    await register(1);
+
+    expect(mocks.error).toHaveBeenCalledWith('Envie no máximo 50 itens.', expect.anything());
+  });
+
   it('locks everything while sending, without sending twice', async () => {
     let finish = () => {};
     postBatch = () =>

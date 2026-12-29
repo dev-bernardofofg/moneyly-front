@@ -4,7 +4,6 @@ import {
 } from '@/api/generated/hooks/recurring-transactions/recurring-transactions';
 import { recurringDataQueryKeys } from '@/api/recurring-data-query-keys';
 import { queryClient } from '@/contexts';
-import { getErrorMessage } from '@/lib/errors';
 import { generateIdempotencyKey } from '@/lib/idempotency';
 import { toastError } from '@/lib/toast';
 import { CustomAxiosError } from '@/types/error.type';
@@ -18,7 +17,11 @@ import type {
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { suggestionToCommitment } from './recurring-commitment.helpers';
-import { registeredLabel, toSuggestionPayload } from './recurring-suggestions.helpers';
+import {
+  batchErrorMessage,
+  registeredLabel,
+  toSuggestionPayload,
+} from './recurring-suggestions.helpers';
 import { useCommitmentNames } from './recurring-transaction.action';
 
 export const useRecurringSuggestions = (): IRecurringSuggestionsAction => {
@@ -46,7 +49,7 @@ export const useRecurringSuggestions = (): IRecurringSuggestionsAction => {
         );
       },
       onError: (error: CustomAxiosError) => {
-        toastError(getErrorMessage(error));
+        toastError(batchErrorMessage(error));
       },
     },
   });

@@ -134,6 +134,11 @@ export type ISuggestionPayload = Omit<
 
 export type ISuggestionPayloadInput = Pick<ISuggestionItem, 'source' | 'amount'>;
 
+export interface IRefusedField {
+  field: string;
+  message: string;
+}
+
 export interface IRecurringSuggestionsProps {
   suggestions: ISuggestionItem[];
   chosen: ICommitment[];

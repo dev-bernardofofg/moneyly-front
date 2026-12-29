@@ -1,11 +1,15 @@
 import type { RecurringSuggestion } from '@/api/generated';
 import { FN_UTILS_DATE } from '@/lib/date';
+import { getErrorMessage } from '@/lib/errors';
 import { FN_UTILS_NUMBERS } from '@/lib/number';
+import type { CustomAxiosError } from '@/types/error.type';
 import type {
+  IRefusedField,
   ISuggestionPayload,
   ISuggestionPayloadInput,
 } from '@/types/routes-recurring-transactions.type';
 import {
+  BATCH_ERROR_FIELD,
   MONTH_NAME_PATTERN,
   SEEN_WORDS,
   SUGGESTION_WORDS,
@@ -83,4 +87,14 @@ export const toSuggestionPayload = ({
   if (source.dayOfMonth !== null) payload.dayOfMonth = source.dayOfMonth;
   if (source.dayOfWeek !== null) payload.dayOfWeek = source.dayOfWeek;
   return payload;
+};
+
+// Lote recusado pela validação: `error` é genérico e o motivo (ex.: o teto de itens) vem em `details`.
+export const batchErrorMessage = (error: CustomAxiosError) => {
+  const details: unknown = error.data?.details;
+  if (Array.isArray(details)) {
+    const refused = (details as IRefusedField[]).find(({ field }) => field === BATCH_ERROR_FIELD);
+    if (refused) return refused.message;
+  }
+  return getErrorMessage(error);
 };

@@ -80,6 +80,9 @@ export const SEEN_WORDS = {
 export const MONTH_NAME_PATTERN = 'MMMM';
 export const YEAR_PATTERN = 'yyyy';
 
+// Campo que o back aponta quando recusa o lote inteiro.
+export const BATCH_ERROR_FIELD = 'items';
+
 export const SUGGESTION_WORDS = {
   found: 'Achei',
   repeatsOne: 'que se repete nos seus lançamentos',
