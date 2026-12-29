@@ -181,4 +181,12 @@ describe('RecurringCalendar', () => {
       expect(dayButton(day).className).not.toContain('sm:px-1');
     }
   });
+
+  it('announces the whole footer when it changes', () => {
+    const { container } = renderCalendar();
+
+    expect(container.querySelector('[aria-live="polite"]')!.getAttribute('aria-atomic')).toBe(
+      'true'
+    );
+  });
 });

@@ -48,7 +48,11 @@ export const RecurringCalendar = ({
         ))}
       </div>
 
-      <div aria-live="polite" className="mt-2 flex min-h-5 justify-between gap-2 text-sm">
+      <div
+        aria-live="polite"
+        aria-atomic="true"
+        className="mt-2 flex min-h-5 justify-between gap-2 text-sm"
+      >
         {selected ? (
           <p>
             {FN_UTILS_DATE.formatDay(selected.day, DUE_DATE_PATTERN)}:{' '}
