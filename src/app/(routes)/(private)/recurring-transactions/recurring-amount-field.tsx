@@ -99,15 +99,19 @@ export const RecurringAmountField = ({
       aria-busy={isSaving}
       onClick={open}
       className={cn(
-        'inline-flex min-h-8 items-center gap-1 rounded-sm border-b border-dashed border-muted-foreground/60',
-        'hover:border-primary-strong focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+        'group inline-flex min-h-8 items-center gap-1 rounded-sm',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
         isSaving ? 'cursor-wait' : 'cursor-text'
       )}
     >
       {isSaving && (
         <Loader2 aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />
       )}
-      <span id={valueId}>
+      {/* O tracejado fica no texto: na borda do botão, alto para o toque, ele se soltava do número. */}
+      <span
+        id={valueId}
+        className="underline decoration-muted-foreground/60 decoration-dashed underline-offset-4 group-hover:decoration-primary-strong"
+      >
         {value}
         {isSaving && <span className="sr-only">, {AMOUNT_WORDS.saving}</span>}
       </span>
