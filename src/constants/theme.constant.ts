@@ -21,6 +21,9 @@ export const THEME_PREVIEW_LAYERS: Record<ThemeChoice, IThemePreviewLayer[]> = {
   ],
 };
 
+export const THEME_PREVIEW_BLOCK_CLASS =
+  'rounded border border-[hsl(var(--border))] bg-[hsl(var(--card))]';
+
 export const THEME_PREVIEW_BARS: IThemePreviewBar[] = [
   { id: 'first', className: 'h-[45%] bg-[hsl(var(--muted-foreground))] opacity-45' },
   { id: 'second', className: 'h-[70%] bg-[hsl(var(--muted-foreground))] opacity-45' },
