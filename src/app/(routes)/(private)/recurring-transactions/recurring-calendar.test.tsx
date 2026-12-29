@@ -189,4 +189,10 @@ describe('RecurringCalendar', () => {
       'true'
     );
   });
+
+  it('goes back to what is still to be paid when the selected day has no item left', () => {
+    const { container } = renderCalendar(undefined, { selectedDay: '2026-12-11' });
+
+    expect(text(container)).toContain('Ainda sai até 04/01R$ 45,00');
+  });
 });
