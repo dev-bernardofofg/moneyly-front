@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import type { ForecastResponse } from '@/api/generated/types/ForecastResponse';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
 import type { IDeltaPill } from '@/types/components-cards.type';
 import type { IBaseTableOptions } from '@/types/components-tables.type';
+import type { NextPayment } from '@/types/routes-dashboard.type';
 
 export interface IOvertimeCompanyTotals {
   name: string;
@@ -113,7 +113,7 @@ export interface IPageOfDayInput {
   limit: number;
 }
 
-export type INextPayment = NonNullable<ForecastResponse['freeBalance']['nextPayment']>;
+export type INextPayment = NextPayment;
 
 export interface IPaymentInput {
   viewed: IMonthYear;
