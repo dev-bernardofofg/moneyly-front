@@ -8,9 +8,9 @@
 ```
 Desktop (≥ 997 px)                          Mobile (< 997 px)
 ┌────────┬──────────────────────────┐       ┌──────────────────────────┐
-│Sidebar │ Header (64 px)           │       │ Header (56 px)       🔔  │
+│Sidebar │ Header + navegador       │       │ Header (56 px)       🔔  │
 │256 px  ├──────────────────────────┤       ├──────────────────────────┤
-│        │ PeriodNavigator          │       │ PeriodNavigator          │
+│        │                          │       │ Navegador (período/mês)  │
 │Rotina  │ Seções / cards em grade  │       │ Seções empilhadas        │
 │ Início │                          │       │                     (+)  │ ← FAB
 │ Check… │                          │       ├──────────────────────────┤
@@ -20,6 +20,9 @@ Desktop (≥ 997 px)                          Mobile (< 997 px)
 └────────┴──────────────────────────┘
 ```
 
+- **Navegação de período ou de mês fica no cabeçalho a partir de 768 px; no celular é a primeira linha do corpo.** No
+  cabeçalho a caixa tem no máximo 520 px: `Header showPeriod` para o período (com `PeriodRow` no corpo) ou
+  `Header navigatorSlot` para um navegador próprio, como o mês de Horas extras.
 - A página (`Fade`, `motion.main`) ocupa `h-screen` com `grid-rows-[auto_1fr]`: header fixo e conteúdo que rola dentro.
 - Largura máxima do conteúdo: `100vw − 16 rem` (sidebar aberta) ou `100vw` (recolhida). Não há `max-width` de leitura.
 - Conteúdo da página tem padding interno de 16 px; blocos separados por 16 px.
@@ -59,7 +62,8 @@ arrays (`PRIMARY_NAV_ITEMS`, `MORE_NAV_ITEMS`) para grupos nomeados.
 
 1. **Header:** título da página; à direita, sino e ações (`Nova transação`, `Exportar CSV`, `Empresas`…). No mobile as
    ações de criação migram para o FAB.
-2. **Seletor de período** (quando a tela é filtrada por período).
+2. **Navegador de período ou de mês** (quando a tela é filtrada por um): no header; no celular, primeira linha do
+   corpo.
 3. **Faixa de totais** (`BaseStats` em linha) em Transações e Horas Extras.
 4. **Seção principal** (`Section` + `BaseTable` ou grade de cards).
 5. **Seções secundárias** em grade de 2 colunas no desktop, 1 no mobile.

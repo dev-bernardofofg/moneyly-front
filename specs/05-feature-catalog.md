@@ -84,6 +84,7 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 ## Overtime — `/overtime`
 
 - `page.tsx` monta a tela em duas visões: **Ritmo** (`overtime-rhythm-view.tsx`: medidor, pagamento, gráfico acumulado, mês a mês, calendário e dia) e **Plantões** (`overtime.table.tsx`, paginada no cliente). Estado em `overtime.action.ts`; forms `src/forms/upsert-overtime.form.tsx`, `upsert-company.form.tsx`; schema `src/schemas/overtime.schema.tsx`.
+- O mês (`overtime-month-navigator.tsx`) fica no cabeçalho pelo `Header navigatorSlot`; no celular, é a primeira linha do corpo (`overtime-toolbar.tsx`). Sem aviso de período atrasado.
 - Uma consulta do histórico inteiro (`GET /overtime/`, página a página) alimenta tudo; o pagamento vem de `nextPayment` do forecast. Anda por **mês civil**, não por `periodId`. Horas extras não geram transação; as horas do mês M vão com o salário M+1. Detalhe: `specs/features/06-overtime.md`.
 
 ## Profile — `/profile`
