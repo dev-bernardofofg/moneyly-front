@@ -17,8 +17,13 @@ import { Form } from '@/components/ui/form';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import { cn } from '@/lib/utils';
-import { Category } from '@/api/generated';
-import { useGetCategories } from '@/api/generated/hooks/categories/categories';
+import type { Category } from '@/api/generated';
+import {
+  useGetCategories,
+  useGetCategoriesHidden,
+} from '@/api/generated/hooks/categories/categories';
+import { categoryOptions } from '@/lib/category-options';
+import type { Option } from '@/types/components-forms.type';
 import { recurringDataQueryKeys } from '@/api/recurring-data-query-keys';
 import {
   usePostRecurringTransactions,
@@ -108,6 +113,14 @@ export const UpsertTransactionRecurringForm = ({
 
   const { data: categories, isLoading: isLoadingCategories } = useGetCategories();
   const { postableOptions: accountOptions, isLoading: isLoadingAccounts } = useAccounts();
+  const { data: hidden, isLoading: isLoadingHidden } = useGetCategoriesHidden();
+  // A recorrente só traz o id: a oculta é achada na lista de ocultas.
+  let hiddenCurrent: Category | undefined;
+  if (hidden) {
+    hiddenCurrent = hidden.data.find(({ id }) => id === recurringTransaction?.categoryId);
+  }
+  let categoryChoices: Option[] = [];
+  if (categories) categoryChoices = categoryOptions(categories.data, hiddenCurrent);
 
   const idempotency = useIdempotencyKey();
   const { mutate: createRecurring, isPending: isCreating } = usePostRecurringTransactions({
@@ -219,14 +232,9 @@ export const UpsertTransactionRecurringForm = ({
               control={form.control}
               name="categoryId"
               label="Categoria"
-              isLoading={isLoadingCategories}
+              isLoading={isLoadingCategories || isLoadingHidden}
               emptyMessage="Nenhuma categoria. Crie em Categorias."
-              options={
-                categories?.data?.map((category: Category) => ({
-                  label: category.name || '',
-                  value: category.id || '',
-                })) || []
-              }
+              options={categoryChoices}
             />
             <BaseSelect
               control={form.control}

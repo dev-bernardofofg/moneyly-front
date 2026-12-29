@@ -6,10 +6,17 @@ import { DialogFormFooter } from '@/components/forms/dialog-form-footer';
 import { useUpsertDialog } from '@/hooks/use-upsert-dialog';
 import { Form } from '@/components/ui/form';
 import {
+  useGetCategoriesHidden,
   usePostCategoriesCreate,
   usePutCategoriesUpdateId,
 } from '@/api/generated/hooks/categories/categories';
 import { categoryDataQueryKeys } from '@/api/category-data-query-keys';
+import { BaseButton } from '@/components/clickable/base-button';
+import { useShowCategory } from '@/hooks/use-show-category';
+import { findByCategoryName } from '@/lib/category-options';
+import { useId } from 'react';
+import { useWatch } from 'react-hook-form';
+import type { Category } from '@/api/generated';
 import { CreateCategoryDefaultValues, CreateCategorySchema } from '@/schemas/category.schema';
 import type { IUpsertCategoryFormProps } from '@/types/forms.type';
 import type { CreateCategoryFormValues } from '@/types/schemas.type';
@@ -17,7 +24,7 @@ import type { CreateCategoryFormValues } from '@/types/schemas.type';
 export const UpsertCategoryForm = ({ category }: IUpsertCategoryFormProps) => {
   const isUpdate = !!category;
 
-  const { form, onCreated, onUpdated, onError, DialogCloseHidden } =
+  const { form, close, onCreated, onUpdated, onError, DialogCloseHidden } =
     useUpsertDialog<CreateCategoryFormValues>({
       schema: CreateCategorySchema,
       defaultValues: category ? { name: category.name } : CreateCategoryDefaultValues,
@@ -37,7 +44,16 @@ export const UpsertCategoryForm = ({ category }: IUpsertCategoryFormProps) => {
     mutation: { onSuccess: onUpdated, onError },
   });
 
+  const { data: hidden } = useGetCategoriesHidden();
+  const name = useWatch({ control: form.control, name: 'name' });
+  let hiddenMatch: Category | undefined;
+  if (hidden) hiddenMatch = findByCategoryName(hidden.data, name);
+  const hiddenMatchId = useId();
+  // Fecha por close(): o nome digitado deixa o form sujo e o DialogClose pediria confirmação.
+  const { show, isShowing } = useShowCategory(close);
+
   const handleForm = (data: CreateCategoryFormValues) => {
+    if (hidden && findByCategoryName(hidden.data, data.name)) return;
     if (isUpdate) {
       updateMutation.mutate({ id: category?.id || '', data: { name: data.name } });
     } else {
@@ -57,6 +73,23 @@ export const UpsertCategoryForm = ({ category }: IUpsertCategoryFormProps) => {
             placeholder="Ex: Alimentação"
             autoFocus
           />
+          {hiddenMatch && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p id={hiddenMatchId} role="alert" className="text-sm text-expense-strong">
+                Já existe {hiddenMatch.name} nas ocultas.
+              </p>
+              <BaseButton
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-describedby={hiddenMatchId}
+                isLoading={isShowing}
+                onClick={() => show(hiddenMatch)}
+              >
+                Mostrar de novo
+              </BaseButton>
+            </div>
+          )}
           <DialogFormFooter
             submitLabel={isUpdate ? 'Atualizar categoria' : 'Criar categoria'}
             isLoading={isUpdate ? updateMutation.isPending : createMutation.isPending}

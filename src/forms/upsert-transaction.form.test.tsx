@@ -50,10 +50,10 @@ const transaction = {
   tags: ['viagem'],
 } as unknown as TransactionListItem;
 
-const renderForm = () =>
+const renderForm = (edited: TransactionListItem = transaction) =>
   render(
     <Dialog>
-      <UpsertTransactionForm transaction={transaction} />
+      <UpsertTransactionForm transaction={edited} />
     </Dialog>
   );
 
@@ -97,5 +97,15 @@ describe('UpsertTransactionForm editing', () => {
 
     await waitFor(() => expect(updateMutate).toHaveBeenCalledTimes(1));
     expect(sentData().recurringTransactionId).toBe('r1');
+  });
+
+  it('keeps the hidden category selected', async () => {
+    renderForm({ ...transaction, category: { id: 'h1', name: 'Lazer' } } as TransactionListItem);
+
+    expect(screen.getByRole('combobox', { name: 'Categoria' })).toHaveTextContent('Lazer (oculta)');
+    submit();
+
+    await waitFor(() => expect(updateMutate).toHaveBeenCalledTimes(1));
+    expect(sentData().category).toBe('h1');
   });
 });

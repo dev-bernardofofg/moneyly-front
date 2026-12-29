@@ -1,15 +1,27 @@
+import type { Category } from '@/api/generated';
 import { categoryDataQueryKeys } from '@/api/category-data-query-keys';
+import { BaseDialog } from '@/components/portals/base-dialog';
 import { Dialog } from '@/components/ui/dialog';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UpsertCategoryForm } from './upsert-category.form';
-import type { IMutationMockOptions, IUpsertCategoryFormProps } from '@/types/forms.type';
+import type {
+  IMutationMockOptions,
+  IShowMutationMockOptions,
+  IUpsertCategoryFormProps,
+} from '@/types/forms.type';
 
-const { createMutate, updateMutate, invalidateQueries } = vi.hoisted(() => ({
-  createMutate: vi.fn(),
-  updateMutate: vi.fn(),
-  invalidateQueries: vi.fn(),
-}));
+const { createMutate, updateMutate, showMutate, invalidateQueries, toastSuccess } = vi.hoisted(
+  () => ({
+    createMutate: vi.fn(),
+    updateMutate: vi.fn(),
+    showMutate: vi.fn(),
+    invalidateQueries: vi.fn(),
+    toastSuccess: vi.fn(),
+  })
+);
+
+vi.mock('sonner', () => ({ toast: { success: toastSuccess, error: vi.fn() } }));
 
 vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -18,6 +30,14 @@ vi.mock('@/api/generated/hooks/categories/categories', async (importOriginal) =>
     updateMutate.mockImplementation(options.mutation.onSuccess);
     return { isPending: false, mutate: updateMutate };
   },
+  useGetCategoriesHidden: () => ({ data: { data: [{ id: 'h1', name: 'Lazer' }] } }),
+  usePutCategoriesShowId: (options: IShowMutationMockOptions) => ({
+    isPending: false,
+    mutate: (variables: Pick<Category, 'id'>) => {
+      showMutate(variables);
+      options.mutation.onSuccess({ data: { name: 'Lazer' } });
+    },
+  }),
 }));
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-query')>()),
@@ -41,10 +61,15 @@ const submit = (label: string) => fireEvent.click(screen.getByRole('button', { n
 beforeEach(() => {
   createMutate.mockClear();
   updateMutate.mockClear();
+  showMutate.mockClear();
   invalidateQueries.mockClear();
+  toastSuccess.mockClear();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe('UpsertCategoryForm', () => {
   it('creates a category with the typed name', async () => {
@@ -78,6 +103,54 @@ describe('UpsertCategoryForm', () => {
     await waitFor(() => expect(invalidateQueries).toHaveBeenCalled());
     const keys = invalidateQueries.mock.calls.map(([filters]) => filters.queryKey);
     for (const key of categoryDataQueryKeys()) expect(keys).toContainEqual(key);
+  });
+
+  it('offers to show a hidden category instead of creating it', async () => {
+    renderForm();
+
+    changeName('lazer ');
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Já existe Lazer nas ocultas.');
+    await act(async () => {
+      fireEvent.submit(screen.getByLabelText('Nome').closest('form')!);
+    });
+    expect(createMutate).not.toHaveBeenCalled();
+
+    submit('Mostrar de novo');
+
+    expect(showMutate).toHaveBeenCalledWith({ id: 'h1' });
+    expect(toastSuccess).toHaveBeenCalledWith('Lazer voltou para a lista');
+    const keys = invalidateQueries.mock.calls.map(([filters]) => filters.queryKey);
+    for (const key of categoryDataQueryKeys()) expect(keys).toContainEqual(key);
+  });
+
+  it('does not rename to the name of a hidden category', async () => {
+    renderForm({ category });
+
+    changeName('Lazer');
+    await act(async () => {
+      fireEvent.submit(screen.getByLabelText('Nome').closest('form')!);
+    });
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Já existe Lazer nas ocultas.');
+    expect(updateMutate).not.toHaveBeenCalled();
+  });
+
+  it('closes without asking after showing it', async () => {
+    const confirmDiscard = vi.fn(() => false);
+    vi.stubGlobal('confirm', confirmDiscard);
+    render(
+      <BaseDialog trigger={<button>Abrir</button>} title="Nova categoria">
+        <UpsertCategoryForm />
+      </BaseDialog>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir' }));
+    changeName('Lazer');
+
+    submit('Mostrar de novo');
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(confirmDiscard).not.toHaveBeenCalled();
   });
 
   it('does not send an empty name', async () => {

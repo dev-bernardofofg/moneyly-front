@@ -75,5 +75,5 @@ export const useUpsertDialog = <TForm extends FieldValues>({
 
   const DialogCloseHidden = () => <DialogClose ref={closeRef} className="hidden" />;
 
-  return { form, closeRef, onCreated, onUpdated, onError, DialogCloseHidden };
+  return { form, closeRef, close, onCreated, onUpdated, onError, DialogCloseHidden };
 };
