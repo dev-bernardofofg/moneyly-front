@@ -299,6 +299,31 @@ describe('recurring suggestions', () => {
     invalidate.mockRestore();
   });
 
+  it('forgets the choices of what was sent and keeps those of the rest', async () => {
+    postBatch = refuse('falhou');
+    await renderList();
+    await register(1);
+
+    editAmount('Aluguel Exemplo', '1600,00');
+    fireEvent.click(box('Academia Exemplo'));
+    editAmount('Aula Exemplo', '45,00');
+    fireEvent.click(box('Aula Exemplo'));
+    postBatch = async () => ({ data: [{}, {}] });
+    await register(2);
+
+    await waitFor(() => expect(box('Academia Exemplo')).not.toBeChecked());
+    expect(box('Aluguel Exemplo')).toBeChecked();
+    expect(box('Aula Exemplo')).not.toBeChecked();
+    expect(chosen()).toBe('Aluguel Exemplo=150000');
+    fireEvent.click(box('Aula Exemplo'));
+    expect(chosen()).toBe('Aluguel Exemplo=150000;Aula Exemplo=4500');
+    editAmount('Aula Exemplo', '40,00');
+    await register(3);
+
+    const [first, , third] = batches();
+    expect(third![1]!.idempotencyKey).toBe(first![1]!.idempotencyKey);
+  });
+
   it('opens the full form to register by hand', async () => {
     await renderList();
 
