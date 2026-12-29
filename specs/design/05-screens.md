@@ -105,6 +105,8 @@ transação.
   Item, Quando, Valor (edita na linha), Ativa e ⋮ (Editar, Remover). No celular, cartões, com o "Quando" abaixo do nome.
 - **Medidor** ("Fixo por mês", "Entra", "Sobra" ou "Falta") e **calendário** do período atual, na lateral de 356 px;
   abaixo de `xl` vêm antes da lista, também na leitura e no Tab. Clicar num dia destaca as linhas; passar numa linha destaca os dias.
+  O topo do calendário diz "recebe dd/mm" (próxima entrada ativa). No dia, ✓ quando tudo está pago; na lista do dia
+  clicado, ✓ em cada paga. Total de dia a partir de R$ 10 mil vem abreviado ("12,3 mil").
 - **Sugestões:** sem nada cadastrado, ocupam o lugar da tabela, e medidor e calendário respondem ao que está marcado.
   Com recorrentes, o botão "N sugestões" abre a lista num diálogo. Depois de cadastrar, o foco vai para o título.
 - **Vazio:** sem sugestão, "Nada se repetiu ainda" com "Nova recorrente".
