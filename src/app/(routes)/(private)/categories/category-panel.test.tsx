@@ -134,12 +134,19 @@ describe('CategoryPanel', () => {
     expect(column('outubro')).toHaveAccessibleName('Ver outubro: valor indisponível');
   });
 
-  it('tells a still category apart and shows the other side', () => {
-    show({ tile: categoryTile({ amount: 0, deltaPct: null, otherAmount: 12000 }) });
+  it('tells a still category apart', () => {
+    show({ tile: categoryTile({ amount: 0, deltaPct: null }) });
 
     expect(
       screen.getByText(`Sem movimento neste período · Sua média: ${money(40000)}`)
     ).toBeInTheDocument();
+  });
+
+  it('never calls still a category that moved on the other side', () => {
+    show({ tile: categoryTile({ amount: 0, deltaPct: null, otherAmount: 12000 }) });
+
+    expect(screen.queryByText(/Sem movimento/)).not.toBeInTheDocument();
+    expect(screen.getByText(`Sua média: ${money(40000)}`)).toBeInTheDocument();
     expect(screen.getByText(`Também entrou ${money(12000)}`)).toBeInTheDocument();
   });
 

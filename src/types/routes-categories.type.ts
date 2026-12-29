@@ -276,6 +276,10 @@ export interface IServerOptions {
 }
 
 // O corpo da resposta da API falsa.
+export interface IMoneyFlowBody {
+  data: MoneyFlow;
+}
+
 export interface IInsightsBody {
   data: FinancialInsights;
 }

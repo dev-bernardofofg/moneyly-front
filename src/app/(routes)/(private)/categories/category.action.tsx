@@ -76,7 +76,10 @@ export const useCategoryAction = (): ICategoryView => {
     undetailed = undetailedOf(insights);
     period = insights.period;
     periodId = period.id;
-    const hasIncomeCard = groups.cards.some((tile) => tile.kind === CATEGORY_TILE_KIND.income);
+    // Entrada que só gastou tem cartão, mas não mostra o que entrou.
+    const hasIncomeCard = groups.cards.some(
+      (tile) => tile.kind === CATEGORY_TILE_KIND.income && tile.amount !== 0
+    );
     hasIncomeSkeleton = incomeLoading && Boolean(insights.spending.income) && !hasIncomeCard;
     insights.categories.forEach((row) => spentById.set(row.categoryId, row.amount));
   }

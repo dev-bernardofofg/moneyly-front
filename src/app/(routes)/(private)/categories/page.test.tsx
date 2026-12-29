@@ -1,12 +1,13 @@
 import { categoryDataQueryKeys } from '@/api/category-data-query-keys';
 import type { IHeaderProps } from '@/types/components-layout.type';
-import type { IInsightsBody } from '@/types/routes-categories.type';
+import type { IInsightsBody, IMoneyFlowBody } from '@/types/routes-categories.type';
 import { onlineManager, type QueryClient } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { AxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubChartSize } from '../accounts/money-flow-section.test-utils';
+import { historyCategory } from '../insights/insights.fixtures';
 import { CATEGORY_PANEL_QUERY } from './category.constant';
 import { createClient, createServer, NAMES, renderPage } from './page.fixtures';
 
@@ -198,6 +199,40 @@ describe('CategoriesPage', () => {
     expect(await tile('Salário')).toHaveFocus();
     expect(await panelTitle('Alimentação')).toBeInTheDocument();
     expect(screen.queryByTestId('income-card-skeleton')).not.toBeInTheDocument();
+  });
+
+  it('gives a card to the spending of an income category without income', async () => {
+    answer((config) => {
+      if (config.url === '/overview/money-flow' && config.params.periodId === 'p11') {
+        return server(config).then((body) => {
+          const { data } = body as IMoneyFlowBody;
+          return { data: { ...data, income: [] } };
+        });
+      }
+      if (config.url !== '/overview/insights') return undefined;
+      return server(config).then((body) => {
+        const { data } = body as IInsightsBody;
+        const row = historyCategory('Salário', 7000, { name: 'Salário' });
+        const history = data.history.map((item) => {
+          if (!item.isSelected) return item;
+          return { ...item, categories: [...item.categories, row] };
+        });
+        const categories = [...data.categories, { ...data.categories[0]!, ...row }];
+        return { data: { ...data, history, categories } };
+      });
+    });
+    renderPage(client);
+    await ready();
+
+    await waitFor(async () =>
+      expect(await tile('Salário')).toHaveAccessibleName(
+        money('Salário: também saiu R$ 70,00. Ver detalhe')
+      )
+    );
+    expect(cards()).toContainElement(await tile('Salário'));
+    fireEvent.click(await tile('Salário'));
+    expect(inPanel().getByText('Também saiu R$ 70,00')).toBeInTheDocument();
+    expect(inPanel().queryByText(/Sem movimento neste período/)).not.toBeInTheDocument();
   });
 
   it('says nothing was posted and keeps the categories on the shelf', async () => {

@@ -27,6 +27,8 @@ import { ptBR } from 'date-fns/locale';
 import { PERIOD_NAME_PATTERN } from '../insights/insights.constant';
 import { amountIn } from '../insights/panel-comparison.helpers';
 import {
+  ALSO_EARNED_LABEL,
+  ALSO_SPENT_LABEL,
   AVERAGE_DIRECTION_WORDS,
   CATEGORY_TILE_KIND,
   EXPENSE_WORDS,
@@ -174,8 +176,22 @@ const tileOf = (category: Category, { insights, flows }: ICategoryTilesInput): I
   return { id, name, isOwn, kind, ...values, columns: columnsOf(kind, movements) };
 };
 
+// O lado do tipo está em zero e só o outro se moveu: entrada que só gastou, ou o contrário.
+export const movedOnlyOtherSide = ({ amount, otherAmount }: ICategoryTile): boolean =>
+  amount === 0 && otherAmount > 0;
+
+export const otherSideLabel = (kind: CategoryTileKind): string => {
+  if (kind === CATEGORY_TILE_KIND.income) return ALSO_SPENT_LABEL;
+  return ALSO_EARNED_LABEL;
+};
+
 // 0 gastou, 1 entrou, 2 parada, 3 nunca usada ou ainda sem tipo.
-const groupOf = ({ kind, amount }: ICategoryTile): number => {
+const groupOf = (tile: ICategoryTile): number => {
+  const { kind, amount } = tile;
+  if (movedOnlyOtherSide(tile)) {
+    if (kind === CATEGORY_TILE_KIND.income) return 0;
+    return 1;
+  }
   if (kind === CATEGORY_TILE_KIND.expense && amount) return 0;
   if (kind === CATEGORY_TILE_KIND.income && amount) return 1;
   if (kind === CATEGORY_TILE_KIND.expense || kind === CATEGORY_TILE_KIND.income) return 2;
@@ -184,6 +200,7 @@ const groupOf = ({ kind, amount }: ICategoryTile): number => {
 
 const weightOf = (tile: ICategoryTile): number => {
   const group = groupOf(tile);
+  if (movedOnlyOtherSide(tile)) return tile.otherAmount;
   if (group < 2) return tile.amount || 0;
   if (group === 2) return tile.average || 0;
   return 0;
@@ -196,9 +213,10 @@ export const buildCategoryTiles = (input: ICategoryTilesInput): ICategoryTile[] 
   input.categories.map((category) => tileOf(category, input)).sort(byScreenOrder);
 
 // Entrada ainda sem valor já é cartão: ela se moveu, só falta o número.
-const hasCard = ({ kind, amount }: ICategoryTile): boolean => {
+const hasCard = (tile: ICategoryTile): boolean => {
+  const { kind, amount } = tile;
   if (amount === null) return kind === CATEGORY_TILE_KIND.income;
-  return amount !== 0;
+  return amount !== 0 || movedOnlyOtherSide(tile);
 };
 
 export const splitTiles = (tiles: ICategoryTile[]): ICategoryGroups => ({
@@ -224,6 +242,10 @@ const valueWords = (tile: ICategoryTile): string => {
   const { kind, amount, average } = tile;
   if (kind === CATEGORY_TILE_KIND.unknown || amount === null) return UNAVAILABLE_VALUE_WORDS;
   if (kind === CATEGORY_TILE_KIND.unused) return NEVER_USED_WORDS;
+  if (movedOnlyOtherSide(tile)) {
+    const verb = otherSideLabel(kind).toLowerCase();
+    return `${verb} ${FN_UTILS_NUMBERS.formatCurrency(tile.otherAmount)}`;
+  }
   if (amount === 0) {
     if (average === null) return STILL_WORDS;
     return `${STILL_WORDS}, ${STILL_AVERAGE_WORDS} ${FN_UTILS_NUMBERS.formatCurrency(average)}`;

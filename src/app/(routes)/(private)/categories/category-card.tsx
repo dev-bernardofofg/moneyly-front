@@ -18,7 +18,15 @@ import {
   OWN_TAG,
   seeEntriesOfLabel,
 } from './category.constant';
-import { describeLoadingTile, describeTile, flowOf, tileAmountText } from './category.helpers';
+import {
+  describeLoadingTile,
+  describeTile,
+  flowOf,
+  movedOnlyOtherSide,
+  otherSideLabel,
+  tileAmountText,
+  wholeMoney,
+} from './category.helpers';
 
 export const CategoryCard = ({
   tile,
@@ -31,6 +39,9 @@ export const CategoryCard = ({
   const { color } = categoryStyle(name);
   const isIn = flowOf(tile.kind) === 'income' && amount !== null && amount > 0;
   const swapKey = periodId || '';
+  const isOtherSide = movedOnlyOtherSide(tile);
+  let valueText = tileAmountText(tile);
+  if (isOtherSide) valueText = wholeMoney(tile.otherAmount);
   let spoken = describeTile(tile);
   if (isLoading) spoken = describeLoadingTile(tile);
 
@@ -68,6 +79,11 @@ export const CategoryCard = ({
             <Skeleton className="h-8 w-28 max-w-full" />
           ) : (
             <SwapFade swapKey={swapKey}>
+              {isOtherSide && (
+                <span className="mr-2 text-xs text-muted-foreground">
+                  {otherSideLabel(tile.kind)}
+                </span>
+              )}
               <span
                 className={cn(
                   'text-[28px] font-semibold tracking-tight whitespace-nowrap tabular-nums max-[1439px]:text-2xl max-tablet:text-xl',
@@ -75,7 +91,7 @@ export const CategoryCard = ({
                   amount === null && 'text-muted-foreground'
                 )}
               >
-                {tileAmountText(tile)}
+                {valueText}
               </span>
             </SwapFade>
           )}

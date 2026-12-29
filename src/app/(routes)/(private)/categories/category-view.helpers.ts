@@ -13,7 +13,7 @@ import {
   UNAVAILABLE_AMOUNT,
   UNPOSTED_BILL_WORDS,
 } from './category.constant';
-import { wholeMoney } from './category.helpers';
+import { movedOnlyOtherSide, otherSideLabel, wholeMoney } from './category.helpers';
 
 // A escolhida pela pessoa, se ainda está na tela; senão a primeira da ordem.
 export const chooseTarget = ({ keptId, groups, hasUndetailed }: IChooseInput): string | null => {
@@ -26,8 +26,10 @@ export const chooseTarget = ({ keptId, groups, hasUndetailed }: IChooseInput): s
 };
 
 // Segunda linha do bloco pequeno: a média, ou por que não há.
-export const shelfNote = ({ kind, amount, average }: ICategoryTile): string => {
+export const shelfNote = (tile: ICategoryTile): string => {
+  const { kind, amount, average, otherAmount } = tile;
   if (amount === null) return UNAVAILABLE_AMOUNT;
+  if (movedOnlyOtherSide(tile)) return `${otherSideLabel(kind)} ${wholeMoney(otherAmount)}`;
   if (average !== null) return `${STILL_AVERAGE_LABEL} ${wholeMoney(average)}`;
   if (kind === CATEGORY_TILE_KIND.unused) return NEVER_USED_WORDS;
   return STILL_WORDS;

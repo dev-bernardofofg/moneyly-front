@@ -103,6 +103,18 @@ describe('CategoryCard', () => {
     expect(screen.queryByText('R$ 0')).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['income', 'Também saiu'],
+    ['expense', 'Também entrou'],
+  ] as const)('shows the other side of a still %s category instead of a zero', (kind, label) => {
+    stubChartSize();
+    show(categoryTile({ kind, amount: 0, otherAmount: 7000, deltaPct: null }));
+
+    expect(screen.getByText(label)).toBeInTheDocument();
+    expect(screen.getByText('R$ 70')).toBeInTheDocument();
+    expect(screen.queryByText('R$ 0')).not.toBeInTheDocument();
+  });
+
   it('does not call the value unavailable while it loads', () => {
     stubChartSize();
     show(categoryTile({ kind: 'income', amount: null }), { isLoading: true });

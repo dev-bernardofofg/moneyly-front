@@ -430,6 +430,14 @@ describe('describeTile', () => {
       { name: 'Salário', kind: 'income' as const, amount: null, deltaPct: null },
       'Salário: valor indisponível. Ver detalhe',
     ],
+    [
+      { name: 'Salário', kind: 'income' as const, amount: 0, otherAmount: 7000, deltaPct: null },
+      'Salário: também saiu R$ 70,00. Ver detalhe',
+    ],
+    [
+      { name: 'Reembolso', amount: 0, otherAmount: 900, deltaPct: null },
+      'Reembolso: também entrou R$ 9,00. Ver detalhe',
+    ],
   ])('says %o', (extra, expected) => {
     expect(spoken(tile(extra))).toBe(expected);
   });
@@ -437,6 +445,32 @@ describe('describeTile', () => {
 
 describe('splitTiles', () => {
   const still = { amount: 0, deltaPct: null };
+
+  it('gives a card to what only moved on the other side', () => {
+    const tiles = [
+      tile({ id: 'only-spent', kind: 'income', otherAmount: 7000, ...still }),
+      tile({ id: 'only-earned', otherAmount: 7000, ...still }),
+    ];
+
+    expect(splitTiles(tiles).cards).toEqual(tiles);
+  });
+
+  // Salário que neste período só gastou fica entre quem gastou, não entre quem recebeu.
+  it('orders by what happened in the period, whatever the kind', () => {
+    const tiles = buildCategoryTiles({
+      categories: listed('Lazer', 'Salário', 'Reembolso', 'Saúde'),
+      insights: withSpending([{}, {}, { Lazer: 5000, Salário: 7000 }], {
+        categories: [average('Lazer', 5000, null), average('Salário', 7000, null)],
+      }),
+      flows: [
+        flowOf('p10', [['Salário', 700000]]),
+        flowOf('p11', []),
+        flowOf('p12', [['Reembolso', 900]]),
+      ],
+    });
+
+    expect(splitTiles(tiles).cards.map(({ id }) => id)).toEqual(['Salário', 'Lazer', 'Reembolso']);
+  });
 
   it('gives a card to what moved and leaves the rest on the shelf, keeping the order', () => {
     const tiles = [

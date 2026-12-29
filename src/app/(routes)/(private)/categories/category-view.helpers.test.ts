@@ -33,6 +33,8 @@ describe('shelfNote', () => {
     [{ kind: 'unused' as const, amount: 0, average: null }, 'nunca usada'],
     [{ amount: 0, average: null }, 'sem movimento'],
     [{ amount: null }, '—'],
+    [{ amount: 0, otherAmount: 7000 }, 'Também entrou R$ 70'],
+    [{ kind: 'income' as const, amount: 0, otherAmount: 7000 }, 'Também saiu R$ 70'],
   ])('says %o', (tile, note) => {
     expect(shelfNote(categoryTile(tile)).replace(/\s/g, ' ')).toBe(note);
   });
