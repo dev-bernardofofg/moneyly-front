@@ -54,6 +54,25 @@ describe('ShiftCalendarPanel', () => {
     expect(screen.getByText('seg')).toBeInTheDocument();
   });
 
+  it('keeps the blank cells before the first day, after the weekday row', () => {
+    render(
+      <ShiftCalendarPanel
+        swapKey="2026-12"
+        month={month}
+        selectedDay="2026-12-29"
+        onSelectDay={vi.fn()}
+      />
+    );
+
+    const first = screen.getByRole('button', { name: '4 de dezembro: sem plantão' });
+    const before: Element[] = [];
+    for (let node = first.previousElementSibling; node; node = node.previousElementSibling) {
+      before.push(node);
+    }
+    expect(before).toHaveLength(7 + month.leadingBlanks);
+    expect(before[0]).toBeEmptyDOMElement();
+  });
+
   it('keeps the rows low enough for six weeks', () => {
     render(
       <ShiftCalendarPanel
