@@ -2,7 +2,7 @@ import type { Company } from '@/api/generated/types/Company';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
 import type { IUpsertOvertimeFormProps } from '@/types/forms.type';
 import type { IShiftDay } from '@/types/routes-overtime.type';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DayPanel } from './day-panel';
 
@@ -73,9 +73,9 @@ const shiftDay = (changes: Partial<IShiftDay> = {}): IShiftDay => ({
 const renderPanel = (day = shiftDay(), records = [evening, morning, otherDay]) => {
   const onRemove = vi.fn();
   const onSeeList = vi.fn();
-  const panel = (shown: OvertimeRecord[]) => (
+  const panel = (shown: OvertimeRecord[], swapKey: string) => (
     <DayPanel
-      swapKey={day.day}
+      swapKey={swapKey}
       day={day}
       records={shown}
       companies={companies}
@@ -83,8 +83,10 @@ const renderPanel = (day = shiftDay(), records = [evening, morning, otherDay]) =
       onSeeList={onSeeList}
     />
   );
-  const view = render(panel(records));
-  return { onRemove, onSeeList, rerender: (next: OvertimeRecord[]) => view.rerender(panel(next)) };
+  const view = render(panel(records, day.day));
+  const rerender = (next: OvertimeRecord[], swapKey = day.day) =>
+    view.rerender(panel(next, swapKey));
+  return { onRemove, onSeeList, rerender };
 };
 
 describe('DayPanel', () => {
@@ -142,6 +144,23 @@ describe('DayPanel', () => {
     trash.focus();
     rerender([morning, otherDay]);
 
+    expect(screen.getByRole('heading', { name: 'Ter, 29 de dez' })).toHaveFocus();
+  });
+
+  // Sai o último plantão do filtro: a chave da troca muda junto e o título antigo vai embora.
+  it('focuses the new day title when the removal also swaps the content', async () => {
+    const { rerender } = renderPanel(shiftDay({ count: 1 }), [evening, otherDay]);
+    const trash = screen.getByRole('button', {
+      name: 'Remover plantão de 29/12, 18:30, Estúdio Farol',
+    });
+    fireEvent.click(trash);
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+    trash.focus();
+    const oldTitle = screen.getByRole('heading', { name: 'Ter, 29 de dez' });
+
+    rerender([otherDay], 'todas');
+
+    await waitFor(() => expect(oldTitle).not.toBeInTheDocument());
     expect(screen.getByRole('heading', { name: 'Ter, 29 de dez' })).toHaveFocus();
   });
 

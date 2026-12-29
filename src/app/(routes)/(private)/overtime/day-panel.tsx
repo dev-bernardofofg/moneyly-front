@@ -40,13 +40,23 @@ export const DayPanel = ({
   const removedIdRef = useRef<string | null>(null);
 
   // A linha removida só sai quando a lista recarrega, levando junto o botão que tinha o foco.
-  useEffect(() => {
+  const restoreFocus = () => {
     const removedId = removedIdRef.current;
-    if (!removedId || records.some((record) => record.id === removedId)) return;
+    const title = titleRef.current;
+    // Título inerte está de saída na troca: quem recebe o foco é o que entra.
+    if (!removedId || !title || title.closest('[inert]')) return;
+    if (records.some((record) => record.id === removedId)) return;
 
     removedIdRef.current = null;
-    if (document.activeElement === document.body) titleRef.current?.focus();
-  }, [records]);
+    if (document.activeElement === document.body) title.focus();
+  };
+
+  useEffect(() => restoreFocus());
+
+  const attachTitle = (title: HTMLHeadingElement | null) => {
+    titleRef.current = title;
+    restoreFocus();
+  };
 
   const handleRemove = (id: string) => {
     removedIdRef.current = id;
@@ -73,7 +83,7 @@ export const DayPanel = ({
       <SwapFade swapKey={swapKey} className="flex min-h-0 flex-1 flex-col gap-2">
         <div>
           <h2
-            ref={titleRef}
+            ref={attachTitle}
             tabIndex={-1}
             className="rounded-sm text-[17px] leading-tight font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
           >
