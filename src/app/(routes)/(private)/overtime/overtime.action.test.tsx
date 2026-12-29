@@ -5,7 +5,7 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useOvertimeAction } from './overtime.action';
-import { answerOvertime } from './overtime.fixtures';
+import { answerOvertime, HISTORY, shiftRecord } from './overtime.fixtures';
 
 const mocks = vi.hoisted(() => ({ request: vi.fn(), invalidate: vi.fn() }));
 
@@ -58,13 +58,47 @@ describe('useOvertimeAction', () => {
   });
 
   it('changes month without a new request', async () => {
-    const { result } = await renderAction('?page=3&limit=10');
+    const { result } = await renderAction();
 
     act(() => result.current.setMonthYear({ month: 11, year: 2026 }));
 
     expect(ids(result.current.records)).toEqual(['2026-11-05-farol']);
-    expect(result.current.paginationParams.page).toBe(1);
     expect(listRequests()).toHaveLength(1);
+  });
+
+  // Destino com 2 páginas: o corte do render não esconde a volta à página 1.
+  it('goes back to the first page when the month changes', async () => {
+    const { result } = await renderAction('?page=2&limit=1');
+    expect(result.current.paginationParams.page).toBe(2);
+
+    act(() => result.current.setMonthYear({ month: 10, year: 2026 }));
+
+    await waitFor(() => expect(result.current.paginationParams.totalPages).toBe(2));
+    expect(result.current.paginationParams.page).toBe(1);
+  });
+
+  it('goes back to the first page when the filter changes', async () => {
+    const extra = shiftRecord({ day: '2026-12-04', hours: 1 });
+    mocks.request.mockImplementation(answerOvertime([...HISTORY, extra]));
+    const { result } = await renderAction('?page=2&limit=1');
+
+    act(() => result.current.toggleCompany('farol'));
+
+    expect(result.current.paginationParams.totalPages).toBe(2);
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(1));
+  });
+
+  it('goes back to the first page when the filter is cleared', async () => {
+    const extra = shiftRecord({ day: '2026-12-04', hours: 1 });
+    mocks.request.mockImplementation(answerOvertime([...HISTORY, extra]));
+    const { result } = await renderAction('?limit=1');
+    act(() => result.current.toggleCompany('farol'));
+    act(() => result.current.pickDay('2026-12-04'));
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(2));
+
+    act(() => result.current.clearCompany());
+
+    await waitFor(() => expect(result.current.paginationParams.page).toBe(1));
   });
 
   it('resets the filter when the month lacks the company', async () => {
