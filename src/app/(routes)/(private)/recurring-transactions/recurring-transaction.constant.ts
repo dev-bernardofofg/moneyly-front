@@ -64,4 +64,4 @@ export const AMOUNT_WORDS = {
 
 // A barra à esquerda (na primeira célula ou no cartão) marca a linha sem depender só da cor.
 export const HIGHLIGHTED_ROW_CLASS =
-  'bg-primary-strong/14 [&>td:first-child]:shadow-[inset_3px_0_0_0_hsl(var(--primary-strong))] [&:is(li)]:border-l-4 [&:is(li)]:border-l-primary-strong';
+  'bg-primary-strong/10 [&>td:first-child]:shadow-[inset_3px_0_0_0_hsl(var(--primary-strong))] [&:is(li)]:border-l-4 [&:is(li)]:border-l-primary-strong';

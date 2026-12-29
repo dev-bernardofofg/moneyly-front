@@ -254,7 +254,7 @@ describe('RecurringTransactionTable switch', () => {
 });
 
 describe('RecurringTransactionTable highlight', () => {
-  const marked = 'bg-primary-strong/14';
+  const marked = 'bg-primary-strong/10';
 
   it('marks the rows that fall on the chosen day, on the table and on the card', () => {
     renderTable([recurring(), salary, paused], '2026-12-05');
