@@ -1,23 +1,20 @@
-import { DeltaPill } from '@/components/cards/delta-pill';
-import { describeFlowDelta } from '@/components/cards/delta-pill.helpers';
 import { SwapFade } from '@/components/motions/swap-fade';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import type { DeltaFlow } from '@/types/components-cards.type';
 import type { ICategoryTileBodyProps } from '@/types/routes-categories.type';
 import { CategoryBars } from './category-bars';
+import { CategoryDeltaPill } from './category-delta-pill';
 import {
   CATEGORY_PILL_CLASS,
   CATEGORY_TAG_CLASS,
   CATEGORY_TILE_KIND,
   NEVER_USED_LABEL,
-  ON_AVERAGE_WORDS,
   OWN_TAG,
   STILL_AVERAGE_LABEL,
   STILL_LABEL,
 } from './category.constant';
-import { tileAmountText, wholeMoney } from './category.helpers';
+import { flowOf, tileAmountText, wholeMoney } from './category.helpers';
 
 export const CategoryTileBody = ({ tile, isLoading, periodId }: ICategoryTileBodyProps) => {
   const { kind, amount, average, deltaPct } = tile;
@@ -58,14 +55,7 @@ export const CategoryTileBody = ({ tile, isLoading, periodId }: ICategoryTileBod
 
   const isStill = amount === 0;
   const swapKey = periodId || '';
-  let flow: DeltaFlow = 'expense';
-  if (kind === CATEGORY_TILE_KIND.income) flow = 'income';
-  let pill: React.ReactNode = null;
-  if (deltaPct !== null && amount) {
-    const described = describeFlowDelta(deltaPct, flow);
-    if (described) pill = <DeltaPill pill={described} />;
-    else if (average !== null) pill = <Badge variant="secondary">{ON_AVERAGE_WORDS}</Badge>;
-  }
+  const flow = flowOf(kind);
 
   let value = tileAmountText(tile);
   if (isStill) value = STILL_LABEL;
@@ -87,9 +77,11 @@ export const CategoryTileBody = ({ tile, isLoading, periodId }: ICategoryTileBod
         </SwapFade>
         {tag}
         {/* Fora do SwapFade do valor: o translate dele prenderia o canto do celular. */}
-        {pill && (
+        {deltaPct !== null && Boolean(amount) && (
           <div className={CATEGORY_PILL_CLASS}>
-            <SwapFade swapKey={swapKey}>{pill}</SwapFade>
+            <SwapFade swapKey={swapKey}>
+              <CategoryDeltaPill tile={tile} />
+            </SwapFade>
           </div>
         )}
       </div>

@@ -201,11 +201,14 @@ const byScreenOrder = (a: ICategoryTile, b: ICategoryTile): number =>
 export const buildCategoryTiles = (input: ICategoryTilesInput): ICategoryTile[] =>
   input.categories.map((category) => tileOf(category, input)).sort(byScreenOrder);
 
+export const flowOf = (kind: CategoryTileKind): DeltaFlow => {
+  if (kind === CATEGORY_TILE_KIND.income) return 'income';
+  return 'expense';
+};
+
 const deltaWords = ({ kind, deltaPct }: ICategoryTile): string => {
   if (deltaPct === null) return '';
-  let flow: DeltaFlow = 'expense';
-  if (kind === CATEGORY_TILE_KIND.income) flow = 'income';
-  const pill = describeFlowDelta(deltaPct, flow);
+  const pill = describeFlowDelta(deltaPct, flowOf(kind));
   if (!pill) return `, ${ON_AVERAGE_WORDS}`;
   return `, ${pill.text} ${AVERAGE_DIRECTION_WORDS[pill.direction]}`;
 };

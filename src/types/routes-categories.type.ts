@@ -122,6 +122,10 @@ export interface ICategoryTileProps {
 
 export type ICategoryTileBodyProps = Pick<ICategoryTileProps, 'tile' | 'isLoading' | 'periodId'>;
 
+export interface ICategoryDeltaPillProps {
+  tile: ICategoryTile;
+}
+
 export interface ICategoryBarsProps {
   tile: ICategoryTile;
 }
