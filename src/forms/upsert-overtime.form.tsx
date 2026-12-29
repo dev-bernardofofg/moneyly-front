@@ -141,7 +141,7 @@ export const UpsertOvertimeForm = ({ overtimeRecord, defaultDate }: IUpsertOvert
             {/* A região fica sempre montada: criada junto com o texto, o leitor não anuncia. */}
             <div aria-live="polite" aria-atomic="true">
               {hours !== null && preview !== null && (
-                <div className="mt-3 rounded-md border border-border bg-muted/40 px-3 py-2 tabular-nums">
+                <div className="mt-3 rounded-xl border border-border bg-highlight px-3 py-2 tabular-nums">
                   <p className="text-xl font-semibold text-foreground">
                     {`${formatHoursShort(Math.round(hours * MINUTES_PER_HOUR))} = ${FN_UTILS_NUMBERS.formatCurrency(previewAmount(hours, preview.rate))}`}
                   </p>
