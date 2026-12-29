@@ -25,3 +25,19 @@ export const NEXT_WORDS = {
   in: 'em',
   days: 'dias',
 } as const;
+
+export const GAUGE_WORDS = {
+  title: 'Fixo por mês',
+  committed: 'da renda fixa comprometida',
+  income: 'Entra',
+  left: 'Sobra',
+  missing: 'Falta',
+  noIncome: 'Cadastre o salário',
+} as const;
+
+export const PERIOD_DAY_PATTERN = 'd MMM';
+export const CELL_DAY_NAME_PATTERN = "d 'de' MMMM";
+export const CELL_DAY_PATTERN = 'd';
+export const MAX_CELL_ICONS = 3;
+export const PAID_MARK = '✓';
+export const CALENDAR_WORDS = { paid: 'paga', remaining: 'Ainda sai até', to: 'a' } as const;

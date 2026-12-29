@@ -71,3 +71,23 @@ export interface ICommitmentCalendarInput {
   through: string;
   today: string;
 }
+
+export interface IRecurringGaugeProps {
+  totals: ICommitmentTotals;
+}
+
+export interface IRecurringCalendarProps {
+  weeks: ICommitmentCell[][];
+  from: string;
+  through: string;
+  selectedDay: string | null;
+  highlightedId: string | null;
+  onSelectDay: (day: string | null) => void;
+}
+
+export interface IRecurringCalendarCellProps {
+  cell: ICommitmentCell;
+  isSelected: boolean;
+  isHighlighted: boolean;
+  onSelectDay: (day: string | null) => void;
+}

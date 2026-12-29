@@ -1,0 +1,147 @@
+import type {
+  ICommitment,
+  IRecurringCalendarProps,
+} from '@/types/routes-recurring-transactions.type';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildCommitmentCalendar } from './recurring-calendar.helpers';
+import { RecurringCalendar } from './recurring-calendar';
+
+const today = '2026-12-07';
+const from = '2026-12-05';
+const through = '2027-01-04';
+
+const commitment = (changes: Partial<ICommitment> = {}): ICommitment => ({
+  id: 'item-a',
+  type: 'expense',
+  title: 'Item A',
+  amount: 10000,
+  categoryName: 'Contas',
+  accountName: 'Principal',
+  frequency: 'monthly',
+  dayOfMonth: 10,
+  dayOfWeek: null,
+  startDay: '2026-12-10',
+  nextDay: '2026-12-10',
+  paidDay: null,
+  paidOn: null,
+  remaining: null,
+  isActive: true,
+  ...changes,
+});
+
+const onDay = (day: number, changes: Partial<ICommitment> = {}) => {
+  const date = `2026-12-${String(day).padStart(2, '0')}`;
+  return commitment({ dayOfMonth: day, startDay: date, nextDay: date, ...changes });
+};
+
+const paid = commitment({ paidDay: '2026-12-10', paidOn: '2026-12-08' });
+const income = onDay(15, { id: 'item-b', type: 'income', title: 'Item B', amount: 500000 });
+const later = onDay(20, { id: 'item-c', title: 'Item C', amount: 4500 });
+
+const renderCalendar = (
+  items: ICommitment[] = [paid, income, later],
+  props: Partial<IRecurringCalendarProps> = {}
+) => {
+  const onSelectDay = vi.fn();
+  const view = render(
+    <RecurringCalendar
+      weeks={buildCommitmentCalendar({ items, from, through, today })}
+      from={from}
+      through={through}
+      selectedDay={null}
+      highlightedId={null}
+      onSelectDay={onSelectDay}
+      {...props}
+    />
+  );
+  return { ...view, onSelectDay };
+};
+
+const dayButton = (name: RegExp) => screen.getByRole('button', { name });
+const text = (element: Element) => element.textContent!.replace(/\s+/g, ' ');
+
+describe('RecurringCalendar', () => {
+  afterEach(cleanup);
+
+  it('titles the card with the period and labels the weekdays', () => {
+    renderCalendar();
+
+    expect(screen.getByRole('heading', { name: '5 dez a 4 jan' })).toBeTruthy();
+    expect(screen.getByText('seg')).toBeTruthy();
+    expect(screen.getByText('dom')).toBeTruthy();
+  });
+
+  it('makes a button only of the days with items', () => {
+    renderCalendar();
+
+    expect(screen.getAllByRole('button')).toHaveLength(3);
+  });
+
+  it('names the day with its items and marks the paid ones', () => {
+    renderCalendar();
+
+    const button = dayButton(/^10 de dezembro/);
+    expect(button.getAttribute('aria-label')!.replace(/\s+/g, ' ')).toBe(
+      '10 de dezembro: Item A R$ 100,00, paga'
+    );
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(text(button)).toContain('✓');
+    expect(text(button)).toContain('−100');
+    expect(text(dayButton(/^15 de dezembro/))).toContain('+5.000');
+    expect(text(dayButton(/^20 de dezembro/))).not.toContain('✓');
+  });
+
+  it('shows 3 category icons and the count of the rest, without ✓ for a partly paid day', () => {
+    const others = ['d', 'e', 'f'].map((letter) =>
+      commitment({ id: letter, title: `Item ${letter}` })
+    );
+    renderCalendar([paid, ...others]);
+
+    const button = dayButton(/^10 de dezembro/);
+    expect(button.querySelectorAll('svg')).toHaveLength(3);
+    expect(text(button)).toContain('+1');
+    expect(text(button)).toContain('−400');
+    expect(text(button)).not.toContain('✓');
+  });
+
+  it('selects a day and clears it on the second click', () => {
+    const { onSelectDay } = renderCalendar();
+    fireEvent.click(dayButton(/^10 de dezembro/));
+    expect(onSelectDay).toHaveBeenLastCalledWith('2026-12-10');
+    cleanup();
+
+    const selected = renderCalendar(undefined, { selectedDay: '2026-12-10' });
+    const button = dayButton(/^10 de dezembro/);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(button);
+    expect(selected.onSelectDay).toHaveBeenLastCalledWith(null);
+  });
+
+  it('shows what is still to be paid in the footer', () => {
+    const { container } = renderCalendar();
+
+    expect(text(container)).toContain('Ainda sai até 04/01R$ 45,00');
+  });
+
+  it('lists the names of the selected day in the footer', () => {
+    const second = commitment({ id: 'd', title: 'Item D' });
+    const { container } = renderCalendar([paid, second], { selectedDay: '2026-12-10' });
+
+    expect(screen.getByText('10/12: Item A, Item D')).toBeTruthy();
+    expect(text(container)).not.toContain('Ainda sai');
+  });
+
+  it('marks the days of the highlighted item with an outline', () => {
+    renderCalendar(undefined, { highlightedId: 'item-c' });
+
+    expect(dayButton(/^20 de dezembro/).className).toContain('outline-dashed');
+    expect(dayButton(/^10 de dezembro/).className).not.toContain('outline-dashed');
+  });
+
+  it('marks today for assistive technology', () => {
+    renderCalendar([onDay(7)]);
+
+    expect(dayButton(/^7 de dezembro/).getAttribute('aria-current')).toBe('date');
+  });
+});
