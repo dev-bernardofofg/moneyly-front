@@ -65,7 +65,7 @@ export const UpsertOvertimeForm = ({ overtimeRecord, defaultDate }: IUpsertOvert
     retry: retryCompanies,
   } = useCompanies();
   const options = companyOptions({ companies, record: overtimeRecord?.company });
-  // Na falha, o seletor só fica se ainda há o que mostrar: a empresa do registro.
+  // Na falha sem empresa do registro, sobra só o aviso: o envio falharia sem campo para avisar.
   const showCompanySelect = !companiesFailed || options.length > 0;
   const hours = calcHours(date, start, end);
   const preview = previewRate({
@@ -131,37 +131,42 @@ export const UpsertOvertimeForm = ({ overtimeRecord, defaultDate }: IUpsertOvert
               className="py-0"
             />
           )}
-          <div>
-            <BaseShiftPicker
-              control={form.control}
-              dateName="date"
-              startName="start"
-              endName="end"
-            />
-            {/* A região fica sempre montada: criada junto com o texto, o leitor não anuncia. */}
-            <div aria-live="polite" aria-atomic="true">
-              {hours !== null && preview !== null && (
-                <div className="mt-3 rounded-xl border border-border bg-highlight px-3 py-2 tabular-nums">
-                  <p className="text-xl font-semibold text-foreground">
-                    {`${formatHoursShort(Math.round(hours * MINUTES_PER_HOUR))} = ${FN_UTILS_NUMBERS.formatCurrency(previewAmount(hours, preview.rate))}`}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {`${FN_UTILS_NUMBERS.formatCurrency(preview.rate)}/h, ${rateSource}`}
-                  </p>
+          {showCompanySelect && (
+            <>
+              <div>
+                <BaseShiftPicker
+                  control={form.control}
+                  dateName="date"
+                  startName="start"
+                  endName="end"
+                />
+                {/* A região fica sempre montada: criada junto com o texto, o leitor não anuncia. */}
+                <div aria-live="polite" aria-atomic="true">
+                  {hours !== null && preview !== null && (
+                    <div className="mt-3 rounded-xl border border-border bg-highlight px-3 py-2 tabular-nums">
+                      <p className="text-xl font-semibold text-foreground">
+                        {`${formatHoursShort(Math.round(hours * MINUTES_PER_HOUR))} = ${FN_UTILS_NUMBERS.formatCurrency(previewAmount(hours, preview.rate))}`}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {`${FN_UTILS_NUMBERS.formatCurrency(preview.rate)}/h, ${rateSource}`}
+                      </p>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </div>
-          <BaseInput
-            control={form.control}
-            name="description"
-            label="Descrição (opcional)"
-            placeholder="Ex: Sprint review extra"
-            maxLength={DESCRIPTION_MAX_LENGTH}
-          />
+              </div>
+              <BaseInput
+                control={form.control}
+                name="description"
+                label="Descrição (opcional)"
+                placeholder="Ex: Sprint review extra"
+                maxLength={DESCRIPTION_MAX_LENGTH}
+              />
+            </>
+          )}
           <DialogFormFooter
             submitLabel={overtimeRecord ? 'Atualizar' : 'Registrar'}
             isLoading={isCreating || isUpdating}
+            hideSubmit={!showCompanySelect}
           />
         </BaseForm>
       </Form>

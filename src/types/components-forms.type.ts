@@ -102,6 +102,7 @@ export interface IDialogFormFooterProps {
   submitLabel: string;
   isLoading?: boolean;
   hideCancel?: boolean;
+  hideSubmit?: boolean;
 }
 
 export interface IMoneyIconProps {

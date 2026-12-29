@@ -127,6 +127,7 @@ describe('UpsertOvertimeForm when editing', () => {
     companiesQuery.isLoadingError = true;
     renderForm({ overtimeRecord: RECORD });
 
+    expect(screen.getByRole('button', { name: 'Atualizar' })).toBeInTheDocument();
     const select = screen.getByRole('combobox', { name: 'Empresa' });
     expect(select).toHaveTextContent('Oficina Marés');
     expect(select).not.toHaveTextContent('(removida)');
@@ -144,9 +145,22 @@ describe('UpsertOvertimeForm on a new shift', () => {
     expect(screen.queryByRole('combobox', { name: 'Empresa' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(companiesQuery.refetch).toHaveBeenCalledTimes(1);
-    // O botão fica dentro do form: sem type="button" ele enviaria e acusaria o turno vazio.
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(screen.queryByText('Início é obrigatório')).not.toBeInTheDocument();
+    // O botão fica dentro do form: sem type="button" ele o enviaria.
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toHaveAttribute(
+      'type',
+      'button'
+    );
+  });
+
+  it('offers only the retry and cancel when the companies fail', () => {
+    companiesQuery.data = undefined;
+    companiesQuery.isLoadingError = true;
+    renderForm({ defaultDate: '2026-12-10' });
+
+    expect(screen.queryByRole('button', { name: 'Registrar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Dia, início e fim' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Descrição (opcional)')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
   });
 
   it('starts on the given date', () => {
