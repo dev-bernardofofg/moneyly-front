@@ -34,6 +34,13 @@ describe('shortAmount', () => {
     expect(FN_UTILS_NUMBERS.shortAmount(99960)).toBe('1 mil');
     expect(FN_UTILS_NUMBERS.shortAmount(-150000)).toBe('−1,5 mil');
   });
+
+  it('switches to millions before the label grows', () => {
+    expect(FN_UTILS_NUMBERS.shortAmount(123456789)).toBe('1,2 mi');
+    expect(FN_UTILS_NUMBERS.shortAmount(99999999)).toBe('1 mi');
+    expect(FN_UTILS_NUMBERS.shortAmount(-250000000)).toBe('−2,5 mi');
+    expect(FN_UTILS_NUMBERS.shortAmount(99990000)).toBe('999,9 mil');
+  });
 });
 
 describe('formatPercentage', () => {

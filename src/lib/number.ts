@@ -15,6 +15,10 @@ const BRL_WHOLE_FORMATTER = new Intl.NumberFormat('pt-BR', { maximumFractionDigi
 // Espaço apertado, como a coluna de um gráfico: acima de mil o valor vira "7,3 mil".
 const THOUSAND = 1000;
 const THOUSAND_SUFFIX = 'mil';
+const MILLION = 1_000_000;
+const MILLION_SUFFIX = 'mi';
+// Daqui para cima os milhares já arredondariam para "1.000 mil".
+const MILLION_FROM = 999_950;
 const SHORT_AMOUNT_FORMATTER = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 
 const HYPHEN_MINUS = '-';
@@ -40,8 +44,10 @@ export const FN_UTILS_NUMBERS = {
     if (cents < 0) sign = MINUS_SIGN;
     const whole = Math.round(Math.abs(cents) / 100);
     if (whole < THOUSAND) return `${sign}${whole}`;
-    const thousands = SHORT_AMOUNT_FORMATTER.format(whole / THOUSAND);
-    return `${sign}${thousands} ${THOUSAND_SUFFIX}`;
+    if (whole < MILLION_FROM) {
+      return `${sign}${SHORT_AMOUNT_FORMATTER.format(whole / THOUSAND)} ${THOUSAND_SUFFIX}`;
+    }
+    return `${sign}${SHORT_AMOUNT_FORMATTER.format(whole / MILLION)} ${MILLION_SUFFIX}`;
   },
 
   // Participação no total: uma casa só quando há.
