@@ -34,11 +34,11 @@ export const OvertimeHeader = ({
             variant="outline"
             className="max-xl:px-2.5"
             isLoading={isExportingPdf}
-            loadingText={<span className="sr-only xl:not-sr-only">Gerando PDF</span>}
+            loadingText={<span className="max-xl:sr-only">Gerando PDF</span>}
           >
             <Download className="size-4 xl:mr-1" />
             {/* Até 1279 px só o ícone, para o mês caber no cabeçalho. */}
-            <span className="sr-only xl:not-sr-only">Exportar</span>
+            <span className="max-xl:sr-only">Exportar</span>
           </BaseButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
@@ -59,7 +59,7 @@ export const OvertimeHeader = ({
         trigger={
           <BaseButton variant="outline" className="max-xl:px-2.5">
             <Building2 className="size-4 xl:mr-1" />
-            <span className="sr-only xl:not-sr-only">Empresas</span>
+            <span className="max-xl:sr-only">Empresas</span>
           </BaseButton>
         }
       >

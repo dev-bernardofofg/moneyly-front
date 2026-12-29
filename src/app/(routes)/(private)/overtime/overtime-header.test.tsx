@@ -40,11 +40,12 @@ describe('OvertimeHeader', () => {
   });
 
   // O jsdom não aplica CSS: a medida de 997 a 1279 px só se confere pela classe.
+  // Nada de xl:not-sr-only: ele repõe white-space normal e o texto quebra dentro do botão.
   it.each(['Exportar', 'Empresas'])('keeps the name of "%s" when only the icon shows', (name) => {
     const header = renderAt(1100);
 
     const button = header.getByRole('button', { name });
-    expect(within(button).getByText(name)).toHaveClass('sr-only', 'xl:not-sr-only');
+    expect(within(button).getByText(name)).toHaveClass('max-xl:sr-only');
     expect(button).toHaveClass('max-xl:px-2.5');
   });
 
@@ -53,6 +54,6 @@ describe('OvertimeHeader', () => {
     const header = renderAt(1100, true);
 
     const button = header.getByRole('button', { name: 'Gerando PDF' });
-    expect(within(button).getByText('Gerando PDF')).toHaveClass('sr-only', 'xl:not-sr-only');
+    expect(within(button).getByText('Gerando PDF')).toHaveClass('max-xl:sr-only');
   });
 });
