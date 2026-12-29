@@ -1,3 +1,4 @@
+import type { Company } from '@/api/generated/types/Company';
 import type { PaginationType } from '@/types/pagination.type';
 import type { DefaultValues, FieldValues, Path } from 'react-hook-form';
 import type { ZodType, ZodTypeDef } from 'zod';
@@ -93,4 +94,13 @@ export interface IFileDropOptions {
   // false = o arquivo solto não é entregue, mas o navegador continua sem abri-lo.
   enabled: boolean;
   onFiles: (files: File[]) => void;
+}
+
+export interface IUseCompaniesReturn {
+  // null = a lista não respondeu: não é o mesmo que não ter empresa.
+  companies: Company[] | null;
+  isLoading: boolean;
+  hasError: boolean;
+  isRetrying: boolean;
+  retry: () => void;
 }
