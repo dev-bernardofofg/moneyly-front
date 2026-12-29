@@ -1,6 +1,7 @@
 import type { IOvertimeTableProps } from '@/types/routes-overtime.type';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { OvertimeEmptyMonth } from './overtime-empty-month';
 import { COMPANIES, shiftRecord } from './overtime.fixtures';
 import { OvertimeTable } from './overtime.table';
 
@@ -65,6 +66,19 @@ describe('OvertimeTable', () => {
       .find((node) => !node.closest('table'))!.parentElement;
     expect(phoneTotal).toHaveTextContent('49h30');
     expect(rows().at(-1)).toHaveTextContent('49h 30min');
+  });
+
+  // Dentro do painel da tabela (md) o vazio é recuado; sem painel, ele mesmo é o vidro.
+  it('insets the empty month inside the table panel only', () => {
+    renderTable({
+      records: [],
+      emptyState: <OvertimeEmptyMonth monthYear={{ month: 11, year: 2026 }} />,
+      tableOptions: { pagination: { page: 1, limit: 10, total: 0 } },
+    });
+
+    const empty = screen.getByRole('heading', { name: 'Nenhuma hora extra em novembro' });
+    expect(empty.parentElement).toHaveClass('max-md:glass', 'max-md:m-0', 'md:m-4');
+    expect(empty.parentElement).not.toHaveClass('glass', 'm-0');
   });
 
   it('says which company was removed and names the row actions', () => {

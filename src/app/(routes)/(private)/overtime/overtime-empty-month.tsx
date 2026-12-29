@@ -11,7 +11,7 @@ export const OvertimeEmptyMonth = ({ monthYear }: IOvertimeEmptyMonthProps) => (
   <EmptyState
     Icon={Clock}
     title={`Nenhuma hora extra em ${formatMonth(monthYear, MONTH_NAME_PATTERN)}`}
-    className="glass m-0"
+    className="max-md:glass max-md:m-0 md:m-4"
   >
     <BaseDialog
       title="Nova hora extra"
