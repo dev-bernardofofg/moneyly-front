@@ -38,6 +38,7 @@ const show = (extra: Partial<ICategoryPanelProps> = {}) => {
     onSelectPeriod: vi.fn(),
     onRetry: vi.fn(),
     onRemove: vi.fn(),
+    onKeep: vi.fn(),
     ...extra,
   };
   const client = new QueryClient();
@@ -239,5 +240,13 @@ describe('CategoryPanel', () => {
     update({ tile: categoryTile({ kind: 'unused', amount: 0, average: null, deltaPct: null }) });
 
     expect(screen.getByRole('heading', { name: 'Lazer' }).closest('[aria-busy]')).toHaveFocus();
+  });
+
+  it('asks to keep the category when the panel is used', () => {
+    const { onKeep } = show();
+
+    fireEvent.focus(screen.getByRole('button', { name: 'Ocultar Lazer' }));
+
+    expect(onKeep).toHaveBeenCalledWith('fun');
   });
 });

@@ -400,6 +400,17 @@ describe('CategoriesPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('keeps the category whose panel is in use when the order changes', async () => {
+    renderPage(client);
+    await ready();
+
+    act(() => inPanel().getByRole('button', { name: 'Ocultar Alimentação' }).focus());
+    previousPeriod();
+
+    await waitFor(() => expect(tileNames()[0]).toBe('Transporte'));
+    expect(await panelTitle('Alimentação')).toBeInTheDocument();
+  });
+
   it('closes the sheet for good when the side panel appears', async () => {
     isWide = false;
     renderPage(client);

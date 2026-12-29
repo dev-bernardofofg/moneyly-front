@@ -177,6 +177,7 @@ export const useCategoryAction = (): ICategoryView => {
     spentById,
     select,
     selectPeriod,
+    keep: setKeptId,
     remove,
     retry,
     isLoading: !list.data && !listError,

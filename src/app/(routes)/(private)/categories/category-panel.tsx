@@ -14,6 +14,7 @@ export const CategoryPanel = ({
   onRemove,
   onRetry,
   onSelectPeriod,
+  onKeep,
   ...body
 }: ICategoryPanelProps) => {
   const { tile } = body;
@@ -45,6 +46,8 @@ export const CategoryPanel = ({
       ref={rootRef}
       tabIndex={-1}
       aria-busy={isStale}
+      // Usar o painel (ou um diálogo dele) fixa a categoria: a ordem pode mudar por baixo.
+      onFocusCapture={() => onKeep(tile.id)}
       className={cn(
         'flex min-h-full flex-1 flex-col gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring',
         'transition-opacity duration-200 motion-reduce:transition-none',
