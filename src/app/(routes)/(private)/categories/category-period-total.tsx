@@ -12,7 +12,7 @@ export const CategoryPeriodTotal = ({
   const total = periodTotal(value, flow);
 
   return (
-    <p className="flex flex-wrap items-baseline gap-x-1.5 max-tablet:justify-center">
+    <div className="flex flex-wrap items-baseline gap-x-1.5 max-tablet:justify-center">
       <span className="text-xs text-muted-foreground">{label}</span>
       {isLoading ? (
         <Skeleton className="h-5 w-20" />
@@ -27,6 +27,6 @@ export const CategoryPeriodTotal = ({
           {total.text}
         </span>
       )}
-    </p>
+    </div>
   );
 };

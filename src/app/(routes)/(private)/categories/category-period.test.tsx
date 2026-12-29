@@ -63,6 +63,13 @@ describe('CategoryPeriod', () => {
     expect(screen.getByText('Valores indisponíveis')).toBeInTheDocument();
   });
 
+  it('keeps the loading skeleton out of paragraphs', () => {
+    const { container } = show(null, true);
+
+    expect(container.querySelector('.animate-pulse')).toBeInTheDocument();
+    expect(container.querySelector('p div')).not.toBeInTheDocument();
+  });
+
   it('shows neither dashes nor the unavailable words while loading', () => {
     show(null, true);
 
