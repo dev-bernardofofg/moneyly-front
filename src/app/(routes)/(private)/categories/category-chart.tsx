@@ -22,7 +22,7 @@ export const CategoryChart = ({ tile }: ICategoryChartProps) => {
   if (plotSize) showsValues = labelsFit(labels, plotSize.width);
 
   return (
-    <div className="flex min-h-[70px] flex-1 flex-col gap-1.5">
+    <div className="flex min-h-[70px] flex-1 flex-col gap-1.5 max-tablet:min-h-[104px]">
       <div ref={plotRef} className="relative min-h-8 flex-1 border-b border-border">
         <div className={cn('absolute inset-0', showsValues && 'top-[18px]')}>
           <div className="flex h-full" style={{ gap }}>

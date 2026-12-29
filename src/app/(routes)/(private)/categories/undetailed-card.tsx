@@ -54,7 +54,7 @@ export const UndetailedCard = ({ undetailed, isSelected, onSelect }: IUndetailed
       <span className="text-[28px] font-semibold tracking-tight whitespace-nowrap tabular-nums max-[1439px]:text-2xl max-tablet:text-xl">
         {wholeMoney(undetailed.amount)}
       </span>
-      <span className="line-clamp-2 shrink-0 text-sm leading-snug text-muted-foreground max-[1439px]:line-clamp-1 max-[1439px]:text-[13px] max-tablet:line-clamp-2">
+      <span className="line-clamp-2 shrink-0 text-sm leading-snug text-muted-foreground max-[1439px]:line-clamp-1 max-[1439px]:text-xs max-tablet:line-clamp-2 max-tablet:text-[13px]">
         {UNPOSTED_BILL_WORDS}
       </span>
       <UndetailedShares undetailed={undetailed} />

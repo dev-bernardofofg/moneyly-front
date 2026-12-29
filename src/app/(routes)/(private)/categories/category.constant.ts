@@ -33,7 +33,7 @@ export const CATEGORY_PANEL_CLASS =
 
 // Colunas pela largura da coluna da esquerda; --rows acompanha para nenhuma linha passar de 420 px.
 export const CARD_GRID_CLASS =
-  'grid flex-auto grid-cols-2 gap-3.5 auto-rows-[minmax(232px,1fr)] max-[1439px]:auto-rows-[minmax(212px,1fr)] max-tablet:auto-rows-[minmax(196px,auto)] max-tablet:gap-2.5 @min-[560px]:grid-cols-3 @min-[880px]:grid-cols-4 [--rows:var(--rows-2)] @min-[560px]:[--rows:var(--rows-3)] @min-[880px]:[--rows:var(--rows-4)] tablet:max-h-[calc(var(--rows)*420px+(var(--rows)-1)*14px)]';
+  'grid flex-auto grid-cols-2 gap-3.5 auto-rows-[minmax(232px,1fr)] max-[1439px]:auto-rows-[minmax(212px,1fr)] max-tablet:auto-rows-[minmax(196px,1fr)] max-tablet:gap-2.5 @min-[560px]:grid-cols-3 @min-[880px]:grid-cols-4 [--rows:var(--rows-2)] @min-[560px]:[--rows:var(--rows-3)] @min-[880px]:[--rows:var(--rows-4)] tablet:max-h-[calc(var(--rows)*420px+(var(--rows)-1)*14px)]';
 export const MANY_CARDS_CLASS = '@min-[1150px]:grid-cols-5 @min-[1150px]:[--rows:var(--rows-5)]';
 // Com mais cartões que isto, a coluna larga ganha a quinta coluna.
 export const MANY_CARDS = 8;
@@ -120,6 +120,10 @@ export const NOTHING_POSTED_TITLE = 'Nada lançado neste período';
 export const UNPOSTED_BILL_WORDS = 'Fatura informada sem as compras';
 export const MISSING_WORDS = 'sem compras';
 export const POSTED_WORDS = 'já nos cards';
+// Faixas da fatura: a altura mínima sempre comporta o texto inteiro.
+export const SHARE_STRIP_CLASS =
+  'flex min-h-[22px] items-end overflow-hidden rounded-[10px] px-3 py-1 [@container(min-height:88px)]:min-h-7';
+export const SHARE_NUMBER_CLASS = 'text-sm leading-none [@container(min-height:88px)]:text-xl';
 export const SEND_BILL_LABEL = 'Enviar a fatura';
 export const UNDETAILED_HINT =
   'As compras desta fatura ainda não entraram. Envie a fatura e cada uma cai no card certo.';
