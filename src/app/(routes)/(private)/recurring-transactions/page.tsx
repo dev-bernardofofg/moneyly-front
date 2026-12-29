@@ -10,7 +10,9 @@ import { BlockError } from '@/components/states/block-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { UpsertTransactionRecurringForm } from '@/forms/upsert-transaction-recurring.form';
 import type { RecurringTransactionListItem } from '@/api/generated';
-import type { ICommitment } from '@/types/routes-recurring-transactions.type';
+import { useIsBelowXl } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
+import type { ICommitment, IRecurringStage } from '@/types/routes-recurring-transactions.type';
 import { RefreshCcw } from 'lucide-react';
 import { useState } from 'react';
 import { toCommitment } from './recurring-commitment.helpers';
@@ -39,6 +41,7 @@ const RecurringTransactionsPage = () => {
   const currentPeriod = useCurrentPeriod();
   const focus = useRecurringFocus();
   const { isDialogOpen, closeEmptiedDialog, setStartRegion } = focus;
+  const isBelowXl = useIsBelowXl();
   const suggestions = useRecurringSuggestions({ onRegistered: focus.closeAfterRegister });
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
@@ -57,7 +60,7 @@ const RecurringTransactionsPage = () => {
   let commitments: ICommitment[] = items.map((item) => toCommitment(item, names));
   if (isEmpty) commitments = suggestions.chosen;
 
-  let stage = 'table';
+  let stage: IRecurringStage = 'table';
   if (!data) stage = 'loading';
   else if (isEmpty) stage = 'start';
 
@@ -73,6 +76,65 @@ const RecurringTransactionsPage = () => {
   // A barra de páginas só aparece quando a lista não cabe inteira (ou para voltar de uma página vazia).
   let paginationTotal = 0;
   if (total > paginationParams.limit || paginationParams.page > 1) paginationTotal = total;
+
+  const list = (
+    <SwapFade key="list" swapKey={stage} className="min-w-0">
+      {stage === 'loading' && (
+        <div role="status" aria-label={SCREEN_WORDS.loadingList}>
+          <Skeleton className="h-80 w-full rounded-2xl" />
+        </div>
+      )}
+      {stage === 'start' && (
+        <div
+          ref={setStartRegion}
+          role="group"
+          aria-label={SCREEN_WORDS.startRegion}
+          tabIndex={-1}
+          className="rounded-2xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <RecurringStart suggestions={suggestions} />
+        </div>
+      )}
+      {stage === 'table' && (
+        <RecurringRegistered
+          suggestions={suggestions}
+          focus={focus}
+          recurringTransactions={items}
+          names={names}
+          isLoading={isLoading}
+          selectedDay={selectedDay}
+          onHighlight={setHighlightedId}
+          tableOptions={{
+            pagination: { ...paginationParams, total: paginationTotal, totalPages },
+          }}
+          onPaginationChange={setPaginationParams}
+        />
+      )}
+    </SwapFade>
+  );
+
+  // O título da tabela ocupa 44 px: o medidor começa na altura do cartão dela.
+  const overview = (
+    <div
+      key="overview"
+      className={cn('order-first min-w-0 xl:order-none', stage === 'table' && 'xl:pt-11')}
+    >
+      <RecurringOverview
+        commitments={commitments}
+        currentPeriod={currentPeriod}
+        isLoading={!data || (isEmpty && (suggestions.isLoading || isAwaitingList))}
+        isPartial={total > items.length}
+        selectedDay={selectedDay}
+        highlightedId={highlightedId}
+        onSelectDay={setSelectedDay}
+      />
+    </div>
+  );
+
+  // Empilhado, o medidor e o calendário vêm antes da lista também na leitura e no Tab. Só depois
+  // dos dados: o HTML do servidor não sabe a largura.
+  let content = [list, overview];
+  if (isBelowXl && data) content = [overview, list];
 
   return (
     <Fade>
@@ -102,53 +164,7 @@ const RecurringTransactionsPage = () => {
         {hasError || isStaleEmpty ? (
           <BlockError message={SCREEN_WORDS.listError} onRetry={retry} />
         ) : (
-          <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_356px]">
-            <SwapFade swapKey={stage} className="min-w-0">
-              {stage === 'loading' && (
-                <div role="status" aria-label={SCREEN_WORDS.loadingList}>
-                  <Skeleton className="h-80 w-full rounded-2xl" />
-                </div>
-              )}
-              {stage === 'start' && (
-                <div
-                  ref={setStartRegion}
-                  role="group"
-                  aria-label={SCREEN_WORDS.startRegion}
-                  tabIndex={-1}
-                  className="rounded-2xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <RecurringStart suggestions={suggestions} />
-                </div>
-              )}
-              {stage === 'table' && (
-                <RecurringRegistered
-                  suggestions={suggestions}
-                  focus={focus}
-                  recurringTransactions={items}
-                  names={names}
-                  isLoading={isLoading}
-                  selectedDay={selectedDay}
-                  onHighlight={setHighlightedId}
-                  tableOptions={{
-                    pagination: { ...paginationParams, total: paginationTotal, totalPages },
-                  }}
-                  onPaginationChange={setPaginationParams}
-                />
-              )}
-            </SwapFade>
-            {/* Abaixo de lg o medidor e o calendário vêm antes da lista. */}
-            <div className="order-first min-w-0 lg:order-none">
-              <RecurringOverview
-                commitments={commitments}
-                currentPeriod={currentPeriod}
-                isLoading={!data || (isEmpty && (suggestions.isLoading || isAwaitingList))}
-                isPartial={total > items.length}
-                selectedDay={selectedDay}
-                highlightedId={highlightedId}
-                onSelectDay={setSelectedDay}
-              />
-            </div>
-          </div>
+          <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_356px]">{content}</div>
         )}
       </StaggeredFade>
     </Fade>

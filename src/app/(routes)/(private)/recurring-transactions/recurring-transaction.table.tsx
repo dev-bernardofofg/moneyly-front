@@ -185,6 +185,8 @@ export const RecurringTransactionTable = ({
         {
           header: TABLE_WORDS.item,
           accessorKey: 'title',
+          // w-full com max-w-0: a coluna fica com a sobra, e o nome longo corta.
+          className: 'w-full max-w-0',
           cell: (_, row) => {
             const installment = describeInstallment(row.source);
             return (
@@ -197,10 +199,14 @@ export const RecurringTransactionTable = ({
                       row.isActive ? 'text-foreground' : 'text-muted-foreground'
                     )}
                   >
-                    <span>{row.title}</span>
+                    <span className="truncate" title={row.title}>
+                      {row.title}
+                    </span>
                     {row.source.description && <DescriptionPopover text={row.source.description} />}
                   </div>
-                  <span className="block text-xs text-muted-foreground">{row.accountName}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {row.accountName}
+                  </span>
                   {installment && (
                     <span className="block text-xs text-muted-foreground">{installment}</span>
                   )}

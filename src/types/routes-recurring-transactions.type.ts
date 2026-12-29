@@ -179,6 +179,8 @@ export interface IRecurringCurrentPeriod {
   retry: () => void;
 }
 
+export type IRecurringStage = 'loading' | 'start' | 'table';
+
 export interface IRecurringOverviewProps {
   commitments: ICommitment[];
   currentPeriod: IRecurringCurrentPeriod;
