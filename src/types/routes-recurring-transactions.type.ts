@@ -107,6 +107,7 @@ export interface IRecurringCalendarProps {
   selectedDay: string | null;
   highlightedId: string | null;
   onSelectDay: (day: string | null) => void;
+  nextIncomeDay: string | null;
 }
 
 export interface IRecurringCalendarCellProps {

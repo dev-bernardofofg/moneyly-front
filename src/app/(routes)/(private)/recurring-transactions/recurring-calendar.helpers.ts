@@ -130,6 +130,14 @@ export const remainingExpense = (weeks: ICommitmentCell[][]): number => {
   return sumOf(unpaid.filter(({ commitment }) => commitment.type === 'expense'));
 };
 
+export const nextIncomeDay = (items: ICommitment[], today: string): string | null => {
+  const yearAhead = FN_UTILS_DATE.addMonths(today, MONTHS_PER_YEAR);
+  const incomes = items.filter(({ type, isActive }) => isActive && type === 'income');
+  const [first] = incomes.flatMap((item) => occurrenceDays(item, today, yearAhead)).sort();
+  if (!first) return null;
+  return first;
+};
+
 // A célula tem cerca de 40 px: o valor exato fica na tabela e no nome do botão.
 export const cellAmount = (cents: number): string => {
   if (cents >= CELL_ROUND_FROM_CENTS) {

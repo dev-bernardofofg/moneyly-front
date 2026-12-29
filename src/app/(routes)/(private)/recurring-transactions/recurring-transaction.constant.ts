@@ -45,7 +45,12 @@ export const GAUGE_WORDS = {
 export const PERIOD_DAY_PATTERN = 'd MMM';
 export const MAX_CELL_ICONS = 3;
 export const PAID_MARK = '✓';
-export const CALENDAR_WORDS = { paid: 'paga', remaining: 'Ainda sai até', to: 'a' } as const;
+export const CALENDAR_WORDS = {
+  paid: 'paga',
+  remaining: 'Ainda sai até',
+  to: 'a',
+  receives: 'recebe',
+} as const;
 
 export const TABLE_WORDS = {
   item: 'Item',

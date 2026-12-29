@@ -6,7 +6,7 @@ import { FN_UTILS_DATE } from '@/lib/date';
 import type { IRecurringOverviewProps } from '@/types/routes-recurring-transactions.type';
 import { useState } from 'react';
 import { RecurringCalendar } from './recurring-calendar';
-import { buildCommitmentCalendar } from './recurring-calendar.helpers';
+import { buildCommitmentCalendar, nextIncomeDay } from './recurring-calendar.helpers';
 import { commitmentTotals } from './recurring-commitment.helpers';
 import { RecurringGauge } from './recurring-gauge';
 import { SCREEN_WORDS } from './recurring-transaction.constant';
@@ -40,6 +40,7 @@ export const RecurringOverview = ({
         selectedDay={selectedDay}
         highlightedId={highlightedId}
         onSelectDay={onSelectDay}
+        nextIncomeDay={nextIncomeDay(commitments, today)}
       />
     );
   }

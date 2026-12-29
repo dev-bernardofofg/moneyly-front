@@ -2,6 +2,7 @@ import type { ICommitment } from '@/types/routes-recurring-transactions.type';
 import { describe, expect, it } from 'vitest';
 import {
   buildCommitmentCalendar,
+  nextIncomeDay,
   occurrenceDays,
   remainingExpense,
 } from './recurring-calendar.helpers';
@@ -193,5 +194,19 @@ describe('buildCommitmentCalendar', () => {
 
   it('leaves a paid occurrence out of what is still to leave', () => {
     expect(remainingExpense(build([weekly({ paidDay: '2027-01-04' })]))).toBe(10000);
+  });
+});
+
+describe('nextIncomeDay', () => {
+  const salary = commitment({ id: 'pay', type: 'income', nextDay: '2027-01-04' });
+
+  it('takes the closest day with money coming in, today included', () => {
+    const second = commitment({ id: 'other', type: 'income', dayOfMonth: 28, nextDay: today });
+    expect(nextIncomeDay([salary], today)).toBe('2027-01-04');
+    expect(nextIncomeDay([salary, second], today)).toBe(today);
+  });
+
+  it('ignores expenses and paused incomes', () => {
+    expect(nextIncomeDay([commitment(), { ...salary, isActive: false }], today)).toBeNull();
   });
 });

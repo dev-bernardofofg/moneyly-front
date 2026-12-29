@@ -51,6 +51,7 @@ const renderCalendar = (
       through={through}
       selectedDay={null}
       highlightedId={null}
+      nextIncomeDay={null}
       onSelectDay={onSelectDay}
       {...props}
     />
@@ -175,6 +176,18 @@ describe('RecurringCalendar', () => {
     for (const button of screen.getAllByRole('button')) {
       expect(button.querySelector('.hidden')).toBeNull();
     }
+  });
+
+  it('says in the header when money comes in next', () => {
+    renderCalendar(undefined, { nextIncomeDay: '2026-12-15' });
+
+    expect(screen.getByText('recebe 15/12')).toBeTruthy();
+  });
+
+  it('says nothing about money coming in without an income', () => {
+    renderCalendar();
+
+    expect(screen.queryByText(/^recebe/)).toBeNull();
   });
 
   it('marks the days of the highlighted item with an outline', () => {

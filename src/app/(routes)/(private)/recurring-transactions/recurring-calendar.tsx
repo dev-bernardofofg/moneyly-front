@@ -7,7 +7,7 @@ import type { IRecurringCalendarProps } from '@/types/routes-recurring-transacti
 import { Fragment } from 'react';
 import { RecurringCalendarCell } from './recurring-calendar-cell';
 import { describeRange, remainingExpense } from './recurring-calendar.helpers';
-import { CALENDAR_WORDS, PAID_MARK } from './recurring-transaction.constant';
+import { CALENDAR_WORDS, NEXT_DAY_PATTERN, PAID_MARK } from './recurring-transaction.constant';
 
 export const RecurringCalendar = ({
   weeks,
@@ -16,6 +16,7 @@ export const RecurringCalendar = ({
   selectedDay,
   highlightedId,
   onSelectDay,
+  nextIncomeDay,
 }: IRecurringCalendarProps) => {
   const cells = weeks.flat();
   const selected = cells.find(({ day, entries }) => day === selectedDay && entries.length > 0);
@@ -23,6 +24,13 @@ export const RecurringCalendar = ({
   return (
     <Section
       title={describeRange(from, through)}
+      action={
+        nextIncomeDay && (
+          <p className="text-xs text-muted-foreground">
+            {CALENDAR_WORDS.receives} {FN_UTILS_DATE.formatDay(nextIncomeDay, NEXT_DAY_PATTERN)}
+          </p>
+        )
+      }
       classNameContent="flex flex-col"
       className="flex flex-1 flex-col px-3"
       classNameHeader="px-3"
