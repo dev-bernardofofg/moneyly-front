@@ -6,7 +6,7 @@ import { FN_UTILS_NUMBERS } from '@/lib/number';
 import { cn } from '@/lib/utils';
 import type { ICategoryChartProps } from '@/types/routes-categories.type';
 import { BAR_SOFT_PCT } from './category.constant';
-import { categoryBars, labelsFit, shortMonth, chartGap } from './category.helpers';
+import { categoryBars, labelsFit, shortMonth, chartGap } from './category-chart.helpers';
 
 export const CategoryChart = ({ tile }: ICategoryChartProps) => {
   const [plotRef, plotSize] = useElementSize<HTMLDivElement>();

@@ -8,7 +8,6 @@ import type {
   CategoryTileKind,
   ICategoryAccountRow,
   ICategoryAccountsInput,
-  ICategoryBars,
   ICategoryColumn,
   ICategoryGroups,
   ICategoryLoading,
@@ -30,29 +29,17 @@ import { amountIn } from '../insights/panel-comparison.helpers';
 import {
   AVERAGE_DIRECTION_WORDS,
   CATEGORY_TILE_KIND,
-  CHART_CHAR_WIDTH_PX,
-  CHART_COLUMN_GAP_PX,
-  CHART_DENSE_COLUMNS,
-  CHART_DENSE_GAP_PX,
-  CHART_THIN_CHARS,
-  CHART_THIN_CHAR_WIDTH_PX,
-  CHART_WIDE_CHARS,
-  CHART_WIDE_CHAR_WIDTH_PX,
-  CHART_LABEL_PADDING_PX,
   EXPENSE_WORDS,
   INCOME_WORDS,
   LOADING_VALUE_WORDS,
-  MIN_BAR_PCT,
   NEVER_USED_WORDS,
   ON_AVERAGE_WORDS,
   OWN_SUFFIX,
   SEE_DETAIL_WORDS,
-  SHORT_MONTH_LENGTH,
   STILL_AVERAGE_WORDS,
   STILL_WORDS,
   UNAVAILABLE_AMOUNT,
   UNAVAILABLE_VALUE_WORDS,
-  ZERO_BAR_PCT,
   UNKNOWN_ACCOUNT_NAME,
 } from './category.constant';
 import { isGlobalCategory } from './category.utils';
@@ -221,26 +208,6 @@ export const splitTiles = (tiles: ICategoryTile[]): ICategoryGroups => ({
 
 export const rowsFor = (count: number, columns: number): number => Math.ceil(count / columns);
 
-export const chartGap = (columns: number): number => {
-  if (columns >= CHART_DENSE_COLUMNS) return CHART_DENSE_GAP_PX;
-  return CHART_COLUMN_GAP_PX;
-};
-
-const charWidth = (char: string): number => {
-  if (CHART_THIN_CHARS.includes(char)) return CHART_THIN_CHAR_WIDTH_PX;
-  if (CHART_WIDE_CHARS.includes(char)) return CHART_WIDE_CHAR_WIDTH_PX;
-  return CHART_CHAR_WIDTH_PX;
-};
-
-const labelWidth = (label: string): number =>
-  total([...label].map(charWidth)) + CHART_LABEL_PADDING_PX;
-
-// Ou todos os valores cabem nas colunas, ou nenhum aparece.
-export const labelsFit = (labels: string[], width: number): boolean => {
-  const column = (width - chartGap(labels.length) * (labels.length - 1)) / labels.length;
-  return labels.every((label) => labelWidth(label) <= column);
-};
-
 export const flowOf = (kind: CategoryTileKind): DeltaFlow => {
   if (kind === CATEGORY_TILE_KIND.income) return 'income';
   return 'expense';
@@ -299,23 +266,6 @@ export const periodTotal = (value: number | null, flow: DeltaFlow): IPeriodTotal
   let sign = '−';
   if (isIn) sign = '+';
   return { text: `${sign} ${wholeMoney(Math.abs(value))}`, isColored: value > 0 };
-};
-
-export const shortMonth = (month: string): string =>
-  `${month.charAt(0).toUpperCase()}${month.slice(1, SHORT_MONTH_LENGTH)}`;
-
-export const categoryBars = ({ columns, average }: ICategoryTile): ICategoryBars => {
-  const amounts = columns.map((column) => column.amount || 0);
-  let scale = Math.max(0, ...amounts);
-  if (average !== null) scale = Math.max(scale, average);
-
-  const heights = amounts.map((amount) => {
-    if (amount <= 0) return ZERO_BAR_PCT;
-    return Math.max((amount / scale) * 100, MIN_BAR_PCT);
-  });
-  let averageLine: number | null = null;
-  if (average !== null) averageLine = (average / scale) * 100;
-  return { heights, averageLine };
 };
 
 export const periodSummary = (insights: FinancialInsights): ICategoryPeriodSummary => ({
