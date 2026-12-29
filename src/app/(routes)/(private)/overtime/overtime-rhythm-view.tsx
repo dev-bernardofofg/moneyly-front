@@ -5,7 +5,12 @@ import { MonthColumnsPanel } from './month-columns-panel';
 import { OvertimeGaugePanel } from './overtime-gauge-panel';
 import { shiftMonth } from './overtime-month-navigator.helpers';
 import { describePayment } from './overtime-payment.helpers';
-import { averageOf, describeComparison, describeGaugeSummary } from './overtime-summary.helpers';
+import {
+  averageOf,
+  describeComparison,
+  describeGaugeSummary,
+  otherMonthsWithShifts,
+} from './overtime-summary.helpers';
 import { ALL_COMPANIES } from './overtime-filter.constant';
 import {
   buildShiftMonth,
@@ -46,11 +51,7 @@ export const OvertimeRhythmView = ({
   const swapKey = `${monthKey(monthYear)}:${companyKey}`;
   const amount = totalAmount(records);
   const average = averageOf(history, monthYear);
-  const viewedKey = monthKey(monthYear);
-  // Os mesmos meses da média do "Mês a mês".
-  const otherMonths = history.filter(
-    (month) => month.records.length > 0 && monthKey(month.monthYear) !== viewedKey
-  );
+  const otherMonths = otherMonthsWithShifts(history, monthYear);
   const shiftMonthDays = buildShiftMonth({ viewed: monthYear, records, today });
   const day = shiftMonthDays.days[dayOfMonth(selectedDay) - 1];
 

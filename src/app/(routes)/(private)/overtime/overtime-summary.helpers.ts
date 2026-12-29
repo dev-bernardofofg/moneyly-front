@@ -101,11 +101,16 @@ export const describeComparison = ({ records, viewed, today }: IMonthViewInput):
   return { pill: { direction, tone, text }, note: null };
 };
 
-export const averageOf = (history: IMonthData[], viewed: IMonthYear): IAverage | null => {
+// A linha da média do gráfico e o "média X" do Mês a mês olham os mesmos meses.
+export const otherMonthsWithShifts = (history: IMonthData[], viewed: IMonthYear): IMonthData[] => {
   const viewedKey = monthKey(viewed);
-  const others = history.filter(
+  return history.filter(
     ({ monthYear, records }) => records.length > 0 && monthKey(monthYear) !== viewedKey
   );
+};
+
+export const averageOf = (history: IMonthData[], viewed: IMonthYear): IAverage | null => {
+  const others = otherMonthsWithShifts(history, viewed);
   if (others.length < 2) return null;
   const total = others.reduce((sum, { records }) => sum + totalMinutes(records), 0);
   const steps = Math.round(total / others.length / AVERAGE_ROUNDING_MINUTES);
