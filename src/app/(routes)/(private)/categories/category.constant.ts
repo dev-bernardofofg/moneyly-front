@@ -74,6 +74,9 @@ export const nothingYetText = (name: string) =>
   `O gráfico aparece no primeiro lançamento em ${name}.`;
 export const VALUES_ERROR_TITLE = 'Valores não carregaram';
 export const VALUES_ERROR_TEXT = 'Dá para ver, renomear e ocultar as categorias mesmo assim.';
+export const VALUES_ERROR_MESSAGE = `${VALUES_ERROR_TITLE}. ${VALUES_ERROR_TEXT}`;
+// No lugar dos cartões: ocupa o espaço que eles teriam.
+export const BOARD_ERROR_CLASS = 'shrink-0 grow flex-col justify-center text-center';
 export const RETRY_LABEL = 'Tentar de novo';
 export const INCOME_ERROR_MESSAGE = 'Não foi possível carregar as entradas.';
 export const EXPENSE_PLACES_TITLE = 'Onde foi';

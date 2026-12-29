@@ -106,6 +106,20 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
+// Período sem gasto: só as entradas dizem o que houve.
+const onlyIncome = () => {
+  answer((config) => {
+    if (config.url === '/overview/money-flow') return failure();
+    if (config.url !== '/overview/insights') return undefined;
+    return server(config).then((body) => {
+      const { data } = body as IInsightsBody;
+      const history = data.history.map((item) => ({ ...item, categories: [] }));
+      const spending = { ...data.spending, expense: 0 };
+      return { data: { ...data, history, spending, categories: [] } };
+    });
+  });
+};
+
 describe('CategoriesPage', () => {
   it('splits the categories into cards and shelf, without pagination', async () => {
     renderPage(client);
@@ -261,6 +275,54 @@ describe('CategoriesPage', () => {
     expect(within(shelf()).getAllByRole('listitem')).toHaveLength(NAMES.length + 1);
   });
 
+  it('does not say nothing was posted when what was spent has no card', async () => {
+    server = createServer({ names: ['Lazer'] });
+    mocks.request.mockImplementation(server);
+    renderPage(client);
+    await tile('Lazer');
+    await waitFor(() => expect(requested('/overview/money-flow').length).toBeGreaterThan(0));
+
+    expect(screen.queryByText('Nada lançado neste período')).not.toBeInTheDocument();
+  });
+
+  it('says the incomes failed in place of the cards and loads them again', async () => {
+    onlyIncome();
+    renderPage(client);
+
+    const area = await screen.findByRole('region', { name: 'Categorias' });
+    const message = await within(area).findByText('Não foi possível carregar as entradas.');
+    expect(screen.queryByText('Nada lançado neste período')).not.toBeInTheDocument();
+
+    mocks.request.mockImplementation(server);
+    const retry = within(message.closest<HTMLElement>('[role="alert"]')!).getByRole('button', {
+      name: 'Tentar de novo',
+    });
+    retry.focus();
+    fireEvent.click(retry);
+
+    expect(document.activeElement).toBe(grid());
+  });
+
+  it('shows the values error in place of the cards without a side panel', async () => {
+    isWide = false;
+    answer(({ url }) => (url === '/overview/insights' ? failure() : undefined));
+    renderPage(client);
+    await waitFor(() => expect(requested('/overview/insights')).toHaveLength(2));
+
+    const area = await screen.findByRole('region', { name: 'Categorias' });
+    const alert = await within(area).findByRole('alert');
+    expect(alert).toHaveTextContent('Valores não carregaram');
+
+    mocks.request.mockImplementation(server);
+    const retry = within(alert).getByRole('button', { name: 'Tentar de novo' });
+    retry.focus();
+    fireEvent.click(retry);
+
+    expect(document.activeElement).toBe(grid());
+    await waitFor(async () => expect(await tile('Alimentação')).toHaveAccessibleName(/gasto de/));
+    expect(within(grid()).queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('keeps the period in the body on a phone', async () => {
     isWide = false;
     window.innerWidth = 390;
@@ -300,7 +362,8 @@ describe('CategoriesPage', () => {
     await waitFor(async () =>
       expect(await tile('Lazer')).toHaveAccessibleName('Lazer: valor indisponível. Ver detalhe')
     );
-    expect(screen.getByText('Valores não carregaram')).toBeInTheDocument();
+    expect(inPanel().getByText('Valores não carregaram')).toBeInTheDocument();
+    expect(within(grid()).queryByRole('alert')).not.toBeInTheDocument();
     expect(tileNames()).toEqual(NAMES);
     expect(screen.getByRole('heading', { name: 'Suas categorias' })).toBeInTheDocument();
     expect(inPanel().getByRole('button', { name: 'Ocultar Alimentação' })).toBeInTheDocument();

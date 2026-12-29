@@ -243,6 +243,9 @@ export interface ICategoryView extends ICategoryLoading {
   unposted: number;
   selectableIds: string[];
   hasIncomeSkeleton: boolean;
+  hasIncome: boolean;
+  // Nem gasto nem entrada no período.
+  hasNothingPosted: boolean;
   hiddenError: boolean;
   spentById: Map<string, number>;
   select: (id: string) => void;

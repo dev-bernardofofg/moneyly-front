@@ -61,16 +61,20 @@ export const useCategoryAction = (): ICategoryView => {
   let period: ICategoryView['period'] = null;
   let periodId: string | null = null;
   let hasIncomeSkeleton = false;
+  let hasIncome = false;
+  let hasNothingPosted = false;
   const spentById = new Map<string, number>();
   if (insights) {
     undetailed = undetailedOf(insights);
     period = insights.period;
     periodId = period.id;
+    hasIncome = Boolean(insights.spending.income);
+    hasNothingPosted = !hasIncome && !insights.spending.expense;
     // Entrada que só gastou tem cartão, mas não mostra o que entrou.
     const hasIncomeCard = groups.cards.some(
       (tile) => tile.kind === CATEGORY_TILE_KIND.income && tile.amount !== 0
     );
-    hasIncomeSkeleton = incomeLoading && Boolean(insights.spending.income) && !hasIncomeCard;
+    hasIncomeSkeleton = incomeLoading && hasIncome && !hasIncomeCard;
     insights.categories.forEach((row) => spentById.set(row.categoryId, row.amount));
   }
 
@@ -140,6 +144,8 @@ export const useCategoryAction = (): ICategoryView => {
     valuesLoading,
     incomeLoading,
     hasIncomeSkeleton,
+    hasIncome,
+    hasNothingPosted,
     hiddenError,
     spentById,
     select,
