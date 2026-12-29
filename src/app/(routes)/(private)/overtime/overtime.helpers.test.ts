@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Company } from '@/api/generated/types/Company';
 import type { OvertimeRecord } from '@/api/generated/types/OvertimeRecord';
+import { averageOf, describeComparison, describeGaugeSummary } from './overtime-summary.helpers';
 import {
-  averageOf,
   buildHistory,
   buildShiftMonth,
   companySlices,
   defaultDay,
-  describeComparison,
-  describeGaugeSummary,
   formatHoursShort,
   historyWindow,
   isRemovedCompany,
