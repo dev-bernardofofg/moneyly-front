@@ -15,6 +15,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.clearAllMocks();
   Reflect.deleteProperty(navigator, 'maxTouchPoints');
+  Reflect.deleteProperty(navigator, 'standalone');
 });
 
 const Probe = () => {
@@ -39,11 +40,12 @@ const renderProbe = () =>
 
 const offerInstall = (
   outcome: IInstallChoice['outcome'],
-  prompt = vi.fn().mockResolvedValue(undefined)
+  prompt = vi.fn().mockResolvedValue(undefined),
+  userChoice: Promise<IInstallChoice> = Promise.resolve({ outcome })
 ) => {
   const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
     prompt,
-    userChoice: Promise.resolve({ outcome }),
+    userChoice,
   });
   act(() => {
     window.dispatchEvent(event);
@@ -97,6 +99,27 @@ describe('PwaInstallProvider', () => {
     expect(toastError).not.toHaveBeenCalled();
   });
 
+  it('stays installing until the user answers', async () => {
+    renderProbe();
+    let answer: (choice: IInstallChoice) => void = () => {};
+    const userChoice = new Promise<IInstallChoice>((resolve) => {
+      answer = resolve;
+    });
+    offerInstall('accepted', vi.fn().mockResolvedValue(undefined), userChoice);
+
+    await clickInstall();
+
+    expect(screen.getByTestId('installing').textContent).toBe('true');
+    expect(state()).toBe('available');
+
+    await act(async () => {
+      answer({ outcome: 'accepted' });
+    });
+
+    expect(screen.getByTestId('installing').textContent).toBe('false');
+    expect(state()).toBe('unavailable');
+  });
+
   it('warns and drops the prompt when the browser refuses to open it', async () => {
     renderProbe();
     offerInstall('accepted', vi.fn().mockRejectedValue(new Error('not allowed')));
@@ -140,6 +163,15 @@ describe('PwaInstallProvider', () => {
     vi.spyOn(window, 'matchMedia').mockImplementation(
       (query) => ({ matches: query === '(display-mode: standalone)' }) as MediaQueryList
     );
+
+    renderProbe();
+
+    expect(state()).toBe('installed');
+  });
+
+  it('reports installed from the iOS home screen', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(IPHONE_AGENT);
+    Object.defineProperty(navigator, 'standalone', { configurable: true, value: true });
 
     renderProbe();
 
