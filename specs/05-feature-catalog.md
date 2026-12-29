@@ -51,7 +51,10 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 
 ## Recurring Transactions — `/recurring-transactions`
 
-- `page.tsx` + `recurring-transaction.table.tsx` + `.utils.ts`; form `src/forms/upsert-transaction-recurring.form.tsx`.
+- `page.tsx` monta a tela: `recurring-registered.tsx` (título, botão das sugestões e `recurring-transaction.table.tsx`) ou, sem recorrente, `recurring-start.tsx` (sugestões ou estado vazio); ao lado, `recurring-overview.tsx` (`recurring-gauge.tsx` e `recurring-calendar.tsx`). Form `src/forms/upsert-transaction-recurring.form.tsx`.
+- Uma consulta de lista (`includeInactive`, `limit` 100); acima disso há paginação e o medidor avisa "só os itens desta página". O calendário usa o período atual, mesmo com outro escolhido no seletor.
+- Sugestões: `recurring-suggestions.action.tsx` e `.tsx` (`GET /recurring-transactions/suggestions`, `POST /recurring-transactions/from-suggestions`). Sem recorrente, o medidor e o calendário seguem o que está marcado; com recorrentes, a lista abre num diálogo.
+- Recorrente e sugestão viram `ICommitment` (`recurring-commitment.helpers.ts`), que alimenta medidor, calendário e tabela.
 - Hooks `recurring-transactions/*`: CRUD + `deactivate`/`reactivate`. Frequência `daily|weekly|monthly|yearly`; `dayOfMonth` só monthly, `dayOfWeek` (0=dom) só weekly. Recorrência é só previsão (entra no Saldo Livre); o back não cria transação. O histórico saiu da interface no F21.
 
 ## Categories — `/categories`
@@ -110,10 +113,10 @@ Mapa tela → arquivos + hooks gerados + regras não-óbvias. Atualizar ao adici
 - **F1 Saldo Livre**: seção no dashboard e detalhamento na janela "Como é calculado" do Início via `useGetOverviewForecast` (`ForecastResponse`, `{ freeBalance }` sempre para hoje). Refeito no F21. Detalhe: `specs/features/01-cash-flow-forecast.md`.
 - **F2 Alertas**: desde o F21 o back não roda mais o job de alertas de orçamento. `notification-bell.tsx` no Header global (`useGetNotifications` + patch read/read-all). ⚠️ migration back `0004` não aplicada → runtime erra até `db:push`. Detalhe: `specs/features/02-budget-alerts.md`.
 
-- **F3 Assinaturas**: `insights/subscription-candidates.tsx` (`useGetTransactionsSubscriptions`), bloco "Possíveis assinaturas" no fim de `/insights` (linha em `insights/subscription-row.tsx`), + CTA recorrente. Detalhe: `specs/features/03-subscription-detector.md`.
+- **F3 Assinaturas**: o bloco "Possíveis assinaturas" saiu de `/insights`; o que se repete é sugerido em `/recurring-transactions`. Detalhe: `specs/features/03-subscription-detector.md`.
 - **F4 Comparativo**: seção removida em 2026-10-26. Comparativo vs média vem de `useGetOverviewInsights` no painel de `/insights` ("O que mais mudou", `insights/panel-changes.tsx` e `insights/panel-category.tsx`). O F22 substituiu os blocos antigos. Detalhe: `specs/features/04-comparative-insights.md`.
 
-- **F5 Prévias dashboard**: nenhuma no Início hoje. A do comparativo saiu antes, e a de assinaturas em 2026-12-28; as possíveis assinaturas ficam no fim de `/insights`. O back segue devolvendo `previews` em `GET /overview/dashboard`, sem uso no front. Detalhe: `specs/features/05-dashboard-previews.md`.
+- **F5 Prévias dashboard**: nenhuma no Início hoje. A do comparativo saiu antes, e a de assinaturas em 2026-12-28. O back segue devolvendo `previews` em `GET /overview/dashboard`, sem uso no front. Detalhe: `specs/features/05-dashboard-previews.md`.
 
 ## F7 — Done
 
@@ -125,10 +128,10 @@ Regen de tipos no commit `5620216` (`Notification.type` virou union com `bill_re
 
 - **F8 Lembrete de contas**: só render — `notification-bell.tsx` diferencia `bill_reminder` pelo `type` (`CalendarClock`/warn). Detalhe: `specs/features/07-bill-reminders.md`.
 - **F9 Milestone de meta**: render `goal_milestone` (`PartyPopper`/income) + `add-value-to-goal.form.tsx` invalida notifications pós add-amount (notificação é síncrona no back). Detalhe: `specs/features/08-goal-milestone-alerts.md`.
-- **F10 Converter assinatura**: botão em `insights/subscription-row.tsx` → `usePostRecurringTransactionsFromSubscription`; toast com `nextExecution`; 409/400 via `getErrorMessage`; invalida `recurringDataQueryKeys()` (recorrentes, assinaturas, Gastos e Saldo Livre), como toda escrita de recorrente. Detalhe: `specs/features/09-subscription-to-recurring.md`.
+- **F10 Converter assinatura**: substituído pelo cadastro em lote das sugestões; o front não chama mais `from-subscription`. Toda escrita de recorrente invalida `recurringDataQueryKeys()` (recorrentes, sugestões, Gastos e Saldo Livre). Detalhe: `specs/features/09-subscription-to-recurring.md`.
 - **F22 Rio dos gastos** (2026-12): `/insights` (`insights/river-section.tsx`, `river-chart.tsx`, `insights-panel.tsx`) via `useGetOverviewInsights` (`history[].categories`, `comparable`, `dataThrough`) e `useGetOverviewInsightsPlaces`. Categoria aberta em `?category=` (`insights.history.ts`). Depende do back com esses campos.
 
 ## Não implementado / parcial
 
-- Roadmap R/F atual (R1–R5, F1–F10) todo Done no front, incluindo os opcionais do handoff F8–F10 (toast de milestone F9; filtro de candidato residual F10 via `FN_UTILS_STRING.normalizeTitle`).
+- Roadmap R/F atual (R1–R5, F1–F10) todo Done no front, incluindo os opcionais do handoff F8–F10 (toast de milestone F9).
 - Anotar pro back: schema da resposta do `add-amount` no openapi não expõe `milestones` (ver "Divergência de contrato" em `features/08-goal-milestone-alerts.md`).

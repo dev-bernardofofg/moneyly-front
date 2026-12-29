@@ -90,7 +90,6 @@ Responde para onde foi o dinheiro e o que mudou de um período para o outro.
 - **Navegação:** a categoria aberta fica em `?category=`. Abrir empilha uma entrada no histórico e trocar de categoria
   substitui; "‹", Esc, tocar na acesa e o voltar do celular fecham. Abaixo de `lg` o toque no gráfico traz o painel
   para a tela.
-- **Possíveis assinaturas** (F3/F10), só quando há, com "Converter em recorrente".
 
 ## /overtime — Horas Extras
 
@@ -99,8 +98,17 @@ Empresa, Data, Horário (18:00 → 22:00), Horas, Valor, Ações, com linha "Tot
 
 ## /recurring-transactions — Recorrentes
 
-Tabela: Tipo, Título, Valor, Frequência ("Mensal (dia 6)"), Parcelas ("Recorrente"), Próxima execução, Status (badge
-"Ativo"), Ações (editar, pausar/ativar, excluir). Nota de produto: recorrentes são só previsão, não geram transação.
+Responde quanto da renda fixa já tem destino e em que dia cada coisa cai. Recorrentes são só previsão, não geram
+transação.
+
+- **Tabela** (à esquerda a partir de `lg`), título "Suas recorrentes", em Entradas e Saídas com o total por mês. Colunas
+  Item, Quando, Valor (edita na linha), Ativa e ⋮ (Editar, Remover). No celular, cartões.
+- **Medidor** ("Fixo por mês", "Entra", "Sobra" ou "Falta") e **calendário** do período atual, na lateral de 356 px;
+  abaixo de `lg` vêm antes da lista. Clicar num dia destaca as linhas; passar numa linha destaca os dias.
+- **Sugestões:** sem nada cadastrado, ocupam o lugar da tabela, e medidor e calendário respondem ao que está marcado.
+  Com recorrentes, o botão "N sugestões" abre a lista num diálogo. Depois de cadastrar, o foco vai para o título.
+- **Vazio:** sem sugestão, "Nada se repetiu ainda" com "Nova recorrente".
+- **Estados:** esqueleto por card; erro na lista toma o lugar dos três; erro nas sugestões só aparece sem recorrente.
 
 ## /accounts — Contas e cartões
 

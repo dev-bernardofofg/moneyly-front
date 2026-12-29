@@ -36,7 +36,7 @@ data.previews?: {
 
 ## Front (feito, depois retirado)
 
-As prévias F3 e F4 não estão mais no Início. A de assinaturas saiu em 2026-12-28: as possíveis assinaturas ficam no fim de `/insights`.
+As prévias F3 e F4 não estão mais no Início. A de assinaturas saiu em 2026-12-28: o que se repete é sugerido em `/recurring-transactions`.
 
 - `src/app/(routes)/(private)/dashboard/page.tsx`:
   - Card "Saldo projetado" (`useGetOverviewForecast`, `periodId` do `PeriodProvider`).
