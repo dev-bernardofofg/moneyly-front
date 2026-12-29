@@ -169,6 +169,20 @@ describe('gauge summary', () => {
     expect(describeGaugeSummary({ records, viewed: DECEMBER }).caption).toMatch(/^99% /);
   });
 
+  it('cites the most recent of two other months tied at the top', () => {
+    const records = [shift('2026-09-01', 600), shift('2026-10-01', 600), shift('2026-12-01', 300)];
+
+    expect(describeGaugeSummary({ records, viewed: DECEMBER }).caption).toBe(
+      '50% do seu maior mês (out, 10h)'
+    );
+  });
+
+  it('never says 0% with hours done', () => {
+    const records = [shift('2026-09-01', 6000), shift('2026-12-01', 1)];
+
+    expect(describeGaugeSummary({ records, viewed: DECEMBER }).caption).toMatch(/^1% /);
+  });
+
   it('hides the percentage with a single month', () => {
     const records = [shift('2026-12-01', 600)];
 
@@ -261,6 +275,18 @@ describe('companies', () => {
     expect(isRemovedCompany(STUDIO.id, [company(STUDIO.id)])).toBe(false);
     expect(isRemovedCompany(STUDIO.id, [company(STUDIO.id, false)])).toBe(true);
     expect(isRemovedCompany(STUDIO.id, [])).toBe(true);
+  });
+
+  it('sorts companies with equal minutes by name', () => {
+    const records = [
+      shift('2026-12-01', 60),
+      shift('2026-12-02', 60, { companyId: ATELIER.id, company: ATELIER }),
+    ];
+
+    expect(companySlices(records, null).map((slice) => slice.name)).toEqual([
+      ATELIER.name,
+      STUDIO.name,
+    ]);
   });
 
   it('sorts company slices by minutes', () => {
